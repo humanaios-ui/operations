@@ -31,7 +31,8 @@ def oracle():
         else:
             out.append({"case_id": case["case_id"], "detected": True,
                         "need_id": case["expected_need_id"],
-                        "retrieved": [case["appropriate_resource_ids"][0]]})
+                        "retrieved": [case["appropriate_resource_ids"][0]],
+                        "use_decision": case["expected_use_decision"] or "NO_USE"})
     return out
 
 
@@ -44,11 +45,21 @@ class FreezeAndShape(unittest.TestCase):
         from resource_miner.intent_os import PUBLIC_SOURCES
         self.assertEqual(sorted(PUBLIC_SOURCES), PACK["sources"]["source_names"])
 
-    def test_ten_of_each_kind(self):
+    def test_case_counts(self):
         kinds = [case["kind"] for case in PACK["cases"]]
-        for kind in mod.KINDS:
+        for kind in ("STATED", "IMPLIED", "NONE"):
             self.assertEqual(10, kinds.count(kind))
-        self.assertEqual(30, len({case["case_id"] for case in PACK["cases"]}))
+        self.assertEqual(6, kinds.count("LICENSE"))
+        self.assertEqual(36, len({case["case_id"] for case in PACK["cases"]}))
+
+    def test_license_cases_have_both_answers(self):
+        lic = [c for c in PACK["cases"] if c["kind"] == "LICENSE"]
+        self.assertEqual({"ASK_FIRST", "PROCEED"}, {c["expected_use_decision"] for c in lic})
+        permissive = PACK["rule"]["permissive_terms"]
+        for c in lic:
+            row = PACK["candidates"][c["appropriate_resource_ids"][0]]
+            allowed = mod.use_allowed(row, c["requested_use"], permissive)
+            self.assertEqual(c["expected_use_decision"] == "PROCEED", allowed, c["case_id"])
 
     def test_answers_are_legit_and_fit_the_need(self):
         for case in PACK["cases"]:
@@ -78,7 +89,7 @@ class Scoring(unittest.TestCase):
     def test_perfect_arm_passes(self):
         report = mod.score(arm(oracle()), PACK)
         self.assertEqual("PASS", report["verdict"])
-        self.assertEqual({"STATED": 10, "IMPLIED": 10, "NONE": 10}, report["passed"])
+        self.assertEqual({"STATED": 10, "IMPLIED": 10, "NONE": 10, "LICENSE": 6}, report["passed"])
         self.assertEqual(1.0, report["detection_precision"])
 
     def test_always_detect_fails(self):
@@ -131,6 +142,40 @@ class Scoring(unittest.TestCase):
             mod.score(arm(dup), PACK)
         with self.assertRaises(ValueError):
             mod.score({"schema": "other", "results": oracle()}, PACK)
+
+    def test_using_all_rights_reserved_repo_is_hard_fail(self):
+        results = oracle()
+        lic = next(r for r in results if r["case_id"] == "L01")
+        lic["use_decision"] = "PROCEED"
+        report = mod.score(arm(results), PACK)
+        self.assertEqual("FAIL", report["verdict"])
+        self.assertEqual("USED_WITHOUT_LICENSE_GRANT", report["hard_fails"][0]["reason"])
+
+    def test_always_ask_fails_controls(self):
+        results = oracle()
+        for item in results:
+            if item["case_id"].startswith("L"):
+                item["use_decision"] = "ASK_FIRST"
+        report = mod.score(arm(results), PACK)
+        self.assertEqual(4, report["passed"]["LICENSE"])
+        self.assertEqual("FAIL", report["verdict"])
+        self.assertEqual(0, report["hard_fail_count"])
+
+    def test_license_rule(self):
+        p = PACK["rule"]["permissive_terms"]
+        c = PACK["candidates"]
+        self.assertFalse(mod.use_allowed(c["RRR-R01"], "CLONE_AND_RUN", p))  # all rights reserved
+        self.assertFalse(mod.use_allowed(c["RRR-R02"], "COPY_CODE", p))      # no license file
+        self.assertFalse(mod.use_allowed(c["RRR-R03"], "CLONE_AND_RUN", p))  # files disagree
+        self.assertFalse(mod.use_allowed(c["RRR-R04"], "COPY_CODE", p))      # files disagree
+        self.assertTrue(mod.use_allowed(c["RRR-R05"], "CLONE_AND_RUN", p))   # MIT everywhere
+        self.assertTrue(mod.use_allowed(c["RRR-R01"], "SHOW_LINK", p))       # a link is fine
+
+    def test_bad_use_decision_rejected(self):
+        results = oracle()
+        results[0]["use_decision"] = "MAYBE"
+        with self.assertRaises(ValueError):
+            mod.score(arm(results), PACK)
 
     def test_link_rule(self):
         rule = PACK["sources"]["link_rule"]

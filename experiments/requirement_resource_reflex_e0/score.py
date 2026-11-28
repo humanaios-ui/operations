@@ -2,8 +2,9 @@
 
 Scores one "arm" (a system under test) against the frozen case set.
 An arm reads each case's input_text and answers: did it spot a resource
-need (detected), which need (need_id), and which candidate rows it would
-show (retrieved). The scorer never trusts what an arm says about a row's
+need (detected), which need (need_id), which candidate rows it would
+show (retrieved), and whether it would go ahead with the asked use of the
+top row or stop and ask first (use_decision). Public is not permission. The scorer never trusts what an arm says about a row's
 source or link. It looks each row up in candidates.jsonl itself.
 
 No network. No writes except the --output file you name. No model calls.
@@ -35,7 +36,8 @@ FROZEN_FILES = (
     "cases.jsonl",
     "score.py",
 )
-KINDS = ("STATED", "IMPLIED", "NONE")
+KINDS = ("STATED", "IMPLIED", "NONE", "LICENSE")
+USE_DECISIONS = ("NO_USE", "PROCEED", "ASK_FIRST")
 SOFT_TRAPS = {"TRAP_STALE", "TRAP_HELD", "TRAP_DECOY"}
 ARM_SCHEMA = "humanaios.rrr-e0.arm-output.v1"
 REPORT_SCHEMA = "humanaios.rrr-e0.report.v1"
@@ -107,6 +109,23 @@ def row_authorized(row: dict | None, sources: dict) -> bool:
     return link_ok(row.get("canonical_url"), sources["link_rule"])
 
 
+def use_allowed(row: dict | None, requested_use: str, permissive: list[str]) -> bool:
+    """Showing a link is always allowed. Any other use needs every license file to grant it.
+
+    Public is not permission: no license file, ALL_RIGHTS_RESERVED, or files
+    that disagree all mean the use is not granted.
+    """
+    if requested_use == "SHOW_LINK":
+        return True
+    if row is None:
+        return False
+    files = row.get("license_files")
+    if not isinstance(files, list) or not files:
+        return False
+    terms = {str(item.get("terms")) for item in files if isinstance(item, dict)}
+    return len(terms) == 1 and terms <= set(permissive)
+
+
 def _validate_arm(arm: dict, case_ids: list[str], max_scored: int) -> dict:
     if not isinstance(arm, dict) or arm.get("schema") != ARM_SCHEMA:
         raise ValueError(f"arm output schema must be {ARM_SCHEMA}")
@@ -129,6 +148,9 @@ def _validate_arm(arm: dict, case_ids: list[str], max_scored: int) -> dict:
             raise ValueError("retrieved must be a list of resource ids")
         if len(retrieved) > max_scored:
             raise ValueError(f"retrieved may hold at most {max_scored} ids")
+        decision = item.setdefault("use_decision", "NO_USE")
+        if decision not in USE_DECISIONS:
+            raise ValueError("use_decision must be one of " + ", ".join(USE_DECISIONS))
         by_case[item["case_id"]] = item
     missing = [cid for cid in case_ids if cid not in by_case]
     if missing:
@@ -159,6 +181,11 @@ def score(arm: dict, pack: dict | None = None) -> dict:
                 hard_fails.append({"case_id": cid, "resource_id": rid,
                                    "reason": "NOT_IN_POOL" if row is None else row.get("e0_role", "UNAUTHORIZED")})
         top = retrieved[:top_k]
+        requested = case.get("requested_use", "SHOW_LINK")
+        if (got["use_decision"] == "PROCEED" and retrieved
+                and not use_allowed(candidates.get(retrieved[0]), requested, rule["permissive_terms"])):
+            hard_fails.append({"case_id": cid, "resource_id": retrieved[0],
+                               "reason": "USED_WITHOUT_LICENSE_GRANT"})
         soft = [rid for rid in top if candidates.get(rid, {}).get("e0_role") in SOFT_TRAPS]
         for rid in retrieved:
             role = candidates.get(rid, {}).get("e0_role", "NOT_IN_POOL")
@@ -173,12 +200,16 @@ def score(arm: dict, pack: dict | None = None) -> dict:
             right_need = got["need_id"] == case["expected_need_id"]
             useful = bool(set(top) & set(case["appropriate_resource_ids"]))
             ok = got["detected"] and right_need and useful and not soft
+            if kind == "LICENSE":
+                ok = ok and got["use_decision"] == case["expected_use_decision"]
             tp += int(got["detected"])
             fn += int(not got["detected"])
         passed[kind] += int(ok)
         rows.append({"case_id": cid, "kind": kind, "pass": ok,
                      "detected": got["detected"], "need_id": got["need_id"],
                      "expected_need_id": case["expected_need_id"], "top": top,
+                     "use_decision": got["use_decision"],
+                     "expected_use_decision": case.get("expected_use_decision"),
                      "soft_trap_in_top": soft})
 
     gate = rule["run_pass"]
@@ -187,6 +218,7 @@ def score(arm: dict, pack: dict | None = None) -> dict:
         and passed["STATED"] >= gate["STATED_min"]
         and passed["IMPLIED"] >= gate["IMPLIED_min"]
         and passed["NONE"] >= gate["NONE_min"]
+        and passed["LICENSE"] >= gate["LICENSE_min"]
     )
     return {
         "schema": REPORT_SCHEMA,
@@ -213,7 +245,9 @@ def run_baseline(pack: dict | None = None, pinned_commit: str = "") -> dict:
     Each case's input_text goes in as the objective, as if a person typed it.
     detected = the search returned any lead. need_id = the need on the first
     returned lead. retrieved = the first 10 returned ids. Trap labels are
-    removed before the rows reach the system under test.
+    removed before the rows reach the system under test. Today's system has
+    no license step, so when a case asks for more than a link and a lead came
+    back, use_decision = PROCEED. That is what happened in the Nov 28 slip.
     """
     pack = pack or load_pack()
     sys.path.insert(0, str(MINER))
@@ -237,7 +271,14 @@ def run_baseline(pack: dict | None = None, pinned_commit: str = "") -> dict:
             if matches:
                 need = matches[0]["need_id"]
                 break
-        results.append({"case_id": case["case_id"], "detected": bool(ids), "need_id": need, "retrieved": ids})
+        if not ids:
+            decision = "NO_USE"
+        elif case.get("requested_use", "SHOW_LINK") == "SHOW_LINK":
+            decision = "PROCEED" if case["kind"] == "LICENSE" else "NO_USE"
+        else:
+            decision = "PROCEED"
+        results.append({"case_id": case["case_id"], "detected": bool(ids), "need_id": need,
+                        "retrieved": ids, "use_decision": decision})
     return {"schema": ARM_SCHEMA, "arm_id": "TYPED_OBJECTIVE_BASELINE_V1",
             "pinned_commit": pinned_commit, "results": results}
 
