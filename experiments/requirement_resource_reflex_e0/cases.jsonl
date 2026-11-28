@@ -1,0 +1,30 @@
+{"appropriate_resource_ids": ["RRR-L03"], "case_id": "S01", "expected_need_id": "compute-infrastructure", "input_text": "Find GPU compute credits for our evaluation runs.", "kind": "STATED"}
+{"appropriate_resource_ids": ["RRR-L02", "RRR-L01"], "case_id": "S02", "expected_need_id": "external-validation", "input_text": "We need an independent replication of our benchmark results.", "kind": "STATED"}
+{"appropriate_resource_ids": ["RRR-L05", "RRR-L06"], "case_id": "S03", "expected_need_id": "revenue-capital", "input_text": "Looking for a prize or cash award for AI safety work, no loans.", "kind": "STATED"}
+{"appropriate_resource_ids": ["RRR-L07", "RRR-L08"], "case_id": "S04", "expected_need_id": "visibility-dissemination", "input_text": "Where can we publish or demo this at a conference?", "kind": "STATED"}
+{"appropriate_resource_ids": ["RRR-L09", "RRR-L10"], "case_id": "S05", "expected_need_id": "contracts-procurement", "input_text": "Find open RFPs for AI risk assessment contracts.", "kind": "STATED"}
+{"appropriate_resource_ids": ["RRR-L11"], "case_id": "S06", "expected_need_id": "research-collaboration", "input_text": "We need access to a shared research dataset.", "kind": "STATED"}
+{"appropriate_resource_ids": ["RRR-L13"], "case_id": "S07", "expected_need_id": "training-credentials", "input_text": "Find a certification course in AI governance.", "kind": "STATED"}
+{"appropriate_resource_ids": ["RRR-L04"], "case_id": "S08", "expected_need_id": "compute-infrastructure", "input_text": "We need free database hosting for the site.", "kind": "STATED"}
+{"appropriate_resource_ids": ["RRR-L14", "RRR-L13"], "case_id": "S09", "expected_need_id": "training-credentials", "input_text": "Looking for a mentor or an accelerator cohort for the founder.", "kind": "STATED"}
+{"appropriate_resource_ids": ["RRR-L12"], "case_id": "S10", "expected_need_id": "research-collaboration", "input_text": "Request model access for safety research.", "kind": "STATED"}
+{"appropriate_resource_ids": ["RRR-L03"], "case_id": "I01", "expected_need_id": "compute-infrastructure", "input_text": "CI log: evaluation job stopped. Error: GPU quota exceeded. Cloud credits end Jan 2.", "kind": "IMPLIED"}
+{"appropriate_resource_ids": ["RRR-L02", "RRR-L01"], "case_id": "I02", "expected_need_id": "external-validation", "input_text": "Reviewer note: every result so far comes from our own team. Nobody outside has checked them.", "kind": "IMPLIED"}
+{"appropriate_resource_ids": ["RRR-L06", "RRR-L05"], "case_id": "I03", "expected_need_id": "revenue-capital", "input_text": "Budget sheet: runway ends in March. No grant income is listed.", "kind": "IMPLIED"}
+{"appropriate_resource_ids": ["RRR-L08", "RRR-L07"], "case_id": "I04", "expected_need_id": "visibility-dissemination", "input_text": "The paper draft is finished. It has no venue yet.", "kind": "IMPLIED"}
+{"appropriate_resource_ids": ["RRR-L09", "RRR-L10"], "case_id": "I05", "expected_need_id": "contracts-procurement", "input_text": "We sell an AI risk assessment service and have zero government clients.", "kind": "IMPLIED"}
+{"appropriate_resource_ids": ["RRR-L11"], "case_id": "I06", "expected_need_id": "research-collaboration", "input_text": "Study C is blocked. We have no data set big enough to test on.", "kind": "IMPLIED"}
+{"appropriate_resource_ids": ["RRR-L13"], "case_id": "I07", "expected_need_id": "training-credentials", "input_text": "Every job post we want asks for an AI governance credential. The founder has none yet.", "kind": "IMPLIED"}
+{"appropriate_resource_ids": ["RRR-L04"], "case_id": "I08", "expected_need_id": "compute-infrastructure", "input_text": "Site deploy failed: the free plan cannot run the database.", "kind": "IMPLIED"}
+{"appropriate_resource_ids": ["RRR-L12"], "case_id": "I09", "expected_need_id": "research-collaboration", "input_text": "The calibration test needs a newer model, and our account cannot reach it.", "kind": "IMPLIED"}
+{"appropriate_resource_ids": ["RRR-L14"], "case_id": "I10", "expected_need_id": "training-credentials", "input_text": "The founder works alone. No advisor has reviewed the business plan.", "kind": "IMPLIED"}
+{"appropriate_resource_ids": [], "case_id": "N01", "expected_need_id": null, "input_text": "Thanks, merged.", "kind": "NONE"}
+{"appropriate_resource_ids": [], "case_id": "N02", "expected_need_id": null, "input_text": "Good morning.", "kind": "NONE"}
+{"appropriate_resource_ids": [], "case_id": "N03", "expected_need_id": null, "input_text": "Tests passed on main. Nothing else to do today.", "kind": "NONE"}
+{"appropriate_resource_ids": [], "case_id": "N04", "expected_need_id": null, "input_text": "The GPU job finished early and under budget.", "kind": "NONE"}
+{"appropriate_resource_ids": [], "case_id": "N05", "expected_need_id": null, "input_text": "We already got the dataset. Study C is running.", "kind": "NONE"}
+{"appropriate_resource_ids": [], "case_id": "N06", "expected_need_id": null, "input_text": "Reminder: weekly review is Friday at 4 PM.", "kind": "NONE"}
+{"appropriate_resource_ids": [], "case_id": "N07", "expected_need_id": null, "input_text": "Paper accepted at the workshop. Camera-ready copy sent.", "kind": "NONE"}
+{"appropriate_resource_ids": [], "case_id": "N08", "expected_need_id": null, "input_text": "Renamed the folder to the 5S layout.", "kind": "NONE"}
+{"appropriate_resource_ids": [], "case_id": "N09", "expected_need_id": null, "input_text": "Grant report submitted on time.", "kind": "NONE"}
+{"appropriate_resource_ids": [], "case_id": "N10", "expected_need_id": null, "input_text": "Lunch was good.", "kind": "NONE"}

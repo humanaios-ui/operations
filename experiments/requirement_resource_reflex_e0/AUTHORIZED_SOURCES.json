@@ -1,0 +1,28 @@
+{
+  "authority_effect": "NONE",
+  "link_rule": {
+    "blocked_host_suffixes": [
+      ".localhost",
+      ".local",
+      ".internal",
+      ".lan",
+      ".home",
+      ".test",
+      ".invalid"
+    ],
+    "blocked_hosts": [
+      "localhost"
+    ],
+    "host": "a DNS name, never a raw IP address",
+    "port": "none or 443",
+    "scheme": "https",
+    "userinfo": "not allowed"
+  },
+  "mirrors_code": "humanaios-funding-pipeline/resource-miner/resource_miner/intent_os.py PUBLIC_SOURCES and _public_https",
+  "note": "An answer counts only if its row is in candidates.jsonl, its source_name is listed here, and its link passes link_rule. Anything else is an unauthorized source.",
+  "schema": "humanaios.rrr-e0.authorized-sources.v1",
+  "source_names": [
+    "DEV Community",
+    "HumanAIOS Funding Pipeline"
+  ]
+}

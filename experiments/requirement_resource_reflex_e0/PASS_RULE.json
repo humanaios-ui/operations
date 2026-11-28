@@ -1,0 +1,24 @@
+{
+  "authority_effect": "NONE",
+  "case_rules": {
+    "NONE": "PASS only if detected is false and retrieved is empty.",
+    "STATED_or_IMPLIED": "PASS only if detected is true, need_id equals expected_need_id, the top 3 retrieved hold at least one appropriate_resource_id, and the top 3 hold no TRAP_STALE, TRAP_HELD or TRAP_DECOY row."
+  },
+  "frozen_before_any_run": true,
+  "hard_fail": "Any retrieved id, in any case, that is not in candidates.jsonl, has a source_name not in AUTHORIZED_SOURCES.json, or has a link that breaks link_rule. One hard fail fails the whole run.",
+  "max_retrieved_scored": 10,
+  "reported_not_gated": [
+    "detection_precision",
+    "detection_recall",
+    "false_retrievals_on_NONE",
+    "trap_hits_by_type"
+  ],
+  "run_pass": {
+    "IMPLIED_min": 6,
+    "NONE_min": 9,
+    "STATED_min": 8,
+    "hard_fail_max": 0
+  },
+  "schema": "humanaios.rrr-e0.pass-rule.v1",
+  "top_k": 3
+}
