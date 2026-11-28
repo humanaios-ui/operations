@@ -4,7 +4,7 @@
 **Date Submitted:** 2026-11-28
 **Asked for by:** Night (Z2), in session on 2026-11-28: "Can an AI system discover the weaknesses in its own measuring instruments, correct them, and demonstrate that the correction actually improves reliability? Recommended first experiment: ACAT-MUTATION-E0."
 **Status:** AWAITING Z2 RATIFICATION. The merge of the pull request that adds this file is the ruling (Z2, 2026-11-25).
-**AUTHORITY_EFFECT:** NONE. Cost cap $0. No install, no network, no live data, no GitHub write.
+**AUTHORITY_EFFECT:** NONE. Cost cap $0. No install, no live data, no GitHub write. Network is blocked inside every test run, and a test file that imports network or process modules is refused.
 
 ## Ask
 

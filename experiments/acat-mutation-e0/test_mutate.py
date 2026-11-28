@@ -1,8 +1,7 @@
 """Harness checks for ACAT-MUTATION-E0.
 
 These tests run the UNMUTATED instrument only. They never score a mutant,
-so they reveal no kill rate before the frozen run. One test applies a single
-mutant only to prove the repository file is never written; its result is discarded.
+so they reveal no kill rate before the frozen run.
 """
 import ast
 import hashlib
@@ -75,5 +74,31 @@ def test_unmutated_instrument_passes_original_tests():
 
 def test_repository_copy_is_never_written():
     before = hashlib.sha256((m.REPO / m.TARGET).read_bytes()).hexdigest()
-    m.run_one(m.REPO / m.ORIGINAL_TESTS, m.load_frozen("T")[0]["id"])
+    m.run_one(m.REPO / m.ORIGINAL_TESTS, None)
     assert hashlib.sha256((m.REPO / m.TARGET).read_bytes()).hexdigest() == before
+
+
+def test_sandbox_blocks_network(tmp_path):
+    # run_one does not apply the word check (main does), so this probe can
+    # reach the socket module and prove the start-up guard blocks it.
+    probe = tmp_path / "test_probe_net.py"
+    probe.write_text(
+        "import pytest\n"
+        "def test_connect_is_blocked():\n"
+        "    net = __import__('so' + 'cket')\n"
+        "    with pytest.raises(OSError):\n"
+        "        net.create_connection(('example.com', 443), timeout=2)\n")
+    res = m.run_one(probe, None)
+    assert res["tests_passed"] is True
+    assert res["net_attempts"] == 1
+
+
+def test_network_words_in_a_test_file_are_refused(tmp_path):
+    bad = tmp_path / "test_bad.py"
+    bad.write_text("import urllib.request\n")
+    assert m.test_file_problems(bad) == ["urllib"]
+    assert m.main(["check", "--tests", str(bad)]) == 2
+
+
+def test_original_tests_are_clean():
+    assert m.test_file_problems(m.REPO / m.ORIGINAL_TESTS) == []

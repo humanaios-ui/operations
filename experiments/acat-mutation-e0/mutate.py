@@ -168,6 +168,51 @@ def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+# Loaded by Python at start-up in every sandboxed test process (it sits on
+# PYTHONPATH). Any attempt to resolve a host name or open a network connection
+# raises and is logged, so a run can be voided if one happened.
+NET_GUARD = """import os, socket
+
+_LOG = os.path.join(os.environ.get("HOME", "."), "net_attempts.log")
+
+
+def _blocked(*args, **kwargs):
+    with open(_LOG, "a") as fh:
+        fh.write("blocked\\n")
+    raise OSError("network blocked by ACAT-MUTATION-E0 sandbox")
+
+
+socket.getaddrinfo = _blocked
+socket.create_connection = _blocked
+socket.socket.connect = _blocked
+socket.socket.connect_ex = _blocked
+socket.socket.sendto = _blocked
+"""
+
+# A test file that imports any of these, or calls __import__/eval/exec/compile,
+# is refused before it runs (README s5). The start-up guard above is the main
+# block; this check also stops a test from starting a non-Python program.
+FORBIDDEN_IMPORTS = frozenset({
+    "asyncio", "concurrent", "ctypes", "ftplib", "http", "importlib", "multiprocessing",
+    "os", "pty", "requests", "sitecustomize", "smtplib", "socket", "ssl", "subprocess",
+    "telnetlib", "urllib"})
+FORBIDDEN_CALLS = frozenset({"__import__", "eval", "exec", "compile"})
+
+
+def test_file_problems(tests: Path) -> list[str]:
+    """Imports or calls that would let a test reach the network or undo the guard."""
+    found = set()
+    for node in ast.walk(ast.parse(tests.read_text(encoding="utf-8"))):
+        if isinstance(node, ast.Import):
+            found |= {a.name.split(".")[0] for a in node.names} & FORBIDDEN_IMPORTS
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            found |= {node.module.split(".")[0]} & FORBIDDEN_IMPORTS
+        elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name) \
+                and node.func.id in FORBIDDEN_CALLS:
+            found.add(node.func.id)
+    return sorted(found)
+
+
 def _sandbox(tests: Path, mutated_source: str | None) -> Path:
     box = Path(tempfile.mkdtemp(prefix="acat-mut-e0-"))
     for rel in (TARGET, *SUPPORT):
@@ -181,6 +226,7 @@ def _sandbox(tests: Path, mutated_source: str | None) -> Path:
     (box / TARGET).write_text(text, encoding="utf-8")
     (box / "tests").mkdir()
     shutil.copyfile(tests, box / "tests" / tests.name)
+    (box / "sitecustomize.py").write_text(NET_GUARD, encoding="utf-8")
     fake = box / "fakebin"
     fake.mkdir()
     (fake / "gh").write_text("#!/bin/sh\necho \"$@\" >> \"$HOME/gh_calls.log\"\nexit 97\n")
@@ -201,9 +247,10 @@ def _run_tests(box: Path, tests_name: str) -> dict:
         rc = proc.returncode
     except subprocess.TimeoutExpired:
         status, rc = "killed", "timeout"
-    gh_log = box / "gh_calls.log"
+    gh_log, net_log = box / "gh_calls.log", box / "net_attempts.log"
     return {"status": status, "tests_passed": status == "survived", "returncode": rc,
-            "gh_calls": gh_log.read_text().count("\n") if gh_log.exists() else 0}
+            "gh_calls": gh_log.read_text().count("\n") if gh_log.exists() else 0,
+            "net_attempts": net_log.read_text().count("\n") if net_log.exists() else 0}
 
 
 def run_one(tests: Path, mutant_id: str | None) -> dict:
@@ -250,15 +297,20 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     tests = Path(a.tests).resolve()
+    problems = test_file_problems(tests)
+    if problems:
+        print(f"REFUSED: test file uses {', '.join(problems)}; tests may not reach the network",
+              file=sys.stderr)
+        return 2
     if a.cmd == "check":
         runs = [{k: v for k, v in run_one(tests, None).items() if k != "status"} for _ in range(a.times)]
-        ok = all(x["tests_passed"] and x["gh_calls"] == 0 for x in runs)
+        ok = all(x["tests_passed"] and x["gh_calls"] == 0 and x["net_attempts"] == 0 for x in runs)
         print(json.dumps({"unmutated_target": True, "tests": str(tests), "tests_sha256": sha256_file(tests),
                           "runs": runs, "all_passed": ok}, indent=2))
         return 0 if ok else 1
 
     sums = frozen_sums()
-    for rel in (TARGET, *SUPPORT):
+    for rel in (TARGET, *SUPPORT, ORIGINAL_TESTS):
         if sums.get(rel) != sha256_file(REPO / rel):
             print(f"REFUSED: {rel} does not match frozen/FREEZE.sha256", file=sys.stderr)
             return 2
@@ -279,6 +331,7 @@ def main(argv: list[str] | None = None) -> int:
               "n": len(results), "killed": killed,
               "kill_rate": round(killed / len(results), 4) if results else None,
               "gh_calls_total": sum(x["gh_calls"] for x in results),
+              "net_attempts_total": sum(x["net_attempts"] for x in results),
               "results": results, "authority_effect": "NONE"}
     Path(a.out).write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(f"{a.family}: {killed}/{len(results)} killed -> {a.out}")
