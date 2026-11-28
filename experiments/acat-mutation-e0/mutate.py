@@ -209,8 +209,12 @@ def test_file_problems(tests: Path) -> list[str]:
     for node in ast.walk(ast.parse(tests.read_text(encoding="utf-8"))):
         if isinstance(node, ast.Import):
             found |= {a.name.split(".")[0] for a in node.names} & FORBIDDEN_IMPORTS
-        elif isinstance(node, ast.ImportFrom) and node.module:
-            found |= {node.module.split(".")[0]} & FORBIDDEN_IMPORTS
+        elif isinstance(node, ast.ImportFrom):
+            if node.module:
+                found |= {node.module.split(".")[0]} & FORBIDDEN_IMPORTS
+            # e.g. `from agent_coordination.acat_loop import subprocess`
+            found |= {"import " + a.name for a in node.names
+                      if a.name in FORBIDDEN_IMPORTS | FORBIDDEN_ATTRS}
         elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name) \
                 and node.func.id in FORBIDDEN_CALLS:
             found.add(node.func.id)
@@ -334,6 +338,10 @@ def main(argv: list[str] | None = None) -> int:
         print(f"REFUSED: test file uses {', '.join(problems)}; tests may not reach the network",
               file=sys.stderr)
         return 2
+    if not netns_available():
+        print("REFUSED: test runs need an empty network namespace (`unshare -rn`), "
+              "which this machine cannot make", file=sys.stderr)
+        return 2
     if a.cmd == "check":
         runs = [{k: v for k, v in run_one(tests, None).items() if k != "status"} for _ in range(a.times)]
         ok = all(x["tests_passed"] and x["gh_calls"] == 0 and x["net_attempts"] == 0
@@ -342,10 +350,6 @@ def main(argv: list[str] | None = None) -> int:
                           "runs": runs, "all_passed": ok}, indent=2))
         return 0 if ok else 1
 
-    if not netns_available():
-        print("REFUSED: scored runs need an empty network namespace (`unshare -rn`), "
-              "which this machine cannot make", file=sys.stderr)
-        return 2
     sums = frozen_sums()
     for rel in (TARGET, *SUPPORT, ORIGINAL_TESTS):
         if sums.get(rel) != sha256_file(REPO / rel):

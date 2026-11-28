@@ -134,3 +134,19 @@ def test_guard_covers_lookup_and_udp_paths(tmp_path):
 def test_runs_use_an_empty_network_namespace_where_possible():
     res = m.run_one(m.REPO / m.ORIGINAL_TESTS, None)
     assert res["net_isolation"] == ("netns" if m.netns_available() else "none")
+
+
+def test_importing_a_module_out_of_the_target_is_refused(tmp_path):
+    bad = tmp_path / "test_bad3.py"
+    bad.write_text("from agent_coordination.acat_loop import subprocess as sp\n")
+    assert m.test_file_problems(bad) == ["import subprocess"]
+
+
+def test_check_and_run_refuse_before_any_test_without_a_namespace(monkeypatch):
+    monkeypatch.setattr(m, "_NETNS", False)
+    started = []
+    monkeypatch.setattr(m, "run_one", lambda *args: started.append(args))
+    tests = str(m.REPO / m.ORIGINAL_TESTS)
+    assert m.main(["check", "--tests", tests]) == 2
+    assert m.main(["run", "--family", "T", "--tests", tests, "--out", "/dev/null"]) == 2
+    assert started == []
