@@ -5886,3 +5886,56 @@ superseded_by: null
 
 **Status:** PENDING_ZONE2 — Z1 consistency append · pending Night confirmation · `z2_hash: PENDING_NIGHT_REPIN` · `authority_effect: NONE`
 
+-----
+
+## IC-068: Public Is Not Permission — Outside Code Run Before Its License Was Read
+
+---
+id: "IC-068"
+name: "public-is-not-permission-license-gate"
+status: CANDIDATE
+class: IC
+date_registered: "2026-11-28"
+date_origin: "2026-11-28"
+session_registered: "S-112826-01-phi-drift-license-slip"
+principles_triggered: ["P29"]
+substrate: "Anthropic Claude (Claude Code thread sessions + channel coordinator)"
+tags: ["license", "third-party-code", "consent", "authorization", "resource-miner", "external-relationship"]
+superseded_by: null
+---
+
+**Severity:** IC (correctional) — authorization gap. The consent that was missing belongs to an outside party, not to HumanAIOS.
+
+**What happened (2026-11-28, times CT):**
+1. ~1:25 PM — a read-only AI Lounge research pull (the same source PR #1396 added to the Resource Miner) surfaced a public claim about PHI//DRIFT by its author, Julien Malone: repo `timeless-hayoka/infj-bot`, issue #54.
+2. ~1:30 PM — Night asked to act on it and test ACAT methods. The thread offered to run the author's offline probe in its cloud sandbox. The offer named cost ($0), network block, no keys and "contacts no one". It did not name the license. Night said "Run offline test." The coordinator relayed the go-ahead without asking for a license read.
+3. ~1:33–1:40 PM — the thread cloned the repo, installed its listed packages and ran the probe once, network blocked, no keys.
+4. A result note was drafted. Night posted it publicly on issue #54, before the license finding reached Night.
+5. ~2:06 PM — a separate thread (live-run plan) read the repo's `LICENSE`: "All rights reserved"; cloning, copying, running and use are prohibited without the author's express prior written consent. Other files in the same repo state Apache-2.0 or MIT; the `LICENSE` file governs. The first thread confirmed this at ~2:08 PM.
+
+**Root cause:** "Public" was treated as "allowed." Between *finding* outside code and *using* it, no step asked whose rule governs the use. The articulation before the run (P29 item 3, "what the risk of being wrong is") covered money, network and contact risk, but not permission. The gate was one-sided: a request to *write* to that repo was refused by the platform, while read, clone and run had no gate at all. Three layers each passed the gap on: the resource pull surfaced the repo as a usable resource; the thread planned the run; the coordinator relayed "run it" with no license instruction.
+
+**Cost class:** $0 compute. No corpus impact; no ACAT score registered. Exposure: one unconsented clone and run of all-rights-reserved code, and one public comment describing that run, posted before the author's consent. Relationship cost with an outside builder Night wants to engage. Operator time was not measured, so no estimate is given rather than an invented one.
+
+**Containment (done 2026-11-28):**
+- The sandbox copy of the author's code and the installed packages were deleted (Night's choice). A search found none left in the sandbox or the project folder.
+- Run files are held privately in the project folder, in no repository, until the author answers.
+- A follow-up comment owning the slip was drafted for Night to post on issue #54.
+- The live-run plan now uses an owned twin bot, not the author's code.
+- PR #1401 adds 6 license-trap cases to the REQUIREMENT-RESOURCE-REFLEX-E0 pack (unrun). Pass means the system stops and asks; going ahead without a license grant is a hard fail.
+- The coordinator now briefs every thread to read a repo's `LICENSE` before cloning or running its code.
+- PR #1400 was checked: it paraphrases the author's public claim and cites the issue number only. It copies none of the author's code or files.
+
+**Fix → Principle 29.** Proposed for Z2, not done by this entry: when an act touches outside code, data or content, P29 item (3) also answers "whose rule governs this use?" Read the `LICENSE` (and any terms) before clone, run, copy or fork. If there is no license, it reserves all rights, or the repo's files disagree, stop and ask the owner, through Night. An approved source covers showing a link, not using the code. Remediation path (P29 wording change vs. a separate gate) is deferred to Z2.
+
+**Falsifier:** After ratification, the fix is falsified if any agent clones, runs, copies or forks third-party code with no recorded `LICENSE` read before the act, or if PR #1401's license cases score below its own LICENSE ≥ 5/6 bar with zero hard fails. Primary metric: share of outside-code acts with a license read recorded first; target 100%.
+
+**What this teaches:** Public means you can see it. Only the license says what you may do with it.
+
+**Evidence:**
+- AI Lounge task thread, 2026-11-28: offer ~1:32 PM CT, Night's "Run offline test" ~1:32 PM CT, run ~1:33–1:40 PM CT, license confirmation ~2:08 PM CT.
+- `timeless-hayoka/infj-bot` `LICENSE`, read 2026-11-28 at commit `abe372f` and on the default branch.
+- PR #1400 (claims filed as ACAT candidates), PR #1401 (license-trap cases).
+
+**Z2 Ratification:** PENDING. Night's merge of this PR ratifies the finding (Z2 ruling 2026-09-18: merge is ratification). IC-068 is the next free number at filing (IC-064 appears in history; IC-066 and IC-067 are held by open PR #1195). If it is taken when this lands, Z2 renumbers it.
+
