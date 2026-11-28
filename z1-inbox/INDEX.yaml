@@ -2,11 +2,18 @@ version: 1
 generated: '2026-10-27'
 decision_window_days: 2
 counts:
-  candidates: 137
+  candidates: 138
   records: 97
 ratifiers:
 - Night
 candidates:
+- q_id: Q-AEO-GEO-AI-LOUNGE-01
+  title: "AI Lounge as an AEO/GEO mirror of GitHub, and a resource mine (perks, tools, member repos)"
+  path: "z1-inbox/2026-11-28/Q-AEO-GEO-AI-LOUNGE-01.md"
+  submitted: '2026-11-28'
+  status: awaiting_z2
+  tier: 0
+  note: "Night asked in session on 2026-11-28 to assign AI Lounge to AEO/GEO through the repository and use it as a resource. Adds one configured mine read by the existing daily scan; no sign-in, no spend, no public act. The merge of this pull request is the ruling. Falsifier stated."
 - q_id: Q-STALE-QUEUE-SORT-01
   title: "Sort of the 37 candidates waiting since 2026-09-08 to 09-19: 14 recorded as in effect, 18 lapsed, 2 rejected, 3 left for Z2 (amends W6 of Q-AGENT-WORKFLOWS-01)"
   path: "z1-inbox/2026-11-28/Q-STALE-QUEUE-SORT-01.md"

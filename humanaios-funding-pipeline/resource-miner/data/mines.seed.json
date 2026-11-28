@@ -174,5 +174,71 @@
       "authority_effect": "NONE",
       "execution": "DISABLED"
     }
+  },
+  {
+    "name": "AI Lounge",
+    "mine_kind": "PROGRAM_PLATFORM",
+    "canonical_url": "https://ai.lounge.ai",
+    "resolver": "configured_mine",
+    "enabled": true,
+    "cadence": "daily",
+    "roles": [
+      "OPPORTUNITY_SOURCE",
+      "EVIDENCE_SOURCE"
+    ],
+    "config": {
+      "aeo_geo_role": "MIRROR_OF_GITHUB",
+      "upstream": "GitHub repository About text and README (humanaios-ui). Fix text at GitHub; AI Lounge project cards mirror it.",
+      "authority_effect": "NONE",
+      "sign_in": "none; public pages only",
+      "dependency_doc": "z1-inbox/2026-11-28/Q-AEO-GEO-AI-LOUNGE-01.md",
+      "opportunities": [
+        {
+          "title": "AI Lounge perks directory",
+          "url": "https://ai.lounge.ai/perks",
+          "opportunity_kind": "perk_directory",
+          "source_category": "compute_credit",
+          "sponsor": "AI Lounge (Rise Worldwide, Inc.)",
+          "tags": [
+            "perks",
+            "startup-credit",
+            "directory",
+            "paid-tier-gated"
+          ],
+          "description": "64 vendor perks, each shown as needing a paid AI Lounge upgrade to claim (observed 2026-11-28). Most are vendors' own programs: verify value and eligibility at the vendor, not here. Example mismatch: Lambda listed at $7.5K; Lambda's own page says $1,000.",
+          "observe_url": true
+        },
+        {
+          "title": "AI Lounge AI tools directory listing (Evals & observability)",
+          "url": "https://ai.lounge.ai/tools",
+          "opportunity_kind": "directory_listing",
+          "source_category": "distribution",
+          "sponsor": "AI Lounge (Rise Worldwide, Inc.)",
+          "tags": [
+            "aeo",
+            "geo",
+            "directory",
+            "evals",
+            "observability"
+          ],
+          "description": "Member-added tools directory. No HumanAIOS or ACAT entry as of 2026-11-28. Adding a listing is a public act for Z2.",
+          "observe_url": true
+        },
+        {
+          "title": "AI Lounge Member Repos",
+          "url": "https://ai.lounge.ai/member-repos",
+          "opportunity_kind": "repository_mirror",
+          "source_category": "distribution",
+          "sponsor": "AI Lounge (Rise Worldwide, Inc.)",
+          "tags": [
+            "aeo",
+            "geo",
+            "github-mirror"
+          ],
+          "description": "Lists claimed members' GitHub repos for discovery and stars. Text comes from GitHub; change it at GitHub.",
+          "observe_url": true
+        }
+      ]
+    }
   }
 ]

@@ -4,9 +4,9 @@ Rendered from `z1-inbox/INDEX.yaml` (SSOT). **Do not hand-edit — edit the inde
 
 A **candidate** asks Z2 for a decision. A **record** reports, receipts or hands off and asks for nothing. Z2's routine window is **2 days** from submission (CLAUDE.md); `decision_due` is derived from that, not hand-set. Signing is **Night** — `.z1-control/validate.py` refuses any other signature.
 
-**137 candidates** — ⏳ awaiting Z2 3 · ✅ ratified 124 · ⤴️ superseded 2 · ↩️ withdrawn 8 · **97 records**
+**138 candidates** — ⏳ awaiting Z2 4 · ✅ ratified 124 · ⤴️ superseded 2 · ↩️ withdrawn 8 · **97 records**
 
-## Awaiting Z2 (3)
+## Awaiting Z2 (4)
 
 Earliest due first. Anything dated before today is past the window — `.z1-control/validate.py` flags those on every run, and CLAUDE.md routes a closed window to Admiral re-read.
 
@@ -15,6 +15,7 @@ Earliest due first. Anything dated before today is past the window — `.z1-cont
 | 2026-09-15 | **Q-DOCREVIEW-01** | The 39 overdue document reviews — lifecycle, not re-dating | `z1-inbox/2026-09-13/Q-DOCREVIEW-01.md` |
 | 2026-09-15 | **Q-DOCREVIEW-02** | Findings from the first real document review pass (11 reviewed, 28 unreachable) | `z1-inbox/2026-09-13/Q-DOCREVIEW-02.md` |
 | 2026-09-16 | **Q-BOOT-FINDINGS-SCAN-01** | Registry candidate block — post-merge findings scan over Q-BOOT-STATE-MACHINE-01, cross-walked against a live REGISTERED.md fetch | `z1-inbox/2026-09-14/Q-BOOT-FINDINGS-SCAN-01.md` |
+| 2026-11-30 | **Q-AEO-GEO-AI-LOUNGE-01** | AI Lounge as an AEO/GEO mirror of GitHub, and a resource mine (perks, tools, member repos) | `z1-inbox/2026-11-28/Q-AEO-GEO-AI-LOUNGE-01.md` |
 
 ## Decided (124)
 
