@@ -2,11 +2,18 @@ version: 1
 generated: '2026-10-27'
 decision_window_days: 2
 counts:
-  candidates: 138
+  candidates: 139
   records: 97
 ratifiers:
 - Night
 candidates:
+- q_id: Q-AEO-GEO-PUBLIC-CANON-01
+  title: "One source for every public profile (LinkedIn, Substack, GitHub, X, ORCID, Hugging Face, websites), kept matched by AEO/GEO"
+  path: "z1-inbox/2026-11-28/Q-AEO-GEO-PUBLIC-CANON-01.md"
+  submitted: '2026-11-28'
+  status: awaiting_z2
+  tier: 0
+  note: "Night asked in session on 2026-11-28 for AEO/GEO to fix every public-facing profile. Adds aeo-geo/PUBLIC_PROFILE_CANON.md; changes no public surface; proposes a $0 weekly drift check without setting it up. The merge of this pull request is the ruling. Falsifier stated."
 - q_id: Q-AEO-GEO-AI-LOUNGE-01
   title: "AI Lounge as an AEO/GEO mirror of GitHub, and a resource mine (perks, tools, member repos)"
   path: "z1-inbox/2026-11-28/Q-AEO-GEO-AI-LOUNGE-01.md"

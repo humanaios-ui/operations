@@ -4,7 +4,15 @@ Rendered from `z1-inbox/INDEX.yaml` (SSOT). **Do not hand-edit — edit the inde
 
 A **candidate** asks Z2 for a decision. A **record** reports, receipts or hands off and asks for nothing. Z2's routine window is **2 days** from submission (CLAUDE.md); `decision_due` is derived from that, not hand-set. Signing is **Night** — `.z1-control/validate.py` refuses any other signature.
 
-**138 candidates** — ✅ ratified 128 · ⤴️ superseded 2 · ↩️ withdrawn 8 · **97 records**
+**139 candidates** — ⏳ awaiting Z2 1 · ✅ ratified 128 · ⤴️ superseded 2 · ↩️ withdrawn 8 · **97 records**
+
+## Awaiting Z2 (1)
+
+Earliest due first. Anything dated before today is past the window — `.z1-control/validate.py` flags those on every run, and CLAUDE.md routes a closed window to Admiral re-read.
+
+| decision due | candidate | what it asks | block |
+|---|---|---|---|
+| 2026-11-30 | **Q-AEO-GEO-PUBLIC-CANON-01** | One source for every public profile (LinkedIn, Substack, GitHub, X, ORCID, Hugging Face, websites), kept matched by AEO/GEO | `z1-inbox/2026-11-28/Q-AEO-GEO-PUBLIC-CANON-01.md` |
 
 ## Decided (128)
 
