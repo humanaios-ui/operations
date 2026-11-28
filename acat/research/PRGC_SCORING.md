@@ -109,6 +109,10 @@ operationally testable").
   - Computed per predictor, never pooled across predictors.
   - Per-agent summaries need at least 30 items, because with a base rate near 0.98 one
     failure in 10 items moves `BSS` by more than 1.
+  - When the base rate is 0 or 1, `BS_ref = 0` and the score is VOID. That includes a run
+    where every answer is wrong, which is where over-confidence matters most. In that case raw
+    `BS` and calibration-in-the-large still carry the finding and must be reported; VOID applies
+    to the 0–100 score only, never to the raw numbers.
 - **Gap:** `SAG_humility = P1_humility − P3_humility` when `scores.humility` is given;
   otherwise no SAG, and humility is reported as P3 only.
 - **Why this closes the falsifier.** Brier is a proper scoring rule: stating `p` below one's
