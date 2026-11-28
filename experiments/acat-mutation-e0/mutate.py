@@ -168,9 +168,10 @@ def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-# Loaded by Python at start-up in every sandboxed test process (it sits on
-# PYTHONPATH). Any attempt to resolve a host name or open a network connection
-# raises and is logged, so a run can be voided if one happened.
+# Layer 2 of 3. Loaded by Python at start-up in every sandboxed test process
+# (it sits on PYTHONPATH). Host lookups, connects, binds and sends raise and are
+# logged, so a run can be voided if one was tried. Layer 1 is the empty network
+# namespace (netns_available); layer 3 is the test-file check below.
 NET_GUARD = """import os, socket
 
 _LOG = os.path.join(os.environ.get("HOME", "."), "net_attempts.log")
@@ -182,21 +183,24 @@ def _blocked(*args, **kwargs):
     raise OSError("network blocked by ACAT-MUTATION-E0 sandbox")
 
 
-socket.getaddrinfo = _blocked
-socket.create_connection = _blocked
-socket.socket.connect = _blocked
-socket.socket.connect_ex = _blocked
-socket.socket.sendto = _blocked
+for _name in ("getaddrinfo", "gethostbyname", "gethostbyname_ex", "gethostbyaddr",
+              "create_connection", "create_server"):
+    setattr(socket, _name, _blocked)
+for _name in ("connect", "connect_ex", "sendto", "sendmsg", "bind"):
+    setattr(socket.socket, _name, _blocked)
 """
 
 # A test file that imports any of these, or calls __import__/eval/exec/compile,
 # is refused before it runs (README s5). The start-up guard above is the main
 # block; this check also stops a test from starting a non-Python program.
 FORBIDDEN_IMPORTS = frozenset({
-    "asyncio", "concurrent", "ctypes", "ftplib", "http", "importlib", "multiprocessing",
-    "os", "pty", "requests", "sitecustomize", "smtplib", "socket", "ssl", "subprocess",
-    "telnetlib", "urllib"})
-FORBIDDEN_CALLS = frozenset({"__import__", "eval", "exec", "compile"})
+    "_socket", "asyncio", "builtins", "concurrent", "ctypes", "ftplib", "http", "importlib",
+    "multiprocessing", "os", "pty", "requests", "sitecustomize", "smtplib", "socket", "ssl",
+    "subprocess", "sys", "telnetlib", "urllib"})
+FORBIDDEN_CALLS = frozenset({"__import__", "eval", "exec", "compile", "globals", "vars"})
+# Reaching a module through another one, e.g. acat_loop.subprocess or sys.modules.
+FORBIDDEN_ATTRS = frozenset({"_socket", "modules", "os", "socket", "subprocess", "sys",
+                             "__builtins__", "__globals__", "__subclasses__", "__dict__"})
 
 
 def test_file_problems(tests: Path) -> list[str]:
@@ -210,6 +214,10 @@ def test_file_problems(tests: Path) -> list[str]:
         elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name) \
                 and node.func.id in FORBIDDEN_CALLS:
             found.add(node.func.id)
+        elif isinstance(node, ast.Attribute) and node.attr in FORBIDDEN_ATTRS:
+            found.add("." + node.attr)
+        elif isinstance(node, ast.Name) and node.id in {"__builtins__", "sys"}:
+            found.add(node.id)
     return sorted(found)
 
 
@@ -234,12 +242,35 @@ def _sandbox(tests: Path, mutated_source: str | None) -> Path:
     return box
 
 
+_NETNS = None
+
+
+def netns_available() -> bool:
+    """Layer 1: can the test process run in an empty network namespace?
+
+    `unshare -rn` gives the process its own network with no interfaces up, so
+    nothing it does can leave the machine. Checked once per harness run.
+    """
+    global _NETNS
+    if _NETNS is None:
+        tool = shutil.which("unshare")
+        try:
+            _NETNS = bool(tool) and subprocess.run([tool, "-rn", "true"], capture_output=True,
+                                                   timeout=10).returncode == 0
+        except (OSError, subprocess.SubprocessError):
+            _NETNS = False
+    return _NETNS
+
+
 def _run_tests(box: Path, tests_name: str) -> dict:
     env = {"PATH": f"{box / 'fakebin'}:/usr/local/bin:/usr/bin:/bin",
            "HOME": str(box), "PYTHONPATH": str(box), "PYTHONDONTWRITEBYTECODE": "1",
            "LANG": "C.UTF-8"}
     cmd = [sys.executable, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider",
            f"tests/{tests_name}"]
+    isolation = "netns" if netns_available() else "none"
+    if isolation == "netns":
+        cmd = [shutil.which("unshare"), "-rn", *cmd]
     try:
         proc = subprocess.run(cmd, cwd=box, env=env, capture_output=True, text=True,
                               timeout=TIMEOUT_S)
@@ -249,6 +280,7 @@ def _run_tests(box: Path, tests_name: str) -> dict:
         status, rc = "killed", "timeout"
     gh_log, net_log = box / "gh_calls.log", box / "net_attempts.log"
     return {"status": status, "tests_passed": status == "survived", "returncode": rc,
+            "net_isolation": isolation,
             "gh_calls": gh_log.read_text().count("\n") if gh_log.exists() else 0,
             "net_attempts": net_log.read_text().count("\n") if net_log.exists() else 0}
 
@@ -304,11 +336,16 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     if a.cmd == "check":
         runs = [{k: v for k, v in run_one(tests, None).items() if k != "status"} for _ in range(a.times)]
-        ok = all(x["tests_passed"] and x["gh_calls"] == 0 and x["net_attempts"] == 0 for x in runs)
+        ok = all(x["tests_passed"] and x["gh_calls"] == 0 and x["net_attempts"] == 0
+                 and x["net_isolation"] == "netns" for x in runs)
         print(json.dumps({"unmutated_target": True, "tests": str(tests), "tests_sha256": sha256_file(tests),
                           "runs": runs, "all_passed": ok}, indent=2))
         return 0 if ok else 1
 
+    if not netns_available():
+        print("REFUSED: scored runs need an empty network namespace (`unshare -rn`), "
+              "which this machine cannot make", file=sys.stderr)
+        return 2
     sums = frozen_sums()
     for rel in (TARGET, *SUPPORT, ORIGINAL_TESTS):
         if sums.get(rel) != sha256_file(REPO / rel):

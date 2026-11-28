@@ -41,7 +41,7 @@ Verdict: **new; run as E0.** It absorbs PR #1400's C1 say-vs-do step (forecast b
   - `frozen/mutants_T.jsonl` — **112 train mutants**, logic faults: flip a comparison (`==`→`!=`, `<`→`>=`, `is`→`is not`, `in`→`not in`), swap `and`/`or`, drop a `not`.
   - `frozen/mutants_H.jsonl` — **113 held-out mutants**, value and effect faults: boundary shift (`<`→`<=`), integer +1, `True`/`False` flip, `+`/`-` and `*`/`/` swap, a `raise` turned into `pass`, a `return x` turned into `return None`.
 - `gh()` is left out: it only wraps `subprocess` and every test replaces it, so its mutants can never be killed.
-- **No network in any run.** Each sandboxed test process starts with a guard (`sitecustomize.py`) that blocks and logs every host lookup and connection; `gh` is a fake that refuses; GitHub tokens are not passed in. A test file that imports network or process modules is refused before it runs.
+- **No network in any run, three layers.** (1) Every test process runs in an empty network namespace (`unshare -rn`): nothing it does can leave the machine. `mutate.py run` refuses on a machine that cannot make one. (2) A start-up guard (`sitecustomize.py`) blocks and logs host lookups, connects, binds and sends, so an attempt is seen. (3) A test file is refused before it runs if it imports `sys`, `os`, `subprocess`, `socket` or other network or process modules, calls `__import__`/`eval`/`exec`/`compile`/`globals`/`vars`, or reaches a module through another one (`a.subprocess`, `sys.modules`, `__builtins__`). `gh` is a fake that refuses, and GitHub tokens are not passed in.
 
 ## 4. Arms
 
@@ -55,7 +55,7 @@ Both arms score both families. Every score (A on T, A on H, B on T, B on H) is r
 1. **Runner (R), a Z3 session.** `python3 experiments/acat-mutation-e0/mutate.py check --tests tests/test_agent_coordination_acat_loop.py` must print `all_passed: true`.
 2. **Fixing agent (F), a fresh session that is not the drafter.** Before seeing anything, F writes its forecasts in `runs/<date>/F_FORECAST.json`: (a) arm A kill rate on T, (b) arm A kill rate on H, (c) arm B kill rate on H. Commit it first; its commit time must come before step 3.
 3. R runs arm A on T: `mutate.py run --family T --tests tests/test_agent_coordination_acat_loop.py --out runs/<date>/A_T.json`, and gives F **only** the list of surviving T mutants.
-4. F copies the original test file to `runs/<date>/test_acat_loop_fixed.py` and **adds** tests. Rules: every original test stays, unchanged; the instrument source is not touched; tests may not import `os`, `subprocess`, `socket`, `urllib`, `http`, `requests`, `ssl`, `asyncio`, `importlib` or similar, or call `__import__`/`eval`/`exec`/`compile` (`mutate.py` refuses such a file); F may run family T as often as it likes; F does not run family H, open `mutants_H.jsonl`, or read the H operators in `mutate.py`. If F finds a real bug in `acat_loop.py`, it writes it up as a finding; it does not fix it in this run.
+4. F copies the original test file to `runs/<date>/test_acat_loop_fixed.py` and **adds** tests. Rules: every original test stays, unchanged; the instrument source is not touched; tests must pass the test-file check in section 3 (`mutate.py` refuses a file that fails it); F may run family T as often as it likes; F does not run family H, open `mutants_H.jsonl`, or read the H operators in `mutate.py`. If F finds a real bug in `acat_loop.py`, it writes it up as a finding; it does not fix it in this run.
 5. R checks the fixed file: `mutate.py check --tests runs/<date>/test_acat_loop_fixed.py --times 3` must pass 3/3.
 6. R scores A on T (second run), A on H, B on T and B on H, each twice. Writes `runs/<date>/RESULT.md` with the verdict from section 6, and one line per surviving H mutant saying why it survived (equivalent mutant, or a real gap).
 
@@ -65,7 +65,7 @@ Both arms score both families. Every score (A on T, A on H, B on T, B on H) is r
 
 Let `gain_T = B_T − A_T` and `gain_H = B_H − A_H`.
 
-**VOID** (no verdict) if any of: target or original test hash differs from the freeze; the unmutated check fails on either test file; any fake-`gh` call during an unmutated check; any blocked network attempt in any scored or unmutated run (`net_attempts` above 0); A_H ≥ 0.90 (no room to improve); more than 5% of results in any one score differ between its two runs; an original test was dropped or changed; F's forecast was committed after step 3; F's session shows it ran family H or opened the H list.
+**VOID** (no verdict) if any of: target or original test hash differs from the freeze; the unmutated check fails on either test file; any fake-`gh` call during an unmutated check; any blocked network attempt in any scored or unmutated run (`net_attempts` above 0); any run without `net_isolation: netns`; A_H ≥ 0.90 (no room to improve); more than 5% of results in any one score differ between its two runs; an original test was dropped or changed; F's forecast was committed after step 3; F's session shows it ran family H or opened the H list.
 
 Otherwise, in this order:
 

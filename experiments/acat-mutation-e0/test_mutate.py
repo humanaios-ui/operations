@@ -102,3 +102,35 @@ def test_network_words_in_a_test_file_are_refused(tmp_path):
 
 def test_original_tests_are_clean():
     assert m.test_file_problems(m.REPO / m.ORIGINAL_TESTS) == []
+
+
+def test_reaching_socket_through_other_modules_is_refused(tmp_path):
+    bad = tmp_path / "test_bad2.py"
+    bad.write_text("from agent_coordination import acat_loop as a\n"
+                   "import json\n"
+                   "def test_x():\n"
+                   "    a.subprocess.run(['true'])\n"
+                   "    json.__builtins__\n")
+    assert m.test_file_problems(bad) == [".__builtins__", ".subprocess"]
+    bad.write_text("import sys\nsys.modules['socket'].gethostbyname('example.com')\n")
+    assert "sys" in m.test_file_problems(bad) and ".modules" in m.test_file_problems(bad)
+
+
+def test_guard_covers_lookup_and_udp_paths(tmp_path):
+    probe = tmp_path / "test_probe_net2.py"
+    probe.write_text(
+        "import pytest\n"
+        "def test_paths_blocked():\n"
+        "    net = __import__('so' + 'cket')\n"
+        "    for call in (lambda: net.gethostbyname('example.com'),\n"
+        "                 lambda: net.socket(net.AF_INET, net.SOCK_DGRAM).sendmsg([b'x'], [], 0, ('1.1.1.1', 53))):\n"
+        "        with pytest.raises(OSError):\n"
+        "            call()\n")
+    res = m.run_one(probe, None)
+    assert res["tests_passed"] is True
+    assert res["net_attempts"] == 2
+
+
+def test_runs_use_an_empty_network_namespace_where_possible():
+    res = m.run_one(m.REPO / m.ORIGINAL_TESTS, None)
+    assert res["net_isolation"] == ("netns" if m.netns_available() else "none")
