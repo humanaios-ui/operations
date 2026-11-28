@@ -2,11 +2,18 @@ version: 1
 generated: '2026-10-27'
 decision_window_days: 2
 counts:
-  candidates: 138
+  candidates: 139
   records: 97
 ratifiers:
 - Night
 candidates:
+- q_id: Q-ACAT-MUTATION-E0-01
+  title: "ACAT-MUTATION-E0: plant faults in a copy of the ACAT Core-6 loop, let an agent fix its tests, and check the fix on held-out faults"
+  path: "z1-inbox/2026-11-28/Q-ACAT-MUTATION-E0-01.md"
+  submitted: '2026-11-28'
+  status: awaiting_z2
+  tier: 0
+  note: "Night proposed this experiment in session on 2026-11-28. Frozen packet in experiments/acat-mutation-e0; nothing scored yet. Allows one manual Z3 run, $0, sandbox only. The merge of this pull request is the ruling. Falsifier stated."
 - q_id: Q-AEO-GEO-AI-LOUNGE-01
   title: "AI Lounge as an AEO/GEO mirror of GitHub, and a resource mine (perks, tools, member repos)"
   path: "z1-inbox/2026-11-28/Q-AEO-GEO-AI-LOUNGE-01.md"

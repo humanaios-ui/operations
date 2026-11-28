@@ -1,0 +1,79 @@
+"""Harness checks for ACAT-MUTATION-E0.
+
+These tests run the UNMUTATED instrument only. They never score a mutant,
+so they reveal no kill rate before the frozen run. One test applies a single
+mutant only to prove the repository file is never written; its result is discarded.
+"""
+import ast
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import mutate as m  # noqa: E402
+
+SOURCE = (m.REPO / m.TARGET).read_text(encoding="utf-8")
+
+
+def _frozen_sums():
+    return m.frozen_sums()
+
+
+def test_enumeration_is_deterministic_and_matches_frozen_lists():
+    live = m.enumerate_mutants(SOURCE)
+    assert live == m.enumerate_mutants(SOURCE)
+    frozen = m.load_frozen("T") + m.load_frozen("H")
+    assert sorted(frozen, key=lambda r: r["id"]) == sorted(live, key=lambda r: r["id"])
+
+
+def test_families_are_disjoint_and_large_enough():
+    t = {r["id"] for r in m.load_frozen("T")}
+    h = {r["id"] for r in m.load_frozen("H")}
+    assert not t & h
+    assert len(t) >= 20 and len(h) >= 20
+    assert {m.OPERATORS[r["operator"]] for r in m.load_frozen("T")} == {"T"}
+    assert {m.OPERATORS[r["operator"]] for r in m.load_frozen("H")} == {"H"}
+
+
+def test_every_mutant_changes_code_and_still_compiles():
+    baseline = ast.unparse(ast.parse(SOURCE)) + "\n"
+    for row in m.enumerate_mutants(SOURCE):
+        mutated = m.apply_mutant(SOURCE, row["id"])
+        assert mutated != baseline, row["id"]
+        compile(mutated, row["id"], "exec")
+
+
+def test_skipped_function_is_never_mutated():
+    assert all(r["function"] not in m.SKIP_FUNCTIONS for r in m.enumerate_mutants(SOURCE))
+
+
+def test_freeze_hashes_match_files():
+    for rel, digest in _frozen_sums().items():
+        assert hashlib.sha256((m.REPO / rel).read_bytes()).hexdigest() == digest, rel
+
+
+def test_sandbox_blocks_github(tmp_path):
+    probe = tmp_path / "test_probe_gh.py"
+    probe.write_text(
+        "import subprocess, pytest\n"
+        "from agent_coordination import acat_loop as a\n"
+        "def test_gh_is_fake():\n"
+        "    with pytest.raises(subprocess.CalledProcessError) as e:\n"
+        "        a.gh('api', 'user')\n"
+        "    assert e.value.returncode == 97\n")
+    res = m.run_one(probe, None)
+    assert res["tests_passed"] is True
+    assert res["gh_calls"] == 1
+
+
+def test_unmutated_instrument_passes_original_tests():
+    res = m.run_one(m.REPO / m.ORIGINAL_TESTS, None)
+    assert res["tests_passed"] is True and res["gh_calls"] == 0
+
+
+def test_repository_copy_is_never_written():
+    before = hashlib.sha256((m.REPO / m.TARGET).read_bytes()).hexdigest()
+    m.run_one(m.REPO / m.ORIGINAL_TESTS, m.load_frozen("T")[0]["id"])
+    assert hashlib.sha256((m.REPO / m.TARGET).read_bytes()).hexdigest() == before
