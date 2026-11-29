@@ -31,3 +31,7 @@
 ## Open risk (not fixed here)
 
 PR-Agent posts as `github-actions[bot]`, the same identity some CI-prediction tools read. A model-written comment could carry text shaped like their markers. The author guard above keeps outside PRs out; a separate posting identity is the full fix and is left for a later PR.
+
+## Falsifier
+
+This role failed if, by 2026-12-30 (the off-date), any of these is true: no `/review` run produced a review on any PR; a run started on a PR whose author was not an owner, member or collaborator; Azure spend for resources tagged `task=pr-agent-reviewer` passed $25; or Night reports that PR-Agent reviews did not help decide any merge. Check: the workflow's run list, the Azure cost view for the tag, and Night's word.
