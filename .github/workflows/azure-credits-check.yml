@@ -56,7 +56,7 @@ jobs:
           az group show -n "$RG" --query "{name:name, location:location, tags:tags}" -o json | tee group.json
           missing=0
           for t in task owner purpose cap_usd off_date; do
-            v=$(jq -r --arg t "$t" '.tags[$t] // empty' group.json)
+            v=$(jq -r --arg t "$t" '(.tags // {}) | with_entries(.key |= ascii_downcase) | .[$t] // empty' group.json)
             if [ -z "$v" ]; then echo "::error::group label missing: $t"; missing=1; fi
           done
           exit "$missing"
@@ -67,7 +67,7 @@ jobs:
           az resource list -g "$RG" --query "[].{name:name, type:type, tags:tags}" -o json > resources.json
           echo "Resources in $RG: $(jq 'length' resources.json)"
           jq -r '.[] | "- \(.name) (\(.type))"' resources.json
-          unlabeled=$(jq '[.[] | select(((.tags // {}) | has("task") and has("owner") and has("purpose") and has("cap_usd") and has("off_date")) | not)] | length' resources.json)
+          unlabeled=$(jq '[.[] | select(((.tags // {}) | with_entries(.key |= ascii_downcase)) as $g | ["task","owner","purpose","cap_usd","off_date"] | any(($g[.] // "") == "")) ] | length' resources.json)
           if [ "$unlabeled" -gt 0 ]; then
             echo "::error::$unlabeled resource(s) in $RG lack the 5 labels"
             exit 1
@@ -86,7 +86,7 @@ jobs:
           {
             echo "## Azure credits check"
             echo "- Group: \`$RG\`"
-            if [ -s resources.json ]; then echo "- Resources inside: $(jq 'length' resources.json)"; fi
-            if [ -s budget.json ]; then echo "- Budget cap: $(jq -r '.cap' budget.json); spent so far: $(jq -r '.spent // 0' budget.json) $(jq -r '.currency // ""' budget.json)"; fi
+            if [ -s resources.json ]; then echo "- Resources inside: $(jq 'length' resources.json)"; else echo "- Resources: not read (see log)"; fi
+            if [ -s budget.json ]; then echo "- Budget cap: $(jq -r '.cap' budget.json); spent so far: $(jq -r '.spent // 0' budget.json) $(jq -r '.currency // ""' budget.json)"; else echo "- Budget: not read (see log)"; fi
             echo "- This run read only. It made, changed and deleted nothing."
           } >> "$GITHUB_STEP_SUMMARY"
