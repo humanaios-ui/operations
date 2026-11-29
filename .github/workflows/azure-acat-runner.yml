@@ -145,7 +145,7 @@ jobs:
             done
             if [ -z "$chosen" ]; then
               seen=$(az cognitiveservices account list-models -n "$NAME" -g "$RG" \
-                     --query "[?format=='$fmt'].[name, version, skus[0].name]" -o tsv 2>/dev/null | tr '\t' '@' | sort -u | head -20 | tr '\n' ' ')
+                     --query "[?format=='$fmt'].[name, version, skus[0].name]" -o tsv 2>/dev/null | tr '\t' '@' | sort -u | head -20 | tr '\n' ' ' || true)
               echo "::warning::$dep ($fmt): none of $models could be deployed here; skipped. Catalog for $fmt here: ${seen:-nothing}"
               continue
             fi
