@@ -78,6 +78,7 @@ Ended and deleted: Watch for Grok's PR on findlocaltattooartists (hourly, read-o
 | Azure | Microsoft for Startups credit ($5,000, ends Jan 2) | Nothing running (Night, Nov 26). Any machine started later goes on this list first. |
 | Corpus integrity check | GitHub `empirica-outreach` | Paused by PR 28 (Nov 26) |
 | 16 copied timers (copies of `operations` workflows: harmonizer pulse, system audit, standing audit, deadline alerts, ACAT pipeline trigger, agent API monitor, plus 10 weekly or already off) | GitHub `empirica-outreach` (private repo) | Timers removed by empirica-outreach PR 30 (task "Turn off the copied timers", Nov 28); off once Night merges it. Manual runs still work. Owner Night. Checked Nov 28: no paid AI key is set there, so `agent-api-monitor` made no paid call and n8n triggers were skipped. Cost cap $0. Re-enable only with a named owner, purpose, cost cap and off-date row here. |
+| ACAT-MUTATION-E0 (plants faults in a copy of the ACAT Core-6 loop, scores its tests) | `operations`, `experiments/acat-mutation-e0`, a Linux machine with Python that can make an empty network namespace (`unshare -rn`); the harness refuses any other | Planned, not started. One manual run of about 10 minutes, only after Night merges Q-ACAT-MUTATION-E0-01. No timer, no workflow, no network, no install. Owner: Night (Z2); runner: a Z3 session. Purpose: does an AI's fix to the tool's tests catch faults it never saw. Cost cap $0. Off-date: the one run, or 2027-01-31 if not run by then. |
 
 ## 5. Could not see (blind spots)
 
