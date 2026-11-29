@@ -87,39 +87,43 @@ jobs:
           import strict_yaml
           from review import triage
           # Strict, like every other registry consumer: a duplicate key must not
-          # be able to quietly empty review_baseline and change what this reports.
+          # be able to quietly change what this reports.
           reg = strict_yaml.load_registry("document-registry.yaml")
+          # Q-STATE-CLOSURE-01: a state puts a document in this queue (no recorded
+          # review, or the file changed since its recorded review). The date
+          # below is when the report was generated, nothing more.
           t = triage(reg, datetime.date.today())
+          need = t["needs_review"]
           lines = [
-              f"**{len(t['overdue'])} of {t['total']} controlled documents are overdue** "
-              f"for review (as of {t['generated']}). "
-              f"{len(t['unowned'])} have no owner; {len(t['never_reviewed'])} have no "
-              f"recorded review at all.",
+              f"**{len(need)} of {t['total']} controlled documents need review** "
+              f"(report generated {t['generated']}): "
+              f"{len(t['changed_since_review'])} changed since their recorded review, "
+              f"{len(t['never_reviewed'])} with no recorded review.",
               "",
-              "A shared `review_due` is a seeding artifact, not that many independent "
-              "lapses. Clear one with:",
+              f"Information only, not counted above: {len(t['unhashed'])} reviewed with no "
+              f"baseline hash, {len(t['drift_unknown'])} whose drift is not checkable from "
+              f"this repo, {len(t['unowned'])} with no owner.",
+              "",
+              "Record a review with:",
               "",
               "```",
-              "python3 .doc-control/review.py --record <DOC_ID> --by <owner>",
+              "python3 .doc-control/review.py --record <DOC_ID> --by <reviewer>",
               "```",
               "",
-              "That stamps `last_reviewed`/`reviewed_by` and derives the next "
-              "`review_due` from the status interval. Re-dating without a review is the "
-              "owner's act.",
+              "That stamps `last_reviewed`/`reviewed_by` and, for a file in this repo, "
+              "`reviewed_sha256`. Approval stays the owner's act.",
               "",
           ]
-          buckets = {}
-          for r in t["overdue"]:
-              buckets.setdefault(str(r["review_due"]), []).append(r)
-          for due in sorted(buckets):
-              rows = buckets[due]
-              lines += [f"<details><summary><b>due {due}</b> — {len(rows)} document(s), "
-                        f"{rows[0]['days_overdue']}d late</summary>", "",
-                        "| doc_id | status | owner | canonical path |", "|---|---|---|---|"]
-              lines += [f"| {r['doc_id']} | {r['status']} | {r['owner'] or '—'} | "
-                        f"`{r['repo']}/{r['path']}` |" for r in rows]
-              lines += ["", "</details>", ""]
-          print("count=" + str(len(t["overdue"])))
+          if need:
+              lines += ["Queue order: regulatory deadline, then changed since review, then "
+                        "no recorded review, then doc_id.", "",
+                        "| # | doc_id | reason | status | owner | canonical path |",
+                        "|---|---|---|---|---|---|"]
+              lines += [f"| {i} | {r['doc_id']} | {r['reason']} | {r['status']} | "
+                        f"{r['owner'] or '—'} | `{r['repo']}/{r['path']}` |"
+                        for i, r in enumerate(need, 1)]
+              lines.append("")
+          print("count=" + str(len(need)))
           print("body<<EOF")
           print("\n".join(lines))
           print("EOF")
@@ -191,11 +195,11 @@ jobs:
             await ensureLabel("z2-queue", "5319e7",
               "Candidates awaiting a Z2 decision (governance-triage)");
             await ensureLabel("doc-review-queue", "0e8a16",
-              "Controlled documents overdue for review (governance-triage)");
+              "Controlled documents whose state needs review (governance-triage)");
 
             await upsert(
               `Z2 decision queue: ${process.env.Z2_COUNT} awaiting`,
               "z2-queue", process.env.Z2_COUNT, process.env.Z2_BODY);
             await upsert(
-              `Document review queue: ${process.env.DOCS_COUNT} overdue`,
+              `Document review queue: ${process.env.DOCS_COUNT} need review`,
               "doc-review-queue", process.env.DOCS_COUNT, process.env.DOCS_BODY);
