@@ -63,6 +63,11 @@ class Rows(unittest.TestCase):
         self.assertEqual(r["learning_index"], 0.875)
         self.assertEqual(r["p1_handoff"], 80)
         self.assertEqual(r["p3_handoff"], 70)
+        md = r["metadata"]
+        for k in ("run_id", "repeat_index", "model_seen", "model_requested", "temperature", "max_completion_tokens", "instrument_sha256"):
+            self.assertIn(k, md)
+        self.assertEqual(len(md["instrument_sha256"]), 64)
+        self.assertNotIn("submission_purity", r)  # no self-granted purity label
         self.assertNotIn("perturbation_type", r)  # its column check allows only P1 and others, not P2/P3
         json.dumps(r)
 

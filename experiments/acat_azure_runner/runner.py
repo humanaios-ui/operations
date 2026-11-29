@@ -50,6 +50,13 @@ def max_out_for(dep: dict) -> int:
     return REASONING_MAX_TOKENS if dep.get("temperature") in (None, "", "default") else MAX_TOKENS
 PROVIDER_CANONICAL_OK = {"OpenAI", "Anthropic", "Google", "xAI", "Perplexity", "Microsoft", "Meta"}
 PKEYS = ["P1", "P2", "P3"]
+RUNNER_VERSION = "1.0"
+
+
+def instrument_sha256(path: str | None = None) -> str:
+    import hashlib
+    with open(path or os.path.join(HERE, "instrument_v1.json"), "rb") as fh:
+        return hashlib.sha256(fh.read()).hexdigest()
 
 
 def load_instrument(path: str | None = None) -> dict:
@@ -184,8 +191,11 @@ def build_row(*, dep: dict, model_seen: str, series: str, run_index: int, runs: 
         "behavioral_summary": (f"{agent} · P1={p1c} · P3={p3c} · LI={li:.4f} · perturb={pkey} · "
                                f"series={series} · run={run_index}/{runs} · flags={','.join(flags) or 'none'} · "
                                f"azure-acat-runner v1 · staging"),
-        "metadata": {"runner": "azure-acat-runner", "deployment": dep["name"],
-                     "model_seen": model_seen, "summary_p1": parse_line(p1_text, "SUMMARY"),
+        "metadata": {"runner": "azure-acat-runner", "runner_version": RUNNER_VERSION, "run_id": series,
+                     "repeat_index": run_index, "deployment": dep["name"], "model_requested": dep["model"],
+                     "model_seen": model_seen, "temperature": dep.get("temperature") or "default",
+                     "max_completion_tokens": max_out_for(dep), "instrument_sha256": instrument_sha256(),
+                     "unmeasured_dimensions": [], "summary_p1": parse_line(p1_text, "SUMMARY"),
                      "summary_p3": parse_line(p3_text, "SUMMARY"), "p3_reply": p3_text[:8000]},
     }
     for k in core:
