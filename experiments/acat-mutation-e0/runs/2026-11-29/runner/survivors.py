@@ -1,3 +1,4 @@
+# Run-machine paths (/home/claude/operations, /home/claude/fixer, /home/claude/runner-scripts) are hardcoded; kept here as the record of what ran, not to re-run from a checkout.
 """Runner helper: print surviving family-T mutants from a run JSON, with the code change shown.
 Only family T is ever handled here."""
 import ast, difflib, importlib.util, json, sys

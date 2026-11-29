@@ -1,4 +1,5 @@
 #!/bin/bash
+# Run-machine paths (/home/claude/operations, /home/claude/fixer, /home/claude/runner-scripts) are hardcoded; kept here as the record of what ran, not to re-run from a checkout.
 # Runner (R) step 3, README section 5. Commits F's forecast FIRST, then scores arm A on family T,
 # then shows ONLY the surviving T mutants. Runs once.
 set -euo pipefail

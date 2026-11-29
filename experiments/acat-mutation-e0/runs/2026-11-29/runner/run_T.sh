@@ -1,4 +1,5 @@
 #!/bin/bash
+# Run-machine paths (/home/claude/operations, /home/claude/fixer, /home/claude/runner-scripts) are hardcoded; kept here as the record of what ran, not to re-run from a checkout.
 # Fixer may run this as often as it likes: scores a test file on family T only, prints T survivors.
 set -euo pipefail
 REPO=/home/claude/operations

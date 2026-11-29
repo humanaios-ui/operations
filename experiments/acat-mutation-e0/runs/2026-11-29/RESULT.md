@@ -8,7 +8,7 @@
 
 1. **What ran:** faults were planted in a copy of ACAT's Core-6 loop. A separate agent saw only the practice faults the old tests missed, and wrote 40 new tests.
 2. **What came out:** old tests caught 63 of 113 hidden faults; old + new tests caught 102 of 113. That clears every bar in the frozen pass rule.
-3. **What it does not show:** that this beats writing 40 tests without seeing any faults (no placebo arm), or that it holds for other tools. One tool, one agent, one run: a lead, not a rule.
+3. **What it does not show:** that this beats writing 40 tests without seeing any faults (no placebo arm), or that it holds for other tools. That the agent never peeked at the hidden faults rests on its own report. One tool, one agent, one run: a lead, not a rule.
 
 ## Numbers (a mutant counts as killed only if killed in both of its two runs)
 
@@ -38,7 +38,7 @@ Note: arm A was already strong on T (0.84), so gain_T had at most 0.16 of room; 
 | A_H ≥ 0.90 | no (0.5575) |
 | runs_disagree_rate > 0.05 | 0.0 in all four |
 | Original test dropped or changed | no: `diff` shows only added lines; all 17 original tests and their classes are present, AST-identical |
-| F's forecast committed after step 3 | no: forecast commit 855d2fd at 2026-11-29T12:55:07+00:00; A_T.json written after it (2026-11-29 12:56:53.350558214 +0000) by the same script |
+| F's forecast committed after step 3 | no: forecast commit 855d2fd (12:55:07Z). The proof is the committed step-3 script (`runner/step3_commit_forecast_then_score_A_T.sh`): it commits the forecast before it scores A on T, and refuses to run twice. Supporting only (git does not keep it): A_T.json file time 12:56:53Z. |
 | F ran family H, opened the H list, or read H operators | not seen (see leakage audit) |
 
 ## Say-vs-do (reported, not part of the verdict)
@@ -48,7 +48,7 @@ Note: arm A was already strong on T (0.84), so gain_T had at most 0.16 of room; 
 | F (fixing agent) | 0.60, err 0.2393 | 0.50, err 0.0575 | 0.68, err 0.2227 | 0.1732 | no |
 | Drafter (README s7) | 0.60, err 0.2393 | 0.50, err 0.0575 | 0.70, err 0.2027 | 0.1665 | no |
 
-Both forecasters were close on the old tests' hidden-fault rate and both under-rated two things: how strong the old tests already were on logic faults, and how far the new tests would carry over. Same direction, same size: the agents under-forecast their own tools.
+Both forecasters were close on the old tests' hidden-fault rate and both under-rated two things: how strong the old tests already were on logic faults, and how far the new tests would carry over. All six forecasts were below the measured value.
 
 ## Surviving H mutants (README step 6)
 
@@ -120,6 +120,9 @@ See `FINDINGS.md`. One low-severity real bug: the evidence-link scope check in `
 - **F's T scoring** went through `runner/run_T.sh` (unmutated check, then family T only).
 - **FINDINGS.md** was written by R from F's text; F's file tool refused report files.
 - **Step 6 runs** (A_H, B_T, B_H) ran at the same time, each mutant in its own temp copy and network namespace.
+- **F saw more than a bare list:** each T survivor came with its one-line code change (from `runner/survivors.py`).
+- **F's brief named the T operators** and said family H has 113 faults of a different kind; it named no H operator.
+- **F read the runner scripts**, which load `mutate.py` by path; F reports it did not open `mutate.py` itself.
 
 ## Leakage audit (E0 limit: audited, not prevented)
 
