@@ -28,19 +28,19 @@ class CustodyTests(unittest.TestCase):
         self.tmp.cleanup()
 
     def test_all_roles_match_by_hash_not_name(self):
-        r = vr.check(self.d, self.receipts)
+        r = vr.check(self.d, self.receipts, expected_roles=2)
         self.assertEqual(r["verdict"], "CUSTODY_PASS")
         self.assertEqual(r["roles"]["runner"]["matched_files"], ["sub/run.py"])
 
     def test_edited_file_fails_closed(self):
         (self.d / "a.md").write_bytes(b"protocol bytes, edited")
-        r = vr.check(self.d, self.receipts)
+        r = vr.check(self.d, self.receipts, expected_roles=2)
         self.assertEqual(r["verdict"], "NOT_COMPARABLE")
         self.assertEqual(r["roles"]["protocol"]["status"], "MISSING")
 
     def test_duplicate_copy_is_flagged(self):
         (self.d / "copy.md").write_bytes(b"protocol bytes")
-        r = vr.check(self.d, self.receipts)
+        r = vr.check(self.d, self.receipts, expected_roles=2)
         self.assertEqual(r["roles"]["protocol"]["status"], "DUPLICATE")
         self.assertEqual(r["verdict"], "NOT_COMPARABLE")
 
@@ -50,6 +50,38 @@ class CustodyTests(unittest.TestCase):
         self.assertEqual(len(receipts), 6)
         for v in receipts.values():
             self.assertRegex(v, r"^[0-9a-f]{64}$")
+
+    def test_empty_receipts_is_an_error_not_a_pass(self):
+        with self.assertRaises(vr.ReceiptsError):
+            vr.check(self.d, {}, expected_roles=None)
+
+    def test_wrong_role_count_is_an_error(self):
+        with self.assertRaises(vr.ReceiptsError):
+            vr.check(self.d, self.receipts)  # default expects 6 roles
+
+    def test_malformed_digest_is_an_error(self):
+        with self.assertRaises(vr.ReceiptsError):
+            vr.check(self.d, {"protocol": "abc", "runner": self.receipts["runner"]}, expected_roles=2)
+
+    def test_uppercase_digest_accepted(self):
+        up = {k: v.upper() for k, v in self.receipts.items()}
+        self.assertEqual(vr.check(self.d, up, expected_roles=2)["verdict"], "CUSTODY_PASS")
+
+    def test_extra_files_listed_as_unreceipted(self):
+        (self.d / "helper.py").write_bytes(b"helper bytes")
+        r = vr.check(self.d, self.receipts, expected_roles=2)
+        self.assertEqual(r["verdict"], "CUSTODY_PASS")
+        self.assertEqual(r["unreceipted"], ["helper.py"])
+
+    def test_cli_exit_codes(self):
+        import json, os
+        rp = self.d.parent / (self.d.name + "_receipts.json")
+        rp.write_text(json.dumps({"receipts": {}}))
+        try:
+            self.assertEqual(vr.main(["x", str(self.d), str(rp)]), 2)
+            self.assertEqual(vr.main(["x", str(self.d / "nope")]), 2)
+        finally:
+            os.remove(rp)
 
 
 if __name__ == "__main__":
