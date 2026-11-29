@@ -20,6 +20,7 @@ GitHub workflow details (every file, not just timers) live in [`.github/WORKFLOW
 | 4 live web services: `operations` (serves api.humanaios.ai), `resource-miner`, `intent-os-relay`, `entitlement-navigator` | Railway project `sweet-perfection` | Auto-deploy from `operations` main on every merge (last: today 9:22 AM CT). Who created each service: not recorded. | Usage-billed; bill not visible to agents | Until stopped |
 | ACAT-002 Claude leg: reads the digest thread, sends one Gmail reply a day | Claude routine, 8:43 AM daily | Set up Nov 6 for HAIOS-MM-ACAT-002. Overlaps the ACAT-003 trial now running. | Inside Night's Claude plan | Until stopped |
 | HumanAIOS Weekly Checker: checks the digest, replies by Gmail | Claude routine, Mondays 8:20 AM | Set up Oct 24 | Inside Night's Claude plan | Until stopped |
+| PR-Agent independent reviewer: GPT model reviews a PR when an owner, member or collaborator comments `/review` | GitHub workflow `pr-agent-review.yml` in `operations`; model on Azure OpenAI account `haios-prreview-f945ccaf` (resource group `haios-credits-dec2026`, tag task=pr-agent-reviewer) | Claude, task "Find an open-source independent PR reviewer"; Night said yes Nov 29. Owner Night. Purpose: non-Claude second review so PRs stop waiting on CodeRabbit | Azure credit only, cap $25 (budget alert); estimate under $0.30 a review, price not confirmed | Off 2026-12-30 (workflow switches itself off; Azure account deleted with the resource group) |
 | 2 Workers: `haios-personal-ops`, `humanaios` | Cloudflare | Made Apr-May 2026. Whether they have timers: not visible. | Plan not visible | Until stopped |
 
 ## 2. GitHub timers in `operations` (public repo: Actions minutes are free)
@@ -73,7 +74,7 @@ Ended and deleted: Watch for Grok's PR on findlocaltattooartists (hourly, read-o
 | Railway project `elegant-commitment` | Railway | Empty, no services |
 | Supabase `HumanAIOS` | Supabase, free plan | Live database, $0. 5 edge functions run only when called. |
 | Supabase `FTLA` | Supabase, free plan | Live again since Nov 26: holds the findlocaltattooartists site database (10 tables, access rules, private photo storage), built by the findlocaltattooartists issue 1 work. Owner Night. $0 free tier. Review or turn off by 2027-03-01. |
-| Azure | Microsoft for Startups credit ($5,000, ends Jan 2) | Nothing running (Night, Nov 26). Any machine started later goes on this list first. |
+| Azure | Microsoft for Startups credit ($5,000, ends Jan 2) | Nothing running (Night, Nov 26) except the PR-Agent reviewer model in section 1 (from Nov 29, once Night runs its setup). Any machine started later goes on this list first. |
 | Corpus integrity check | GitHub `empirica-outreach` | Paused by PR 28 (Nov 26) |
 | 16 copied timers (copies of `operations` workflows: harmonizer pulse, system audit, standing audit, deadline alerts, ACAT pipeline trigger, agent API monitor, plus 10 weekly or already off) | GitHub `empirica-outreach` (private repo) | Timers removed by empirica-outreach PR 30 (task "Turn off the copied timers", Nov 28); off once Night merges it. Manual runs still work. Owner Night. Checked Nov 28: no paid AI key is set there, so `agent-api-monitor` made no paid call and n8n triggers were skipped. Cost cap $0. Re-enable only with a named owner, purpose, cost cap and off-date row here. |
 
