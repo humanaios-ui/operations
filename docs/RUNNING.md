@@ -33,7 +33,7 @@ Times are CT in standard time. GitHub timers run on UTC, so add one hour during 
 | coordinator-admission-sweep | every 6 hours | |
 | haios-harmonizer-pulse | 10 AM, 6 PM, 2 AM | |
 | molt-window-close-trigger | 6 PM daily | |
-| resource-miner-scan | 12:15 AM daily | failed all 6 runs this week |
+| resource-miner-scan | 12:15 AM daily | failed all 6 runs this week. Also reads 3 public AI Lounge pages (perks, tools, member repos) once a day, no sign-in, $0 (Q-AEO-GEO-AI-LOUNGE-01) |
 | daily-deadline-alerts | 2 AM daily | |
 | haios-standing-audit | 3 AM daily | |
 | ura-hmbm-daily-regression | 7:17 AM daily | |
@@ -59,6 +59,7 @@ Started by: merged PRs over time. Why: see each file and `.github/WORKFLOWS.md`.
 | ACAT-003 digest trial scorer | 11:04 AM daily | Trial Nov 26-Dec 9 | Stops itself Dec 10 |
 | Code learning log rows | 7:23 PM daily | One merge, one lesson | Stops itself after 14 quiet days or when task closes |
 | Monday running-list check | Mondays 10:37 AM | Compares this page with what is live; posts only when something is off. Read-only, $0. Night said yes Nov 26. | Off 2027-03-01 |
+| Weekly 5S sweep | Fridays 3:16 PM | Owner: Claude main chat. Counts done-but-open tasks, finished threads, untagged tasks and routines missing a row here; posts one cleanup list before Night's 4 PM weekly review. Proposes only, closes nothing. Read-only, $0. Night said yes Nov 28. | Off 2027-03-01 |
 | ACAT-002 leg, Weekly Checker | see section 1 | | Until stopped |
 
 Off (kept, not running): Foundation Audit Aggregator, Monitor Collab Responses, m2r3-hourly-sync.
@@ -76,6 +77,7 @@ Ended and deleted: Watch for Grok's PR on findlocaltattooartists (hourly, read-o
 | Azure | Microsoft for Startups credit ($5,000, ends Jan 2) | Nothing running (Night, Nov 26). Any machine started later goes on this list first. |
 | Corpus integrity check | GitHub `empirica-outreach` | Paused by PR 28 (Nov 26) |
 | 16 copied timers (copies of `operations` workflows: harmonizer pulse, system audit, standing audit, deadline alerts, ACAT pipeline trigger, agent API monitor, plus 10 weekly or already off) | GitHub `empirica-outreach` (private repo) | Timers removed by empirica-outreach PR 30 (task "Turn off the copied timers", Nov 28); off once Night merges it. Manual runs still work. Owner Night. Checked Nov 28: no paid AI key is set there, so `agent-api-monitor` made no paid call and n8n triggers were skipped. Cost cap $0. Re-enable only with a named owner, purpose, cost cap and off-date row here. |
+| ACAT-MUTATION-E0 (plants faults in a copy of the ACAT Core-6 loop, scores its tests) | `operations`, `experiments/acat-mutation-e0`, a Linux machine with Python that can make an empty network namespace (`unshare -rn`); the harness refuses any other | Planned, not started. One manual run of about 10 minutes, only after Night merges Q-ACAT-MUTATION-E0-01. No timer, no workflow, no network, no install. Owner: Night (Z2); runner: a Z3 session. Purpose: does an AI's fix to the tool's tests catch faults it never saw. Cost cap $0. Off-date: the one run, or 2027-01-31 if not run by then. |
 
 ## 5. Could not see (blind spots)
 
