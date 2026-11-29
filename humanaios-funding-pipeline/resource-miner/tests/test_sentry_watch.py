@@ -21,7 +21,7 @@ class SentryWatchOff(unittest.TestCase):
     def test_no_dsn_means_off(self):
         with mock.patch.dict(os.environ, {"SENTRY_DSN": ""}):
             self.assertFalse(sentry_watch.init("resource-miner"))
-        sentry_watch.report(RuntimeError("ignored"))  # never raises
+        sentry_watch.report(RuntimeError("ignored"))  # off: returns quietly
 
     def test_dsn_without_sdk_stays_off(self):
         with mock.patch.dict(os.environ, {"SENTRY_DSN": "https://public@example.invalid/1"}), \

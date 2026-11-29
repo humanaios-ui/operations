@@ -1,8 +1,9 @@
 """Optional Sentry error reporting for this service.
 
-Off unless the SENTRY_DSN environment variable is set. The DSN is never in code.
-When on, it sends crashes and 500/503 faults only: no request bodies, no local
-variables, no user data (send_default_pii=False), no performance tracing.
+Off unless the SENTRY_DSN environment variable is set. The DSN stays out of code.
+When on, it sends crashes and 500/503 faults only: no local variables, no user
+data (send_default_pii=False), no performance tracing. This stdlib server gives
+the SDK no request object, so no request body or header is attached.
 If sentry-sdk is missing, the service runs exactly as before.
 """
 from __future__ import annotations
@@ -32,7 +33,6 @@ def init(service: str) -> bool:
         server_name=service,
         send_default_pii=False,
         include_local_variables=False,
-        max_request_body_size="never",
     )
     sentry_sdk.set_tag("service", service)
     _on = True
@@ -40,7 +40,7 @@ def init(service: str) -> bool:
 
 
 def report(exc: BaseException | None = None) -> None:
-    """Send one exception (or the one being handled). Never raises."""
+    """Send one exception (or the one being handled). A reporting fault is swallowed."""
     if not _on:
         return
     try:
