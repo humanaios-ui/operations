@@ -27,6 +27,13 @@ name: PR-Agent independent review (GPT on Azure)
 # PR-Agent reads the PR through the GitHub API; it does not check out or run
 # PR code.
 # Running list: docs/RUNNING.md, section 1. Azure ledger row 6.
+#
+# Review receipt: after each review, the run records which PR version it read,
+# its own run id and the model, as an artifact of this run and as a PR
+# comment. `python3 tools/pr_agent_review_receipt.py verify --pr N` checks a
+# receipt against GitHub. A later push voids it. Evidence only: whether a
+# review counts as the different-agent review is Night's ruling
+# (Q-PR-AGENT-REVIEWER-01, item 2).
 
 on:
   issue_comment:
@@ -61,6 +68,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           MONTHLY_CEILING: "50"
+          PR_NUMBER: ${{ github.event.issue.number }}
         run: |
           set -euo pipefail
           today="$(date -u +%Y-%m-%d)"
@@ -84,6 +92,9 @@ jobs:
           else
             echo "ok=true" >> "$GITHUB_OUTPUT"
           fi
+          # PR version and time at the start, for the review receipt.
+          echo "head=$(gh api "repos/${REPO}/pulls/${PR_NUMBER}" --jq .head.sha)" >> "$GITHUB_OUTPUT"
+          echo "started=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
 
       - name: PR-Agent review (GPT on Azure)
         if: steps.gate.outputs.ok == 'true'
@@ -100,8 +111,48 @@ jobs:
           config.fallback_models: '[]'
           config.max_model_tokens: "32000"
           config.reasoning_effort: "low"
+          # A new comment each run, so the receipt can point at this run's review.
+          pr_reviewer.persistent_comment: "false"
           pr_reviewer.enable_review_labels_effort: "false"
           pr_reviewer.enable_review_labels_security: "false"
           github_action_config.auto_review: "false"
           github_action_config.auto_describe: "false"
           github_action_config.auto_improve: "false"
+
+      # Checks out the default branch only (never PR code), for the receipt tool.
+      - name: Check out receipt tool (default branch)
+        if: steps.gate.outputs.ok == 'true'
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+          sparse-checkout: tools/pr_agent_review_receipt.py
+          sparse-checkout-cone-mode: false
+
+      - name: Write review receipt
+        if: steps.gate.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.issue.number }}
+          HEAD_BEFORE: ${{ steps.gate.outputs.head }}
+          RUN_STARTED_AT: ${{ steps.gate.outputs.started }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          WORKFLOW_REF: ${{ github.workflow_ref }}
+          TRIGGER_COMMENT_ID: ${{ github.event.comment.id }}
+          REQUESTED_BY: ${{ github.event.comment.user.login }}
+          MODEL: "gpt-5.4"
+          MODEL_VERSION: "2026-03-05"
+          DEPLOYMENT: "pr-review"
+          MAX_MODEL_TOKENS: "32000"
+        run: python3 tools/pr_agent_review_receipt.py write
+
+      - name: Keep the receipt with this run
+        if: steps.gate.outputs.ok == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: pr-agent-review-receipt
+          path: receipt.json
+          retention-days: 90
+          if-no-files-found: error
