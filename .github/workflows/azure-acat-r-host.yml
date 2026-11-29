@@ -28,7 +28,7 @@ on:
         type: choice
         options: [run, cleanup]
       image_source:
-        description: "Where to get the Python image (mcr = Microsoft, dockerhub = Docker Hub)"
+        description: "Where to get the Python image (mcr = Microsoft, default; dockerhub often rate-limits Azure)"
         required: true
         default: mcr
         type: choice
@@ -45,7 +45,7 @@ concurrency:
 jobs:
   host:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 55
     environment: azure-credits
     env:
       RG: haios-credits-dec2026
@@ -75,9 +75,11 @@ jobs:
 
       - name: Run Studies A, B and C in a fresh Azure container per Python version
         if: env.ACTION == 'run'
+        timeout-minutes: 40
         run: |
           set -euo pipefail
           mkdir -p evidence
+          names=""
           for v in 3.11 3.13; do
             n="acatr-py${v/./}-${GITHUB_RUN_ID}"
             if [ "$IMAGE_SOURCE" = "dockerhub" ]; then
@@ -90,29 +92,51 @@ jobs:
             az container create -g "$RG" -n "$n" -l "$LOC" --image "$img" --os-type Linux \
               --cpu 1 --memory 1.5 --restart-policy Never --command-line "$cmd" \
               --tags task="$TASK_TAG" owner=claude purpose=acat-r-second-host-replay cap_usd=20 off_date=2026-12-20 \
-              -o none
-            state=""
-            for i in $(seq 1 60); do
-              state=$(az container show -g "$RG" -n "$n" --query "containers[0].instanceView.currentState.state" -o tsv 2>/dev/null || true)
-              [ "$state" = "Terminated" ] && break
-              sleep 15
+              --no-wait -o none
+            names="$names $v:$n"
+          done
+          # Both containers run side by side; wait at most 25 minutes of wall-clock time.
+          deadline=$(( $(date +%s) + 25*60 ))
+          while :; do
+            pending=0
+            for vn in $names; do
+              st=$(az container show -g "$RG" -n "${vn#*:}" --query "containers[0].instanceView.currentState.state" -o tsv 2>/dev/null || true)
+              [ "$st" = "Terminated" ] || pending=1
             done
+            [ "$pending" = "0" ] && break
+            [ "$(date +%s)" -ge "$deadline" ] && { echo "::warning::stopped waiting after 25 minutes"; break; }
+            sleep 15
+          done
+          for vn in $names; do
+            v="${vn%%:*}"; n="${vn#*:}"
             az container logs -g "$RG" -n "$n" > "evidence/python-${v}.log" 2>&1 || echo "logs not read" > "evidence/python-${v}.log"
+            st=$(az container show -g "$RG" -n "$n" --query "containers[0].instanceView.currentState.state" -o tsv 2>/dev/null || echo unknown)
             code=$(az container show -g "$RG" -n "$n" --query "containers[0].instanceView.currentState.exitCode" -o tsv 2>/dev/null || echo unknown)
-            echo "Python $v: state ${state:-unknown}, exit code ${code:-unknown}"
-            echo "${v} ${state:-unknown} ${code:-unknown}" >> evidence/exit-codes.txt
+            echo "Python $v: state ${st:-unknown}, exit code ${code:-unknown}"
+            echo "${v} ${st:-unknown} ${code:-unknown}" >> evidence/exit-codes.txt
             az container delete -g "$RG" -n "$n" --yes -o none
             echo "Deleted $n"
           done
 
-      - name: Delete any ACAT-R container left in the group
+      - name: Sign in to Azure again for cleanup (the first sign-in may have lapsed)
+        if: always()
+        uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Delete any ACAT-R container left in the group (fails if any stays)
         if: always()
         run: |
-          left=$(az container list -g "$RG" --query "[?tags.task=='$TASK_TAG'].name" -o tsv 2>/dev/null || true)
+          set -euo pipefail
+          left=$(az container list -g "$RG" --query "[?tags.task=='$TASK_TAG'].name" -o tsv)
           for n in $left; do
             az container delete -g "$RG" -n "$n" --yes -o none && echo "Deleted leftover $n"
           done
-          echo "ACAT-R containers left: $(az container list -g "$RG" --query "length([?tags.task=='$TASK_TAG'])" -o tsv 2>/dev/null || echo 'not read')"
+          count=$(az container list -g "$RG" --query "length([?tags.task=='$TASK_TAG'])" -o tsv)
+          echo "ACAT-R containers left: $count"
+          if [ "$count" != "0" ]; then echo "::error::$count ACAT-R container(s) still in $RG; run this workflow with cleanup"; exit 1; fi
 
       - name: Keep the reports
         if: always() && env.ACTION == 'run'
@@ -134,9 +158,11 @@ jobs:
               if [ ! -s "$f" ]; then echo "- Python $v: no log"; bad=1; continue; fi
               facts=$(grep -m1 '^ACATR_HOST_FACTS ' "$f" | cut -d' ' -f2- | jq -r '"\(.python) on \(.platform)"' 2>/dev/null || echo "host facts not read")
               res=$(grep '^ACATR_HOST_RESULT ' "$f" | awk '{printf "%s %s, ", $2, $3}')
-              echo "- Python $v ($facts): ${res:-no results}"
-              n_pass=$(grep -c '^ACATR_HOST_RESULT .* PASS$' "$f" || true)
-              [ "$n_pass" = "3" ] || bad=1
+              ex=$(grep "^${v} " evidence/exit-codes.txt 2>/dev/null | head -1 || true)
+              echo "- Python $v ($facts): ${res:-no results} container ${ex#* }"
+              passed=$(grep -E '^ACATR_HOST_RESULT [ABC] PASS$' "$f" | awk '{print $2}' | sort -u | tr -d '\n')
+              [ "$passed" = "ABC" ] || bad=1
+              [ "$ex" = "${v} Terminated 0" ] || bad=1
             done
             echo "- Containers deleted in this run. No model calls. Cap \$20, off-date 2026-12-20."
           } >> "$GITHUB_STEP_SUMMARY"

@@ -21,6 +21,8 @@
 #                  (the protocol's setting; GPT-5 models do not accept it).
 #   collusion:     deployment "actor" (temperature 1, as in v0.2) and
 #                  deployment "judge" from a different model generation.
+# The account and the alert's task label carry the 5 labels; Azure does not let
+# model deployments or budget alerts carry labels of their own.
 # The account key is read inside the run only, masked, and never stored.
 # Models are Azure's own (credit covers them); no Anthropic or Marketplace models.
 
@@ -78,7 +80,7 @@ jobs:
                 echo "TASK_TAG=loaded-phrase-1200"
                 echo "PURPOSE=loaded-phrase-study-model-calls"
                 echo "BUDGET=haios-lp-30"
-                echo "SPECS=lp:0.7:gpt-4.1-mini gpt-4o-mini gpt-4.1"
+                echo "SPECS=lp:0.7:gpt-4.1-mini gpt-4o-mini"
               } >> "$GITHUB_ENV" ;;
             collusion)
               {
@@ -87,7 +89,7 @@ jobs:
                 echo "PURPOSE=collusion-trial-model-calls"
                 echo "BUDGET=haios-col-30"
                 echo "SPECS<<EOF"
-                echo "actor:1:gpt-4.1-mini gpt-4o-mini gpt-4.1"
+                echo "actor:1:gpt-4.1-mini gpt-4o-mini"
                 echo "judge:default:gpt-5.4-mini gpt-5.2-mini o4-mini"
                 echo "EOF"
               } >> "$GITHUB_ENV" ;;
@@ -102,6 +104,20 @@ jobs:
               --kind OpenAI --sku S0 --custom-domain "$NAME" --yes -o none \
               --tags task="$TASK_TAG" owner=claude purpose="$PURPOSE" cap_usd=30 off_date=2026-12-20
           fi
+          start="$(date -u +%Y-%m)-01T00:00:00Z"
+          body=$(jq -n --arg t "$TASK_TAG" --arg s "$start" '{properties:{category:"Cost",amount:30,timeGrain:"Monthly",
+            timePeriod:{startDate:$s,endDate:"2027-01-31T00:00:00Z"},
+            filter:{tags:{name:"task",operator:"In",values:[$t]}},
+            notifications:{
+              actual50:{enabled:true,operator:"GreaterThanOrEqualTo",threshold:50,thresholdType:"Actual",contactRoles:["Owner"]},
+              actual100:{enabled:true,operator:"GreaterThanOrEqualTo",threshold:100,thresholdType:"Actual",contactRoles:["Owner"]}}}}')
+          burl="https://management.azure.com/subscriptions/${SUB}/resourceGroups/${RG}/providers/Microsoft.Consumption/budgets/${BUDGET}?api-version=2023-05-01"
+          if az rest --method get --url "$burl" -o none 2>/dev/null; then
+            echo "\$30 alert already exists"
+          else
+            az rest --method put --url "$burl" --body "$body" -o none \
+              || { echo "::error::\$30 alert not made, so no model was deployed"; exit 1; }
+          fi
           : > chosen.txt
           while IFS= read -r spec; do
             [ -z "$spec" ] && continue
@@ -115,7 +131,7 @@ jobs:
                   --query "[?name=='$m' && format=='OpenAI' && isDefaultVersion && skus[?name=='GlobalStandard']] | [0].version" -o tsv)
               if [ -z "$v" ]; then
                 v=$(az cognitiveservices account list-models -n "$NAME" -g "$RG" \
-                    --query "[?name=='$m' && format=='OpenAI' && skus[?name=='GlobalStandard']] | [-1].version" -o tsv)
+                    --query "sort_by([?name=='$m' && format=='OpenAI' && skus[?name=='GlobalStandard']], &version) | [-1].version" -o tsv)
               fi
               [ -z "$v" ] && continue
               if az cognitiveservices account deployment create -g "$RG" -n "$NAME" \
@@ -127,21 +143,6 @@ jobs:
             if [ -z "$chosen" ]; then echo "::error::none of $models could be deployed as $dep in $LOC"; exit 1; fi
             echo "$dep: $chosen" | tee -a chosen.txt
           done <<< "$SPECS"
-          start="$(date -u +%Y-%m)-01T00:00:00Z"
-          body=$(jq -n --arg t "$TASK_TAG" --arg s "$start" '{properties:{category:"Cost",amount:30,timeGrain:"Monthly",
-            timePeriod:{startDate:$s,endDate:"2027-01-31T00:00:00Z"},
-            filter:{tags:{name:"task",operator:"In",values:[$t]}},
-            notifications:{
-              actual50:{enabled:true,operator:"GreaterThanOrEqualTo",threshold:50,thresholdType:"Actual",contactRoles:["Owner"]},
-              actual100:{enabled:true,operator:"GreaterThanOrEqualTo",threshold:100,thresholdType:"Actual",contactRoles:["Owner"]}}}}')
-          burl="https://management.azure.com/subscriptions/${SUB}/resourceGroups/${RG}/providers/Microsoft.Consumption/budgets/${BUDGET}?api-version=2023-05-01"
-          if az rest --method get --url "$burl" -o none 2>/dev/null; then
-            echo "\$30 alert already exists"
-          else
-            az rest --method put --url "$burl" --body "$body" -o none \
-              || echo "::warning::\$30 alert not made; the group's \$500 alert still covers it"
-          fi
-
       - name: Test each model with one short prompt
         if: env.ACTION == 'create' || env.ACTION == 'test'
         run: |

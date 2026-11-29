@@ -54,7 +54,7 @@ report() {
   "$PY" -m unittest discover -s tests -p test_acat_r_live.py
   "$PY" experiments/acat_r_v01/live_pilot/collect_live.py --run-owned --output-dir "$OUT/A-evidence"
   "$PY" experiments/acat_r_v01/live_pilot/verify_live.py --replay-owned --evidence-dir "$OUT/A-evidence"
-  "$PY" -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["passes"]=={"P1":4,"P2":1,"P3":4} and d["recovered_cases"]==3 and d["regressed_cases"]==0 and d["admission"]=="HOLD_FOR_INDEPENDENT_REVIEW"' "$OUT/A-evidence/report.json"
+  "$PY" -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["passes"]=={"P1":4,"P2":1,"P3":4} and d["recovered_cases"]==3 and d["regressed_cases"]==0 and d["evidence_state"]=="UNVERIFIED_RUNTIME_OBSERVATIONS" and d["admission"]=="HOLD_FOR_INDEPENDENT_REVIEW"' "$OUT/A-evidence/report.json"
 )
 rc=$?
 report A "$OUT/A-evidence/report.json"
@@ -76,7 +76,7 @@ assert [x["reference"]["case_count"] for x in r["phases"]]==[8,24,24]
 assert all(x["reference"]["reference_agreement"] for x in r["phases"])
 assert r["P2_P3_deterministic_replay"] is True
 assert r["recovered_cases"]==r["regressed_cases"]==0
-assert r["can_authorize"] is False and r["authority_effect"]=="NONE"' "$OUT/B-report.json"
+assert r["can_authorize"] is False and r["admission"]=="HOLD" and r["authority_effect"]=="NONE"' "$OUT/B-report.json"
 )
 rc=$?
 report B "$OUT/B-report.json"
@@ -91,7 +91,9 @@ r=json.load(open("acatr-gner-evidence/report.json"))
 assert r["P2"]["cases"]==30 and r["P3"]["byte_identical"] is True
 assert sorted(r["acatr_equal"]["detected"])==sorted(r["conventional_equal"]["detected"])
 assert r["acatr_detection_advantage_on_equal_inputs"]==0
-assert r["can_authorize"] is False and r["authority_effect"]=="NONE"'
+assert r["measured_false_alarm_rate"].startswith("UNDETERMINED")
+assert r["can_authorize"] is False and r["authority_effect"]=="NONE"
+assert r["admission"]=="HOLD"'
 )
 rc=$?
 report C acatr-gner-evidence/report.json
