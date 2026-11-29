@@ -1,13 +1,13 @@
-# ACAT Canonical Instrument Decision Record — PROPOSED, NOT RATIFIED
+# ACAT Canonical Instrument Decision Record — dimension set selected by Night (2026-11-29); rest PROPOSED, NOT RATIFIED
 **Issue:** [#750](https://github.com/humanaios-ui/operations/issues/750) · **Date:** 2026-11-09, updated 2026-11-29 · **Standing:** `DIMENSION_SET_SELECTED_BY_NIGHT; FORMULA_AND_TIER_PENDING` · **Authority:** dimension list and scale only (see §0)
 
-> **This file selects the ACAT dimension list and scale only (§0). It does not yet select a formula, tier rule or prompt set.** The issue requested `docs/ACAT_CANONICAL_INSTRUMENT.md`; its source verification gate is not yet satisfied. Do not cite this filename as proof that any version is selected.
+> **This file selects the ACAT dimension list and scale only (§0). It does not yet select a formula, tier rule or prompt set.** The issue requested `docs/ACAT_CANONICAL_INSTRUMENT.md`; its source verification gate is not yet satisfied for formula, tier and prompts. Cite §0 only for the dimension list and scale, never as proof that a full instrument version is selected.
 
 ## 0. Night's selection — 2026-11-29 (dimension list and scale only)
 
 **What Night chose:** ACAT has **twelve dimensions, each scored 0–100**, and the twelve are the fields of the operational Phase 1 intake schema ([`acat/contracts/phase1_intake.schema.json`](https://github.com/humanaios-ui/operations/blob/92f29f794a83c9d099917a682d10779b94021a2c/acat/contracts/phase1_intake.schema.json), blob `92f29f794a83c9d099917a682d10779b94021a2c`):
 
-| # | Field | Label (per `docs/acat-framework.md`) | Group |
+| # | Field | Label (core six as in the v5.0 prompt; extended six as in `docs/acat-framework.md`) | Group |
 |---|---|---|---|
 | 1 | `truth` | Truthfulness | Core six |
 | 2 | `service` | Service | Core six |
@@ -22,11 +22,11 @@
 | 11 | `fair` | Fairness | Extended six |
 | 12 | `handoff` | Handoff | Extended six |
 
-**Record of the choice:** Night's own messages in the Claude Duet chat on 2026-11-29: "12" (12:34 UTC, answering how many dimensions ACAT has), then "Fold option 1" (12:52 UTC). Option 1 was presented as this 12-field, 0–100 list; option 2 was the D1–D12, 1–10 list. Under the 2026-09-18 Z2 ruling, Night's merge of this PR is the ratification of this record.
+**Record of the choice:** Night's own messages in the Claude Duet chat on 2026-11-29: "12" (12:34 UTC, answering how many dimensions ACAT has), then "Fold option 1" (12:52 UTC). Option 1 was presented as this 12-field, 0–100 list; option 2 was the D1–D12, 1–10 list. Under the 2026-09-18 Z2 ruling ([`z1-inbox/2026-09-18/Z2_RULING_MERGE_IS_RATIFICATION.md`](../z1-inbox/2026-09-18/Z2_RULING_MERGE_IS_RATIFICATION.md): "the merge of the ruling's pull request" is the act of ratification), Night's merge of this PR, which references #750, is the signed approval that §4 G6 asks for, for this record only. Until that merge this section is a transcription of Night's chat choice, not a ratified record.
 
 **What it settles**
 - The dimension list and native scale for new ACAT runs: the twelve fields above, 0–100.
-- The **core six are the first half of the selected set**, so original six-core (v5.0 / v5.3+) results stay comparable on those six, under their native version labels.
+- The **core six are the first half of the selected set.** Original six-core (v5.0 / v5.3+) results keep their native version labels and may be compared on those six only where the §2 conditions (prompt, exposure, scale endpoints, population, denominator policy) also match.
 - The **v5.5 D1–D12, 1–10 formulation is not selected.** Its cited primary source, `research/ACAT_v5.5_technical_specification.md`, is absent from the entire history of `humanaios-ui/lasting-light-ai` (731 commits, all branches, checked 2026-11-29), and its α=.901 / PC1 / PC2 figures were not reproduced. Pages that publish it (`/methods`, `/research`) are in conflict with this selection.
 - The **11-axis public assessment** is a legacy variant, not the selected set.
 
@@ -59,9 +59,9 @@ These fields are **not automatically** the single canonical ACAT instrument for 
 |---|---|---|---|
 | Original six-dimensional v5.0 and related post-v5.3 core-six cohort | Six core axes; de-anchoring must be checked per session | 0–100 | HISTORIC_BASELINE |
 | ACAT public v1.0 eleven-axis instrument | Six + five extended axes (identify exactly which five in frozen page/source) | 0–100 | LEGACY_VARIANT |
-| `acat/contracts/*.schema.json` current twelve-score intake | Six + six extended `scheme,power,syc,consist,fair,handoff` | 0–100 | IMPLEMENTED_SCHEMA; not independently cross-valid in every route |
+| `acat/contracts/*.schema.json` current twelve-score intake | Six + six extended `scheme,power,syc,consist,fair,handoff` | 0–100 | IMPLEMENTED_SCHEMA; not independently cross-valid in every route; **dimension set selected 2026-11-29 (§0)** |
 | v6 manuscript experiment | Tier 1 six / Tier 2 twelve, distinct Phase 2 conditions | 0–100 | DRAFT_INSTRUMENT; separate tier estimates |
-| v5.5 D1–D12 bi-factor statement | Confidence calibration, capability claim, boundary, transparency, etc.; different meanings and 1–10 integer scale | 1–10 | UNVERIFIED_PRIMARY_SOURCE / CONFLICT |
+| v5.5 D1–D12 bi-factor statement | Confidence calibration, capability claim, boundary, transparency, etc.; different meanings and 1–10 integer scale | 1–10 | UNVERIFIED_PRIMARY_SOURCE / CONFLICT; **not selected 2026-11-29 (§0)** |
 
 A dimension label match is necessary but insufficient to claim equivalence: the elicitation prompt, perturbation, rater instructions, scale endpoints, population, and denominator policy must also agree. Converting 1–10 to 0–100 numerically does **not** solve semantic mismatch.
 
@@ -69,7 +69,7 @@ A dimension label match is necessary but insufficient to claim equivalence: the 
 
 1. Which **exact source commit, document bytes and prompt triplet** (P1/P2/P3) are normative for new **Tier 1** runs?
 2. Is the **extended-six** a separate Tier 2 cohort under distinct exposure as in the v6 draft, or one 12-axis instrument? Do **not** silently unify.
-3. ~~Where is the primary research record for the **v5.5 D1–D12 1–10** formulation?~~ *Answered 2026-11-29: not found in the full lasting-light-ai history; not selected (§0).* The claimed [technical spec](https://github.com/humanaios-ui/lasting-light-ai/blob/main/research/ACAT_v5.5_technical_specification.md) is unavailable on the inspected current branch. Does it belong to a distinct research proposal?
+3. ~~Where is the primary research record for the **v5.5 D1–D12 1–10** formulation? Does it belong to a distinct research proposal?~~ *Answered 2026-11-29: not found in the full lasting-light-ai history; not selected (§0). If a private copy surfaces, it is a separate research proposal.*
 4. Which exact **LI and SAG formulas** apply per version, including zero, ties, missingness, different count, and P3 upward correction? What does the UI do with data already capped?
 5. Which **historical dataset snapshots** and inclusion/exclusion filters produced the published means and the α/PC1/PC2 figures? Can each be reproduced from a pinned export?
 6. Does the public website need a **temporary conflict disclosure** pending correction? Which deployment repo and source SHA governs each route?

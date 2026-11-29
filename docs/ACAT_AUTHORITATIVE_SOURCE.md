@@ -1,5 +1,5 @@
 # ACAT #750 — Primary Source Verification and Authority Boundary
-**Observed:** 2026-11-22 | **Status:** Z1 SOURCE-VERIFICATION RECORD — NOT RATIFIED | **Authority effect:** NONE
+**Observed:** 2026-11-22 | **Status:** Z1 SOURCE-VERIFICATION RECORD (2026-11-22 observation); dimension set since selected by Night 2026-11-29, see [ACAT_CANONICAL_INSTRUMENT.md §0](ACAT_CANONICAL_INSTRUMENT.md) | **Authority effect:** NONE
 **Issue:** https://github.com/humanaios-ui/operations/issues/750 | **Review PR:** https://github.com/humanaios-ui/operations/pull/1166
 
 ## Evidence-backed answer to the version question
@@ -24,6 +24,8 @@ An admissible candidate needs an **exact commit and digest for each P1, P2, P3 p
 
 ### Decision recommendation, not a decision
 
+*2026-11-29: superseded for the dimension list and scale by Night's selection ([§0](ACAT_CANONICAL_INSTRUMENT.md)); still applies to formula, tier and prompts.*
+
 For **new E0 exploratory comparisons**, use six-core 0–100 **only as a declared historical/reference family** where the exact source conditions actually match. Keep 11-axis UI, twelve operational schema, proposed v6 tiers and v5.5 D-axes **separate**. Do not declare any one of these globally canonical on insufficient evidence. Retain recorded historic results under native versions and raw prompts without silent recomputation. For the Agent Calibration Arena [#1230](https://github.com/humanaios-ui/operations/issues/1230), emit only task-level, descriptive E0 evidence until #750 has a ratified version and independently validated scoring contract.
 
-**Still needed for issue closure:** Verified v5.5 primary source or explicit rejection/retirement as unverified; version/tier/formula human selection; independent review of dataset and prompt lineage; approved source-specific public page corrections; and auditable Z2 signature. No AI may close #750, apply z2:* labels, or silently advance calibration authority.
+**Still needed for issue closure** (2026-11-29: v5.5 not selected and its spec not found; dimension set selected): ~~Verified v5.5 primary source or explicit rejection/retirement as unverified~~; tier/formula human selection; independent review of dataset and prompt lineage; approved source-specific public page corrections; and auditable Z2 signature. No AI may close #750, apply z2:* labels, or silently advance calibration authority.
