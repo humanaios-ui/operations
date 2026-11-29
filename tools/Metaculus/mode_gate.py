@@ -37,7 +37,7 @@ def require_explicit_live_approval(
 
     A practice run (``practice=True``, or a practice-only mode) needs no write
     approval because it writes nothing outside the process. It is refused when
-    combined with ``--publish``, so a practice run can never post. Practice runs
+    combined with ``--publish``, so a practice run does not post. Practice runs
     still call paid models; the run budget in safety.py still applies.
     """
     if practice or mode in PRACTICE_ONLY_MODES:
@@ -45,7 +45,7 @@ def require_explicit_live_approval(
             raise ExternalWritesNotApproved(f"Unsupported mode: {mode!r}")
         if publish:
             raise ExternalWritesNotApproved(
-                "A practice run never posts. Remove --publish, or run a live mode "
+                "A practice run does not post. Remove --publish, or run a live mode "
                 "without --practice."
             )
         return

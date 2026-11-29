@@ -170,7 +170,7 @@ def _prompt_today(question: MetaculusQuestion) -> str:
 def _get_supabase_client() -> Optional[Client]:
     """Returns Supabase client if credentials present, else None.
     All Supabase writes are no-ops when None - forecasting still runs.
-    A practice run never writes, so it never gets a client."""
+    A practice run does not write, so it gets no client."""
     if PRACTICE_RUN:
         logger.info("Practice run: no database writes.")
         return None
@@ -669,7 +669,7 @@ class HumanAIOSBotV2(ForecastBot):
         self._supabase = _get_supabase_client()
         self._metaculus_client = MetaculusClient()
         # Binary forecasts with their ACAT_PRE self-scores, kept in memory for
-        # --mode backtest scoring. Never posted or written anywhere by the bot.
+        # --mode backtest scoring. The bot does not post or store them anywhere.
         self.practice_records: list[dict] = []
 
     # ──────────────────────────── RESEARCH ───────────────────────────────────
