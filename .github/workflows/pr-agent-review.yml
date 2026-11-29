@@ -13,9 +13,9 @@ name: PR-Agent independent review (GPT on Azure)
 #      neither spend the credit nor plant instructions for the model.
 #   3. Switches itself off after 2026-12-30 (Azure ledger rule: nothing runs
 #      on the credit after Dec 30; the credit ends Jan 2).
-#   4. Hard usage ceiling: at most 50 model runs per calendar month (counted
-#      from this workflow's own run history; the 51st is refused before any
-#      model call). One run at a time across the whole repo. Input capped at
+#   4. Hard usage ceiling: at most 50 model runs per calendar month, shared
+#      with the website copy in humanaios-ui/lasting-light-ai (counted from
+#      both workflows' run history; the 51st is refused before any model call). One run at a time across the whole repo. Input capped at
 #      32,000 tokens per call; 10-minute job timeout. Azure deployment rate
 #      limit: 20,000 tokens per minute.
 #   5. Azure side: $25 budget ALERT (email) on resources tagged
@@ -60,6 +60,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
+          SHARED_REPO: humanaios-ui/lasting-light-ai
           MONTHLY_CEILING: "50"
         run: |
           set -euo pipefail
@@ -73,10 +74,12 @@ jobs:
           # Runs of this workflow this month whose job got past the trigger
           # filter (success or failure). Skipped runs never reached the model.
           # total_count is exact even when most runs are skipped comment events.
+          # Counts runs in this repo and in the website copy: one shared cap.
+          # Before the website copy exists the second lookup fails; count it as 0.
           count() {
-            gh api "repos/${REPO}/actions/workflows/pr-agent-review.yml/runs?created=%3E%3D${since}&status=$1&per_page=1" --jq '.total_count'
+            gh api "repos/$1/actions/workflows/pr-agent-review.yml/runs?created=%3E%3D${since}&status=$2&per_page=1" --jq '.total_count' 2>/dev/null || echo 0
           }
-          used=$(( $(count success) + $(count failure) ))
+          used=$(( $(count "$REPO" success) + $(count "$REPO" failure) + $(count "$SHARED_REPO" success) + $(count "$SHARED_REPO" failure) ))
           echo "Model runs this month before this one: ${used} of ${MONTHLY_CEILING}"
           if (( used >= MONTHLY_CEILING )); then
             echo "Monthly ceiling reached. Not calling the model."
