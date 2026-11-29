@@ -2,17 +2,22 @@ name: PR-Agent independent review (GPT on Azure)
 
 # Purpose: a second reviewer that is NOT Claude (OpenAI GPT on Night's Azure
 # credits), so PRs stop waiting on CodeRabbit's free slot.
-# Night said yes on 2026-11-29: cap $25, Azure credits only.
+# Night said yes on 2026-11-29: $25 on Azure credits. The $25 is a budget
+# ALERT (email), not a hard stop; the guards below are what limit spend.
+# Role recorded in z1-inbox/2026-11-29/Q-PR-AGENT-REVIEWER-01.md.
 #
 # Cost guards (all must hold before any model call):
 #   1. Runs only when a PR comment starts with "/review".
-#   2. Only the repo owner, org members or collaborators can start it
-#      (public repo: outsiders cannot spend the credit).
+#   2. Only the repo owner, org members or collaborators can start it, and
+#      only on a PR whose author is one of them. Public repo: outsiders can
+#      neither spend the credit nor plant instructions for the model.
 #   3. Switches itself off after 2026-12-30 (Azure ledger rule: nothing runs
 #      on the credit after Dec 30; the credit ends Jan 2).
 #   4. Input capped at 32,000 tokens per call; 10-minute job timeout;
 #      one run per PR at a time.
-#   5. Azure side: $25 budget alert on resources tagged task=pr-agent-reviewer.
+#   5. Azure side: $25 budget ALERT (email) on resources tagged
+#      task=pr-agent-reviewer. It warns; it does not stop spending.
+# PR-Agent's own labels ("Review effort", "Possible security concern") are off.
 #
 # Tool: PR-Agent (github.com/The-PR-Agent/pr-agent), MIT license.
 # Image pinned by digest: pragent/pr-agent:0.50.0-github_action.
@@ -37,7 +42,8 @@ jobs:
       github.event.issue.pull_request &&
       startsWith(github.event.comment.body, '/review') &&
       github.event.sender.login != 'github-actions[bot]' &&
-      contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association)
+      contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association) &&
+      contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.issue.author_association)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -70,6 +76,8 @@ jobs:
           config.fallback_models: '[]'
           config.max_model_tokens: "32000"
           config.reasoning_effort: "low"
+          pr_reviewer.enable_review_labels_effort: "false"
+          pr_reviewer.enable_review_labels_security: "false"
           github_action_config.auto_review: "false"
           github_action_config.auto_describe: "false"
           github_action_config.auto_improve: "false"

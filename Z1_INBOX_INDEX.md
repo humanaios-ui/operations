@@ -16,6 +16,7 @@ Oldest first. Age is shown by the triage job as a measurement; it closes and esc
 | 2026-11-28 | **Q-ACAT-MUTATION-E0-01** | ACAT-MUTATION-E0: plant faults in a copy of the ACAT Core-6 loop, let an agent fix its tests, and check the fix on held-out faults | `z1-inbox/2026-11-28/Q-ACAT-MUTATION-E0-01.md` |
 | 2026-11-28 | **Q-AEO-GEO-PUBLIC-CANON-01** | One source for every public profile (LinkedIn, Substack, GitHub, X, ORCID, Hugging Face, websites), kept matched by AEO/GEO | `z1-inbox/2026-11-28/Q-AEO-GEO-PUBLIC-CANON-01.md` |
 | 2026-11-29 | **Q-STATE-CLOSURE-01** | One rule for every clock: a state, not a clock, closes the work (decision routing, molt closure, document review) | `z1-inbox/2026-11-29/Q-STATE-CLOSURE-01.md` |
+| 2026-11-29 | **Q-PR-AGENT-REVIEWER-01** | Add PR-Agent (GPT on Azure, `/review` only) as a second, non-Claude reviewer; records Night's yes and the role | `z1-inbox/2026-11-29/Q-PR-AGENT-REVIEWER-01.md` |
 
 ## Decided (128)
 

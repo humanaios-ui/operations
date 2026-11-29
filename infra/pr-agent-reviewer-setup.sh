@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # PR-Agent reviewer: one GPT model on Azure OpenAI, on the Microsoft for
 # Startups credit. Night runs this once in Azure Cloud Shell (Bash).
-# Night said yes 2026-11-29: cap $25, off 2026-12-30.
+# Night said yes 2026-11-29: $25 (budget alert, not a hard stop), off 2026-12-30.
 #
 # Makes, inside the existing resource group haios-credits-dec2026:
 #   - Azure OpenAI account haios-prreview-<first 8 of subscription id>
@@ -53,11 +53,12 @@ cat > /tmp/pr-agent-budget.json <<'JSON'
 JSON
 az rest --method put \
   --url "https://management.azure.com/subscriptions/$SUB/resourceGroups/$RG/providers/Microsoft.Consumption/budgets/haios-pr-agent-25?api-version=2023-05-01" \
-  --body @/tmp/pr-agent-budget.json -o none || echo "NOTE: budget alert not made. Tell Claude. The reviewer still works."
+  --body @/tmp/pr-agent-budget.json -o none || { echo "STOP: the \$25 budget alert was not made, so no key is printed. Tell Claude this line only."; exit 1; }
 
 KEY=$(az cognitiveservices account keys list -g "$RG" -n "$NAME" --query key1 -o tsv)
 echo
 echo "Model deployed: $CHOSEN"
-echo "Paste this into GitHub > operations > Settings > Secrets and variables > Actions > New repository secret:"
+echo "Paste this ONLY into GitHub > operations > Settings > Secrets and variables > Actions > New repository secret."
+echo "Never paste it into a chat, an AI, an issue or a comment."
 echo "  Name:  AZURE_OPENAI_KEY"
 echo "  Value: $KEY"
