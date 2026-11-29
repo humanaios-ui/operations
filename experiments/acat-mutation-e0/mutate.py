@@ -358,8 +358,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if ok else 1
 
     sums = frozen_sums()
-    mutant_list = f"experiments/acat-mutation-e0/frozen/mutants_{a.family}.jsonl"
-    for rel in (TARGET, *SUPPORT, ORIGINAL_TESTS, mutant_list):
+    # Both lists, whichever family runs: a change to either breaks the freeze.
+    mutant_lists = tuple(f"experiments/acat-mutation-e0/frozen/mutants_{f}.jsonl" for f in ("T", "H"))
+    for rel in (TARGET, *SUPPORT, ORIGINAL_TESTS, *mutant_lists):
         if sums.get(rel) != sha256_file(REPO / rel):
             print(f"REFUSED: {rel} does not match frozen/FREEZE.sha256", file=sys.stderr)
             return 2

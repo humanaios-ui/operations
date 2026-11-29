@@ -162,12 +162,17 @@ def test_check_refuses_a_zero_or_negative_count():
 def test_run_refuses_an_edited_mutant_list(monkeypatch, tmp_path):
     monkeypatch.setattr(m, "_NETNS", True)
     sums = m.frozen_sums()
-    sums["experiments/acat-mutation-e0/frozen/mutants_T.jsonl"] = "0" * 64
-    monkeypatch.setattr(m, "frozen_sums", lambda: sums)
     started = []
     monkeypatch.setattr(m, "run_one", lambda *args: started.append(args))
     out = tmp_path / "out.json"
-    assert m.main(["run", "--family", "T", "--tests", str(m.REPO / m.ORIGINAL_TESTS), "--out", str(out)]) == 2
+    # Editing either list stops a run of either family.
+    for edited in ("T", "H"):
+        bad = dict(sums)
+        bad[f"experiments/acat-mutation-e0/frozen/mutants_{edited}.jsonl"] = "0" * 64
+        monkeypatch.setattr(m, "frozen_sums", lambda bad=bad: bad)
+        for family in ("T", "H"):
+            assert m.main(["run", "--family", family, "--tests", str(m.REPO / m.ORIGINAL_TESTS),
+                           "--out", str(out)]) == 2
     assert started == [] and not out.exists()
 
 
