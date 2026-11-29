@@ -3,7 +3,7 @@ generated: '2026-10-27'
 decision_window_days: 2
 counts:
   candidates: 140
-  records: 97
+  records: 98
 ratifiers:
 - Night
 candidates:
@@ -11,16 +11,24 @@ candidates:
   title: "ACAT-MUTATION-E0: plant faults in a copy of the ACAT Core-6 loop, let an agent fix its tests, and check the fix on held-out faults"
   path: "z1-inbox/2026-11-28/Q-ACAT-MUTATION-E0-01.md"
   submitted: '2026-11-28'
-  status: awaiting_z2
+  status: ratified
   tier: 0
   note: "Night proposed this experiment in session on 2026-11-28. Frozen packet in experiments/acat-mutation-e0; nothing scored yet. Allows one manual Z3 run, $0, sandbox only. The merge of this pull request is the ruling. Falsifier stated."
+  ratified_by: Night
+  ratified_at: "2026-11-29"
+  z2_ruling: "z1-inbox/2026-11-29/Z2_RULINGS_2026-11-29.md"
+  z2_hash: "541e317f2db5171657e84794f84dcc5f6ead52ebce3bd07c79bfd05315fbf277"
 - q_id: Q-ACAT-AI-LOUNGE-CLAIMS-01
   title: "Three public AI claims from AI Lounge as ACAT E0 test candidates (mutation survivors behind 100% coverage, source-support labels, corrected memory after restart)"
   path: "z1-inbox/2026-11-28/Q-ACAT-AI-LOUNGE-CLAIMS-01.md"
   submitted: '2026-11-28'
-  status: awaiting_z2
+  status: ratified
   tier: 0
   note: "Night asked in session on 2026-11-28 for one research pull and then to file the top 3. Read-only pull; no outreach or runs approved. The merge of this pull request is the ruling. Falsifier stated."
+  ratified_by: Night
+  ratified_at: "2026-11-29"
+  z2_ruling: "z1-inbox/2026-11-29/Z2_RULINGS_2026-11-29.md"
+  z2_hash: "e5211130aa1b0876f466b443eb294fbe63df6b3866998b98ea67a1b3c912ee68"
 - q_id: Q-AEO-GEO-AI-LOUNGE-01
   title: "AI Lounge as an AEO/GEO mirror of GitHub, and a resource mine (perks, tools, member repos)"
   path: "z1-inbox/2026-11-28/Q-AEO-GEO-AI-LOUNGE-01.md"
@@ -1509,6 +1517,9 @@ candidates:
   z2_ruling: "z1-inbox/2026-11-26/Z2_RULINGS_2026-11-26.md"
   z2_hash: "c3ad71ad4a60226a26a2208d19f27422b5da1ffe9e9a3abc17672fa2dadcee17"
 records:
+- path: "z1-inbox/2026-11-29/Z2_RULINGS_2026-11-29.md"
+  title: "Z2 rulings 2026-11-29 — signatures issued by .z1-control/ratify.py and tools/intent_os_reconcile_v1_0.py"
+  note: "Z2 output. Cited as z2_ruling by the candidates it signs; the reconcile job records each merge of a decided candidate here."
 - path: "z1-inbox/2026-11-28/Z2_RULINGS_2026-11-28.md"
   title: "Z2 rulings 2026-11-28 — signatures issued by .z1-control/ratify.py and tools/intent_os_reconcile_v1_0.py"
   note: "Z2 output. Cited as z2_ruling by the candidates it signs; the reconcile job records each merge of a decided candidate here."
