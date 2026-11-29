@@ -2,7 +2,7 @@
 
 **Z1 Proposer:** Claude (Z1)
 **Date Submitted:** 2026-11-29
-**Status:** AWAITING Z2 RATIFICATION. Night rules on each item below by name, in words; the answers are quoted under "Night's ruling" before PR #1414 merges. The merge then records them.
+**Status:** AWAITING Z2 RATIFICATION. Night ruled on each item by name on 2026-11-29 (quoted under "Night's ruling"); merging PR #1414 records the ruling.
 **AUTHORITY_EFFECT:** NONE until PR #1414 merges. Nothing runs until then.
 **Filed because:** the red-team review of PR #1414 (2026-11-29) found that a new reviewer role had no recorded ruling. Q-AGENT-WORKFLOWS-01 (ratified 2026-11-26) names CodeRabbit as the only reviewer with a verified runtime.
 
@@ -23,7 +23,19 @@
 
 ## Night's ruling
 
-Pending. Each item gets Night's own words here before merge.
+Night, 2026-11-29 13:58 CT, project chat, verbatim: "Yes 1, 3, 4; 2 no"
+
+Night answered this question: "Yes on 1, 3, 4, and 2 stays no?" The items as Night saw them in the task thread:
+1. Role: PR-Agent is a second reviewer, started by typing `/review`.
+2. Reviewer's word: its review counts as the "different agent" review.
+3. P7: a review comment is not "work product". (If no, its reviews are only for watching.)
+4. Money: a $25 alert, counted as the 5th use of the Azure credit (plus the 50-run monthly ceiling).
+
+Recorded result:
+- **Item 1: yes.** PR-Agent is an advisory second reviewer, started by `/review`.
+- **Item 2: no.** A PR-Agent review does not fill the reviewer's-word line or any admission requirement.
+- **Item 3: yes.** A PR review comment is not Z1 work product under P7. Because item 2 is no, this ruling does not make PR-Agent output count as a review.
+- **Item 4: yes.** 5th Azure use: 50-run monthly ceiling plus a $25 budget alert, off 2026-12-30.
 
 ## Guards in the workflow (`.github/workflows/pr-agent-review.yml`)
 
