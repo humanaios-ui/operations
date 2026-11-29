@@ -1,7 +1,8 @@
 name: drift-monitor
 
 # A6: Drift Monitor — Detect document divergence (biweekly)
-# Scans for: link rot, stale docs, missing files, diverged copies, unregistered files
+# Scans for: link rot, docs changed since their recorded review, missing files,
+# diverged copies, unregistered files
 
 on:
   schedule:

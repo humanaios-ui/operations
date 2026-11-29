@@ -27,7 +27,7 @@ The S070126 audit was a one-time cleanup (T0-T3). Without a **standing monitor**
 | A doc is edited out-of-band in `_inbox/` | Invisible for 6+ months | Detected in next biweekly scan |
 | A doc's external link dies | Invisible for 6+ months | Detected in next scan, issue filed |
 | A doc is moved/deleted without registry update | Invisible for 6+ months | Detected, registry updated |
-| A doc passes `review_due` without approval | Owner doesn't know | Escalation issue filed to CODEOWNERS |
+| A reviewed doc's file changes after its review | Owner doesn't know | Issue filed to CODEOWNERS (`changed_since_review`) |
 
 A6 **makes the audit a sensor, not a periodic event.**
 
@@ -43,7 +43,7 @@ A6 **makes the audit a sensor, not a periodic event.**
    - **File check:** Does canonical file exist at canonical_path in canonical_repo?
    - **Content check:** Compare hash(file) vs. hash(last_known) from registry
    - **Metadata check:** Last git commit date vs. registry's recorded date
-   - **Approval check:** If `review_due < today`, flag as stale
+   - **Review-state check:** If the file's sha256 differs from the `reviewed_sha256` recorded with its review, flag `changed_since_review` (a state, not a date — Q-STATE-CLOSURE-01)
 
 3. For each `_inbox_files*/`:
    - **Unregistered files:** Are there new files not in registry?
@@ -64,8 +64,8 @@ Documents checked: 67
 Novel issues: 3
 
 ISSUES:
-1. HAIOS-RES-005 (REGISTERED.md) — last commit 2026-06-24, now 2026-08-19 (56 days old, outside review_due)
-   → Action: Owner @humanaios-ui/operations review for staleness, re-approve or mark superseded
+1. HAIOS-RES-005 (REGISTERED.md) — changed since its recorded review (sha256 differs from reviewed_sha256)
+   → Action: Owner @humanaios-ui/operations re-review, re-approve or mark superseded
 
 2. HAIOS-WEB-002 (lumina-tide-pool.html) — external link broke (lychee: 404 https://example.com/old-path)
    → Action: Check if resource moved; update link or mark document stale
@@ -91,7 +91,7 @@ RESOLVED (from last run):
 | Drift Type | Detection | Action |
 |-----------|-----------|--------|
 | **Link rot** | External URL returns 4xx/5xx | Fix link / mark doc stale / check if resource moved |
-| **Stale doc** | `review_due < today` + `status==approved` | Owner re-reviews + re-approves (or supersede) |
+| **Changed since review** | sha256(file) ≠ `reviewed_sha256` + `status==approved` | Owner re-reviews + re-approves (or supersede) |
 | **Missing file** | Registry says canonical path exists, but file is gone | Find + restore, or mark `superseded` |
 | **Diverged copy** | Inbox copy exists after being "moved" to canonical | Move to archive or reconcile upstream |
 | **Unregistered** | File in `_inbox_files*/` not in registry | Classify + register (gate 4) or exclude |
@@ -143,7 +143,7 @@ A6 itself needs health checks:
 | Detection latency | < 14 days | Compare issue date vs. actual divergence date (git blame) |
 | MTTR (mean time to resolve) | < 5 business days | GitHub issue close date vs. open date |
 
-If a metric misses target, review A6 configuration (e.g., is lychee too strict? Are review_due thresholds realistic?).
+If a metric misses target, review A6 configuration (e.g., is lychee too strict? Is the changed-since-review signal too noisy?).
 
 ---
 
@@ -165,7 +165,7 @@ By this point, divergence is caught at commit time (CI) + between commits (drift
 1. **Read the issue:** What drift was detected? Which doc? Why?
 2. **Classify the action:**
    - **Link rot:** Can you fix it? Update link in canonical + re-approve. Can't fix? Mark doc `superseded`.
-   - **Stale doc:** Review current content. Still accurate? Re-approve. Obsolete? Mark `superseded`.
+   - **Changed since review:** Review current content. Still accurate? Record the review (`review.py --record`) and re-approve. Obsolete? Mark `superseded`.
    - **Missing file:** Check git log. Was it deleted intentionally? Mark `superseded`. Accident? Restore from history.
    - **Unregistered file:** Run intake pipeline gate 4 (register + place). Or exclude if it's config/code.
 3. **Action:** Make the fix (edit doc, update registry, etc.)
