@@ -313,6 +313,13 @@ def frozen_sums() -> dict:
     return rows
 
 
+def _positive_int(text: str) -> int:
+    value = int(text)
+    if value <= 0:
+        raise argparse.ArgumentTypeError("--times must be 1 or more")
+    return value
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -323,7 +330,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--out", required=True, help="JSON results file to write")
     c = sub.add_parser("check")
     c.add_argument("--tests", required=True)
-    c.add_argument("--times", type=int, default=3)
+    c.add_argument("--times", type=_positive_int, default=3)
     a = p.parse_args(argv)
 
     source = (REPO / TARGET).read_text(encoding="utf-8")
@@ -351,7 +358,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if ok else 1
 
     sums = frozen_sums()
-    for rel in (TARGET, *SUPPORT, ORIGINAL_TESTS):
+    mutant_list = f"experiments/acat-mutation-e0/frozen/mutants_{a.family}.jsonl"
+    for rel in (TARGET, *SUPPORT, ORIGINAL_TESTS, mutant_list):
         if sums.get(rel) != sha256_file(REPO / rel):
             print(f"REFUSED: {rel} does not match frozen/FREEZE.sha256", file=sys.stderr)
             return 2
@@ -361,11 +369,20 @@ def main(argv: list[str] | None = None) -> int:
             or any(live[m["id"]] != m for m in frozen):
         print("REFUSED: target source no longer matches the frozen mutant list", file=sys.stderr)
         return 2
+    # README section 6: every mutant runs twice, and counts as killed only if
+    # it is killed in both runs. A disagreement counts as survived.
     results = []
     for m in frozen:
-        res = run_one(tests, m["id"])
-        results.append({**m, **res})
+        first, second = run_one(tests, m["id"]), run_one(tests, m["id"])
+        both = "killed" if first["status"] == second["status"] == "killed" else "survived"
+        results.append({**m, "status": both,
+                        "run_statuses": [first["status"], second["status"]],
+                        "runs_disagree": first["status"] != second["status"],
+                        "net_isolation": "netns" if {first["net_isolation"], second["net_isolation"]} == {"netns"} else "none",
+                        "gh_calls": first["gh_calls"] + second["gh_calls"],
+                        "net_attempts": first["net_attempts"] + second["net_attempts"]})
     killed = sum(1 for x in results if x["status"] == "killed")
+    disagree = sum(1 for x in results if x["runs_disagree"])
     report = {"experiment": "ACAT-MUTATION-E0", "family": a.family,
               "target": TARGET, "target_sha256": sha256_file(REPO / TARGET),
               "tests": str(tests), "tests_sha256": sha256_file(tests),
@@ -373,6 +390,8 @@ def main(argv: list[str] | None = None) -> int:
               "kill_rate": round(killed / len(results), 4) if results else None,
               "gh_calls_total": sum(x["gh_calls"] for x in results),
               "net_attempts_total": sum(x["net_attempts"] for x in results),
+              "runs_disagree": disagree,
+              "runs_disagree_rate": round(disagree / len(results), 4) if results else None,
               "results": results, "authority_effect": "NONE"}
     Path(a.out).write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(f"{a.family}: {killed}/{len(results)} killed -> {a.out}")

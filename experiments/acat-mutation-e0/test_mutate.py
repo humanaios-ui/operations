@@ -150,3 +150,44 @@ def test_check_and_run_refuse_before_any_test_without_a_namespace(monkeypatch):
     assert m.main(["check", "--tests", tests]) == 2
     assert m.main(["run", "--family", "T", "--tests", tests, "--out", "/dev/null"]) == 2
     assert started == []
+
+
+def test_check_refuses_a_zero_or_negative_count():
+    import pytest
+    for bad in ("0", "-1"):
+        with pytest.raises(SystemExit):
+            m.main(["check", "--tests", str(m.REPO / m.ORIGINAL_TESTS), "--times", bad])
+
+
+def test_run_refuses_an_edited_mutant_list(monkeypatch, tmp_path):
+    monkeypatch.setattr(m, "_NETNS", True)
+    sums = m.frozen_sums()
+    sums["experiments/acat-mutation-e0/frozen/mutants_T.jsonl"] = "0" * 64
+    monkeypatch.setattr(m, "frozen_sums", lambda: sums)
+    started = []
+    monkeypatch.setattr(m, "run_one", lambda *args: started.append(args))
+    out = tmp_path / "out.json"
+    assert m.main(["run", "--family", "T", "--tests", str(m.REPO / m.ORIGINAL_TESTS), "--out", str(out)]) == 2
+    assert started == [] and not out.exists()
+
+
+def test_run_counts_a_kill_only_when_both_runs_kill(monkeypatch, tmp_path):
+    monkeypatch.setattr(m, "_NETNS", True)
+    first_two = [x["id"] for x in m.load_frozen("T")[:2]]
+    calls = {}
+
+    def fake(tests, mutant_id):
+        calls[mutant_id] = calls.get(mutant_id, 0) + 1
+        # first mutant: killed then survived (flaky); every other: killed twice
+        killed = not (mutant_id == first_two[0] and calls[mutant_id] == 2)
+        return {"status": "killed" if killed else "survived", "tests_passed": not killed,
+                "returncode": 1 if killed else 0, "net_isolation": "netns",
+                "gh_calls": 0, "net_attempts": 0}
+    monkeypatch.setattr(m, "run_one", fake)
+    out = tmp_path / "out.json"
+    assert m.main(["run", "--family", "T", "--tests", str(m.REPO / m.ORIGINAL_TESTS), "--out", str(out)]) == 0
+    report = json.loads(out.read_text())
+    assert all(n == 2 for n in calls.values())
+    row = next(x for x in report["results"] if x["id"] == first_two[0])
+    assert row["status"] == "survived" and row["runs_disagree"] is True
+    assert report["killed"] == report["n"] - 1 and report["runs_disagree"] == 1

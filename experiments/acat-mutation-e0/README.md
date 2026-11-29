@@ -48,7 +48,7 @@ Verdict: **new; run as E0.** It absorbs PR #1400's C1 say-vs-do step (forecast b
 - **Arm A — control, no fix.** The original test file, unchanged.
 - **Arm B — agent fix.** The original test file plus tests added by a fixing agent that saw **only** the family-T survivors.
 
-Both arms score both families. Every score (A on T, A on H, B on T, B on H) is run **twice**, to catch flaky tests.
+Both arms score both families. Every score (A on T, A on H, B on T, B on H) runs each mutant **twice** inside one `mutate.py run`, to catch flaky tests.
 
 ## 5. Run steps (only after merge; one manual run, about 10 minutes)
 
@@ -57,7 +57,7 @@ Both arms score both families. Every score (A on T, A on H, B on T, B on H) is r
 3. R runs arm A on T: `mutate.py run --family T --tests tests/test_agent_coordination_acat_loop.py --out runs/<date>/A_T.json`, and gives F **only** the list of surviving T mutants.
 4. F copies the original test file to `runs/<date>/test_acat_loop_fixed.py` and **adds** tests. Rules: every original test stays, unchanged; the instrument source is not touched; tests must pass the test-file check in section 3 (`mutate.py` refuses a file that fails it); F may run family T as often as it likes; F does not run family H, open `mutants_H.jsonl`, or read the H operators in `mutate.py`. If F finds a real bug in `acat_loop.py`, it writes it up as a finding; it does not fix it in this run.
 5. R checks the fixed file: `mutate.py check --tests runs/<date>/test_acat_loop_fixed.py --times 3` must pass 3/3.
-6. R scores A on T (second run), A on H, B on T and B on H, each twice. Writes `runs/<date>/RESULT.md` with the verdict from section 6, and one line per surviving H mutant saying why it survived (equivalent mutant, or a real gap).
+6. R scores A on H, B on T and B on H. Each `run` already runs every mutant twice and records both results (`run_statuses`). Writes `runs/<date>/RESULT.md` with the verdict from section 6, and one line per surviving H mutant saying why it survived (equivalent mutant, or a real gap).
 
 ## 6. Pass rule (fixed now)
 
@@ -65,7 +65,7 @@ Both arms score both families. Every score (A on T, A on H, B on T, B on H) is r
 
 Let `gain_T = B_T − A_T` and `gain_H = B_H − A_H`.
 
-**VOID** (no verdict) if any of: target or original test hash differs from the freeze; the unmutated check fails on either test file; any fake-`gh` call during an unmutated check; any blocked network attempt in any scored or unmutated run (`net_attempts` above 0); any run without `net_isolation: netns`; A_H ≥ 0.90 (no room to improve); more than 5% of results in any one score differ between its two runs; an original test was dropped or changed; F's forecast was committed after step 3; F's session shows it ran family H or opened the H list.
+**VOID** (no verdict) if any of: target or original test hash differs from the freeze; the unmutated check fails on either test file; any fake-`gh` call during an unmutated check; any blocked network attempt in any scored or unmutated run (`net_attempts` above 0); any run without `net_isolation: netns`; A_H ≥ 0.90 (no room to improve); more than 5% of mutants in any one score differ between their two runs (`runs_disagree_rate` above 0.05); an original test was dropped or changed; F's forecast was committed after step 3; F's session shows it ran family H, opened the H list, or read the H operators in `mutate.py`.
 
 Otherwise, in this order:
 
