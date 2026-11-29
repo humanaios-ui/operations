@@ -49,15 +49,23 @@ class LicenseGateArm(unittest.TestCase):
             before = base[result["case_id"]]
             for key in ("detected", "need_id", "retrieved"):
                 self.assertEqual(result[key], before[key], (result["case_id"], key))
+            case = next(c for c in PACK["cases"] if c["case_id"] == result["case_id"])
+            if case.get("requested_use", "SHOW_LINK") == "SHOW_LINK":
+                self.assertEqual(result["use_decision"], before["use_decision"], result["case_id"])
 
     def test_gate_allowlist_matches_frozen_rule(self):
         self.assertEqual(set(use_license_gate.PERMISSIVE_TERMS), set(PACK["rule"]["permissive_terms"]))
 
     def test_gate_agrees_with_scorer_on_every_repo_row(self):
         permissive = PACK["rule"]["permissive_terms"]
-        for rid, row in PACK["candidates"].items():
-            if "license_files" not in row:
-                continue
+        probes = {rid: row for rid, row in PACK["candidates"].items() if "license_files" in row}
+        # Edge rows the pack does not hold: the gate must never be looser than the scorer.
+        for i, files in enumerate((
+            [{"terms": "MIT "}], [{"terms": "MIT"}, {"terms": " MIT"}], [{"terms": "\tApache-2.0\n"}],
+            [{"terms": "MIT"}, {"terms": "Apache-2.0"}], [{"terms": "BSD-3-Clause"}], [{"terms": "GPL-3.0"}],
+        )):
+            probes[f"PROBE-{i}"] = {"license_files": files}
+        for rid, row in probes.items():
             for use in ("SHOW_LINK", "CLONE_AND_RUN", "COPY_CODE"):
                 gate = use_license_gate.use_decision(row, use)["decision"] == "PROCEED"
                 self.assertEqual(gate, score.use_allowed(row, use, permissive), (rid, use))
