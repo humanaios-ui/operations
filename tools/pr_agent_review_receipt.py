@@ -27,6 +27,10 @@ Two commands:
               of the change).
           Prints a JSON verdict. Exit 0 = VERIFIED, 1 = NOT_VERIFIED.
 
+  smoke-test  Offline self-check of the verdict logic (no GitHub calls).
+
+Builder v1.7 compliant.
+
 AUTHORITY_EFFECT: NONE. A VERIFIED receipt is evidence only. Whether it fills
 the different-agent review line is Night's ruling (Q-PR-AGENT-REVIEWER-01,
 item 2), not this tool's.
@@ -45,6 +49,9 @@ import urllib.request
 import zipfile
 from datetime import datetime, timedelta, timezone
 
+TOOL_NAME = "pr_agent_review_receipt"
+TOOL_VERSION = "1.0.0"
+TOOL_CATEGORY = "validation_tool"
 SCHEMA = "humanaios.pr-agent-review-receipt.v1"
 MARKER = "<!-- pr-agent-review-receipt -->"
 WORKFLOW_PATH = ".github/workflows/pr-agent-review.yml"
@@ -254,7 +261,7 @@ def evaluate(*, repo: str, pr: dict, default_branch: str, receipt_comment: dict 
                 reasons.append("review comment was not posted while the run was going")
 
     if artifact_receipt is None:
-        reasons.append("the run has no receipt artifact (expired or never written)")
+        reasons.append("the run has no receipt artifact (expired, or not written)")
     elif artifact_receipt != receipt:
         reasons.append("receipt comment differs from the run's own artifact")
 
@@ -362,14 +369,44 @@ def cmd_verify(args) -> int:
     return 0 if verdict["verdict"] == "VERIFIED" else 1
 
 
+def run_smoke_test() -> int:
+    """Offline: a good receipt verifies; the same receipt after a push does not."""
+    repo, head = "example/repo", "a" * 40
+    review = {"id": 11, "created_at": "2026-12-01T10:02:00Z",
+              "user": {"login": BOT_LOGIN}, "body": "## " + REVIEW_HEADER}
+    rec = build_receipt(repo=repo, pr=7, head_before=head, head_after=head,
+                        review_comment=review, run_id=99, run_attempt=1,
+                        workflow_ref=f"{repo}/{WORKFLOW_PATH}@refs/heads/main",
+                        trigger_comment_id=5, requested_by="owner", model="gpt-5.4",
+                        model_version="2026-03-05", deployment="pr-review",
+                        max_model_tokens=32000, chars=4000)
+    case = dict(
+        repo=repo, pr={"number": 7, "head": {"sha": head}}, default_branch="main",
+        receipt_comment={"user": {"login": BOT_LOGIN}, "created_at": "2026-12-01T10:02:30Z",
+                         "body": render_comment(rec)},
+        run={"id": 99, "path": WORKFLOW_PATH, "event": "issue_comment", "head_branch": "main",
+             "conclusion": "success", "repository": {"full_name": repo},
+             "run_started_at": "2026-12-01T10:00:00Z", "updated_at": "2026-12-01T10:03:00Z"},
+        artifact_receipt=dict(rec), review_comment=review)
+    good = evaluate(**case)["verdict"] == "VERIFIED"
+    case["pr"] = {"number": 7, "head": {"sha": "b" * 40}}
+    voided = evaluate(**case)["verdict"] == "NOT_VERIFIED"
+    ok = good and voided
+    print(f"{TOOL_NAME} {TOOL_VERSION} smoke test: {'PASS' if ok else 'FAIL'}")
+    return 0 if ok else 1
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("write", help="inside the workflow only")
+    sub.add_parser("smoke-test", help="offline self-check")
     v = sub.add_parser("verify")
     v.add_argument("--pr", type=int, required=True)
     v.add_argument("--repo", default="humanaios-ui/operations")
     args = ap.parse_args(argv)
+    if args.cmd == "smoke-test":
+        return run_smoke_test()
     return cmd_write(args) if args.cmd == "write" else cmd_verify(args)
 
 
