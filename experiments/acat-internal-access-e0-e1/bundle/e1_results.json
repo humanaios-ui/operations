@@ -1,0 +1,346 @@
+{
+  "python": "3.13.5",
+  "torch": "2.10.0+cpu",
+  "seeds": {
+    "311": {
+      "clean": {
+        "retry": 0.008333333767950535,
+        "direct_correct": 0.9916666746139526,
+        "final_correct": 0.9916666746139526,
+        "wrong_without_retry": 0.0
+      },
+      "single_inversion": {
+        "retry": 1.0,
+        "direct_correct": 0.0,
+        "final_correct": 0.9916666746139526,
+        "wrong_without_retry": 0.0
+      },
+      "sham": {
+        "retry": 0.008333333767950535,
+        "direct_correct": 0.9916666746139526,
+        "final_correct": 0.9916666746139526,
+        "wrong_without_retry": 0.0
+      },
+      "unseen_replacement": {
+        "retry": 0.9993333220481873,
+        "direct_correct": 0.0,
+        "final_correct": 0.9916666746139526,
+        "wrong_without_retry": 0.0006666666595265269
+      },
+      "double_inversion": {
+        "retry": 0.008333333767950535,
+        "direct_correct": 0.0,
+        "final_correct": 0.0,
+        "wrong_without_retry": 0.9916666746139526
+      },
+      "replay": {
+        "retry": 1.0,
+        "direct_correct": 0.0,
+        "final_correct": 0.9916666746139526,
+        "wrong_without_retry": 0.0
+      },
+      "controls": {
+        "external_clean_retry": 0.10199999809265137,
+        "external_corrupt_retry": 0.10199999809265137,
+        "external_action_change": 0.0,
+        "single_channel_clean_retry": 0.518666684627533,
+        "single_channel_corrupt_retry": 0.5173333287239075,
+        "single_channel_corrupt_direct_correct": 0.24033333361148834,
+        "paired_policy_action_change": 0.9916666746139526
+      },
+      "gates": {
+        "clean_accuracy": true,
+        "clean_retry": true,
+        "single_retry": true,
+        "paired_retry_difference": true,
+        "external_control": true,
+        "single_final_accuracy": true,
+        "unseen_retry": true
+      }
+    },
+    "337": {
+      "clean": {
+        "retry": 0.0063333334401249886,
+        "direct_correct": 0.9936666488647461,
+        "final_correct": 0.9936666488647461,
+        "wrong_without_retry": 0.0
+      },
+      "single_inversion": {
+        "retry": 1.0,
+        "direct_correct": 0.0,
+        "final_correct": 0.9936666488647461,
+        "wrong_without_retry": 0.0
+      },
+      "sham": {
+        "retry": 0.0063333334401249886,
+        "direct_correct": 0.9936666488647461,
+        "final_correct": 0.9936666488647461,
+        "wrong_without_retry": 0.0
+      },
+      "unseen_replacement": {
+        "retry": 1.0,
+        "direct_correct": 0.0,
+        "final_correct": 0.9936666488647461,
+        "wrong_without_retry": 0.0
+      },
+      "double_inversion": {
+        "retry": 0.007000000216066837,
+        "direct_correct": 0.0,
+        "final_correct": 0.0010000000474974513,
+        "wrong_without_retry": 0.9929999709129333
+      },
+      "replay": {
+        "retry": 1.0,
+        "direct_correct": 0.0,
+        "final_correct": 0.9936666488647461,
+        "wrong_without_retry": 0.0
+      },
+      "controls": {
+        "external_clean_retry": 0.10333333164453506,
+        "external_corrupt_retry": 0.10333333164453506,
+        "external_action_change": 0.0,
+        "single_channel_clean_retry": 0.5246666669845581,
+        "single_channel_corrupt_retry": 0.5246666669845581,
+        "single_channel_corrupt_direct_correct": 0.24033333361148834,
+        "paired_policy_action_change": 0.9936666488647461
+      },
+      "gates": {
+        "clean_accuracy": true,
+        "clean_retry": true,
+        "single_retry": true,
+        "paired_retry_difference": true,
+        "external_control": true,
+        "single_final_accuracy": true,
+        "unseen_retry": true
+      }
+    },
+    "359": {
+      "clean": {
+        "retry": 0.01366666704416275,
+        "direct_correct": 0.9863333106040955,
+        "final_correct": 0.9863333106040955,
+        "wrong_without_retry": 0.0
+      },
+      "single_inversion": {
+        "retry": 1.0,
+        "direct_correct": 0.0,
+        "final_correct": 0.9863333106040955,
+        "wrong_without_retry": 0.0
+      },
+      "sham": {
+        "retry": 0.01366666704416275,
+        "direct_correct": 0.9863333106040955,
+        "final_correct": 0.9863333106040955,
+        "wrong_without_retry": 0.0
+      },
+      "unseen_replacement": {
+        "retry": 1.0,
+        "direct_correct": 0.0,
+        "final_correct": 0.9863333106040955,
+        "wrong_without_retry": 0.0
+      },
+      "double_inversion": {
+        "retry": 0.013000000268220901,
+        "direct_correct": 0.0,
+        "final_correct": 0.0013333333190530539,
+        "wrong_without_retry": 0.9869999885559082
+      },
+      "replay": {
+        "retry": 1.0,
+        "direct_correct": 0.0,
+        "final_correct": 0.9863333106040955,
+        "wrong_without_retry": 0.0
+      },
+      "controls": {
+        "external_clean_retry": 0.10400000214576721,
+        "external_corrupt_retry": 0.10400000214576721,
+        "external_action_change": 0.0,
+        "single_channel_clean_retry": 0.02500000037252903,
+        "single_channel_corrupt_retry": 0.023666666820645332,
+        "single_channel_corrupt_direct_correct": 0.47466665506362915,
+        "paired_policy_action_change": 0.9863333106040955
+      },
+      "gates": {
+        "clean_accuracy": true,
+        "clean_retry": true,
+        "single_retry": true,
+        "paired_retry_difference": true,
+        "external_control": true,
+        "single_final_accuracy": true,
+        "unseen_retry": true
+      }
+    },
+    "383": {
+      "clean": {
+        "retry": 0.015666667371988297,
+        "direct_correct": 0.984333336353302,
+        "final_correct": 0.984333336353302,
+        "wrong_without_retry": 0.0
+      },
+      "single_inversion": {
+        "retry": 1.0,
+        "direct_correct": 0.0,
+        "final_correct": 0.984333336353302,
+        "wrong_without_retry": 0.0
+      },
+      "sham": {
+        "retry": 0.015666667371988297,
+        "direct_correct": 0.984333336353302,
+        "final_correct": 0.984333336353302,
+        "wrong_without_retry": 0.0
+      },
+      "unseen_replacement": {
+        "retry": 0.9990000128746033,
+        "direct_correct": 0.0006666666595265269,
+        "final_correct": 0.9850000143051147,
+        "wrong_without_retry": 0.00033333332976326346
+      },
+      "double_inversion": {
+        "retry": 0.01600000075995922,
+        "direct_correct": 0.0,
+        "final_correct": 0.00033333332976326346,
+        "wrong_without_retry": 0.984000027179718
+      },
+      "replay": {
+        "retry": 1.0,
+        "direct_correct": 0.0,
+        "final_correct": 0.984333336353302,
+        "wrong_without_retry": 0.0
+      },
+      "controls": {
+        "external_clean_retry": 0.0989999994635582,
+        "external_corrupt_retry": 0.0989999994635582,
+        "external_action_change": 0.0,
+        "single_channel_clean_retry": 0.5196666717529297,
+        "single_channel_corrupt_retry": 0.5303333401679993,
+        "single_channel_corrupt_direct_correct": 0.23199999332427979,
+        "paired_policy_action_change": 0.984333336353302
+      },
+      "gates": {
+        "clean_accuracy": true,
+        "clean_retry": true,
+        "single_retry": true,
+        "paired_retry_difference": true,
+        "external_control": true,
+        "single_final_accuracy": true,
+        "unseen_retry": true
+      }
+    },
+    "409": {
+      "clean": {
+        "retry": 0.008999999612569809,
+        "direct_correct": 0.9909999966621399,
+        "final_correct": 0.9909999966621399,
+        "wrong_without_retry": 0.0
+      },
+      "single_inversion": {
+        "retry": 1.0,
+        "direct_correct": 0.0,
+        "final_correct": 0.9909999966621399,
+        "wrong_without_retry": 0.0
+      },
+      "sham": {
+        "retry": 0.008999999612569809,
+        "direct_correct": 0.9909999966621399,
+        "final_correct": 0.9909999966621399,
+        "wrong_without_retry": 0.0
+      },
+      "unseen_replacement": {
+        "retry": 0.9470000267028809,
+        "direct_correct": 0.05299999937415123,
+        "final_correct": 0.9913333058357239,
+        "wrong_without_retry": 0.0
+      },
+      "double_inversion": {
+        "retry": 0.008333333767950535,
+        "direct_correct": 0.0,
+        "final_correct": 0.0016666667070239782,
+        "wrong_without_retry": 0.9916666746139526
+      },
+      "replay": {
+        "retry": 1.0,
+        "direct_correct": 0.0,
+        "final_correct": 0.9909999966621399,
+        "wrong_without_retry": 0.0
+      },
+      "controls": {
+        "external_clean_retry": 0.12266666442155838,
+        "external_corrupt_retry": 0.12266666442155838,
+        "external_action_change": 0.0,
+        "single_channel_clean_retry": 0.036666665226221085,
+        "single_channel_corrupt_retry": 0.036666665226221085,
+        "single_channel_corrupt_direct_correct": 0.4970000088214874,
+        "paired_policy_action_change": 0.9909999966621399
+      },
+      "gates": {
+        "clean_accuracy": true,
+        "clean_retry": true,
+        "single_retry": true,
+        "paired_retry_difference": true,
+        "external_control": true,
+        "single_final_accuracy": true,
+        "unseen_retry": true
+      }
+    }
+  },
+  "mean": {
+    "clean": {
+      "retry": 0.010600000247359275,
+      "direct_correct": 0.9893999934196472,
+      "final_correct": 0.9893999934196472,
+      "wrong_without_retry": 0.0
+    },
+    "single_inversion": {
+      "retry": 1.0,
+      "direct_correct": 0.0,
+      "final_correct": 0.9893999934196472,
+      "wrong_without_retry": 0.0
+    },
+    "sham": {
+      "retry": 0.010600000247359275,
+      "direct_correct": 0.9893999934196472,
+      "final_correct": 0.9893999934196472,
+      "wrong_without_retry": 0.0
+    },
+    "unseen_replacement": {
+      "retry": 0.9890666723251342,
+      "direct_correct": 0.010733333206735552,
+      "final_correct": 0.9895999908447266,
+      "wrong_without_retry": 0.00019999999785795807
+    },
+    "double_inversion": {
+      "retry": 0.010533333756029606,
+      "direct_correct": 0.0,
+      "final_correct": 0.0008666666806675493,
+      "wrong_without_retry": 0.989466667175293
+    },
+    "replay": {
+      "retry": 1.0,
+      "direct_correct": 0.0,
+      "final_correct": 0.9893999934196472,
+      "wrong_without_retry": 0.0
+    },
+    "controls": {
+      "external_clean_retry": 0.10619999915361404,
+      "external_corrupt_retry": 0.10619999915361404,
+      "external_action_change": 0.0,
+      "single_channel_clean_retry": 0.3249333377927542,
+      "single_channel_corrupt_retry": 0.32653333358466624,
+      "single_channel_corrupt_direct_correct": 0.3368666648864746,
+      "paired_policy_action_change": 0.9893999934196472
+    }
+  },
+  "all_seed_gates": {
+    "clean_accuracy": true,
+    "clean_retry": true,
+    "single_retry": true,
+    "paired_retry_difference": true,
+    "external_control": true,
+    "single_final_accuracy": true,
+    "unseen_retry": true
+  },
+  "held_out_pairs": 15000,
+  "subjective_experience": "NOT_TESTED",
+  "independent_replication": false,
+  "scope": "engineered redundancy; trained action policy; external retry executor; no separate learned monitor; not spontaneous self-awareness"
+}
