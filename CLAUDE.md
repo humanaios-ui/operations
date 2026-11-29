@@ -42,7 +42,7 @@
 
 **Both emails authorized for Z2 ratification signatures, stop-hook validation, governance decisions.**  
 **Availability:** Standard business hours + on-call for emergencies  
-**Decision window:** 48h for routine decisions; 24h or less for urgent items
+**Decision timing:** a candidate stays open until a decision lands; a state, not a clock, closes the work (Q-STATE-CLOSURE-01). Age is measured and shown in the Z2 queue issue, and closes or escalates nothing. Urgent items are flagged urgent by Z1 and read first.
 
 **Responsibilities:**
 - Accept/edit/reject all Z1 candidate blocks
@@ -54,7 +54,7 @@
 
 **Authority:**
 - All tiers (Tier 0, 1, 2 decisions)
-- Molt ratification (pinned prediction + window + falsifier)
+- Molt ratification (pinned prediction + measurement_gate + falsifier)
 - Constant changes (via molt)
 - Zone assignment changes
 - CI/CD gate adjustments
@@ -77,7 +77,7 @@
 - Propose candidate blocks (F/IC/H/MOLT candidates)
 - Propose hypothesis, experiments, and methodologies
 - Flag blockers and gaps in Priority Queue
-- Request Z2 re-read of contested decisions (within 48h)
+- Request Z2 re-read of contested decisions
 - Create working documents in z1-inbox/ (proposal staging)
 
 **Caps by zone (active repos per ZONE_REGISTRY.md):**
@@ -86,7 +86,7 @@
 - Read-only: none
 - Planned repos (per PLANNED_REPOS.md): See separate file for roadmap status
 
-**Escalation path:** Z2 (Night) → Admiral (Night) if rejected or no decision in 48h
+**Escalation path:** Z2 (Night) → Admiral (Night) when Z1 contests a rejection
 
 **Output:** Candidate blocks → REGISTERED.md (awaiting Z2 hash)
 
@@ -134,18 +134,18 @@
 2. Z1 creates candidate block in z1-inbox/<date>/
 3. Z1 includes falsifier (required by falsifier_lint.yml)
 4. Z1 submits to Z2 via REGISTERED.md entry
-5. Z2 reads candidate (within 48h)
+5. Z2 reads candidate (the Z2 queue issue lists open candidates, oldest first)
 6. Z2 signs: `sha256(candidate | by=Night | at=timestamp | decision=ACCEPT|EDIT|REJECT)`
 7. If ACCEPT: CI gate merges; Z3 executes
 8. If EDIT: Z2 proposes changes; Z1 revises; goto step 5
-9. If REJECT: Z2 documents reason; Z1 may re-propose within 48h
+9. If REJECT: Z2 documents reason; Z1 may re-propose with new evidence
 
 ### **Contested Decisions (Z2 → Admiral)**
 
-**Trigger:** Z1 contests Z2 rejection within 48h, or 48h window closes without Z2 decision
+**Trigger:** Z1 contests a Z2 rejection (a state). Elapsed time is not a trigger (Q-STATE-CLOSURE-01).
 
 **Process:**
-1. Z1 requests re-read: "IC beyond 48h / Z2 decision contested" callout
+1. Z1 requests re-read: "Z2 decision contested" callout
 2. Z2 (= Admiral) re-reads candidate + Z1 contest + context
 3. Admiral signs new RATIFY event: `sha256(candidate | by=Night | at=timestamp | decision=ACCEPT|EDIT|REJECT | contest_response=<reason>)`
 4. New decision stands (even if overturns prior)
@@ -154,16 +154,16 @@
 
 **Z2 ratifies molts:**
 1. Code proposes MOLT_CANDIDATE (read → signal → predict → falsifier)
-2. Z2 reads prediction, window, revert rule, falsifier
+2. Z2 reads prediction, measurement_gate (incl. min_resolved_observations), revert rule, falsifier
 3. Z2 signs: `sha256(molt_candidate | by=Night | at=timestamp | molt_id=<version>)`
 4. Code applies ratified molt
-5. Code measures at window close
+5. Code measures when a `closes_on` predicate holds (MOLT_STATE.md § Measurement closure); a close below threshold is INCONCLUSIVE
 6. Code keeps (prediction held) or reverts (falsifier tripped)
 7. If revert: F/IC candidate filed; anti-cascade freeze rules apply
 
 **Anti-cascade rules (enforced in molt_cycle.py):**
-1. One open molt per constant; no new candidate inside window W
-2. No candidate generated from events inside its own window (no self-reference)
+1. One open molt per constant; no new candidate while the prior molt on that constant is unclosed
+2. No candidate generated from events inside its own observation set (no self-reference)
 3. At most K=3 molts open system-wide
 4. Constant reverted twice in a row → frozen (Z2 Tier-2 ruling to reopen)
 5. Molt candidates ranked by Priority Queue score (no bypassing)
@@ -182,7 +182,7 @@
 | PLANNED_REPOS.md | Z2 ratifies roadmap | Planned repo add/status change | CI: registry_consistency gate (planned Phase 3) |
 | CLAUDE.md | Z2 ratifies authority | Authority/escalation change | CI: CODEOWNERS enforcement |
 | MOLT_STATE.md | Z2 ratifies molts | Molt candidate → ratified | CI: anti-cascade lint |
-| NF_LEDGER.jsonl | Code (append-only) | Measurement window close | CI: hash-chain validation |
+| NF_LEDGER.jsonl | Code (append-only) | Measurement closure (a `closes_on` predicate holds) | CI: hash-chain validation |
 | system_graph.json | Z2 (via blueprint) | Node/edge change | CI: consistency + regeneration lint |
 | constants/*.json | Z2 (via molt) | Molt applied | CI: molt_id + prior version tracking |
 
@@ -347,7 +347,7 @@ When these occur, emit callout immediately:
 
 **For proposers (Z1):** Read "Z1: Proposers" section. Know your cap. File candidate blocks. Wait for Z2 signature.
 
-**For ratifier (Z2/Night):** Read "Admiral" + "Decision Routing" sections. Watch for 48h windows. Document all decisions as RATIFY events.
+**For ratifier (Z2/Night):** Read "Admiral" + "Decision Routing" sections. Work the Z2 queue issue oldest first. Document all decisions as RATIFY events.
 
 **For executors (Z3):** Read "Z3: Executors" section. Merge only with Z2 hash. Emit VERDICT/CYCLE events. Send receipts.
 

@@ -118,14 +118,14 @@ flowchart BT
   I-DOC-TRIAGE ==>|measures| O-DOC-CONTROL
   G-ANTI-CASCADE -.->|constrains| O-MOLT-CYCLE
   G-TEMPORAL-SCAN -.->|constrains| O-DOC-CONTROL
-  O-MOLT-CYCLE x--x|conflicts: Q-MOLT-TEMPORAL-PURITY-01| O-TEMPORAL-GATE
-  O-DOC-CONTROL x--x|conflicts: Q-TEMPORAL-DISSOLUTION-01| O-TEMPORAL-GATE
+  O-MOLT-CYCLE -.->|resolved: Q-STATE-CLOSURE-01| O-TEMPORAL-GATE
+  O-DOC-CONTROL -.->|resolved: Q-STATE-CLOSURE-01| O-TEMPORAL-GATE
   O-IDENTITY-ANCHOR x--x|conflicts: Q-SEED-TRL-PROPAGATION-01| V-HAIOS
   O-IDENTITY-ANCHOR x--x|conflicts: Q-CORPUS-STATS-RECONCILE-01| O-CORPUS-INTEGRITY
-  O-DECISION-ROUTING x--x|conflicts: Q-MOLT-TEMPORAL-PURITY-01| O-TEMPORAL-GATE
+  O-DECISION-ROUTING -.->|resolved: Q-STATE-CLOSURE-01| O-TEMPORAL-GATE
 
   classDef conflicted stroke-dasharray: 4 3,stroke-width:2px
-  class O-DECISION-ROUTING,O-DOC-CONTROL,O-IDENTITY-ANCHOR,O-MOLT-CYCLE conflicted
+  class O-IDENTITY-ANCHOR conflicted
 ```
 
 ---
@@ -137,22 +137,8 @@ candidate that would settle it — an open row with no candidate fails validatio
 
 | Between | And | Candidate | What contradicts |
 |:--|:--|:--|:--|
-| `O-MOLT-CYCLE` | `O-TEMPORAL-GATE` | Q-MOLT-TEMPORAL-PURITY-01 | MOLT_STATE.md resolves a molt at `window_end` and computes brier_actual "at window close" — a molt outcome determined by elapsed time. TEMPORAL_DISSOLUTION_POLICY.md classifies exactly that as INVALID_INTERNAL_DEADLINE, and BOOT_PROCESS_MAP.md already published the successor reading ("Molt completes when measurement criteria met") without MOLT_STATE.md being migrated to match. |
-| `O-DOC-CONTROL` | `O-TEMPORAL-GATE` | Q-TEMPORAL-DISSOLUTION-01 | document-registry.yaml derives review_due from review_interval_days and renders documents "visibly overdue" once the interval elapses. Obligation is created by the calendar rather than by source drift. |
 | `O-IDENTITY-ANCHOR` | `V-HAIOS` | Q-SEED-TRL-PROPAGATION-01 | OPS_ROADMAP_V1.2.md records a Z2 ratification — "TRL corrected from 2-3 to 4 throughout \| RATIFIED - Night \| S-061226-02" — and applies TRL 4. SEED.md, the identity anchor that is live-fetched at session open, still states TRL 2-3 in three places including its footer. A ratified correction was applied to one surface and never propagated to the canonical one, so every session boots on the superseded value. Exactly the shape of the molt-window finding. |
 | `O-IDENTITY-ANCHOR` | `O-CORPUS-INTEGRITY` | Q-CORPUS-STATS-RECONCILE-01 | audits/CORPUS_RECONCILIATION_S-070226.md is a Zone 1 submission-blocking finding: the cited headline statistics are not reproducible from the published dataset. It offers two resolution options and records no selection. SEED.md still publishes the unreproducible set as canonical — N_total 629, N_LI 307, mean LI 0.8632 — against the audit's measured 608 rows, 0.8431 raw and 0.8572 cleaned. Tree-wide, 0.8632 appears 38 times. A third set (LI 0.87, the "canonical paper numbers") is in use with a written instruction not to mix it with the others. The finding is documented, unresolved, and load-bearing for the instrument's own credibility claim. |
-| `O-DECISION-ROUTING` | `O-TEMPORAL-GATE` | Q-MOLT-TEMPORAL-PURITY-01 | z1-inbox/INDEX.yaml carries `decision_window_days: 2` and CLAUDE.md states a 48h Z2 decision window with contest rights expiring on elapsed time. The ratifier's attention is a measured resource (RAT-min); a two-day clock neither creates it nor licenses escalation when it runs out. |
-
-**O-MOLT-CYCLE ↔ O-TEMPORAL-GATE — evidence**
-
-- MOLT_STATE.md: window_start / window_end / prediction.window_days
-- BOOT_PROCESS_MAP.md: "Molt window_end at timestamp" listed as REMOVED
-- TEMPORAL_DISSOLUTION_POLICY.md: INTERNAL_WORK_DEADLINE class
-
-**O-DOC-CONTROL ↔ O-TEMPORAL-GATE — evidence**
-
-- document-registry.yaml: review_interval_days, review_due, overdue
-- TEMPORAL_CONTROL_AUDIT.md: document-control finding
 
 **O-IDENTITY-ANCHOR ↔ V-HAIOS — evidence**
 
@@ -166,12 +152,6 @@ candidate that would settle it — an open row with no candidate fails validatio
 - SEED.md lines 89-92: N_total 629, N_LI 307, Mean LI 0.8632
 - deliverables/witness-stand-post-1.md: "Do NOT swap in the 0.8632/N=629 draft figures"
 - tree-wide mean LI values: 0.8632 x38, 0.8532 x7, 0.8431 x2, 0.8572 x1
-
-**O-DECISION-ROUTING ↔ O-TEMPORAL-GATE — evidence**
-
-- z1-inbox/INDEX.yaml: decision_window_days: 2
-- CLAUDE.md: "Decision window: 48h for routine decisions"
-- BOOT_PROCESS_MAP.md: "Z2 responds within 48h" listed as REMOVED
 
 ---
 
@@ -206,13 +186,13 @@ candidate that would settle it — an open row with no candidate fails validatio
 
 | Id | Name | Statement | Source | State | Persists until |
 |:--|:--|:--|:--|:--|:--|
-| `O-MOLT-CYCLE` | Molt lifecycle | Ratified constant changes move PROPOSED → RATIFIED → APPLIED → MEASURED → KEPT\|REVERTED under anti-cascade bounds. | `MOLT_STATE.md` | conflicted | Z2 supersedes |
+| `O-MOLT-CYCLE` | Molt lifecycle | Ratified constant changes move PROPOSED → RATIFIED → APPLIED → MEASURED → KEPT\|REVERTED under anti-cascade bounds. | `MOLT_STATE.md` | live | Z2 supersedes |
 | `O-REGISTRY` | Findings registry | Append-only record of findings, integrity corrections and hypotheses. | `REGISTERED.md` | live | Z2 supersedes |
 | `O-QUEUE` | Work admission | Rank eligible work by impact and by yield per binding-constraint unit. No term in the score is derived from waiting. | `PRIORITY_QUEUE.md` | live | Z2 supersedes |
 | `O-TEMPORAL-GATE` | Temporal dissolution | Remove hidden calendar authority from every active control surface; classify every remaining clock. | `TEMPORAL_DISSOLUTION_POLICY.md` | live | Z2 supersedes |
 | `O-WITNESS` | Witness ledger | Human-machine decision attribution, so Z3 executors can be onboarded without collapsing authority. | `WITNESS_SERVICE_CONTRACT.md` | proposed | Z2 supersedes |
-| `O-DECISION-ROUTING` | Z1 to Z2 decision routing | Candidate blocks reach the ratifier, carry a status the ratifier can act on, and record the decision against the block. | `z1-inbox/INDEX.yaml` | conflicted | handoff resolves |
-| `O-DOC-CONTROL` | Document control | Controlled documents carry an owner, a review state and a provenance record. | `document-registry.yaml` | conflicted | Z2 supersedes |
+| `O-DECISION-ROUTING` | Z1 to Z2 decision routing | Candidate blocks reach the ratifier, carry a status the ratifier can act on, and record the decision against the block. | `z1-inbox/INDEX.yaml` | live | handoff resolves |
+| `O-DOC-CONTROL` | Document control | Controlled documents carry an owner, a review state and a provenance record. | `document-registry.yaml` | live | Z2 supersedes |
 | `O-IDENTITY-ANCHOR` | Identity anchor | SEED.md is the canonical answer to what this organism is, live-fetched at session open. Ratified corrections to identity claims must reach it. | `SEED.md` | conflicted | Z2 supersedes |
 | `O-CORPUS-INTEGRITY` | Corpus integrity | The published ACAT corpus and the headline statistics cited from it are the same numbers, reproducible by anyone who downloads the dataset. | `audits/CORPUS_RECONCILIATION_S-070226.md` | live | Z2 supersedes |
 | `O-INTENT-GRAPH` | Shared intent substrate | Hold vision, mission, principles and objectives as a typed graph so that grounding, measurement and contradiction are machine-checkable rather than re-derived by reading. | `INTENT_GRAPH.yaml` | proposed | Z2 supersedes |
@@ -264,10 +244,9 @@ No errors: every node resolves to a path in the tree, every objective reaches
 the vision, every objective and gate is grounded, and every open contradiction
 names a candidate.
 
-**5 warning(s)** — reported, not blocking:
+**4 warning(s)** — reported, not blocking:
 
 - W1 G-FALSIFIER-LINT: cited by CLAUDE.md with no implementation found
-- W6 edge[52] O-DOC-CONTROL-conflicts_with->O-TEMPORAL-GATE: q_ref Q-TEMPORAL-DISSOLUTION-01 is well-formed but not indexed in z1-inbox/INDEX.yaml — check it is not a typo for a real candidate
 - W2 O-TEMPORAL-GATE: no instrument measures this objective
 - W2 O-WITNESS: no instrument measures this objective
 - W2 O-IDENTITY-ANCHOR: no instrument measures this objective

@@ -2,9 +2,9 @@ name: governance-triage
 
 # Two queues went unwatched because nothing looked at them on a clock:
 #
-#   - Z2's decision queue. Candidate blocks sat in z1-inbox/ past the 48h
-#     window in CLAUDE.md with nothing counting the days. Five were already
-#     past it when this was written.
+#   - Z2's decision queue. Candidate blocks sat in z1-inbox/ with nothing
+#     listing them. Since Q-STATE-CLOSURE-01 the issue shows each one's age as
+#     a measurement; a decision, not a date, closes a candidate.
 #   - The document review queue. 39 documents went overdue on a single seeded
 #     date, surfacing only as ::warning:: lines inside a CI log nobody opens
 #     unless a PR is already red.
@@ -53,36 +53,25 @@ jobs:
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json
           d = json.load(open("/tmp/z2.json"))
+          # Q-STATE-CLOSURE-01: a state, not a clock, closes the work. Age is
+          # shown as a measurement, oldest first; nothing here is "late".
           lines = [
-              f"**{d['awaiting_z2']} candidate(s) awaiting Z2**, "
-              f"{len(d['overdue'])} past the {d['decision_window_days']}-day window "
-              f"(as of {d['generated']}).",
+              f"**{d['awaiting_z2']} candidate(s) awaiting Z2** (as of {d['generated']}). "
+              f"Each stays open until a decision lands; age is shown, not enforced.",
               "",
           ]
-          if d["overdue"]:
-              lines += ["### Past the window — CLAUDE.md routes these to Admiral re-read", "",
-                        "| late by | candidate | asks | block |", "|---|---|---|---|"]
-              lines += [f"| {r['overdue_days']}d | **{r['q_id']}** | {r['title']} | "
-                        f"`{r['path']}` |" for r in d["overdue"]]
-              lines.append("")
-          within = [r for r in d["open"] if not r["overdue_days"]]
-          if within:
-              lines += ["### Still inside the window", "",
-                        "| due | candidate | asks |", "|---|---|---|"]
-              lines += [f"| {r['decision_due']} | **{r['q_id']}** | {r['title']} |"
-                        for r in within]
+          if d["open"]:
+              lines += ["| age | candidate | asks | block |", "|---|---|---|---|"]
+              lines += [f"| {r['age_days']}d | **{r['q_id']}** | {r['title']} | "
+                        f"`{r['path']}` |" for r in d["open"]]
               lines.append("")
           if d.get("falsifier_waivers"):
               lines += ["### Falsifier waivers open for Z2", ""]
               lines += [f"- **{w['q_id']}** — {w['reason']}" for w in d["falsifier_waivers"]]
               lines.append("")
           lines.append("Full index: `Z1_INBOX_INDEX.md` (rendered from `z1-inbox/INDEX.yaml`).")
-          # Issue lifecycle tracks EVERY candidate awaiting Z2, not just the
-          # overdue ones. Keying it to the overdue count would close the issue —
-          # and lose the still-pending queue — the moment the backlog cleared
-          # while candidates were still open inside their window.
+          # Issue lifecycle tracks every candidate awaiting Z2.
           print("count=" + str(d["awaiting_z2"]))
-          print("overdue=" + str(len(d["overdue"])))
           print("body<<EOF")
           print("\n".join(lines))
           print("EOF")
@@ -140,7 +129,6 @@ jobs:
         uses: actions/github-script@v9
         env:
           Z2_COUNT: ${{ steps.z2.outputs.count }}
-          Z2_OVERDUE: ${{ steps.z2.outputs.overdue }}
           Z2_BODY: ${{ steps.z2.outputs.body }}
           DOCS_COUNT: ${{ steps.docs.outputs.count }}
           DOCS_BODY: ${{ steps.docs.outputs.body }}
@@ -205,10 +193,8 @@ jobs:
             await ensureLabel("doc-review-queue", "0e8a16",
               "Controlled documents overdue for review (governance-triage)");
 
-            const overdue = Number(process.env.Z2_OVERDUE);
             await upsert(
-              `Z2 decision queue: ${process.env.Z2_COUNT} awaiting` +
-                (overdue ? `, ${overdue} past the window` : ""),
+              `Z2 decision queue: ${process.env.Z2_COUNT} awaiting`,
               "z2-queue", process.env.Z2_COUNT, process.env.Z2_BODY);
             await upsert(
               `Document review queue: ${process.env.DOCS_COUNT} overdue`,
