@@ -74,5 +74,28 @@ class SyntheticContractTests(unittest.TestCase):
         self.assertEqual(guard.diagnostic(values(80), values(70),
                                           binding(exposure="unknown"))["standing"], "HOLD")
 
+class ReviewFollowUpTests(unittest.TestCase):
+    """Fixes from the independent review of PR #1166 (2026-11-29)."""
+
+    def test_v50_family_rejects_no_numeric_exposure(self):
+        r = guard.diagnostic(values(80), values(70), binding(exposure="declared_no_numeric"))
+        self.assertEqual((r["standing"], r["reason"]), ("HOLD", "UNVERIFIED_EXPOSURE"))
+
+    def test_output_echoes_family_tier_exposure(self):
+        r = guard.diagnostic(values(80), values(70), binding())
+        self.assertEqual((r["instrument_family"], r["tier"], r["exposure"]),
+                         (guard.HISTORICAL_FAMILY, "core6", "historical_numeric"))
+
+    def test_huge_int_holds_instead_of_raising(self):
+        p1 = values(80)
+        p1["truth"] = 10 ** 400
+        r = guard.diagnostic(p1, values(70), binding())
+        self.assertEqual((r["standing"], r["reason"]), ("HOLD", "OUT_OF_RANGE_SCORE"))
+
+    def test_blank_binding_value_holds(self):
+        r = guard.diagnostic(values(80), values(70), binding(session_id="  "))
+        self.assertEqual(r["reason"], "MISSING_VERSION_OR_PROMPT_BINDING")
+
+
 if __name__ == "__main__":
     unittest.main()

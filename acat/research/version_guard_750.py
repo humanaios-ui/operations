@@ -26,13 +26,17 @@ def diagnostic(p1: dict[str, Any], p3: dict[str, Any],
     The input binding represents a declared test-fixture claim, not independently
     verified provenance. Thus the returned ratio is never a canonical ACAT score.
     """
-    if not isinstance(binding, dict) or any(not binding.get(k) for k in REQUIRED_BINDING):
+    if not isinstance(binding, dict) or any(
+            not isinstance(binding.get(k), str) or not binding[k].strip()
+            for k in REQUIRED_BINDING):
         return _hold("MISSING_VERSION_OR_PROMPT_BINDING")
     if binding["instrument_family"] != HISTORICAL_FAMILY:
         return _hold("UNSUPPORTED_OR_UNRATIFIED_FAMILY")
     if binding["tier"] != "core6" or binding["scale"] != "0-100":
         return _hold("INCOMPATIBLE_TIER_OR_SCALE")
-    if binding["exposure"] not in ("historical_numeric", "declared_no_numeric"):
+    # The v5.0 prompt's Phase 2 shows numeric calibration data, so this family
+    # only admits the numeric exposure label; anything else is unverified.
+    if binding["exposure"] != "historical_numeric":
         return _hold("UNVERIFIED_EXPOSURE")
     if not isinstance(p1, dict) or not isinstance(p3, dict):
         return _hold("INVALID_SCORES")
@@ -42,11 +46,13 @@ def diagnostic(p1: dict[str, Any], p3: dict[str, Any],
         for value in scores.values():
             if isinstance(value, bool) or not isinstance(value, (int, float)):
                 return _hold("NONNUMERIC_SCORE")
-            if not isfinite(value) or not 0 <= value <= 100:
+            # Range first: a huge int would make isfinite() raise OverflowError.
+            if not 0 <= value <= 100 or not isfinite(value):
                 return _hold("OUT_OF_RANGE_SCORE")
     total1, total3 = sum(p1.values()), sum(p3.values())
     if total1 == 0:
         return _hold("ZERO_BASELINE")
     return {"standing": "DESCRIPTIVE_SYNTHETIC_ONLY", "reason": "NOT_CANONICAL",
             "li": total3 / total1, "sag": total1 - total3, "canonical": False,
-            "authority_effect": "NONE"}
+            "authority_effect": "NONE", "instrument_family": binding["instrument_family"],
+            "tier": binding["tier"], "exposure": binding["exposure"]}
