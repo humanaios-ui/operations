@@ -1,7 +1,9 @@
 """Offline checks for tools/pr_agent_review_receipt.py (no GitHub calls)."""
 
+import contextlib
 import copy
 import importlib.util
+import io
 import json
 import tempfile
 import unittest
@@ -198,15 +200,18 @@ class HistoryTests(unittest.TestCase):
         n, _ = self._run([page], [], total=250)
         self.assertIsNone(n)
 
-    def test_verify_counts_from_run_start(self):
+    def _verify(self, changes):
+        """Run cmd_verify on the smoke case with GitHub stubbed; `changes` is
+        what the push/retarget history returns from the run's start."""
         seen = {}
         case = R.smoke_case()
+        repo = case["repo"]
         rec = R.receipt_from_comment(case["receipt_comment"]["body"])
         answers = {
-            "/repos/o/r/pulls/7": {"number": 7, "head": {"sha": "a" * 40, "ref": "feat"}, "base": {"ref": "main"}},
-            "/repos/o/r": {"default_branch": "main"},
-            f"/repos/o/r/actions/runs/{rec['run_id']}": case["run"],
-            f"/repos/o/r/issues/comments/{rec['review_comment_id']}": case["review_comment"],
+            f"/repos/{repo}/pulls/7": dict(case["pr"], head={"sha": case["pr"]["head"]["sha"], "ref": "feat"}),
+            f"/repos/{repo}": {"default_branch": "main"},
+            f"/repos/{repo}/actions/runs/{rec['run_id']}": case["run"],
+            f"/repos/{repo}/issues/comments/{rec['review_comment_id']}": case["review_comment"],
         }
         saved = {k: getattr(R, k) for k in ("_token", "_request", "_paged", "_download_artifact_receipt",
                                              "_review_job_log", "_merge_base", "_changes_since")}
@@ -217,16 +222,36 @@ class HistoryTests(unittest.TestCase):
         R._review_job_log = lambda *a: case["job_log"]
         R._merge_base = lambda *a: case["current_merge_base"]
 
-        def fake_changes(repo, pr, head_ref, head_sha, since, token):
+        def fake_changes(repo_, pr, head_ref, head_sha, since, token):
             seen["since"] = since
-            return 0
+            return changes
         R._changes_since = fake_changes
+        out = io.StringIO()
         try:
-            self.assertEqual(R.cmd_verify("o/r", 7), 1)  # repo differs from the smoke receipt
+            with contextlib.redirect_stdout(out):
+                code = R.cmd_verify(repo, 7)
         finally:
             for k, v in saved.items():
                 setattr(R, k, v)
         self.assertEqual(seen["since"], case["run"]["run_started_at"])
+        return code, json.loads(out.getvalue())
+
+    def test_verify_passes_with_no_changes_since_run_start(self):
+        code, verdict = self._verify(0)
+        self.assertEqual((code, verdict["verdict"]), (0, "VERIFIED"), verdict["reasons"])
+
+    def test_verify_rejects_push_and_push_back_after_write_check(self):
+        # A -> B -> A between write's own check and the receipt post: the head
+        # is A again, but runs on B exist after the run's start.
+        code, verdict = self._verify(1)
+        self.assertEqual(code, 1)
+        self.assertIn("a push or retarget reached the PR after the review started", verdict["reasons"])
+
+    def test_verify_fails_closed_on_unreadable_history(self):
+        code, verdict = self._verify(None)
+        self.assertEqual(code, 1)
+        self.assertIn("could not read the PR's full push and retarget history since the review started",
+                      verdict["reasons"])
 
 
 class HelperTests(unittest.TestCase):
