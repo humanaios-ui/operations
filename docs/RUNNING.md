@@ -59,6 +59,7 @@ Started by: merged PRs over time. Why: see each file and `.github/WORKFLOWS.md`.
 | ACAT-003 digest trial scorer | 11:04 AM daily | Trial Nov 26-Dec 9 | Stops itself Dec 10 |
 | Code learning log rows | 7:23 PM daily | One merge, one lesson | Stops itself after 14 quiet days or when task closes |
 | Monday running-list check | Mondays 10:37 AM | Compares this page with what is live; posts only when something is off. Read-only, $0. Night said yes Nov 26. | Off 2027-03-01 |
+| Weekly 5S sweep | Fridays 3:16 PM | Owner: Claude main chat. Counts done-but-open tasks, finished threads, untagged tasks and routines missing a row here; posts one cleanup list before Night's 4 PM weekly review. Proposes only, closes nothing. Read-only, $0. Night said yes Nov 28. | Off 2027-03-01 |
 | ACAT-002 leg, Weekly Checker | see section 1 | | Until stopped |
 
 Off (kept, not running): Foundation Audit Aggregator, Monitor Collab Responses, m2r3-hourly-sync.
