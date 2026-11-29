@@ -1,11 +1,18 @@
 version: 1
 generated: '2026-10-27'
 counts:
-  candidates: 142
+  candidates: 143
   records: 97
 ratifiers:
 - Night
 candidates:
+- q_id: Q-PR-AGENT-REVIEWER-01
+  title: "Add PR-Agent (GPT on Azure, /review only) as a second, non-Claude reviewer; records Night's yes and the role"
+  path: "z1-inbox/2026-11-29/Q-PR-AGENT-REVIEWER-01.md"
+  submitted: '2026-11-29'
+  status: awaiting_z2
+  tier: 2
+  note: "Night asked on 2026-11-29 for an independent reviewer and said yes to PR-Agent on Azure credits ($25 budget alert). Filed after the red-team review of PR #1414 found no recorded ruling. The merge of PR #1414 is the ruling. Falsifier stated."
 - q_id: Q-STATE-CLOSURE-01
   title: "One rule for every clock: a state, not a clock, closes the work (decision routing, molt closure, document review)"
   path: "z1-inbox/2026-11-29/Q-STATE-CLOSURE-01.md"

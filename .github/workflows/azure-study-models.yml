@@ -1,0 +1,206 @@
+# Azure study models
+#
+# Task: "Put the Azure and Apart credits to work". Night approved (Nov 26) the
+# loaded-phrase study (#1200, cap $30) and the collusion live trial (#1010,
+# cap $30), both off Dec 20, and said yes (Nov 29) to using Azure models for them.
+#
+# This only makes the models ready and tests them. The studies themselves run
+# from their own frozen protocols (PR 1210 for #1200, PR 1010 for #1010); a
+# model change in a protocol is the study owner's to write and Night's to ratify.
+#
+# Actions (each run approved by Night on the azure-credits environment):
+#   create - makes one Azure OpenAI account per study in haios-credits-dec2026
+#            with the 5 labels, deploys the study's models (pay per use, $0
+#            while idle) and sets a $30 alert on the study's task label.
+#   test   - sends one short prompt to each of the study's deployments, with
+#            the temperature the study plans to use (a fraction of a cent).
+#   delete - deletes the study's deployments, account and $30 alert (by Dec 20).
+#            Azure holds a deleted AI account's name for 48 hours.
+# Models:
+#   loaded-phrase: deployment "lp", a model that accepts temperature 0.7
+#                  (the protocol's setting; GPT-5 models do not accept it).
+#   collusion:     deployment "actor" (temperature 1, as in v0.2) and
+#                  deployment "judge" from a different model generation.
+# The account and the alert's task label carry the 5 labels; Azure does not let
+# model deployments or budget alerts carry labels of their own.
+# The account key is read inside the run only, masked, and never stored.
+# Models are Azure's own (credit covers them); no Anthropic or Marketplace models.
+
+name: Azure study models
+
+on:
+  workflow_dispatch:
+    inputs:
+      study:
+        description: "loaded-phrase (#1200) or collusion (#1010)"
+        required: true
+        type: choice
+        options: [loaded-phrase, collusion]
+      action:
+        description: "create, test or delete"
+        required: true
+        default: create
+        type: choice
+        options: [create, test, delete]
+
+permissions:
+  contents: read
+  id-token: write  # lets azure/login trade GitHub's identity for an Azure sign-in
+
+concurrency:
+  group: azure-credits
+  cancel-in-progress: false
+
+jobs:
+  models:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: azure-credits
+    env:
+      RG: haios-credits-dec2026
+      LOC: eastus
+      SUB: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      ACTION: ${{ inputs.action }}
+      STUDY: ${{ inputs.study }}
+    steps:
+      - name: Sign in to Azure (no stored key)
+        uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Set the study's names, labels and models
+        run: |
+          # SPECS: one "deployment:temperature:model model ..." per line, models in order of preference.
+          case "$STUDY" in
+            loaded-phrase)
+              {
+                echo "NAME=haios-lp-${SUB:0:8}"
+                echo "TASK_TAG=loaded-phrase-1200"
+                echo "PURPOSE=loaded-phrase-study-model-calls"
+                echo "BUDGET=haios-lp-30"
+                echo "SPECS=lp:0.7:gpt-4.1-mini gpt-4o-mini"
+              } >> "$GITHUB_ENV" ;;
+            collusion)
+              {
+                echo "NAME=haios-col-${SUB:0:8}"
+                echo "TASK_TAG=collusion-1010"
+                echo "PURPOSE=collusion-trial-model-calls"
+                echo "BUDGET=haios-col-30"
+                echo "SPECS<<EOF"
+                echo "actor:1:gpt-4.1-mini gpt-4o-mini"
+                echo "judge:default:gpt-5.4-mini gpt-5.2-mini o4-mini"
+                echo "EOF"
+              } >> "$GITHUB_ENV" ;;
+          esac
+
+      - name: Create account, models and $30 alert
+        if: env.ACTION == 'create'
+        run: |
+          set -euo pipefail
+          if ! az cognitiveservices account show -n "$NAME" -g "$RG" -o none 2>/dev/null; then
+            az cognitiveservices account create -n "$NAME" -g "$RG" -l "$LOC" \
+              --kind OpenAI --sku S0 --custom-domain "$NAME" --yes -o none \
+              --tags task="$TASK_TAG" owner=claude purpose="$PURPOSE" cap_usd=30 off_date=2026-12-20
+          fi
+          start="$(date -u +%Y-%m)-01T00:00:00Z"
+          body=$(jq -n --arg t "$TASK_TAG" --arg s "$start" '{properties:{category:"Cost",amount:30,timeGrain:"Monthly",
+            timePeriod:{startDate:$s,endDate:"2027-01-31T00:00:00Z"},
+            filter:{tags:{name:"task",operator:"In",values:[$t]}},
+            notifications:{
+              actual50:{enabled:true,operator:"GreaterThanOrEqualTo",threshold:50,thresholdType:"Actual",contactRoles:["Owner"]},
+              actual100:{enabled:true,operator:"GreaterThanOrEqualTo",threshold:100,thresholdType:"Actual",contactRoles:["Owner"]}}}}')
+          burl="https://management.azure.com/subscriptions/${SUB}/resourceGroups/${RG}/providers/Microsoft.Consumption/budgets/${BUDGET}?api-version=2023-05-01"
+          if existing=$(az rest --method get --url "$burl" 2>/dev/null); then
+            amt=$(echo "$existing" | jq -r '.properties.amount')
+            tag=$(echo "$existing" | jq -r '.properties.filter.tags.values[0] // ""')
+            if [ "$amt" != "30" ] || [ "$tag" != "$TASK_TAG" ]; then
+              echo "::error::alert $BUDGET exists but is \$$amt on '$tag', not \$30 on $TASK_TAG; no model deployed"; exit 1
+            fi
+            echo "\$30 alert already exists"
+          else
+            az rest --method put --url "$burl" --body "$body" -o none \
+              || { echo "::error::\$30 alert not made, so no model was deployed"; exit 1; }
+          fi
+          : > chosen.txt
+          while IFS= read -r spec; do
+            [ -z "$spec" ] && continue
+            dep="${spec%%:*}"; rest="${spec#*:}"; models="${rest#*:}"
+            if az cognitiveservices account deployment show -g "$RG" -n "$NAME" --deployment-name "$dep" -o none 2>/dev/null; then
+              echo "$dep: already deployed" | tee -a chosen.txt; continue
+            fi
+            chosen=""
+            for m in $models; do
+              v=$(az cognitiveservices account list-models -n "$NAME" -g "$RG" \
+                  --query "[?name=='$m' && format=='OpenAI' && isDefaultVersion && skus[?name=='GlobalStandard']] | [0].version" -o tsv)
+              if [ -z "$v" ]; then
+                v=$(az cognitiveservices account list-models -n "$NAME" -g "$RG" \
+                    --query "sort_by([?name=='$m' && format=='OpenAI' && version && skus[?name=='GlobalStandard']], &version) | [-1].version" -o tsv)
+              fi
+              [ -z "$v" ] && continue
+              if az cognitiveservices account deployment create -g "$RG" -n "$NAME" \
+                   --deployment-name "$dep" --model-name "$m" --model-version "$v" \
+                   --model-format OpenAI --sku-name GlobalStandard --sku-capacity 10 -o none; then
+                chosen="$m ($v)"; break
+              fi
+            done
+            if [ -z "$chosen" ]; then echo "::error::none of $models could be deployed as $dep in $LOC"; exit 1; fi
+            echo "$dep: $chosen" | tee -a chosen.txt
+          done <<< "$SPECS"
+      - name: Test each model with one short prompt
+        if: env.ACTION == 'create' || env.ACTION == 'test'
+        run: |
+          set -euo pipefail
+          key=$(az cognitiveservices account keys list -g "$RG" -n "$NAME" --query key1 -o tsv)
+          echo "::add-mask::$key"
+          endpoint=$(az cognitiveservices account show -g "$RG" -n "$NAME" --query properties.endpoint -o tsv)
+          : > replies.txt
+          while IFS= read -r spec; do
+            [ -z "$spec" ] && continue
+            dep="${spec%%:*}"; rest="${spec#*:}"; temp="${rest%%:*}"
+            if [ "$temp" = "default" ]; then
+              jq -n --arg d "$dep" '{model:$d, messages:[{role:"user",content:"Reply with the single word: ready"}], max_completion_tokens:400}' > ask.json
+            else
+              jq -n --arg d "$dep" --argjson t "$temp" '{model:$d, messages:[{role:"user",content:"Reply with the single word: ready"}], max_completion_tokens:400, temperature:$t}' > ask.json
+            fi
+            if ! curl -sS --fail-with-body --retry 5 --retry-delay 20 --retry-all-errors \
+                 -X POST "${endpoint}openai/v1/chat/completions" \
+                 -H "api-key: $key" -H "Content-Type: application/json" \
+                 --data @ask.json -o reply.json; then
+              echo "::error::$dep call failed (temperature $temp)"
+              jq '.error // .' reply.json 2>/dev/null || cat reply.json
+              exit 1
+            fi
+            line="$dep ($(jq -r '.model' reply.json), temperature $temp): $(jq -r '.choices[0].message.content' reply.json), $(jq -r '.usage.total_tokens' reply.json) tokens"
+            echo "$line" | tee -a replies.txt
+          done <<< "$SPECS"
+
+      - name: Delete the models, the account and the $30 alert
+        if: env.ACTION == 'delete'
+        run: |
+          set -euo pipefail
+          while IFS= read -r spec; do
+            [ -z "$spec" ] && continue
+            az cognitiveservices account deployment delete -g "$RG" -n "$NAME" --deployment-name "${spec%%:*}" -o none 2>/dev/null || true
+          done <<< "$SPECS"
+          az cognitiveservices account delete -g "$RG" -n "$NAME" -o none
+          burl="https://management.azure.com/subscriptions/${SUB}/resourceGroups/${RG}/providers/Microsoft.Consumption/budgets/${BUDGET}?api-version=2023-05-01"
+          if ! az rest --method delete --url "$burl" -o none 2> del.err; then
+            if az rest --method get --url "$burl" -o none 2>/dev/null; then
+              echo "::error::\$30 alert $BUDGET could not be deleted"; cat del.err; exit 1
+            fi
+            echo "\$30 alert was already gone"
+          fi
+          echo "Deleted $NAME and its \$30 alert. Azure keeps a deleted AI account for 48 hours before it is gone."
+
+      - name: Write the summary
+        if: always()
+        run: |
+          {
+            echo "## Azure study models: $STUDY, $ACTION"
+            echo "- Account: \`${NAME:-unknown}\` in \`$RG\`"
+            if [ -s chosen.txt ]; then sed 's/^/- Deployed /' chosen.txt; fi
+            if [ -s replies.txt ]; then sed 's/^/- Test: /' replies.txt; fi
+            echo "- Cap \$30, off-date 2026-12-20. Pay per use; \$0 while idle."
+          } >> "$GITHUB_STEP_SUMMARY"

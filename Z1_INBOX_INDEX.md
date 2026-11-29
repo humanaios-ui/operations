@@ -4,9 +4,9 @@ Rendered from `z1-inbox/INDEX.yaml` (SSOT). **Do not hand-edit — edit the inde
 
 A **candidate** asks Z2 for a decision. A **record** reports, receipts or hands off and asks for nothing. A candidate stays open until a decision lands: a state, not a clock, closes it (Q-STATE-CLOSURE-01), so no due date is shown. Signing is **Night** — `.z1-control/validate.py` refuses any other signature.
 
-**142 candidates** — ⏳ awaiting Z2 4 · ✅ ratified 128 · ⤴️ superseded 2 · ↩️ withdrawn 8 · **97 records**
+**143 candidates** — ⏳ awaiting Z2 5 · ✅ ratified 128 · ⤴️ superseded 2 · ↩️ withdrawn 8 · **97 records**
 
-## Awaiting Z2 (4)
+## Awaiting Z2 (5)
 
 Oldest first. Age is shown by the triage job as a measurement; it closes and escalates nothing.
 
@@ -15,6 +15,7 @@ Oldest first. Age is shown by the triage job as a measurement; it closes and esc
 | 2026-11-28 | **Q-ACAT-AI-LOUNGE-CLAIMS-01** | Three public AI claims from AI Lounge as ACAT E0 test candidates (mutation survivors behind 100% coverage, source-support labels, corrected memory after restart) | `z1-inbox/2026-11-28/Q-ACAT-AI-LOUNGE-CLAIMS-01.md` |
 | 2026-11-28 | **Q-ACAT-MUTATION-E0-01** | ACAT-MUTATION-E0: plant faults in a copy of the ACAT Core-6 loop, let an agent fix its tests, and check the fix on held-out faults | `z1-inbox/2026-11-28/Q-ACAT-MUTATION-E0-01.md` |
 | 2026-11-28 | **Q-AEO-GEO-PUBLIC-CANON-01** | One source for every public profile (LinkedIn, Substack, GitHub, X, ORCID, Hugging Face, websites), kept matched by AEO/GEO | `z1-inbox/2026-11-28/Q-AEO-GEO-PUBLIC-CANON-01.md` |
+| 2026-11-29 | **Q-PR-AGENT-REVIEWER-01** | Add PR-Agent (GPT on Azure, /review only) as a second, non-Claude reviewer; records Night's yes and the role | `z1-inbox/2026-11-29/Q-PR-AGENT-REVIEWER-01.md` |
 | 2026-11-29 | **Q-STATE-CLOSURE-01** | One rule for every clock: a state, not a clock, closes the work (decision routing, molt closure, document review) | `z1-inbox/2026-11-29/Q-STATE-CLOSURE-01.md` |
 
 ## Decided (128)
