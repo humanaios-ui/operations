@@ -38,16 +38,17 @@ jobs:
       - name: Renderer self-test
         run: python3 .doc-control/render.py --smoke-test
 
-      - name: Review scheduler self-test
+      - name: Review state self-test
         run: python3 .doc-control/review.py --smoke-test
 
       - name: Registry + frontmatter integrity (ERROR — blocks merge)
         run: python3 .doc-control/validate.py
 
-      - name: Review schedule is derived, not hand-set (ERROR — blocks merge)
-        # A review_due that contradicts its own last_reviewed + interval means
-        # somebody moved a date without a review happening. Overdue itself stays
-        # advisory (validate.py rule 7) — being late is not a merge defect.
+      - name: Review records are well-formed, no calendar fields (ERROR — blocks merge)
+        # Q-STATE-CLOSURE-01: review is triggered by state (no recorded review,
+        # or the canonical file changed since its recorded review), so a
+        # calendar field reappearing in the registry is refused, as is a review
+        # record with no reviewer, a future date or a malformed hash.
         run: python3 .doc-control/review.py --check
 
       - name: CONTROLLED_DOCUMENTS.md is in sync (ERROR — blocks merge)

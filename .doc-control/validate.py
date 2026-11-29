@@ -9,7 +9,11 @@ Enforces the mechanical controlled-document rules, written out here (there is no
   5. Any *.md whose frontmatter declares a doc_id must exist in the registry
      with matching canonical repo/path (no divergence, no orphans).
   6. A document canonical to THIS repo resolves on disk (no dead entries).
-  7. review_due parses as an ISO date; overdue is a warning, not a block.
+  7. No calendar field decides review (Q-STATE-CLOSURE-01): a registry
+     carrying review_due, review_interval_days, review_policy or
+     review_baseline is refused; a controlled document whose frontmatter still
+     carries review_due or review_interval_days warns (nothing reads it). The review-state rules themselves (no recorded
+     review, file changed since review) live in .doc-control/review.py.
   8. The registry's own `counts:` block matches reality — the header cannot lie.
 
 Exit code 0 = clean, 1 = violations (blocks merge). Human judgment (is this the
@@ -19,7 +23,6 @@ Deps: PyYAML (CI installs it). No network, no writes.
 """
 from __future__ import annotations
 import os, re, sys, glob
-from datetime import date
 
 try:
     import yaml
@@ -41,6 +44,10 @@ FM_RE = re.compile(r"^---\n(.*?)\n---", re.DOTALL)
 THIS_REPO = "operations"
 # A doc that is obsolete on purpose may have had its file removed.
 GONE_OK = {"superseded", "retired"}
+# Calendar fields retired by Q-STATE-CLOSURE-01 (review.py --check refuses them too;
+# repeated here because quality-baseline runs this validator and not review.py).
+RETIRED_DOC_FIELDS = ("review_due", "review_interval_days")
+RETIRED_TOP_FIELDS = ("review_policy", "review_baseline")
 
 errors: list[str] = []
 warnings: list[str] = []
@@ -105,16 +112,15 @@ for d in docs:
             elif not os.path.isfile(full):
                 err(f"{did}: canonical_path '{path}' does not exist in {THIS_REPO} (status={st})")
 
-    # --- 7: review_due must be a real date; overdue is advisory ------------
-    raw_due = d.get("review_due")
-    if raw_due:
-        try:
-            due = date.fromisoformat(str(raw_due))
-        except ValueError:
-            err(f"{did}: review_due '{raw_due}' is not an ISO date (YYYY-MM-DD)")
-        else:
-            if due < date.today() and st not in GONE_OK:
-                warn(f"{did}: review overdue since {due.isoformat()} (status={st})")
+    # --- 7: no calendar field decides review (Q-STATE-CLOSURE-01) ---------
+    for field in RETIRED_DOC_FIELDS:
+        if field in d:
+            err(f"{did}: carries `{field}` — retired by Q-STATE-CLOSURE-01; review is "
+                f"triggered by state (see .doc-control/review.py), not by a calendar")
+
+for field in RETIRED_TOP_FIELDS:
+    if field in reg:
+        err(f"registry carries `{field}:` — retired by Q-STATE-CLOSURE-01")
 
 for did in by_id:
     # Iterate every known doc_id, not just canonical_count's keys — a doc_id
@@ -185,5 +191,10 @@ for path in glob.glob(os.path.join(ROOT, "**", "*.md"), recursive=True):
         err(f"{os.path.relpath(path, ROOT)}: doc_id '{did}' malformed (need HAIOS-<AREA>-<nnn>)"); continue
     if did not in by_id:
         err(f"{os.path.relpath(path, ROOT)}: doc_id {did} not in registry (orphan)")
+    for field in RETIRED_DOC_FIELDS:
+        if field in fm:
+            warn(f"{os.path.relpath(path, ROOT)}: frontmatter carries {field}, retired by "
+                 f"Q-STATE-CLOSURE-01 (a state, not a clock, puts a document in review); "
+                 f"nothing reads it — remove it")
 
 print_and_exit()
