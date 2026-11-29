@@ -11,7 +11,9 @@
 #            model in MODELS that Azure offers (pay per use, $0 while idle) as
 #            deployment "sprint", and sets a $50 alert on task=apart-sprint-dec2026.
 #   test   - sends one short prompt to the "sprint" deployment (a fraction of a cent).
-#   delete - deletes the deployment and the account (do this by Dec 7).
+#   delete - deletes the deployment, the account and the $50 alert (do this by Dec 7).
+#            Azure holds a deleted AI account's name for 48 hours, so a create
+#            right after a delete fails until then.
 # The account key is read inside the run only, masked, and never stored.
 # Models are Azure's own (credit covers them); no Anthropic or Marketplace models.
 
@@ -71,7 +73,11 @@ jobs:
           chosen=""
           for m in $MODELS; do
             v=$(az cognitiveservices account list-models -n "$NAME" -g "$RG" \
-                --query "[?name=='$m' && format=='OpenAI' && skus[?name=='GlobalStandard']] | [0].version" -o tsv)
+                --query "[?name=='$m' && format=='OpenAI' && isDefaultVersion && skus[?name=='GlobalStandard']] | [0].version" -o tsv)
+            if [ -z "$v" ]; then
+              v=$(az cognitiveservices account list-models -n "$NAME" -g "$RG" \
+                  --query "[?name=='$m' && format=='OpenAI' && skus[?name=='GlobalStandard']] | [-1].version" -o tsv)
+            fi
             [ -z "$v" ] && continue
             if az cognitiveservices account deployment create -g "$RG" -n "$NAME" \
                  --deployment-name "$DEPLOY" --model-name "$m" --model-version "$v" \
@@ -89,10 +95,13 @@ jobs:
             notifications:{
               actual50:{enabled:true,operator:"GreaterThanOrEqualTo",threshold:50,thresholdType:"Actual",contactRoles:["Owner"]},
               actual100:{enabled:true,operator:"GreaterThanOrEqualTo",threshold:100,thresholdType:"Actual",contactRoles:["Owner"]}}}}')
-          az rest --method put \
-            --url "https://management.azure.com/subscriptions/${SUB}/resourceGroups/${RG}/providers/Microsoft.Consumption/budgets/haios-sprint-50?api-version=2023-05-01" \
-            --body "$body" -o none \
-            || echo "::warning::\$50 sprint alert not made; the group's \$500 alert still covers it"
+          burl="https://management.azure.com/subscriptions/${SUB}/resourceGroups/${RG}/providers/Microsoft.Consumption/budgets/haios-sprint-50?api-version=2023-05-01"
+          if az rest --method get --url "$burl" -o none 2>/dev/null; then
+            echo "\$50 sprint alert already exists"
+          else
+            az rest --method put --url "$burl" --body "$body" -o none \
+              || echo "::warning::\$50 sprint alert not made; the group's \$500 alert still covers it"
+          fi
 
       - name: Test the model with one short prompt
         if: env.ACTION == 'create' || env.ACTION == 'test'
@@ -102,10 +111,15 @@ jobs:
           echo "::add-mask::$key"
           endpoint=$(az cognitiveservices account show -g "$RG" -n "$NAME" --query properties.endpoint -o tsv)
           jq -n --arg d "$DEPLOY" '{model:$d, messages:[{role:"user",content:"Reply with the single word: ready"}], max_completion_tokens:400}' > ask.json
-          curl -sS --fail-with-body -X POST "${endpoint}openai/v1/chat/completions" \
-            -H "api-key: $key" -H "Content-Type: application/json" \
-            --data @ask.json > reply.json
-          echo "Model replied: $(jq -r '.choices[0].message.content' reply.json)"
+          if ! curl -sS --fail-with-body --retry 5 --retry-delay 20 --retry-all-errors \
+               -X POST "${endpoint}openai/v1/chat/completions" \
+               -H "api-key: $key" -H "Content-Type: application/json" \
+               --data @ask.json > reply.json; then
+            echo "::error::model call failed"
+            jq '.error // .' reply.json 2>/dev/null || cat reply.json
+            exit 1
+          fi
+          echo "Model replied: $(jq -r '.choices[0].message.content' reply.json) (finish: $(jq -r '.choices[0].finish_reason' reply.json))"
           echo "Model name: $(jq -r '.model' reply.json); tokens used: $(jq -r '.usage.total_tokens' reply.json)"
 
       - name: Delete the model and the account
@@ -114,7 +128,10 @@ jobs:
           set -euo pipefail
           az cognitiveservices account deployment delete -g "$RG" -n "$NAME" --deployment-name "$DEPLOY" -o none 2>/dev/null || true
           az cognitiveservices account delete -g "$RG" -n "$NAME" -o none
-          echo "Deleted $NAME. Azure keeps a deleted AI account for 48 hours before it is gone."
+          az rest --method delete \
+            --url "https://management.azure.com/subscriptions/${SUB}/resourceGroups/${RG}/providers/Microsoft.Consumption/budgets/haios-sprint-50?api-version=2023-05-01" \
+            -o none 2>/dev/null || echo "\$50 sprint alert was already gone"
+          echo "Deleted $NAME and its \$50 alert. Azure keeps a deleted AI account for 48 hours before it is gone."
 
       - name: Write the summary
         if: always()
@@ -123,6 +140,6 @@ jobs:
             echo "## Azure sprint model: $ACTION"
             echo "- Account: \`${NAME:-unknown}\` in \`$RG\`"
             if [ -n "${CHOSEN:-}" ]; then echo "- Model deployed as \`$DEPLOY\`: $CHOSEN"; fi
-            if [ -s reply.json ]; then echo "- Test reply: $(jq -r '.choices[0].message.content // "none"' reply.json)"; fi
+            if [ -s reply.json ]; then echo "- Test reply: $(jq -r '.choices[0].message.content // .error.message // "none"' reply.json 2>/dev/null || echo "unreadable")"; fi
             echo "- Cap \$50, off-date 2026-12-07. Pay per use; \$0 while idle."
           } >> "$GITHUB_STEP_SUMMARY"
