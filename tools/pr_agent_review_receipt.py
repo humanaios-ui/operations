@@ -29,7 +29,7 @@ Commands:
               diff without moving the head);
             - PR-Agent's own log in that run says it sent the whole diff
               ("returning full diff") and did not prune it or drop any file
-              (ignore list, extension filter, unreadable patch).
+              (ignore list, extension filter, unreadable or unextendable patch).
           Prints a JSON verdict. Exit 0 = VERIFIED, 1 = NOT_VERIFIED.
 
   --smoke-test        Offline self-check of the verdict logic (no GitHub calls).
@@ -59,7 +59,7 @@ import zipfile
 from datetime import datetime, timedelta
 
 TOOL_NAME = "pr_agent_review_receipt"
-TOOL_VERSION = "1.2.0"
+TOOL_VERSION = "1.3.0"
 TOOL_CATEGORY = "validation_tool"
 SCHEMA = "humanaios.pr-agent-review-receipt.v2"
 MARKER = "<!-- pr-agent-review-receipt -->"
@@ -83,6 +83,7 @@ PARTIAL_MARKERS = (
     "Filtered out [ignore] files",
     "Filtered out files with invalid extensions",
     "Cannot reconstruct GitHub patch",
+    "Failed to extend patch for file",
 )
 # Comments can land a little after GitHub stamps the run's last update.
 WINDOW_SLACK = timedelta(minutes=2)
@@ -180,22 +181,37 @@ def _merge_base(repo: str, base_ref: str, head_sha: str, token: str) -> str | No
     return (cmp.get("merge_base_commit") or {}).get("sha")
 
 
-def _pushes_since(repo: str, pr: int, head_sha: str, since: str, token: str) -> int:
-    """Pushes to the PR since `since`: pull_request workflow runs for this PR
-    on any other head, plus force-push events. This repo runs many
-    pull_request workflows, so a push leaves runs behind."""
+def _changes_since(repo: str, pr: int, head_ref: str, head_sha: str, since: str,
+                   token: str) -> int | None:
+    """Pushes and retargets of the PR since `since`, or None when the history
+    could not be read in full (callers treat None as a change: fail closed).
+
+    Counted: pull_request workflow runs on this PR's branch for any other head
+    (this repo runs many pull_request workflows, so a push leaves runs behind),
+    plus the timeline's head_ref_force_pushed and base_ref_changed events."""
     q = urllib.parse.quote(f">={since}", safe="")
-    runs = _paged(f"/repos/{repo}/actions/runs?event=pull_request&created={q}", token=token,
-                  key="workflow_runs")
+    branch = urllib.parse.quote(head_ref, safe="")
+    path = f"/repos/{repo}/actions/runs?event=pull_request&branch={branch}&created={q}"
+    runs, page = [], 1
+    while True:
+        batch = _request("GET", f"{path}&per_page=100&page={page}", token=token)
+        got = batch.get("workflow_runs", [])
+        runs.extend(got)
+        if len(runs) >= batch.get("total_count", 0) or not got:
+            break
+        page += 1
+    if len(runs) < batch.get("total_count", 0):
+        return None  # GitHub stopped paging before the end
     other_heads = {
         r["head_sha"] for r in runs
         if r.get("head_sha") != head_sha
         and any(p.get("number") == pr for p in r.get("pull_requests") or [])
     }
-    events = _paged(f"/repos/{repo}/issues/{pr}/events", token=token)
-    forced = [e for e in events if e.get("event") == "head_ref_force_pushed"
-              and _ts(e["created_at"]) >= _ts(since)]
-    return len(other_heads) + len(forced)
+    timeline = _paged(f"/repos/{repo}/issues/{pr}/timeline", token=token)
+    moved = [e for e in timeline
+             if e.get("event") in ("head_ref_force_pushed", "base_ref_changed")
+             and e.get("created_at") and _ts(e["created_at"]) >= _ts(since)]
+    return len(other_heads) + len(moved)
 
 
 # --------------------------------------------------------------- pure logic
@@ -227,7 +243,7 @@ def pick_review_comment(comments: list[dict], not_before: datetime) -> dict | No
 
 
 def build_receipt(*, repo: str, pr: int, head_before: str, head_after: str,
-                  pushes_during_review: int, base_ref_before: str, base_ref: str,
+                  pushes_during_review: int | None, base_ref_before: str, base_ref: str,
                   merge_base_before: str | None, merge_base: str | None,
                   review_comment: dict | None, run_id: int, run_attempt: int,
                   workflow_ref: str, trigger_comment_id: int, requested_by: str,
@@ -241,6 +257,7 @@ def build_receipt(*, repo: str, pr: int, head_before: str, head_after: str,
         "head_sha_at_start": head_before,
         "pushes_during_review": pushes_during_review,
         "head_unchanged_during_review": head_before == head_after and pushes_during_review == 0,
+        "comparison_history_complete": pushes_during_review is not None,
         "base_ref": base_ref,
         "merge_base_sha": merge_base,
         "comparison_unchanged_during_review": (
@@ -278,7 +295,7 @@ def receipt_from_comment(body: str) -> dict | None:
 def evaluate(*, repo: str, pr: dict, default_branch: str, receipt_comment: dict | None,
              run: dict | None, artifact_receipt: dict | None,
              review_comment: dict | None, job_log: str | None,
-             current_merge_base: str | None, pushes_since_receipt: int) -> dict:
+             current_merge_base: str | None, pushes_since_receipt: int | None) -> dict:
     """Return {"verdict": "VERIFIED"|"NOT_VERIFIED", "reasons": [...], ...}.
     Every check runs so the reasons list is complete."""
     reasons: list[str] = []
@@ -299,10 +316,12 @@ def evaluate(*, repo: str, pr: dict, default_branch: str, receipt_comment: dict 
     if receipt.get("head_sha") != current_head:
         reasons.append("PR head moved since the review (receipt %s, now %s)"
                        % (str(receipt.get("head_sha"))[:12], current_head[:12]))
-    if pushes_since_receipt:
-        reasons.append("a push reached the PR after the review started")
+    if pushes_since_receipt is None:
+        reasons.append("could not read the PR's full push and retarget history since the review started")
+    elif pushes_since_receipt:
+        reasons.append("a push or retarget reached the PR after the review started")
     if not receipt.get("head_unchanged_during_review"):
-        reasons.append("a push reached the PR while the review ran")
+        reasons.append("a push or retarget reached the PR while the review ran, or its history was unreadable")
     if not receipt.get("comparison_unchanged_during_review"):
         reasons.append("the PR's base branch or merge base changed while the review ran")
     if receipt.get("base_ref") != (pr.get("base") or {}).get("ref"):
@@ -402,7 +421,8 @@ def cmd_write() -> int:
     comments = _paged(f"/repos/{repo}/issues/{pr}/comments?since={started}", token=token)
     receipt = build_receipt(
         repo=repo, pr=pr, head_before=env["HEAD_BEFORE"], head_after=head_after,
-        pushes_during_review=_pushes_since(repo, pr, env["HEAD_BEFORE"], started, token),
+        pushes_during_review=_changes_since(repo, pr, pr_now["head"]["ref"], env["HEAD_BEFORE"],
+                                            started, token),
         base_ref_before=env["BASE_REF_BEFORE"], base_ref=pr_now["base"]["ref"],
         merge_base_before=env.get("MERGE_BASE_BEFORE") or None,
         merge_base=_merge_base(repo, pr_now["base"]["ref"], head_after, token),
@@ -443,7 +463,8 @@ def cmd_verify(repo: str, pr_number: int) -> int:
         # From the run's start, so no gap is left between the push check in
         # `write` and the moment the receipt was posted.
         since = (run or {}).get("run_started_at") or receipt_comment["created_at"]
-        pushes_since = _pushes_since(repo, pr_number, pr["head"]["sha"], since, token)
+        pushes_since = _changes_since(repo, pr_number, pr["head"]["ref"], pr["head"]["sha"],
+                                      since, token)
     if receipt and isinstance(receipt.get("review_comment_id"), int):
         try:
             review = _request("GET", f"/repos/{repo}/issues/comments/{receipt['review_comment_id']}", token=token)

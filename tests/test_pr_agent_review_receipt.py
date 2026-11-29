@@ -47,11 +47,17 @@ class VerdictTests(unittest.TestCase):
 
     def test_push_and_push_back_after_review_voids_it(self):
         out = R.evaluate(**_case(pushes_since_receipt=2))
-        self.assertIn("a push reached the PR after the review started", out["reasons"])
+        self.assertIn("a push or retarget reached the PR after the review started", out["reasons"])
+
+    def test_unreadable_history_fails_closed(self):
+        out = R.evaluate(**_case(pushes_since_receipt=None))
+        self.assertIn("could not read the PR's full push and retarget history since the review started",
+                      out["reasons"])
 
     def test_push_while_review_ran(self):
         out = R.evaluate(**_with_receipt(pushes_during_review=1, head_unchanged_during_review=False))
-        self.assertIn("a push reached the PR while the review ran", out["reasons"])
+        self.assertIn("a push or retarget reached the PR while the review ran, or its history was unreadable",
+                      out["reasons"])
 
     def test_retarget_voids_it(self):
         out = R.evaluate(**_case(pr={"number": 7, "head": {"sha": "a" * 40}, "base": {"ref": "release"}}))
@@ -83,7 +89,8 @@ class VerdictTests(unittest.TestCase):
     def test_dropped_files_mean_partial_coverage(self):
         for line in ("Filtered out [ignore] files for pull request:",
                      "Filtered out files with invalid extensions: ['a.png']",
-                     "Cannot reconstruct GitHub patch for big.json: content read failed"):
+                     "Cannot reconstruct GitHub patch for big.json: content read failed",
+                     "Failed to extend patch for file: tools/x.py"):
             self.assertEqual(R.diff_coverage(FULL_LOG + line + "\n"), "PARTIAL", line)
 
     def test_merge_base_change_voids_it(self):
@@ -145,6 +152,81 @@ class VerdictTests(unittest.TestCase):
     def test_no_receipt(self):
         out = R.evaluate(**_case(receipt_comment=None))
         self.assertEqual(out["reasons"], ["no PR-Agent review receipt on this PR"])
+
+
+class HistoryTests(unittest.TestCase):
+    """_changes_since with GitHub replaced by recorded answers."""
+
+    def _run(self, runs_pages, timeline, total=None):
+        calls = []
+
+        def fake_request(method, path, body=None, token=None):
+            calls.append(path)
+            page = int(path.rsplit("page=", 1)[1])
+            got = runs_pages[page - 1] if page <= len(runs_pages) else []
+            return {"total_count": total if total is not None else sum(map(len, runs_pages)),
+                    "workflow_runs": got}
+
+        orig_req, orig_paged = R._request, R._paged
+        R._request = fake_request
+        R._paged = lambda path, token=None, key=None: timeline
+        try:
+            return R._changes_since("o/r", 7, "feat", "A", "2026-12-01T10:00:00Z", "t"), calls
+        finally:
+            R._request, R._paged = orig_req, orig_paged
+
+    def test_push_and_push_back_counts(self):
+        runs = [[{"head_sha": "B", "pull_requests": [{"number": 7}]},
+                 {"head_sha": "A", "pull_requests": [{"number": 7}]}]]
+        n, calls = self._run(runs, [])
+        self.assertEqual(n, 1)
+        self.assertIn("branch=feat", calls[0])
+
+    def test_retarget_and_return_counts(self):
+        tl = [{"event": "base_ref_changed", "created_at": "2026-12-01T10:01:00Z"},
+              {"event": "base_ref_changed", "created_at": "2026-12-01T10:02:00Z"},
+              {"event": "base_ref_changed", "created_at": "2026-11-30T10:00:00Z"}]
+        n, _ = self._run([[]], tl)
+        self.assertEqual(n, 2)
+
+    def test_force_push_counts(self):
+        tl = [{"event": "head_ref_force_pushed", "created_at": "2026-12-01T10:01:00Z"}]
+        self.assertEqual(self._run([[]], tl)[0], 1)
+
+    def test_truncated_run_list_returns_none(self):
+        page = [{"head_sha": "A", "pull_requests": [{"number": 7}]}] * 100
+        n, _ = self._run([page], [], total=250)
+        self.assertIsNone(n)
+
+    def test_verify_counts_from_run_start(self):
+        seen = {}
+        case = R.smoke_case()
+        rec = R.receipt_from_comment(case["receipt_comment"]["body"])
+        answers = {
+            "/repos/o/r/pulls/7": {"number": 7, "head": {"sha": "a" * 40, "ref": "feat"}, "base": {"ref": "main"}},
+            "/repos/o/r": {"default_branch": "main"},
+            f"/repos/o/r/actions/runs/{rec['run_id']}": case["run"],
+            f"/repos/o/r/issues/comments/{rec['review_comment_id']}": case["review_comment"],
+        }
+        saved = {k: getattr(R, k) for k in ("_token", "_request", "_paged", "_download_artifact_receipt",
+                                             "_review_job_log", "_merge_base", "_changes_since")}
+        R._token = lambda: "t"
+        R._request = lambda m, path, body=None, token=None: answers[path]
+        R._paged = lambda path, token=None, key=None: [case["receipt_comment"]]
+        R._download_artifact_receipt = lambda *a: case["artifact_receipt"]
+        R._review_job_log = lambda *a: case["job_log"]
+        R._merge_base = lambda *a: case["current_merge_base"]
+
+        def fake_changes(repo, pr, head_ref, head_sha, since, token):
+            seen["since"] = since
+            return 0
+        R._changes_since = fake_changes
+        try:
+            self.assertEqual(R.cmd_verify("o/r", 7), 1)  # repo differs from the smoke receipt
+        finally:
+            for k, v in saved.items():
+                setattr(R, k, v)
+        self.assertEqual(seen["since"], case["run"]["run_started_at"])
 
 
 class HelperTests(unittest.TestCase):
