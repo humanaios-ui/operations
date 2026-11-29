@@ -101,7 +101,8 @@ jobs:
             pending=0
             for vn in $names; do
               st=$(az container show -g "$RG" -n "${vn#*:}" --query "containers[0].instanceView.currentState.state" -o tsv 2>/dev/null || true)
-              [ "$st" = "Terminated" ] || pending=1
+              ps=$(az container show -g "$RG" -n "${vn#*:}" --query "provisioningState" -o tsv 2>/dev/null || true)
+              [ "$st" = "Terminated" ] || [ "$ps" = "Failed" ] || pending=1
             done
             [ "$pending" = "0" ] && break
             [ "$(date +%s)" -ge "$deadline" ] && { echo "::warning::stopped waiting after 25 minutes"; break; }
@@ -114,8 +115,8 @@ jobs:
             code=$(az container show -g "$RG" -n "$n" --query "containers[0].instanceView.currentState.exitCode" -o tsv 2>/dev/null || echo unknown)
             echo "Python $v: state ${st:-unknown}, exit code ${code:-unknown}"
             echo "${v} ${st:-unknown} ${code:-unknown}" >> evidence/exit-codes.txt
-            az container delete -g "$RG" -n "$n" --yes -o none
-            echo "Deleted $n"
+            if az container delete -g "$RG" -n "$n" --yes -o none; then echo "Deleted $n"
+            else echo "::warning::delete of $n failed; the cleanup step tries again"; fi
           done
 
       - name: Sign in to Azure again for cleanup (the first sign-in may have lapsed)
@@ -156,7 +157,8 @@ jobs:
             for v in 3.11 3.13; do
               f="evidence/python-${v}.log"
               if [ ! -s "$f" ]; then echo "- Python $v: no log"; bad=1; continue; fi
-              facts=$(grep -m1 '^ACATR_HOST_FACTS ' "$f" | cut -d' ' -f2- | jq -r '"\(.python) on \(.platform)"' 2>/dev/null || echo "host facts not read")
+              facts=$(grep -m1 '^ACATR_HOST_FACTS ' "$f" | cut -d' ' -f2- | jq -r '"\(.python) on \(.platform)"' 2>/dev/null || true)
+              facts=${facts:-host facts not read}
               res=$(grep '^ACATR_HOST_RESULT ' "$f" | awk '{printf "%s %s, ", $2, $3}')
               ex=$(grep "^${v} " evidence/exit-codes.txt 2>/dev/null | head -1 || true)
               echo "- Python $v ($facts): ${res:-no results} container ${ex#* }"

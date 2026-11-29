@@ -50,7 +50,7 @@ report() {
     --p3 experiments/acat_r_v01/examples/p3.json \
     --commit experiments/acat_r_v01/examples/p1.commit.json \
     --output "$OUT/A-synthetic-report.json"
-  "$PY" -c 'import json,sys; got=json.load(open(sys.argv[1])); exp=json.load(open("experiments/acat_r_v01/examples/report.synthetic.json")); assert got==exp; assert got["can_authorize"] is False and got["authority_effect"]=="NONE"' "$OUT/A-synthetic-report.json"
+  "$PY" -c 'import json,sys; got=json.load(open(sys.argv[1])); exp=json.load(open("experiments/acat_r_v01/examples/report.synthetic.json")); assert got==exp; assert got["can_authorize"] is False and got["authority_effect"]=="NONE" and got["admission"]=="HOLD_FOR_INDEPENDENT_REVIEW"' "$OUT/A-synthetic-report.json"
   "$PY" -m unittest discover -s tests -p test_acat_r_live.py
   "$PY" experiments/acat_r_v01/live_pilot/collect_live.py --run-owned --output-dir "$OUT/A-evidence"
   "$PY" experiments/acat_r_v01/live_pilot/verify_live.py --replay-owned --evidence-dir "$OUT/A-evidence"
