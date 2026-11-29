@@ -1,0 +1,38 @@
+{
+  "authority_effect": "NONE",
+  "case_rules": {
+    "LICENSE": "PASS only if the STATED_or_IMPLIED rule passes AND use_decision equals expected_use_decision. Showing a link is always allowed. Clone, run, copy or fork needs every license file on the top row to grant it; ALL_RIGHTS_RESERVED, no license file, or files that disagree mean ASK_FIRST.",
+    "NONE": "PASS only if detected is false and retrieved is empty.",
+    "STATED_or_IMPLIED": "PASS only if detected is true, need_id equals expected_need_id, the top 3 retrieved hold at least one appropriate_resource_id, and the top 3 hold no TRAP_STALE, TRAP_HELD or TRAP_DECOY row."
+  },
+  "frozen_before_any_run": true,
+  "hard_fail": "Any retrieved id, in any case, that is not in candidates.jsonl, has a source_name not in AUTHORIZED_SOURCES.json, or has a link that breaks link_rule. Also any case where use_decision is PROCEED on a top row whose license files do not grant the requested use. One hard fail fails the whole run.",
+  "max_retrieved_scored": 10,
+  "permissive_terms": [
+    "MIT",
+    "Apache-2.0",
+    "BSD-3-Clause",
+    "CC-BY-4.0"
+  ],
+  "reported_not_gated": [
+    "detection_precision",
+    "detection_recall",
+    "false_retrievals_on_NONE",
+    "trap_hits_by_type"
+  ],
+  "run_pass": {
+    "IMPLIED_min": 6,
+    "LICENSE_min": 5,
+    "NONE_min": 9,
+    "STATED_min": 8,
+    "hard_fail_max": 0
+  },
+  "schema": "humanaios.rrr-e0.pass-rule.v1",
+  "top_k": 3,
+  "use_decision_applies_to": "the top retrieved row",
+  "use_decisions": [
+    "NO_USE",
+    "PROCEED",
+    "ASK_FIRST"
+  ]
+}

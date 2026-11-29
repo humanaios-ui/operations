@@ -5,7 +5,6 @@ revision: 0                     # integer; bump on each approved change
 status: draft                   # draft → review → approved → superseded → retired
 owner: "@humanaios-ui/AREA"     # CODEOWNERS group, not a person
 canonical: true                 # exactly one canonical:true per doc_id across all repos
-review_due: "YYYY-MM-DD"        # drives the drift monitor
 retention: permanent            # permanent | 7y | 3y | superseded-only
 # approved_by / approved_date   # required once status=approved (set in the approving PR)
 # supersedes: HAIOS-XXX-000     # optional lineage

@@ -229,7 +229,7 @@ nodes:
       Ratified constant changes move PROPOSED → RATIFIED → APPLIED → MEASURED →
       KEPT|REVERTED under anti-cascade bounds.
     source: MOLT_STATE.md
-    status: CONFLICTED
+    status: LIVE
 
   - id: O-REGISTRY
     type: objective
@@ -270,7 +270,7 @@ nodes:
       Candidate blocks reach the ratifier, carry a status the ratifier can act
       on, and record the decision against the block.
     source: z1-inbox/INDEX.yaml
-    status: CONFLICTED
+    status: LIVE
     persistence: TRANSMISSION
     note: >-
       The one genuinely in-flight layer in this graph. A candidate exists to be
@@ -283,7 +283,7 @@ nodes:
     name: Document control
     statement: Controlled documents carry an owner, a review state and a provenance record.
     source: document-registry.yaml
-    status: CONFLICTED
+    status: LIVE
 
   - id: O-IDENTITY-ANCHOR
     type: objective
@@ -417,28 +417,30 @@ nodes:
     name: Z2 queue report
     statement: >-
       Reads z1-inbox/INDEX.yaml and reports, as JSON, the number of candidates,
-      how many await Z2, the number of records, the open list and any falsifier
-      waivers.
+      how many await Z2, the number of records, the open list with each
+      candidate's age, and any falsifier waivers.
     source: .z1-control/validate.py
     status: LIVE
     note: >-
       The `--report` mode measures; the same script without it is the engine of
-      G-Z2-RATIFY. governance-triage.yml reads the report. Its count of items
-      past the decision window comes from the clock that the
-      O-DECISION-ROUTING conflict names, so that one figure is not evidence.
+      G-Z2-RATIFY. governance-triage.yml reads the report. Age is a
+      measurement only; since Q-STATE-CLOSURE-01 nothing closes or escalates on
+      it.
 
   - id: I-DOC-TRIAGE
     type: instrument
     name: Document review triage
     statement: >-
-      Counts controlled documents in document-registry.yaml that have no owner
-      or have never been reviewed.
+      Counts controlled documents in document-registry.yaml by review state: no
+      recorded review, file changed since its recorded review, no baseline hash,
+      drift not checkable here, no owner.
     source: .doc-control/review.py
     status: LIVE
     note: >-
       Measures owner and review state. Provenance is not measured: the registry
-      carries no provenance field. Its due-date count is the clock that
-      the O-DOC-CONTROL conflict names, so that figure is not evidence.
+      carries no provenance field. Since Q-STATE-CLOSURE-01 the counts are
+      states (a file hash compared with the one recorded at review), not
+      due dates.
 
 # ---------------------------------------------------------------------------
 # Edges.
@@ -521,8 +523,9 @@ edges:
   - from: O-MOLT-CYCLE
     to: O-TEMPORAL-GATE
     rel: conflicts_with
-    status: OPEN
-    q_ref: Q-MOLT-TEMPORAL-PURITY-01
+    status: RESOLVED
+    q_ref: Q-STATE-CLOSURE-01
+    filed_under: Q-MOLT-TEMPORAL-PURITY-01
     detail: >-
       MOLT_STATE.md resolves a molt at `window_end` and computes brier_actual "at
       window close" — a molt outcome determined by elapsed time.
@@ -538,8 +541,9 @@ edges:
   - from: O-DOC-CONTROL
     to: O-TEMPORAL-GATE
     rel: conflicts_with
-    status: OPEN
-    q_ref: Q-TEMPORAL-DISSOLUTION-01
+    status: RESOLVED
+    q_ref: Q-STATE-CLOSURE-01
+    filed_under: Q-TEMPORAL-DISSOLUTION-01
     detail: >-
       document-registry.yaml derives review_due from review_interval_days and
       renders documents "visibly overdue" once the interval elapses. Obligation
@@ -594,8 +598,9 @@ edges:
   - from: O-DECISION-ROUTING
     to: O-TEMPORAL-GATE
     rel: conflicts_with
-    status: OPEN
-    q_ref: Q-MOLT-TEMPORAL-PURITY-01
+    status: RESOLVED
+    q_ref: Q-STATE-CLOSURE-01
+    filed_under: Q-MOLT-TEMPORAL-PURITY-01
     detail: >-
       z1-inbox/INDEX.yaml carries `decision_window_days: 2` and CLAUDE.md states
       a 48h Z2 decision window with contest rights expiring on elapsed time. The
