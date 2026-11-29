@@ -391,19 +391,16 @@
       margin-top: 12px;
     }
 
-    .due-date {
-      background: rgba(201, 154, 61, 0.1);
-      border-left: 2px solid rgba(201, 154, 61, 0.3);
+    /* Q-STATE-CLOSURE-01: age is shown as a measurement in a neutral style.
+       A candidate closes when a decision lands, so nothing here reads as late. */
+    .age-note {
+      background: rgba(168, 163, 154, 0.08);
+      border-left: 2px solid rgba(168, 163, 154, 0.3);
       padding: 8px 12px;
       border-radius: 4px;
       font-size: 12px;
-      color: #c99a3d;
+      color: #a8a39a;
       margin-top: 8px;
-    }
-    .due-date.overdue {
-      background: rgba(180, 87, 63, 0.1);
-      border-left-color: rgba(180, 87, 63, 0.3);
-      color: #b4573f;
     }
   </style>
 </head>
@@ -499,17 +496,14 @@
       return status;
     }
 
-    function calculateDueDate(submitted, windowDays) {
-      if (!submitted || !windowDays) return null;
-      const date = new Date(submitted);
-      date.setDate(date.getDate() + windowDays);
-      return date;
-    }
-
-    function formatDate(dateStr) {
-      if (!dateStr) return 'unknown';
-      const d = new Date(dateStr);
-      return d.toLocaleDateString() + ' ' + d.toLocaleTimeString();
+    // Whole days since submission, or null when the date does not parse.
+    // A measurement only: it sets no due date and changes no candidate's state.
+    function ageInDays(submitted) {
+      if (!submitted) return null;
+      const start = new Date(submitted);
+      if (isNaN(start.getTime())) return null;
+      const days = Math.floor((Date.now() - start.getTime()) / 86400000);
+      return days < 0 ? 0 : days;
     }
 
     async function loadCandidates() {
@@ -586,11 +580,6 @@
               current[key] = value;
             }
           }
-        }
-
-        if (line.startsWith('decision_window_days:')) {
-          const match = line.match(/decision_window_days:\s*(\d+)/);
-          if (match) result.decision_window_days = parseInt(match[1]);
         }
 
         if (line.startsWith('ratifiers:')) {
@@ -707,9 +696,7 @@
       const c = selectedCandidate;
       const statusClass = getStatusClass(c.status);
       const isAlreadyRatified = c.status !== 'pending';
-      const windowDays = indexData?.decision_window_days || 2;
-      const dueDate = calculateDueDate(c.submitted, windowDays);
-      const isOverdue = dueDate && new Date() > dueDate;
+      const age = isAlreadyRatified ? null : ageInDays(c.submitted);
 
       let contentHtml = '';
       if (!isAlreadyRatified) {
@@ -781,9 +768,9 @@
           <div class="detail-meta">
             <div><strong>Path:</strong> ${escapeHtml(c.path || '(unknown)')}</div>
             <div><strong>Submitted:</strong> ${escapeHtml(c.submitted || '(unknown)')}</div>
-            ${dueDate ? `
-              <div class="due-date ${isOverdue ? 'overdue' : ''}">
-                <strong>${isOverdue ? 'OVERDUE' : 'Due'}:</strong> ${escapeHtml(formatDate(dueDate.toISOString()))}
+            ${age !== null ? `
+              <div class="age-note">
+                <strong>Open for:</strong> ${age} day${age === 1 ? '' : 's'}. Shown as information; a decision, not a date, closes it.
               </div>
             ` : ''}
             <div><strong>Status:</strong> <span class="status-badge ${statusClass}">${escapeHtml(c.status.replace(/_/g, ' '))}</span></div>

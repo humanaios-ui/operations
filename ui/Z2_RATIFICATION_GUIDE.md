@@ -60,9 +60,9 @@ For **pending** candidates (not yet signed), three decision buttons appear:
 
 ## Making & Signing a Decision
 
-### Decision Window
+### Decision Timing
 
-Per `CLAUDE.md`, you have **48 hours** from submission (`submitted` date) to sign a decision. The detail panel calculates and displays the deadline from the submitted date and the configured decision window.
+A candidate stays open until you decide it: a state, not a clock, closes the work (Q-STATE-CLOSURE-01). The detail panel shows how many days a candidate has been open, as information only. Nothing becomes overdue, and no date closes or escalates a candidate.
 
 ### Signing Process
 
@@ -203,7 +203,7 @@ Possible causes:
 ## Authority & Escalation
 
 **Your Authority (Z2):**
-- Accept / edit / reject any candidate within the 48h window
+- Accept / edit / reject any candidate
 - Ratify molts (constant changes)
 - Sign governance decisions
 
@@ -214,7 +214,7 @@ Possible causes:
 - Retroactively change a signed decision (you can only emit a new RATIFY event with updated hash)
 
 **Escalation Path:**
-- If a candidate is contested or the 48h window passes without your decision:
+- If Z1 contests your decision:
   - Z1 (Claude) will re-request via the Priority Queue
   - You review as "contested" and re-sign with a contest response
   - Your new decision overturns the prior one
