@@ -16,11 +16,12 @@ A controlled document needs review when one of these STATES holds:
                         `reviewed_sha256` recorded with the review. Computable
                         only for `canonical_repo: "operations"` with the file
                         present in this checkout.
+  UNHASHED              reviewed, but the review recorded no `reviewed_sha256`,
+                        so there is no baseline to compare against. Absence of
+                        a baseline is itself a state; one `--record` clears it.
 
 Reported as information, not as review obligations:
 
-  UNHASHED      reviewed, but the review recorded no `reviewed_sha256`, so
-                there is no baseline to compare against.
   DRIFT_UNKNOWN reviewed with a hash, but the file lives in another repo
                 (or is absent here), so drift is not checkable from this
                 checkout. No obligation is invented for it.
@@ -137,6 +138,24 @@ def file_sha256(path: str) -> str:
     return h.hexdigest()
 
 
+def sibling_path(doc: dict, root: str = ROOT) -> str | None:
+    """The canonical file in a sibling checkout (`<root>/../<repo>/<path>`), or None.
+
+    Same layout scripts/drift_monitor.py resolves. Contained to that sibling
+    checkout: an absolute or `../` path is refused.
+    """
+    repo, path = doc.get("canonical_repo"), doc.get("canonical_path")
+    if not isinstance(repo, str) or not re.fullmatch(r"[A-Za-z0-9._-]+", repo) or repo in (".", ".."):
+        return None
+    if not isinstance(path, str) or not path or os.path.isabs(path) or "\\" in path:
+        return None
+    base = os.path.realpath(os.path.join(os.path.dirname(os.path.realpath(root)), repo))
+    full = os.path.realpath(os.path.join(base, path))
+    if not full.startswith(base + os.sep) or not os.path.isfile(full):
+        return None
+    return full
+
+
 def local_sha256(doc: dict, root: str = ROOT) -> str | None:
     """sha256 of the canonical file as it stands, or None when not checkable here."""
     path = local_path(doc, root)
@@ -205,7 +224,7 @@ def triage(reg: dict, today: datetime.date,
     def queued(r: dict) -> bool:
         # A state puts a document in the queue. An externally imposed deadline
         # keeps it there until a review is on record against an unchanged file.
-        if r["state"] in (CHANGED_SINCE_REVIEW, NEVER_REVIEWED):
+        if r["state"] in (CHANGED_SINCE_REVIEW, NEVER_REVIEWED, UNHASHED):
             return True
         return bool(r["regulatory_deadline"]) and r["state"] != CURRENT
 
@@ -232,7 +251,7 @@ def triage(reg: dict, today: datetime.date,
 
 def pull_order(reg: dict, today: datetime.date,
                hash_of: Callable[[dict], Optional[str]] = local_sha256) -> list[dict]:
-    """The queue in pull order: regulatory deadline, CHANGED_SINCE_REVIEW, NEVER_REVIEWED, doc_id."""
+    """The queue in pull order: regulatory deadline, CHANGED_SINCE_REVIEW, NEVER_REVIEWED, UNHASHED, doc_id."""
     return triage(reg, today, hash_of)["needs_review"]
 
 
@@ -241,14 +260,15 @@ def cmd_queue(reg: dict, today: datetime.date) -> int:
     print(f"Document review state — {t['generated']}")
     print(f"  {t['total']} documents under review control · {len(t['needs_review'])} need review "
           f"({len(t['changed_since_review'])} changed since review, "
-          f"{len(t['never_reviewed'])} with no recorded review)")
-    print(f"  {len(t['current'])} reviewed and unchanged · {len(t['unhashed'])} reviewed with "
-          f"no baseline hash · {len(t['drift_unknown'])} drift not checkable here · "
+          f"{len(t['never_reviewed'])} with no recorded review, "
+          f"{len(t['unhashed'])} reviewed with no baseline hash)")
+    print(f"  {len(t['current'])} reviewed and unchanged · "
+          f"{len(t['drift_unknown'])} drift not checkable here · "
           f"{len(t['unowned'])} unowned")
     sections = (
         ("Changed since review", t["changed_since_review"]),
         ("No recorded review", t["never_reviewed"]),
-        ("Reviewed, no baseline hash (not counted as needing review)", t["unhashed"]),
+        ("Reviewed, no baseline hash", t["unhashed"]),
         ("Reviewed, drift not checkable from this checkout", t["drift_unknown"]),
     )
     for heading, rows in sections:
@@ -260,7 +280,8 @@ def cmd_queue(reg: dict, today: datetime.date) -> int:
             print(f"    {r['doc_id']:<16} {owner:<10} {r['status']:<9} "
                   f"{r['repo']}/{r['path']}")
     print("\nRecord a review with:\n"
-          "  python3 .doc-control/review.py --record <DOC_ID> --by <reviewer>")
+          "  python3 .doc-control/review.py --record <DOC_ID> --by <reviewer> "
+          "[--sha256 <hash> for a repo not checked out beside this one]")
     return 0
 
 
@@ -273,7 +294,7 @@ def cmd_pull(reg: dict, today: datetime.date, limit: int) -> int:
     regulated = [r for r in rows if r["regulatory_deadline"]]
     print(f"Review queue — {len(rows)} document(s) in a state that needs review.")
     print("Order: externally imposed regulatory deadline, then changed since review, "
-          "then no recorded review, then doc_id. Work the head when there is capacity.")
+          "then no recorded review, then no baseline hash, then doc_id. Work the head when there is capacity.")
     if regulated:
         print(f"\n{len(regulated)} carry an externally imposed deadline and sort first.")
     print(f"\nNext {min(limit, len(rows))}:\n")
@@ -287,7 +308,8 @@ def cmd_pull(reg: dict, today: datetime.date, limit: int) -> int:
         print(f"\n…and {len(rows) - limit} behind them. Raise --limit to see more; "
               f"the order does not change.")
     print("\nClear the head with:\n"
-          "  python3 .doc-control/review.py --record <DOC_ID> --by <reviewer>")
+          "  python3 .doc-control/review.py --record <DOC_ID> --by <reviewer> "
+          "[--sha256 <hash> for a repo not checked out beside this one]")
     return 0
 
 
@@ -369,7 +391,8 @@ def _upsert(src: str, key: str, scalar: str) -> str:
 
 
 def cmd_record(reg: dict, doc_id: str, by: str, on: datetime.date,
-               registry_path: str = REGISTRY, root: str = ROOT) -> int:
+               registry_path: str = REGISTRY, root: str = ROOT,
+               sha256: Optional[str] = None) -> int:
     """Stamp a review, editing the registry in place.
 
     Rewrites only the affected lines via a targeted text edit: the registry
@@ -404,14 +427,30 @@ def cmd_record(reg: dict, doc_id: str, by: str, on: datetime.date,
         print("::error::--by value cannot be represented as a single-line YAML scalar")
         return 1
 
-    sha = None
+    # Every recorded review pins what was reviewed. A review with no hash would
+    # be UNHASHED, which re-queues it at once, so --record refuses to write one.
+    if sha256 is not None and not SHA256_RE.match(str(sha256)):
+        print(f"::error::--sha256 must be 64 lowercase hex characters")
+        return 1
     if doc.get("canonical_repo") == THIS_REPO:
         sha = local_sha256(doc, root)
         if sha is None:
-            # Recording a review of a file that is not here would leave no
-            # baseline, and CHANGED_SINCE_REVIEW could not fire for it.
             print(f"::error::{doc_id}: canonical file `{doc.get('canonical_path')}` does not "
                   f"resolve in this checkout — cannot pin what was reviewed")
+            return 1
+        if sha256 is not None and sha256 != sha:
+            print(f"::error::{doc_id}: --sha256 does not match the file in this checkout")
+            return 1
+    else:
+        sibling = sibling_path(doc, root)
+        sha = file_sha256(sibling) if sibling else sha256
+        if sibling and sha256 is not None and sha256 != sha:
+            print(f"::error::{doc_id}: --sha256 does not match the sibling checkout's file")
+            return 1
+        if sha is None:
+            print(f"::error::{doc_id}: canonical in {doc.get('canonical_repo')}, which is not "
+                  f"checked out beside this repo. Check it out at ../{doc.get('canonical_repo')} "
+                  f"or pass --sha256 with the hash of the file you reviewed.")
             return 1
 
     text = open(registry_path, encoding="utf-8").read()
@@ -427,17 +466,11 @@ def cmd_record(reg: dict, doc_id: str, by: str, on: datetime.date,
 
     body = _upsert(body, "last_reviewed", f'"{on.isoformat()}"')
     body = _upsert(body, "reviewed_by", by_scalar)
-    if sha:
-        body = _upsert(body, "reviewed_sha256", f'"{sha}"')
-    else:
-        # Not checkable here: drop any earlier hash rather than leave one that
-        # no longer describes this review.
-        body = re.sub(r"^    reviewed_sha256:.*\n", "", body, flags=re.MULTILINE)
+    body = _upsert(body, "reviewed_sha256", f'"{sha}"')
 
     with open(registry_path, "w", encoding="utf-8") as fh:
         fh.write(text[:block.start()] + head + body + text[block.end():])
-    pinned = f"; reviewed_sha256 {sha[:12]}…" if sha else \
-        f"; no hash (canonical in {doc.get('canonical_repo')}, drift not checkable here)"
+    pinned = f"; reviewed_sha256 {sha[:12]}…"
     print(f"{doc_id}: reviewed {on.isoformat()} by {by}{pinned}.")
     print("The hash pins the file as it stands now. Commit document-registry.yaml. "
           "Approval remains a separate owner act.")
@@ -484,9 +517,11 @@ def run_smoke_test() -> int:
     states = {r["doc_id"]: r["state"] for r in t["rows"]}
     assert states == {"HAIOS-A-001": NEVER_REVIEWED, "HAIOS-B-001": CURRENT,
                       "HAIOS-C-001": UNHASHED, "HAIOS-D-001": DRIFT_UNKNOWN}, states
-    # An unchanged reviewed file is not in the queue; nor is a reviewed doc
-    # with no baseline hash, nor one whose drift cannot be checked here.
-    assert [r["doc_id"] for r in t["needs_review"]] == ["HAIOS-A-001"], t["needs_review"]
+    # An unchanged reviewed file is not in the queue, nor is one whose drift
+    # cannot be checked here. A review with no baseline hash is queued after
+    # the unreviewed one.
+    assert [(r["doc_id"], r["reason"]) for r in t["needs_review"]] == \
+        [("HAIOS-A-001", NEVER_REVIEWED), ("HAIOS-C-001", UNHASHED)], t["needs_review"]
     assert len(t["unhashed"]) == 1 and len(t["drift_unknown"]) == 1
     assert [r["doc_id"] for r in t["unowned"]] == ["HAIOS-C-001"], t["unowned"]
     assert t["generated"] == "2026-11-29"
@@ -499,7 +534,8 @@ def run_smoke_test() -> int:
     t2 = triage(reg, today, fake_hash)
     assert {r["doc_id"]: r["state"] for r in t2["rows"]}["HAIOS-B-001"] == CHANGED_SINCE_REVIEW
     order = [(r["doc_id"], r["reason"]) for r in t2["needs_review"]]
-    assert order == [("HAIOS-B-001", CHANGED_SINCE_REVIEW), ("HAIOS-A-001", NEVER_REVIEWED)], order
+    assert order == [("HAIOS-B-001", CHANGED_SINCE_REVIEW), ("HAIOS-A-001", NEVER_REVIEWED),
+                     ("HAIOS-C-001", UNHASHED)], order
     files["B.md"] = h_old
 
     # Elapsed time alone moves nothing: the same registry triaged years later
@@ -517,7 +553,8 @@ def run_smoke_test() -> int:
     files["B.md"] = h_new
     rows = pull_order(regulated, today, fake_hash)
     files["B.md"] = h_old
-    assert [r["doc_id"] for r in rows] == ["HAIOS-Z-001", "HAIOS-B-001", "HAIOS-A-001"], rows
+    assert [r["doc_id"] for r in rows] == ["HAIOS-Z-001", "HAIOS-B-001", "HAIOS-A-001",
+                                           "HAIOS-C-001"], rows
 
     def quiet(fn, *args, **kw) -> int:
         with contextlib.redirect_stdout(io.StringIO()):
@@ -562,7 +599,9 @@ def run_smoke_test() -> int:
 
     # --record end to end against a throwaway checkout: it pins the file, keeps
     # the comments, and a later edit to the file flips the state.
-    with tempfile.TemporaryDirectory() as td:
+    with tempfile.TemporaryDirectory() as outer:
+        td = os.path.join(outer, "operations")
+        os.makedirs(td)
         doc_path = os.path.join(td, "DOC.md")
         with open(doc_path, "w", encoding="utf-8") as fh:
             fh.write("# doc\n")
@@ -589,8 +628,14 @@ def run_smoke_test() -> int:
         assert quiet(cmd_record, loaded, "HAIOS-R-001", "Night", on,
                      registry_path=reg_path, root=td) == 0
         # The last document in the list: its fields must stay inside the list.
+        # In a sibling repo that is not checked out: refused without a hash,
+        # refused with a malformed one, accepted with an explicit --sha256.
         assert quiet(cmd_record, strict_yaml.load_registry(reg_path), "HAIOS-R-002", "Night",
-                     on, registry_path=reg_path, root=td) == 0
+                     on, registry_path=reg_path, root=td) == 1
+        assert quiet(cmd_record, strict_yaml.load_registry(reg_path), "HAIOS-R-002", "Night",
+                     on, registry_path=reg_path, root=td, sha256="xyz") == 1
+        assert quiet(cmd_record, strict_yaml.load_registry(reg_path), "HAIOS-R-002", "Night",
+                     on, registry_path=reg_path, root=td, sha256=h_old) == 0
         raw = open(reg_path, encoding="utf-8").read()
         assert "# header comment" in raw and "# comment between blocks" in raw, raw
         assert re.search(r'reviewed_sha256: "[0-9a-f]{64}"\n  # comment between', raw), raw
@@ -599,7 +644,23 @@ def run_smoke_test() -> int:
         r1, r2 = after["documents"]
         assert r1["reviewed_sha256"] == file_sha256(doc_path), r1
         assert r1["last_reviewed"] == on.isoformat() and r1["reviewed_by"] == "Night", r1
-        assert "reviewed_sha256" not in r2 and r2["reviewed_by"] == "Night", r2
+        assert r2["reviewed_sha256"] == h_old and r2["reviewed_by"] == "Night", r2
+        # With the sibling checkout present, the file there is hashed and a
+        # disagreeing --sha256 is refused.
+        sib = os.path.join(outer, "lasting-light-ai")
+        os.makedirs(sib)
+        with open(os.path.join(sib, "x.html"), "w", encoding="utf-8") as fh:
+            fh.write("<p>x</p>\n")
+        assert sibling_path(r2, td) == os.path.realpath(os.path.join(sib, "x.html"))
+        assert quiet(cmd_record, after, "HAIOS-R-002", "Night", on,
+                     registry_path=reg_path, root=td, sha256=h_new) == 1
+        assert quiet(cmd_record, after, "HAIOS-R-002", "Night", on,
+                     registry_path=reg_path, root=td) == 0
+        r2b = strict_yaml.load_registry(reg_path)["documents"][1]
+        assert r2b["reviewed_sha256"] == file_sha256(os.path.join(sib, "x.html")), r2b
+        assert sibling_path({"canonical_repo": "..", "canonical_path": "x"}, td) is None
+        after = strict_yaml.load_registry(reg_path)
+        r1, r2 = after["documents"]
         assert after["known_accuracy_issues"] == [], after
         assert quiet(cmd_check, after, on) == 0
         hasher = lambda d: local_sha256(d, td)  # noqa: E731
@@ -619,13 +680,14 @@ def run_smoke_test() -> int:
         assert quiet(cmd_record, after, "HAIOS-R-001", "Night", on,
                      registry_path=reg_path, root=td) == 1
 
-    print("smoke-test OK — classifies NEVER_REVIEWED, CURRENT, UNHASHED and DRIFT_UNKNOWN; "
+    print("smoke-test OK — classifies NEVER_REVIEWED, CURRENT, UNHASHED (queued) and DRIFT_UNKNOWN; "
           "a file changed after its review becomes CHANGED_SINCE_REVIEW and an unchanged "
           "one does not; elapsed time alone changes no state; queue order is regulatory "
           "deadline, changed, no review, doc_id; --check refuses review_due, "
           "review_interval_days, review_policy and review_baseline, a future-dated, "
           "anonymous or date-less review and a malformed hash; --record pins the file "
-          "hash, keeps comments, and refuses a future date or a file not in the checkout.")
+          "hash (here, in a sibling checkout, or by --sha256), keeps comments, and refuses a future "
+          "date, a file it cannot pin, or a hash that disagrees with the file.")
     return 0
 
 
@@ -639,6 +701,9 @@ def main() -> int:
     ap.add_argument("--record", metavar="DOC_ID", help="record that a review happened")
     ap.add_argument("--by", metavar="NAME", help="who reviewed it (required with --record)")
     ap.add_argument("--on", metavar="YYYY-MM-DD", help="review date (default: today)")
+    ap.add_argument("--sha256", metavar="HEX",
+                    help="--record: sha256 of the reviewed file, for a document whose repo "
+                         "is not checked out beside this one")
     ap.add_argument("--limit", type=int, default=10,
                     help="--pull: how many queue entries to show (default 10)")
     ap.add_argument("--smoke-test", action="store_true", help="self-test and exit")
@@ -660,7 +725,8 @@ def main() -> int:
         if not args.by:
             print("::error::--record requires --by (a review is somebody's act)")
             return 1
-        return cmd_record(reg, args.record, args.by, as_date(args.on) or today)
+        return cmd_record(reg, args.record, args.by, as_date(args.on) or today,
+                          sha256=args.sha256)
     if args.check:
         return cmd_check(reg)
     if args.pull:

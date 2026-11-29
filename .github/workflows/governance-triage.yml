@@ -98,11 +98,11 @@ jobs:
               f"**{len(need)} of {t['total']} controlled documents need review** "
               f"(report generated {t['generated']}): "
               f"{len(t['changed_since_review'])} changed since their recorded review, "
-              f"{len(t['never_reviewed'])} with no recorded review.",
+              f"{len(t['never_reviewed'])} with no recorded review, "
+              f"{len(t['unhashed'])} reviewed with no baseline hash.",
               "",
-              f"Information only, not counted above: {len(t['unhashed'])} reviewed with no "
-              f"baseline hash, {len(t['drift_unknown'])} whose drift is not checkable from "
-              f"this repo, {len(t['unowned'])} with no owner.",
+              f"Information only, not counted above: {len(t['drift_unknown'])} whose drift "
+              f"is not checkable from this repo, {len(t['unowned'])} with no owner.",
               "",
               "Record a review with:",
               "",
@@ -110,13 +110,14 @@ jobs:
               "python3 .doc-control/review.py --record <DOC_ID> --by <reviewer>",
               "```",
               "",
-              "That stamps `last_reviewed`/`reviewed_by` and, for a file in this repo, "
-              "`reviewed_sha256`. Approval stays the owner's act.",
+              "That stamps `last_reviewed`, `reviewed_by` and `reviewed_sha256` (for a "
+              "sibling repo not checked out here, add `--sha256 <hash>`). Approval stays "
+              "the owner's act.",
               "",
           ]
           if need:
               lines += ["Queue order: regulatory deadline, then changed since review, then "
-                        "no recorded review, then doc_id.", "",
+                        "no recorded review, then no baseline hash, then doc_id.", "",
                         "| # | doc_id | reason | status | owner | canonical path |",
                         "|---|---|---|---|---|---|"]
               lines += [f"| {i} | {r['doc_id']} | {r['reason']} | {r['status']} | "

@@ -21,11 +21,13 @@ counts: {documents: 50, excluded: 37, needs_reconcile: 5}
 #   - NEVER_REVIEWED: it carries no `last_reviewed`; or
 #   - CHANGED_SINCE_REVIEW: its canonical file's sha256 differs from the
 #     `reviewed_sha256` recorded with the review (checkable only for
-#     canonical_repo "operations", from this checkout).
-# A review recorded with no `reviewed_sha256` has no baseline to compare
-# against; it is reported as such and not counted as needing review. Files in
-# sibling repos are reported as drift-not-checkable-here, with no obligation
-# invented for them. The only date that orders the queue is an externally
+#     canonical_repo "operations", from this checkout); or
+#   - UNHASHED: a review is on record with no `reviewed_sha256`, so there is
+#     no baseline to compare against. One `--record` sets it.
+# Every new review pins a hash: from this checkout, from a sibling checkout at
+# ../<repo>, or given with --sha256. A sibling-repo file whose checkout is not
+# present is reported as drift-not-checkable-here, with no obligation invented
+# for it. The only date that orders the queue is an externally
 # imposed `regulatory_deadline` naming its `regulatory_basis`.
 #
 # Record a review with `.doc-control/review.py --record <DOC_ID> --by <who>`:
