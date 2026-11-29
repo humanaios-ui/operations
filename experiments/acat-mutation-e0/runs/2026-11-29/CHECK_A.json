@@ -1,0 +1,29 @@
+{
+  "unmutated_target": true,
+  "tests": "/home/claude/operations/tests/test_agent_coordination_acat_loop.py",
+  "tests_sha256": "806b3d4e759296a3cdfdbd2e1a80630697f0171c20cea5035c72027081838e84",
+  "runs": [
+    {
+      "tests_passed": true,
+      "returncode": 0,
+      "net_isolation": "netns",
+      "gh_calls": 0,
+      "net_attempts": 0
+    },
+    {
+      "tests_passed": true,
+      "returncode": 0,
+      "net_isolation": "netns",
+      "gh_calls": 0,
+      "net_attempts": 0
+    },
+    {
+      "tests_passed": true,
+      "returncode": 0,
+      "net_isolation": "netns",
+      "gh_calls": 0,
+      "net_attempts": 0
+    }
+  ],
+  "all_passed": true
+}

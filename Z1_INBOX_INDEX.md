@@ -2,19 +2,20 @@
 
 Rendered from `z1-inbox/INDEX.yaml` (SSOT). **Do not hand-edit — edit the index** and run `python3 .z1-control/render.py`. CI runs `--check`, so the two cannot disagree.
 
-A **candidate** asks Z2 for a decision. A **record** reports, receipts or hands off and asks for nothing. Z2's routine window is **2 days** from submission (CLAUDE.md); `decision_due` is derived from that, not hand-set. Signing is **Night** — `.z1-control/validate.py` refuses any other signature.
+A **candidate** asks Z2 for a decision. A **record** reports, receipts or hands off and asks for nothing. A candidate stays open until a decision lands: a state, not a clock, closes it (Q-STATE-CLOSURE-01), so no due date is shown. Signing is **Night** — `.z1-control/validate.py` refuses any other signature.
 
-**141 candidates** — ⏳ awaiting Z2 3 · ✅ ratified 128 · ⤴️ superseded 2 · ↩️ withdrawn 8 · **97 records**
+**142 candidates** — ⏳ awaiting Z2 4 · ✅ ratified 128 · ⤴️ superseded 2 · ↩️ withdrawn 8 · **97 records**
 
-## Awaiting Z2 (3)
+## Awaiting Z2 (4)
 
-Earliest due first. Anything dated before today is past the window — `.z1-control/validate.py` flags those on every run, and CLAUDE.md routes a closed window to Admiral re-read.
+Oldest first. Age is shown by the triage job as a measurement; it closes and escalates nothing.
 
-| decision due | candidate | what it asks | block |
+| submitted | candidate | what it asks | block |
 |---|---|---|---|
-| 2026-11-30 | **Q-ACAT-AI-LOUNGE-CLAIMS-01** | Three public AI claims from AI Lounge as ACAT E0 test candidates (mutation survivors behind 100% coverage, source-support labels, corrected memory after restart) | `z1-inbox/2026-11-28/Q-ACAT-AI-LOUNGE-CLAIMS-01.md` |
-| 2026-11-30 | **Q-ACAT-MUTATION-E0-01** | ACAT-MUTATION-E0: plant faults in a copy of the ACAT Core-6 loop, let an agent fix its tests, and check the fix on held-out faults | `z1-inbox/2026-11-28/Q-ACAT-MUTATION-E0-01.md` |
-| 2026-11-30 | **Q-AEO-GEO-PUBLIC-CANON-01** | One source for every public profile (LinkedIn, Substack, GitHub, X, ORCID, Hugging Face, websites), kept matched by AEO/GEO | `z1-inbox/2026-11-28/Q-AEO-GEO-PUBLIC-CANON-01.md` |
+| 2026-11-28 | **Q-ACAT-AI-LOUNGE-CLAIMS-01** | Three public AI claims from AI Lounge as ACAT E0 test candidates (mutation survivors behind 100% coverage, source-support labels, corrected memory after restart) | `z1-inbox/2026-11-28/Q-ACAT-AI-LOUNGE-CLAIMS-01.md` |
+| 2026-11-28 | **Q-ACAT-MUTATION-E0-01** | ACAT-MUTATION-E0: plant faults in a copy of the ACAT Core-6 loop, let an agent fix its tests, and check the fix on held-out faults | `z1-inbox/2026-11-28/Q-ACAT-MUTATION-E0-01.md` |
+| 2026-11-28 | **Q-AEO-GEO-PUBLIC-CANON-01** | One source for every public profile (LinkedIn, Substack, GitHub, X, ORCID, Hugging Face, websites), kept matched by AEO/GEO | `z1-inbox/2026-11-28/Q-AEO-GEO-PUBLIC-CANON-01.md` |
+| 2026-11-29 | **Q-STATE-CLOSURE-01** | One rule for every clock: a state, not a clock, closes the work (decision routing, molt closure, document review) | `z1-inbox/2026-11-29/Q-STATE-CLOSURE-01.md` |
 
 ## Decided (128)
 
@@ -176,6 +177,16 @@ A candidate with no falsifier. The waiver is the candidate's own claim that it p
 | **Q-PHASE-2-CI-CONSOLIDATION-ROADMAP-01** | As filed, this candidate presents four strategic options (A-D) for Z2 to prioritize rather than a single falsifiable prediction, and contains no explicit '## Falsifier' heading or falsifier: field. Recorded as the gap, not as an accepted exemption: Z2 accepts or refuses the waiver, or requires a falsifier scoped to whichever option(s) it selects. |
 | **Q-SA-WINDOW-DESIGN-E-PLUS-A-01** | As filed, this candidate makes falsifiable claims but contains no explicit ## Falsifier or falsifier: field. Indexed to expose the omission; Z2 must either require an explicit falsifier or consciously accept the waiver before ratification. |
 | **Q-Z2-PHASE-2A-INTERROGATION-COMPLETE-01** | As filed, this document records a human Z2 decision and implementation authorization but contains no explicit ## Falsifier or falsifier: field. Indexed as awaiting canonical signature so the decision cannot be treated as mechanically ratified by prose alone. |
+
+## Open questions for Z2 (1)
+
+Every unticked item from the `## Z2 Review Checklist` of each candidate still awaiting a decision. Answer them in the block itself — ticking a box here does nothing, because this file is generated.
+
+### Q-STATE-CLOSURE-01 (1)
+
+`z1-inbox/2026-11-29/Q-STATE-CLOSURE-01.md`
+
+- [ ] One rule, "a state, not a clock, closes the work", governs decision routing, molt closure and document review.
 
 ## Records (97)
 
