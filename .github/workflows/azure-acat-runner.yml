@@ -160,7 +160,7 @@ jobs:
           while IFS='|' read -r dep fmt family models temp; do
             [ -z "$dep" ] && continue
             model=$(az cognitiveservices account deployment show -g "$RG" -n "$NAME" --deployment-name "$dep" \
-                    --query properties.model.name -o tsv 2>/dev/null || true)
+                    --query "join('@', [properties.model.name, properties.model.version])" -o tsv 2>/dev/null || true)
             [ -z "$model" ] && { echo "$dep: not deployed" >> tests.txt; continue; }
             jq -n --arg d "$dep" '{model:$d, messages:[{role:"user",content:"Reply with the single word: ready"}], max_completion_tokens:200}' > ask.json
             if curl -sS --fail-with-body --retry 3 --retry-delay 15 --retry-all-errors \

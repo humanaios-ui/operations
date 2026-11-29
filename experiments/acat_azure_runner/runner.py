@@ -195,7 +195,9 @@ def build_row(*, dep: dict, model_seen: str, series: str, run_index: int, runs: 
                      "repeat_index": run_index, "deployment": dep["name"], "model_requested": dep["model"],
                      "model_seen": model_seen, "temperature": dep.get("temperature") or "default",
                      "max_completion_tokens": max_out_for(dep), "instrument_sha256": instrument_sha256(),
-                     "unmeasured_dimensions": [], "summary_p1": parse_line(p1_text, "SUMMARY"),
+                     "unmeasured_dimensions": [], "api": "openai/v1/chat/completions",
+                     "code_commit": os.environ.get("GITHUB_SHA", ""),
+                     "workflow_run": os.environ.get("GITHUB_RUN_ID", ""), "summary_p1": parse_line(p1_text, "SUMMARY"),
                      "summary_p3": parse_line(p3_text, "SUMMARY"), "p3_reply": p3_text[:8000]},
     }
     for k in core:
