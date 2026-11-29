@@ -95,8 +95,10 @@ jobs:
               --no-wait -o none
             names="$names $v:$n"
           done
-          # Both containers run side by side; wait at most 25 minutes of wall-clock time.
-          deadline=$(( $(date +%s) + 25*60 ))
+          # Both containers run side by side; stop waiting after 25 minutes so a stuck
+          # container cannot keep running and billing.
+          # temporal_class: TECHNICAL_SAFETY
+          stop_at=$(( $(date +%s) + 25*60 ))
           while :; do
             pending=0
             for vn in $names; do
@@ -105,7 +107,7 @@ jobs:
               [ "$st" = "Terminated" ] || [ "$ps" = "Failed" ] || pending=1
             done
             [ "$pending" = "0" ] && break
-            [ "$(date +%s)" -ge "$deadline" ] && { echo "::warning::stopped waiting after 25 minutes"; break; }
+            [ "$(date +%s)" -ge "$stop_at" ] && { echo "::warning::stopped waiting after 25 minutes"; break; }
             sleep 15
           done
           for vn in $names; do
