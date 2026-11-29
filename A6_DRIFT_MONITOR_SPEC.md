@@ -6,7 +6,6 @@ status: approved
 owner: "@humanaios-ui/operations"
 approved_by: carly
 approved_date: 2026-07-29
-review_due: 2026-08-15
 retention: permanent
 ---
 
@@ -97,6 +96,8 @@ RESOLVED (from last run):
 | **Unregistered** | File in `_inbox_files*/` not in registry | Classify + register (gate 4) or exclude |
 | **Orphaned binary** | Binary file listed in registry but excluded from CI | Update schema to skip or re-classify |
 | **Registry mismatch** | Registry says `canonical_repo=X`, but file is in repo Y | Update registry or move file |
+
+*Changed since review:* the drift monitor raises it only for `approved` documents, as an alert. `.doc-control/review.py` queues a changed file at every status; the two read the same hash.
 
 ---
 

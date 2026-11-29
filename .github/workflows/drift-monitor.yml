@@ -29,6 +29,9 @@ jobs:
       - name: Install deps
         run: pip install --quiet pyyaml
 
+      - name: Drift monitor self-test
+        run: python3 scripts/drift_monitor.py --self-test
+
       - name: Run drift monitor scan
         run: |
           python3 scripts/drift_monitor.py --scan --output drift_report.json
