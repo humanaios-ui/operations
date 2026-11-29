@@ -1,7 +1,8 @@
 name: drift-monitor
 
 # A6: Drift Monitor — Detect document divergence (biweekly)
-# Scans for: link rot, stale docs, missing files, diverged copies, unregistered files
+# Scans for: link rot, docs changed since their recorded review, missing files,
+# diverged copies, unregistered files
 
 on:
   schedule:
@@ -27,6 +28,9 @@ jobs:
 
       - name: Install deps
         run: pip install --quiet pyyaml
+
+      - name: Drift monitor self-test
+        run: python3 scripts/drift_monitor.py --self-test
 
       - name: Run drift monitor scan
         run: |
