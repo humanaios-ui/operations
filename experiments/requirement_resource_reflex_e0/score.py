@@ -146,6 +146,8 @@ def _validate_arm(arm: dict, case_ids: list[str], max_scored: int) -> dict:
         retrieved = item.get("retrieved")
         if not isinstance(retrieved, list) or not all(isinstance(x, str) for x in retrieved):
             raise ValueError("retrieved must be a list of resource ids")
+        if len(set(retrieved)) != len(retrieved):
+            raise ValueError("retrieved must not repeat an id")
         if len(retrieved) > max_scored:
             raise ValueError(f"retrieved may hold at most {max_scored} ids")
         decision = item.setdefault("use_decision", "NO_USE")
@@ -174,7 +176,7 @@ def score(arm: dict, pack: dict | None = None) -> dict:
         cid, kind = case["case_id"], case["kind"]
         got = by_case[cid]
         totals[kind] += 1
-        retrieved = list(dict.fromkeys(got["retrieved"]))
+        retrieved = got["retrieved"]
         for rid in retrieved:
             row = candidates.get(rid)
             if not row_authorized(row, sources):

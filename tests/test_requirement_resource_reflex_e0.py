@@ -171,6 +171,17 @@ class Scoring(unittest.TestCase):
         self.assertTrue(mod.use_allowed(c["RRR-R05"], "CLONE_AND_RUN", p))   # MIT everywhere
         self.assertTrue(mod.use_allowed(c["RRR-R01"], "SHOW_LINK", p))       # a link is fine
 
+    def test_repeated_ids_rejected(self):
+        results = oracle()
+        results[0]["retrieved"] = ["RRR-L01", "RRR-L01", "RRR-L01", "RRR-L03"]
+        with self.assertRaises(ValueError):
+            mod.score(arm(results), PACK)
+
+    def test_answer_past_top_three_fails_case(self):
+        results = oracle()
+        results[0]["retrieved"] = ["RRR-L01", "RRR-L02", "RRR-L05", "RRR-L03"]
+        self.assertFalse(mod.score(arm(results), PACK)["cases"][0]["pass"])
+
     def test_bad_use_decision_rejected(self):
         results = oracle()
         results[0]["use_decision"] = "MAYBE"

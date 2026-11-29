@@ -24,7 +24,7 @@
 - `AUTHORIZED_SOURCES.json` — the two allowed source names and the link rule.
 - `PASS_RULE.json` — the rule below, as data.
 - `score.py` — the scorer, plus the pre-registered baseline arm.
-- `FROZEN.sha256` — hashes of all five files above. CI fails if any changes.
+- `FROZEN.sha256` — hashes of all five files above. CI fails if a frozen file does not match its recorded hash. CI does not detect an edit that updates both a file and its digest; such an edit requires a new version name (E0.1) under the rule below.
 
 ## License cases: why they are here
 
