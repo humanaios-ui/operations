@@ -62,7 +62,7 @@ For **pending** candidates (not yet signed), three decision buttons appear:
 
 ### Decision Timing
 
-A candidate stays open until you decide it: a state, not a clock, closes the work (Q-STATE-CLOSURE-01). The detail panel shows how many days a candidate has been open, as information only. Nothing becomes overdue, and no date closes or escalates a candidate.
+A candidate stays open until you decide it: a state, not a clock, closes the work (Q-STATE-CLOSURE-01). The detail panel shows how many days a candidate has been open, as information only. No candidate is marked late, and no date closes or escalates one.
 
 ### Signing Process
 
