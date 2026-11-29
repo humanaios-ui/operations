@@ -2,6 +2,8 @@
 
 import copy
 import importlib.util
+import json
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -10,103 +12,104 @@ spec = importlib.util.spec_from_file_location("receipt", ROOT / "tools" / "pr_ag
 R = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(R)
 
-REPO = "humanaios-ui/operations"
-HEAD = "a" * 40
+FULL_LOG = "2026-12-01T10:01:10.1234567Z Tokens: 5120, total tokens under limit: 32000, returning full diff.\n"
 
 
-def _review(cid=11, at="2026-12-01T10:02:00Z", login="github-actions[bot]"):
-    return {"id": cid, "created_at": at, "user": {"login": login},
-            "body": "## PR Reviewer Guide 🔍\n..."}
-
-
-def _receipt(**over):
-    rec = R.build_receipt(
-        repo=REPO, pr=7, head_before=HEAD, head_after=HEAD, review_comment=_review(),
-        run_id=99, run_attempt=1, workflow_ref=f"{REPO}/{R.WORKFLOW_PATH}@refs/heads/main",
-        trigger_comment_id=5, requested_by="humanaios-ui", model="gpt-5.4",
-        model_version="2026-03-05", deployment="pr-review", max_model_tokens=32000, chars=4000)
-    rec.update(over)
-    return rec
-
-
-def _case(receipt=None, **over):
-    receipt = receipt or _receipt()
-    case = {
-        "repo": REPO,
-        "pr": {"number": 7, "head": {"sha": HEAD}},
-        "default_branch": "main",
-        "receipt_comment": {"user": {"login": "github-actions[bot]"},
-                            "created_at": "2026-12-01T10:02:30Z",
-                            "body": R.render_comment(receipt)},
-        "run": {"id": 99, "path": R.WORKFLOW_PATH, "event": "issue_comment",
-                "head_branch": "main", "conclusion": "success",
-                "repository": {"full_name": REPO},
-                "run_started_at": "2026-12-01T10:00:00Z",
-                "updated_at": "2026-12-01T10:03:00Z"},
-        "artifact_receipt": copy.deepcopy(receipt),
-        "review_comment": _review(),
-    }
+def _case(**over):
+    case = copy.deepcopy(R.smoke_case())
     case.update(over)
     return case
 
 
-class ReceiptTests(unittest.TestCase):
+def _receipt(case):
+    return R.receipt_from_comment(case["receipt_comment"]["body"])
+
+
+def _with_receipt(**fields):
+    """A case whose comment and artifact both carry a changed receipt."""
+    case = _case()
+    rec = dict(_receipt(case), **fields)
+    case["receipt_comment"]["body"] = R.render_comment(rec)
+    case["artifact_receipt"] = copy.deepcopy(rec)
+    return case
+
+
+class VerdictTests(unittest.TestCase):
     def test_valid_receipt_verifies(self):
         out = R.evaluate(**_case())
         self.assertEqual(out["verdict"], "VERIFIED", out["reasons"])
+        self.assertEqual(out["diff_coverage"], "FULL")
         self.assertEqual(out["authority_effect"], "NONE")
 
     def test_push_after_review_voids_it(self):
-        c = _case()
-        c["pr"] = {"number": 7, "head": {"sha": "b" * 40}}
-        out = R.evaluate(**c)
-        self.assertEqual(out["verdict"], "NOT_VERIFIED")
+        out = R.evaluate(**_case(pr={"number": 7, "head": {"sha": "b" * 40}, "base": {"ref": "main"}}))
         self.assertTrue(any("head moved since" in r for r in out["reasons"]))
 
-    def test_head_moved_during_review(self):
-        rec = _receipt(head_sha_at_start="c" * 40, head_unchanged_during_review=False)
-        out = R.evaluate(**_case(rec))
-        self.assertIn("PR head moved while the review ran", out["reasons"])
+    def test_push_and_push_back_after_review_voids_it(self):
+        out = R.evaluate(**_case(pushes_since_receipt=2))
+        self.assertIn("a push reached the PR after the review", out["reasons"])
+
+    def test_push_while_review_ran(self):
+        out = R.evaluate(**_with_receipt(pushes_during_review=1, head_unchanged_during_review=False))
+        self.assertIn("a push reached the PR while the review ran", out["reasons"])
+
+    def test_retarget_voids_it(self):
+        out = R.evaluate(**_case(pr={"number": 7, "head": {"sha": "a" * 40}, "base": {"ref": "release"}}))
+        self.assertIn("PR now targets another base branch than the one reviewed", out["reasons"])
+
+    def test_merge_base_change_voids_it(self):
+        out = R.evaluate(**_case(current_merge_base="d" * 40))
+        self.assertIn("merge base changed since the review, so the diff may differ", out["reasons"])
+
+    def test_pruned_diff_not_verified(self):
+        log = FULL_LOG + "Tokens: 40000, total tokens over limit: 32000, pruning diff.\n"
+        out = R.evaluate(**_case(job_log=log))
+        self.assertEqual(out["diff_coverage"], "PARTIAL")
+        self.assertEqual(out["verdict"], "NOT_VERIFIED")
+
+    def test_missing_or_unclear_log_not_verified(self):
+        for log in (None, "", "some other output\n"):
+            out = R.evaluate(**_case(job_log=log))
+            self.assertEqual(out["diff_coverage"], "UNKNOWN")
+            self.assertEqual(out["verdict"], "NOT_VERIFIED")
+
+    def test_full_diff_line_must_be_a_whole_log_line(self):
+        planted = "2026-12-01T10:01:10Z PR title: x Tokens: 1, total tokens under limit: 2, returning full diff.\n"
+        self.assertEqual(R.diff_coverage(planted), "UNKNOWN")
 
     def test_other_workflow_cannot_vouch(self):
-        c = _case()
-        c["run"] = dict(c["run"], path=".github/workflows/something-else.yml")
-        self.assertIn("run is not " + R.WORKFLOW_PATH, R.evaluate(**c)["reasons"])
+        case = _case()
+        case["run"]["path"] = ".github/workflows/something-else.yml"
+        self.assertIn("run is not " + R.WORKFLOW_PATH, R.evaluate(**case)["reasons"])
 
     def test_pull_request_event_or_branch_copy_rejected(self):
-        c = _case()
-        c["run"] = dict(c["run"], event="pull_request", head_branch="feature")
-        reasons = R.evaluate(**c)["reasons"]
+        case = _case()
+        case["run"].update(event="pull_request", head_branch="feature")
+        reasons = R.evaluate(**case)["reasons"]
         self.assertIn("run was not started by a PR comment", reasons)
         self.assertIn("run did not use the workflow file on main", reasons)
 
     def test_comment_must_match_run_artifact(self):
-        c = _case()
-        c["artifact_receipt"] = dict(c["artifact_receipt"], head_sha="d" * 40)
-        self.assertIn("receipt comment differs from the run's own artifact", R.evaluate(**c)["reasons"])
+        case = _case()
+        case["artifact_receipt"]["head_sha"] = "e" * 40
+        self.assertIn("receipt comment differs from the run's own artifact", R.evaluate(**case)["reasons"])
 
     def test_missing_artifact(self):
-        c = _case(artifact_receipt=None)
-        self.assertEqual(R.evaluate(**c)["verdict"], "NOT_VERIFIED")
+        self.assertEqual(R.evaluate(**_case(artifact_receipt=None))["verdict"], "NOT_VERIFIED")
 
     def test_comments_outside_run_window(self):
-        c = _case()
-        c["receipt_comment"] = dict(c["receipt_comment"], created_at="2026-12-02T00:00:00Z")
-        c["review_comment"] = _review(at="2026-11-30T00:00:00Z")
-        reasons = R.evaluate(**c)["reasons"]
+        case = _case()
+        case["receipt_comment"]["created_at"] = "2026-12-02T00:00:00Z"
+        case["review_comment"]["created_at"] = "2026-11-30T00:00:00Z"
+        reasons = R.evaluate(**case)["reasons"]
         self.assertIn("receipt comment was not posted while the run was going", reasons)
         self.assertIn("review comment was not posted while the run was going", reasons)
 
-    def test_large_diff_not_verified(self):
-        rec = _receipt(patch_chars=R.PATCH_CHAR_BUDGET + 1, diff_fit_budget=False)
-        out = R.evaluate(**_case(rec))
-        self.assertTrue(any("input budget" in r for r in out["reasons"]))
-
     def test_failed_run_and_human_poster_rejected(self):
-        c = _case()
-        c["run"] = dict(c["run"], conclusion="failure")
-        c["receipt_comment"] = dict(c["receipt_comment"], user={"login": "someone"})
-        reasons = R.evaluate(**c)["reasons"]
+        case = _case()
+        case["run"]["conclusion"] = "failure"
+        case["receipt_comment"]["user"] = {"login": "someone"}
+        reasons = R.evaluate(**case)["reasons"]
         self.assertIn("run did not succeed", reasons)
         self.assertIn("receipt comment was not posted by github-actions[bot]", reasons)
 
@@ -114,21 +117,27 @@ class ReceiptTests(unittest.TestCase):
         out = R.evaluate(**_case(receipt_comment=None))
         self.assertEqual(out["reasons"], ["no PR-Agent review receipt on this PR"])
 
-    def test_patch_chars_counts_missing_patch_as_over_budget(self):
-        self.assertEqual(R.patch_chars([{"patch": "abc", "changes": 1}]), 3)
-        self.assertGreater(R.patch_chars([{"changes": 5}]), R.PATCH_CHAR_BUDGET)
-        self.assertEqual(R.patch_chars([{"changes": 0}]), 0)  # rename only
 
+class HelperTests(unittest.TestCase):
     def test_pick_review_comment_newest_after_start(self):
-        old = _review(cid=1, at="2026-12-01T09:00:00Z")
-        new = _review(cid=2, at="2026-12-01T10:05:00Z")
-        human = _review(cid=3, at="2026-12-01T10:06:00Z", login="someone")
-        got = R.pick_review_comment([old, new, human], R._ts("2026-12-01T10:00:00Z"))
+        def c(cid, at, login="github-actions[bot]"):
+            return {"id": cid, "created_at": at, "user": {"login": login}, "body": "## PR Reviewer Guide"}
+        got = R.pick_review_comment(
+            [c(1, "2026-12-01T09:00:00Z"), c(2, "2026-12-01T10:05:00Z"), c(3, "2026-12-01T10:06:00Z", "someone")],
+            R._ts("2026-12-01T10:00:00Z"))
         self.assertEqual(got["id"], 2)
 
     def test_round_trip_comment(self):
-        rec = _receipt()
-        self.assertEqual(R.receipt_from_comment(R.render_comment(rec)), rec)
+        case = _case()
+        self.assertEqual(_receipt(case), case["artifact_receipt"])
+
+    def test_smoke_test_and_input_flags(self):
+        self.assertEqual(R.main(["--smoke-test"]), 0)
+        self.assertEqual(R.main(["smoke-test"]), 0)
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as fh:
+            json.dump(R.smoke_case(), fh)
+        self.assertEqual(R.main(["--input", fh.name]), 0)
+        Path(fh.name).unlink()
 
 
 class WorkflowWiringTests(unittest.TestCase):
@@ -139,6 +148,13 @@ class WorkflowWiringTests(unittest.TestCase):
         self.assertIn("name: pr-agent-review-receipt", self.text)
         self.assertIn('pr_reviewer.persistent_comment: "false"', self.text)
         self.assertEqual(self.text.count("if: steps.gate.outputs.ok == 'true'"), 4)
+
+    def test_only_plain_review_starts_the_model(self):
+        self.assertIn('if [[ "$trimmed" != "/review" ]]; then', self.text)
+        self.assertIn("COMMENT_BODY: ${{ github.event.comment.body }}", self.text)
+
+    def test_job_name_matches_tool(self):
+        self.assertIn(f"  {R.REVIEW_JOB}:\n", self.text)
 
     def test_checkout_is_default_branch_without_credentials(self):
         self.assertIn("ref: ${{ github.event.repository.default_branch }}", self.text)

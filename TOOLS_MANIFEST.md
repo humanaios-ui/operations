@@ -341,7 +341,7 @@ These tools declare Zone 2/3 (ratify / Night-executes) authority with no Z2 hash
 | HAIOS-TOOL-240 | mutual_learning_e0 | `tools/mutual_learning_e0.py` | 1.0.0 | 1 | draft | — | INTENT-OS Mutual Learning E0: strict, read-only collaboration record checker. |
 | HAIOS-TOOL-241 | audit_protocol_gate_v3_1 | `tools/audit_protocol_gate_v3_1.py` | 3.1.1 | 1 | draft | — | Contract-completeness check for docs/audit/SYSTEM_AUDIT_PROMPT_v3_1.md |
 | HAIOS-TOOL-242 | pre_submit | `tools/pre_submit.py` | 1.0.0 | 1 | draft | — | pre_submit.py — run the PR pre-submission checks in one command. |
-| HAIOS-TOOL-248 | pr_agent_review_receipt | `tools/pr_agent_review_receipt.py` | 1.0.0 | 1 | draft | — | Receipts that prove which run wrote a PR-Agent (GPT on Azure) review. |
+| HAIOS-TOOL-248 | pr_agent_review_receipt | `tools/pr_agent_review_receipt.py` | 1.1.0 | 1 | draft | — | Receipts that prove which run wrote a PR-Agent (GPT on Azure) review. |
 
 ## MCP servers (2)
 
