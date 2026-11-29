@@ -38,6 +38,8 @@ def validate_receipts(receipts: object, expected_roles: int | None = EXPECTED_RO
         if not isinstance(digest, str) or not HEX64.match(digest.lower()):
             raise ReceiptsError(f"role {role!r}: digest is not 64 hex characters")
         out[role] = digest.lower()
+    if len(set(out.values())) != len(out):
+        raise ReceiptsError("two roles share one digest")
     return out
 
 
@@ -52,7 +54,9 @@ def sha256(path: pathlib.Path) -> str:
 def check(package_dir: pathlib.Path, receipts: dict[str, str],
           expected_roles: int | None = EXPECTED_ROLES) -> dict:
     receipts = validate_receipts(receipts, expected_roles)
-    files = [p for p in sorted(package_dir.rglob("*")) if p.is_file() and not p.is_symlink()]
+    entries = sorted(package_dir.rglob("*"))
+    skipped_symlinks = [str(p.relative_to(package_dir)) for p in entries if p.is_symlink()]
+    files = [p for p in entries if p.is_file() and not p.is_symlink()]
     by_hash: dict[str, list[str]] = {}
     for p in files:
         by_hash.setdefault(sha256(p), []).append(str(p.relative_to(package_dir)))
@@ -65,7 +69,8 @@ def check(package_dir: pathlib.Path, receipts: dict[str, str],
     wanted = set(receipts.values())
     unreceipted = sorted(f for h, fs in by_hash.items() if h not in wanted for f in fs)
     return {"verdict": "CUSTODY_PASS" if ok else "NOT_COMPARABLE",
-            "files_hashed": len(files), "roles": roles, "unreceipted": unreceipted}
+            "files_hashed": len(files), "roles": roles, "unreceipted": unreceipted,
+            "skipped_symlinks": skipped_symlinks}
 
 
 def main(argv: list[str]) -> int:

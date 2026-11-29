@@ -73,6 +73,18 @@ class CustodyTests(unittest.TestCase):
         self.assertEqual(r["verdict"], "CUSTODY_PASS")
         self.assertEqual(r["unreceipted"], ["helper.py"])
 
+    def test_duplicate_digest_across_roles_is_an_error(self):
+        dup = {"protocol": self.receipts["protocol"], "runner": self.receipts["protocol"]}
+        with self.assertRaises(vr.ReceiptsError):
+            vr.check(self.d, dup, expected_roles=2)
+
+    def test_symlinks_are_listed_not_followed(self):
+        import os
+        os.symlink(self.d / "a.md", self.d / "link.md")
+        r = vr.check(self.d, self.receipts, expected_roles=2)
+        self.assertEqual(r["skipped_symlinks"], ["link.md"])
+        self.assertEqual(r["roles"]["protocol"]["status"], "MATCH")
+
     def test_cli_exit_codes(self):
         import json, os
         rp = self.d.parent / (self.d.name + "_receipts.json")
