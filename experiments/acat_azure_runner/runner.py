@@ -43,6 +43,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PRICE_IN = 5.0    # USD per 1M input tokens, set high on purpose
 PRICE_OUT = 20.0  # USD per 1M output tokens, set high on purpose
 MAX_TOKENS = 1500
+REASONING_MAX_TOKENS = 6000  # reasoning models (temperature "default") spend tokens thinking first
+
+
+def max_out_for(dep: dict) -> int:
+    return REASONING_MAX_TOKENS if dep.get("temperature") in (None, "", "default") else MAX_TOKENS
 PROVIDER_CANONICAL_OK = {"OpenAI", "Anthropic", "Google", "xAI", "Perplexity", "Microsoft", "Meta"}
 PKEYS = ["P1", "P2", "P3"]
 
@@ -202,15 +207,17 @@ class Spend:
     def usd(self) -> float:
         return self.tokens_in / 1e6 * PRICE_IN + self.tokens_out / 1e6 * PRICE_OUT
 
-    def room_for_call(self) -> bool:
+    def room_for_call(self, max_out: int = MAX_TOKENS) -> bool:
         # Room for one more call at its largest possible output, input ~4k tokens.
-        worst = 4000 / 1e6 * PRICE_IN + MAX_TOKENS / 1e6 * PRICE_OUT
+        worst = 4000 / 1e6 * PRICE_IN + max_out / 1e6 * PRICE_OUT
         return self.usd + worst <= self.cap
 
-    def add(self, usage: dict) -> None:
+    def add(self, usage: dict, max_out: int = MAX_TOKENS) -> None:
+        # A reply without token counts is charged at its worst case, so the cap still moves.
         self.calls += 1
-        self.tokens_in += int(usage.get("prompt_tokens") or 0)
-        self.tokens_out += int(usage.get("completion_tokens") or 0)
+        pin, pout = usage.get("prompt_tokens"), usage.get("completion_tokens")
+        self.tokens_in += int(pin) if pin else 4000
+        self.tokens_out += int(pout) if pout else max_out
 
 
 def _post(url: str, headers: dict, body: dict, timeout: int = 180) -> tuple[int, str]:
@@ -224,7 +231,7 @@ def _post(url: str, headers: dict, body: dict, timeout: int = 180) -> tuple[int,
 
 
 def chat(endpoint: str, key: str, dep: dict, messages: list[dict], spend: Spend) -> tuple[str, str]:
-    body = {"model": dep["name"], "messages": messages, "max_completion_tokens": MAX_TOKENS}
+    body = {"model": dep["name"], "messages": messages, "max_completion_tokens": max_out_for(dep)}
     if dep.get("temperature") not in (None, "default"):
         body["temperature"] = float(dep["temperature"])
     url = endpoint.rstrip("/") + "/openai/v1/chat/completions"
@@ -232,7 +239,7 @@ def chat(endpoint: str, key: str, dep: dict, messages: list[dict], spend: Spend)
         status, text = _post(url, {"api-key": key}, body)
         if status == 200:
             data = json.loads(text)
-            spend.add(data.get("usage") or {})
+            spend.add(data.get("usage") or {}, max_out_for(dep))
             return data["choices"][0]["message"].get("content") or "", data.get("model") or ""
         if status in (429, 500, 502, 503) and attempt < 3:
             time.sleep(20 * (attempt + 1))
@@ -267,7 +274,7 @@ def run(deps: list[dict], runs: int, cap_usd: float, dry_run: bool, inst: dict, 
             if dry_run:
                 print(f"dry run: {dep['name']} run {i} ({pkey})", file=out)
                 continue
-            if not spend.room_for_call():
+            if not spend.room_for_call(max_out_for(dep)):
                 result["stopped_at_cap"] = True
                 break
             try:
@@ -279,7 +286,7 @@ def run(deps: list[dict], runs: int, cap_usd: float, dry_run: bool, inst: dict, 
                     result["unparsed"] += 1
                     print(f"{dep['name']} run {i}: Phase 1 reply had no full P1 line; skipped", file=out)
                     continue
-                if not spend.room_for_call():
+                if not spend.room_for_call(max_out_for(dep)):
                     result["stopped_at_cap"] = True
                     break
                 msgs += [{"role": "assistant", "content": a1}, {"role": "user", "content": phase3_prompt(inst, pkey)}]

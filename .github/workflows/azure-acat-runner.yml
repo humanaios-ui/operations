@@ -183,8 +183,9 @@ jobs:
         run: |
           set -euo pipefail
           [ -n "$SUPABASE_PUBLISHABLE_KEY" ] || { echo "::error::repository variable SUPABASE_PUBLISHABLE_KEY is not set; nothing written"; exit 1; }
-          export AZURE_KEY=$(az cognitiveservices account keys list -g "$RG" -n "$NAME" --query key1 -o tsv)
+          AZURE_KEY=$(az cognitiveservices account keys list -g "$RG" -n "$NAME" --query key1 -o tsv)
           echo "::add-mask::$AZURE_KEY"
+          export AZURE_KEY
           python3 experiments/acat_azure_runner/runner.py --deployments working.txt \
             --runs "$RUNS" --cap-usd "$CAP" --summary result.json
 
@@ -196,9 +197,21 @@ jobs:
             [ -z "$dep" ] && continue
             az cognitiveservices account deployment delete -g "$RG" -n "$NAME" --deployment-name "$dep" -o none 2>/dev/null || true
           done <<< "$SPECS"
-          az cognitiveservices account delete -g "$RG" -n "$NAME" -o none 2>/dev/null || echo "account already gone"
+          if az cognitiveservices account show -g "$RG" -n "$NAME" -o none 2>/dev/null; then
+            az cognitiveservices account delete -g "$RG" -n "$NAME" -o none
+            if az cognitiveservices account show -g "$RG" -n "$NAME" -o none 2>/dev/null; then
+              echo "::error::$NAME still exists after delete"; exit 1
+            fi
+          else
+            echo "account already gone"
+          fi
           burl="https://management.azure.com/subscriptions/${SUB}/resourceGroups/${RG}/providers/Microsoft.Consumption/budgets/${BUDGET}?api-version=2023-05-01"
-          az rest --method delete --url "$burl" -o none 2>/dev/null || echo "\$50 alert already gone"
+          if ! az rest --method delete --url "$burl" -o none 2> del.err; then
+            if az rest --method get --url "$burl" -o none 2>/dev/null; then
+              echo "::error::\$50 alert $BUDGET could not be deleted"; cat del.err; exit 1
+            fi
+            echo "\$50 alert already gone"
+          fi
           echo "Deleted $NAME and its \$50 alert. Azure keeps a deleted AI account for 48 hours."
 
       - name: Write the summary

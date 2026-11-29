@@ -82,6 +82,15 @@ class Spend(unittest.TestCase):
         self.assertAlmostEqual(s.usd, 1.0)
         self.assertFalse(s.room_for_call())
 
+    def test_missing_usage_charged_worst_case(self):
+        s = runner.Spend(1.0)
+        s.add({})
+        self.assertAlmostEqual(s.usd, 4000 / 1e6 * runner.PRICE_IN + runner.MAX_TOKENS / 1e6 * runner.PRICE_OUT)
+
+    def test_reasoning_models_get_more_room(self):
+        self.assertEqual(runner.max_out_for({"temperature": "default"}), runner.REASONING_MAX_TOKENS)
+        self.assertEqual(runner.max_out_for({"temperature": "0.7"}), runner.MAX_TOKENS)
+
 
 class EndToEnd(unittest.TestCase):
     def setUp(self):
