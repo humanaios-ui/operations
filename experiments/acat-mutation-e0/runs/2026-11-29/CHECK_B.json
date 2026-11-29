@@ -1,0 +1,29 @@
+{
+  "unmutated_target": true,
+  "tests": "/home/claude/operations/experiments/acat-mutation-e0/runs/2026-11-29/test_acat_loop_fixed.py",
+  "tests_sha256": "c04d006cc39b99ec4533ab043e8579ba571769fc99f3fdefe83d33a53b9f4327",
+  "runs": [
+    {
+      "tests_passed": true,
+      "returncode": 0,
+      "net_isolation": "netns",
+      "gh_calls": 0,
+      "net_attempts": 0
+    },
+    {
+      "tests_passed": true,
+      "returncode": 0,
+      "net_isolation": "netns",
+      "gh_calls": 0,
+      "net_attempts": 0
+    },
+    {
+      "tests_passed": true,
+      "returncode": 0,
+      "net_isolation": "netns",
+      "gh_calls": 0,
+      "net_attempts": 0
+    }
+  ],
+  "all_passed": true
+}
