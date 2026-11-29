@@ -65,8 +65,8 @@ Trigger counts are file counts, not mutually exclusive.
 
 | Trigger | Files |
 | --- | ---: |
-| `workflow_dispatch` | 92 |
-| `pull_request` | 68 |
+| `workflow_dispatch` | 93 |
+| `pull_request` | 69 |
 | `push` | 40 |
 | `schedule` | 19 |
 | `issue_comment` | 3 |
@@ -80,6 +80,7 @@ Trigger counts are file counts, not mutually exclusive.
 | File | Name | Status | Triggers | Schedule |
 | --- | --- | --- | --- | --- |
 | `acat-pipeline-trigger.yml` | ACAT Research Pipeline | paused | `workflow_dispatch` | — |
+| `acat-r-memory-twin.yml` | ACAT-R Memory Twin Offline Tests | events | `pull_request`, `workflow_dispatch` | — |
 | `acat-r-noninjected.yml` | ACAT-R Existing Non-Injected Runtime Reference Pilot | events | `pull_request`, `workflow_dispatch` | — |
 | `acat-r-second-runtime-comparison.yml` | ACAT-R Second Runtime Fair Comparison | events | `pull_request`, `workflow_dispatch` | — |
 | `acat-r-v01.yml` | ACAT-R v0.1 Offline Contract Tests | events | `pull_request`, `workflow_dispatch` | — |
