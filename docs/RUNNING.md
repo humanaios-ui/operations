@@ -83,7 +83,7 @@ Ended and deleted: Watch for Grok's PR on findlocaltattooartists (hourly, read-o
 
 ## 5. Could not see (blind spots)
 
-- GitHub repos `humanaios` and `lasting-light-ai`: their files have timers (`mesh-sync-batch`, `state-validate`, `acat_pipeline_trigger`, `framework-audit`); whether they run was not visible from here.
+- GitHub repos `humanaios` and `lasting-light-ai`: their files have timers (`mesh-sync-batch`, `state-validate`, `framework-audit`); whether they run was not visible from here. The n8n ACAT pipeline (`acat_pipeline_trigger` in `lasting-light-ai`, `acat-pipeline-trigger` here) is retired: both workflow files removed (Night, Nov 29: "I say yes" to retire n8n, task "Wire Sentry to ACAT calibration data production"). Its webhook secrets stay unset.
 - GitHub repos `opportunity-aggregator`, `empirica-foundation-evaluator`: not readable from here.
 - Bills: Railway, GitHub Actions minutes, Cloudflare plan, Anthropic and other AI API spend, Azure.
 - Work run from other AI accounts: the ChatGPT and Grok digest legs (7:00 and 7:30 AM).
