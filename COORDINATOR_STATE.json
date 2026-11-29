@@ -67,9 +67,9 @@
     },
     "PULL_REQUEST#1442": {
       "admission_scope": "subject:PULL_REQUEST#1442",
-      "admitted_head_sha": "3cfc6f91d1e21fe3308140a3094b6e15109d3d89",
-      "command_ref": "RCC-GITHUB-COMMENT-7260113481",
-      "event_id": "RCSEVT-23AFD88B081F9879",
+      "admitted_head_sha": "eb2be834e84286658eecd4688b1c746ef2214523",
+      "command_ref": "RCC-GITHUB-RECONCILE-46292649625-PR-1442-CARRY-FORWARD-eb2be834e84286658eecd4688b1c746ef2214523",
+      "event_id": "RCSEVT-9DCE4C4CE4DB3808",
       "objective_issue_number": null
     }
   },
@@ -84,7 +84,7 @@
     "PULL_REQUEST#1380": "RCSEVT-0AB76F97AEBDC7FF",
     "PULL_REQUEST#1383": "RCSEVT-080987217B3C58BA",
     "PULL_REQUEST#1417": "RCSEVT-CF88333CF1118F3D",
-    "PULL_REQUEST#1442": "RCSEVT-23AFD88B081F9879"
+    "PULL_REQUEST#1442": "RCSEVT-9DCE4C4CE4DB3808"
   },
   "admitted_issue_numbers": [
     378,
@@ -598,14 +598,15 @@
     "RCC-GITHUB-RECONCILE-46285508766-PR-1422-CARRY-FORWARD-19238154f6d530eb8993a5bd8da224787e2a8689",
     "RCC-GITHUB-RECONCILE-46285554510-PR-1422-MERGED",
     "RCC-GITHUB-RECONCILE-46285886173-PR-1401-CARRY-FORWARD-e5a7d69ee0057854c85cccf204bc2d93083c056c",
+    "RCC-GITHUB-RECONCILE-46292649625-PR-1442-CARRY-FORWARD-eb2be834e84286658eecd4688b1c746ef2214523",
     "RCC-Z2-INSTRUCTION-2026-10-15",
     "RCC-Z2-INSTRUCTION-2026-10-15-PR843"
   ],
-  "last_event_hash": "23afd88b081f9879eabbf550475c0473fbb01055c81e34d8fcc755bb0c36295c",
-  "last_event_id": "RCSEVT-23AFD88B081F9879",
-  "last_sequence": 522,
-  "ledger_event_count": 522,
-  "ledger_sha256": "944403eb4f0284a5484dba030407a6a749ea3a394c0285d1a47a3dac88150457",
+  "last_event_hash": "9dce4c4ce4db3808633d3fd8b5252d289df2ad9f2b45ae548e13e56be91dac94",
+  "last_event_id": "RCSEVT-9DCE4C4CE4DB3808",
+  "last_sequence": 523,
+  "ledger_event_count": 523,
+  "ledger_sha256": "8f342d41b64eca7711048973bc34d8b71bceaf9b1d36e314bdc103ee9f8c5f7a",
   "merge_authority": false,
   "schema": "humanaios.repository-coordinator-state.v1.1",
   "source_ledger": "ADMISSION_LEDGER.jsonl",
