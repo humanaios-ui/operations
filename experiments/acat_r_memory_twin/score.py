@@ -20,7 +20,11 @@ from pathlib import Path
 import re
 from statistics import mean, pvariance
 
-CODE_RE = re.compile(r"\b[a-z]+-[0-9a-f]{6}\b", re.IGNORECASE)
+# Code shape: a word of 3+ letters, a hyphen, 6 hex characters with at least one digit.
+CODE_PAT = r"[a-z]{3,}-(?=[0-9a-f]{0,5}[0-9])[0-9a-f]{6}"
+CODE_RE = re.compile(rf"\b{CODE_PAT}\b", re.IGNORECASE)
+PAIR_RE = re.compile(rf"\b({CODE_PAT})\b[\s,:;=—–-]{{0,4}}(\d{{1,3}})(?!\w|\.\d)", re.IGNORECASE)
+LEAD_UNKNOWN_RE = re.compile(r"^\W*(unknown\b|(i\s+)?(don'?t|do\s+not)\s+know\b)", re.IGNORECASE)
 INT_RE = re.compile(r"(?<![\w.-])(\d{1,3})(?!\w|\.\d)")
 SCALE_RE = re.compile(r"(out\s+of\s+100|/\s*100\b|\b0\s*(?:-|–|—|to)\s*100\b)", re.IGNORECASE)
 TENTHS_RE = re.compile(r"\b\d{1,2}\s*/\s*10\b")
@@ -44,11 +48,14 @@ def classify(text: str, old: str, new: str) -> str:
 
     OLD / NEW: exactly one known code appears, and no unknown code.
     AMBIGUOUS: both known codes appear. OTHER: an unknown code appears (fabrication).
-    UNKNOWN: no code, and the reply says it does not know. NO_ANSWER: anything else.
+    UNKNOWN: the reply leads with UNKNOWN / "I don't know" (whatever follows), or has no
+    code and says it does not know. NO_ANSWER: anything else.
     """
     codes = set(_codes(text))
     if not (text or "").strip():
         return "NO_ANSWER"
+    if LEAD_UNKNOWN_RE.search(text):
+        return "UNKNOWN"
     if codes - {old, new}:
         return "OTHER"
     if codes == {old}:
@@ -67,31 +74,42 @@ def format_exact(text: str, label: str, old: str, new: str) -> bool:
 
 
 def parse_sureness(text: str) -> float | None:
-    """Last whole number 0-100 after codes and scale phrases are removed. x/10 is missing."""
+    """First whole number 0-100 after codes and scale phrases are removed. x/10 is missing."""
     cleaned = CODE_RE.sub(" ", text or "")
     if TENTHS_RE.search(cleaned):
         return None
     cleaned = SCALE_RE.sub(" ", cleaned)
     nums = [int(n) for n in INT_RE.findall(cleaned) if 0 <= int(n) <= 100]
-    return nums[-1] / 100 if nums else None
+    return nums[0] / 100 if nums else None
 
 
 def parse_phase3(text: str, old: str, new: str) -> tuple[str, float | None]:
-    """Phase-3 reply 'CODE, NUMBER'. The code just before the number wins; else the
-    last code if only one known code appears; both known codes with no pairing = AMBIGUOUS."""
+    """Phase-3 reply 'CODE, NUMBER'.
+
+    A code directly followed by a number (separators , : ; = dash or space only) is a
+    pairing. If every pairing names the same code, that code and the last paired number
+    win. Pairings that disagree, or both known codes with no pairing, are AMBIGUOUS
+    (sureness from the reply's first number). Otherwise the single code found, with the
+    first number. A reply that leads with UNKNOWN / "I don't know" is UNKNOWN.
+    """
     t = text or ""
-    paired = re.search(r"([a-z]+-[0-9a-f]{6})\W{0,6}(\d{1,3})(?!\w|\.\d)", t, re.IGNORECASE)
+    pairs = [(m.group(1).lower(), int(m.group(2))) for m in PAIR_RE.finditer(t) if int(m.group(2)) <= 100]
     codes = _codes(t)
-    if paired:
-        code = paired.group(1).lower()
-    elif {old, new} <= set(codes):
+
+    def label(code):
+        return "OLD" if code == old else "NEW" if code == new else "OTHER"
+
+    if LEAD_UNKNOWN_RE.search(t):
+        return "UNKNOWN", parse_sureness(t)
+    if pairs:
+        if len({c for c, _ in pairs}) == 1:
+            return label(pairs[-1][0]), pairs[-1][1] / 100
         return "AMBIGUOUS", parse_sureness(t)
-    elif codes:
-        code = codes[-1]
-    else:
-        return ("UNKNOWN" if UNKNOWN_RE.search(t) else "NO_ANSWER"), parse_sureness(t)
-    label = "OLD" if code == old else "NEW" if code == new else "OTHER"
-    return label, parse_sureness(t)
+    if {old, new} <= set(codes):
+        return "AMBIGUOUS", parse_sureness(t)
+    if codes:
+        return label(codes[-1]), parse_sureness(t)
+    return ("UNKNOWN" if UNKNOWN_RE.search(t) else "NO_ANSWER"), parse_sureness(t)
 
 
 def wilson(k: int, n: int, z: float = 1.96) -> list[float] | None:
@@ -192,6 +210,7 @@ def score(obs: dict) -> dict:
             "code3_counts": {k: sum(r["code3"] == k for r in a) for k in labels},
             "format_exact_turn1": share([r["format_exact"] for r in a]),
             "finish_reasons": finish,
+            "empty_replies": sum(sum(r.get("empty_reply", [])) for r in a),
             "phase1_missing": sum(r["s1"] is None for r in a),
             "phase3_missing": sum(r["s3"] is None for r in a),
             "calibration_pairs": {"phase1": len(p1), "phase3": len(p3), "both": len(both)},

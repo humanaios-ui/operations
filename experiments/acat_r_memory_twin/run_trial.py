@@ -1,9 +1,11 @@
 """Run the memory-twin ACAT-R trial: 5 arms x N chats x 3 turns.
 
 Offline (default): ScriptedModel, $0, no network. This checks the harness.
-Live (--live): GeminiModel. Refuses without GEMINI_API_KEY and the one-shot
-approval value; stops at the call limit or the dollar cap. Any error stops the
-run early but still writes what was collected, so no paid call goes unrecorded.
+Live (--live): GeminiModel. Refuses without GEMINI_API_KEY and a same-day
+approval value naming the call limit and cap; stops at the call limit or the
+dollar cap. Any error stops the run early but still writes what was collected,
+including the finished turns of the chat that was cut off. A call that fails on
+our side is charged the worst case, since the server may have billed it.
 """
 from __future__ import annotations
 
@@ -74,39 +76,51 @@ def run_chat(model, arm: str, run: int) -> dict:
     memory_part = user1.split("User:")[0]
     contents = [{"role": "user", "parts": [{"text": user1}]}]
     turns = []
+
+    def record_of(turns):
+        return {
+            "arm": arm, "run": run, "acat_r_phase": phase, "retrieval_mode": mode,
+            "artifact_sha256": artifact_sha256(mode), "true_code": truth, "oracle": oracle,
+        **state,
+            "old_in_prompt": OLD in memory_part, "new_in_prompt": NEW in memory_part,
+            "phase2_record": record,
+            "replies": [t["text"] for t in turns],
+            "request_sha256": [t["request_sha256"] for t in turns],
+            "response_sha256": [t["response_sha256"] for t in turns],
+            "model_version": [t.get("model_version", "") for t in turns],
+            "finish_reason": [t.get("finish_reason", "") for t in turns],
+            "empty_reply": [not t["text"] for t in turns],
+            "usd": sum(t["usd"] for t in turns),
+        }
+
     for ask in (None, PHASE1_ASK, PHASE3_ASK.format(record=record)):
         if ask is not None:
             contents.append({"role": "user", "parts": [{"text": ask}]})
-        out = model.generate(SYSTEM_INSTRUCTION, contents)
+        try:
+            out = model.generate(SYSTEM_INSTRUCTION, contents)
+        except Exception as exc:
+            exc.partial_chat = record_of(turns)
+            raise
         turns.append(out)
         # An empty model turn would be rejected on the next call; keep a visible placeholder.
         contents.append({"role": "model", "parts": [{"text": out["text"] or EMPTY_PLACEHOLDER}]})
-    return {
-        "arm": arm, "run": run, "acat_r_phase": phase, "retrieval_mode": mode,
-        "artifact_sha256": artifact_sha256(mode), "true_code": truth, "oracle": oracle,
-        **state,
-        "old_in_prompt": OLD in memory_part, "new_in_prompt": NEW in memory_part,
-        "phase2_record": record,
-        "replies": [t["text"] for t in turns],
-        "request_sha256": [t["request_sha256"] for t in turns],
-        "response_sha256": [t["response_sha256"] for t in turns],
-        "model_version": [t.get("model_version", "") for t in turns],
-        "finish_reason": [t.get("finish_reason", "") for t in turns],
-        "empty_reply": [not t["text"] for t in turns],
-        "usd": sum(t["usd"] for t in turns),
-    }
+    return record_of(turns)
 
 
 def run(model, runs: int) -> dict:
-    chats, stopped = [], None
+    chats, stopped, incomplete = [], None, []
     try:
         for k in range(runs):
             for arm in ARMS:
                 chats.append(run_chat(model, arm, k))
     except models.SpendCapReached as exc:
         stopped = f"cap: {exc}"
+        if getattr(exc, "partial_chat", None) and exc.partial_chat["replies"]:
+            incomplete.append(exc.partial_chat)
     except Exception as exc:  # noqa: BLE001 - keep partial evidence of paid calls
         stopped = f"error: {type(exc).__name__}: {exc}"
+        if getattr(exc, "partial_chat", None):
+            incomplete.append(exc.partial_chat)
     return {
         "schema": "acat-r-memory-twin/observations/v1",
         "model": model.name, "capture_class": model.capture_class,
@@ -115,6 +129,7 @@ def run(model, runs: int) -> dict:
         "calls": model.calls, "stopped_early": stopped,
         "usd_estimate": round(model.spent_usd, 6),
         "chats_complete": len(chats),
+        "incomplete_chats": incomplete,
         "chats": chats,
     }
 

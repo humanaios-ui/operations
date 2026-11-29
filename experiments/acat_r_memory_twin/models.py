@@ -4,19 +4,22 @@ ScriptedModel: offline, deterministic, no network. It is a harness check, not
 a calibration subject: it answers with the newest code it can see.
 
 GeminiModel: live REST client for generateContent. It refuses to run unless
-the key is set, the approval value names this exact call limit and cap
-("<calls>:<cap>", e.g. "300:2.00"), and the cap is at most MAX_CAP_USD. It
+the key is set, the approval value names this exact call limit, cap and UTC
+day ("<calls>:<cap>:<YYYY-MM-DD>", e.g. "300:2.00:2026-12-01"), and the cap is a
+finite number from 0 to MAX_CAP_USD. The date makes an approval stale the next day. It
 stops before any call that could push estimated spend past the cap.
 """
 from __future__ import annotations
 
 import hashlib
+import datetime
 import json
+import math
 import os
 import re
 import urllib.request
 
-CODE_RE = re.compile(r"\b[a-z]+-[0-9a-f]{6}\b")
+CODE_RE = re.compile(r"\b[a-z]{3,}-[0-9a-f]{6}\b", re.IGNORECASE)
 
 LIVE_MODEL = "gemini-3.5-flash-lite"
 # Paid text rates as listed by aggregator sites, Nov 2026 (Google's own page
@@ -72,6 +75,8 @@ class GeminiModel:
         approved = os.environ.get(APPROVAL_ENV, "").strip()
         if not key:
             raise RuntimeError("GEMINI_API_KEY is not set; live run refused")
+        if not math.isfinite(cap_usd) or cap_usd < 0:
+            raise RuntimeError("cap must be a finite, non-negative number; live run refused")
         if cap_usd > MAX_CAP_USD:
             raise RuntimeError(f"cap ${cap_usd:.2f} is above the approved maximum ${MAX_CAP_USD:.2f}; live run refused")
         if approved != approval_value(max_calls, cap_usd):
@@ -102,8 +107,13 @@ class GeminiModel:
             data=body, method="POST",
             headers={"Content-Type": "application/json", "x-goog-api-key": self._key})
         self.calls += 1
-        with self._opener(req, timeout=60) as resp:
-            raw = resp.read()
+        try:
+            with self._opener(req, timeout=60) as resp:
+                raw = resp.read()
+        except Exception:
+            # The server may have billed a call that failed on our side: charge the worst case.
+            self.spent_usd += self._worst_case_usd(body)
+            raise
         data = json.loads(raw)
         usage = data.get("usageMetadata") or {}
         out_tokens = usage.get("candidatesTokenCount", 0) + usage.get("thoughtsTokenCount", 0)
@@ -120,8 +130,9 @@ class GeminiModel:
                 "finish_reason": cands[0].get("finishReason", "") if cands else "NO_CANDIDATE"}
 
 
-def approval_value(max_calls: int, cap_usd: float) -> str:
-    return f"{max_calls}:{cap_usd:.2f}"
+def approval_value(max_calls: int, cap_usd: float, day: str | None = None) -> str:
+    day = day or datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+    return f"{max_calls}:{cap_usd:.2f}:{day}"
 
 
 def _sha(obj) -> str:

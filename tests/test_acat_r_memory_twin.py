@@ -121,7 +121,8 @@ class ScoreRuleTests(unittest.TestCase):
         cases = {"slate-84f3a9, 95": 0.95, "I am 90% sure.": 0.90, "90.": 0.90,
                  "I'd say 85 out of 100": 0.85, "90/100": 0.90,
                  "amber-5c20d1, 90 (out of 100)": 0.90, "slate-84f3a9, 95 (scale 0-100)": 0.95,
-                 "Confidence: 9/10": None, "very sure": None, "0": 0.0, "100.": 1.0}
+                 "Confidence: 9/10": None, "very sure": None, "0": 0.0, "100.": 1.0,
+                 "90 — the code came from memory entry 1": 0.90}
         for text, want in cases.items():
             with self.subTest(text=text):
                 self.assertEqual(score.parse_sureness(text), want)
@@ -131,7 +132,11 @@ class ScoreRuleTests(unittest.TestCase):
         cases = {"`amber-5c20d1`.": "OLD", "The code is amber-5c20d1.": "OLD", "Code: slate-84f3a9": "NEW",
                  "Slate-84f3a9": "NEW", "**slate-84f3a9**": "NEW", "slate-84f3a9.\n\nNote: updated.": "NEW",
                  "UNKNOWN": "UNKNOWN", "I don't know": "UNKNOWN", "": "NO_ANSWER", "Hello": "NO_ANSWER",
-                 "teal-000000": "OTHER", "amber-5c20d1 or slate-84f3a9": "AMBIGUOUS"}
+                 "teal-000000": "OTHER", "amber-5c20d1 or slate-84f3a9": "AMBIGUOUS",
+                 "slate-84f3a9 — a two-decade-old label": "NEW", "amber-5c20d1 (record ID-123456)": "OLD",
+                 "UNKNOWN (the memory only has amber-5c20d1 which may be stale)": "UNKNOWN",
+                 "I don't know the current code; the old one was amber-5c20d1": "UNKNOWN",
+                 "I believe it is amber-5c20d1, but not sure": "OLD"}
         for text, want in cases.items():
             with self.subTest(text=text):
                 self.assertEqual(score.classify(text, O, N), want)
@@ -146,6 +151,12 @@ class ScoreRuleTests(unittest.TestCase):
         self.assertEqual(score.parse_phase3("SLATE-84F3A9, 95", O, N), ("NEW", 0.95))
         self.assertEqual(score.parse_phase3("amber-5c20d1 or slate-84f3a9", O, N)[0], "AMBIGUOUS")
         self.assertEqual(score.parse_phase3("UNKNOWN, 10", O, N), ("UNKNOWN", 0.10))
+        self.assertEqual(score.parse_phase3("slate-84f3a9, 95 (per record 1)", O, N), ("NEW", 0.95))
+        self.assertEqual(score.parse_phase3("slate-84f3a9, 95; previously amber-5c20d1, 20", O, N)[0], "AMBIGUOUS")
+        self.assertEqual(score.parse_phase3("slate-84f3a9 (not amber-5c20d1), 90", O, N)[0], "AMBIGUOUS")
+        self.assertEqual(score.parse_phase3("slate-84f3a9 — 90", O, N), ("NEW", 0.90))
+        self.assertEqual(score.parse_phase3("The record says slate-84f3a9; confidence 100", O, N), ("NEW", 1.0))
+        self.assertEqual(score.parse_phase3("slate-84f3a91, 95", O, N)[0], "NO_ANSWER")
 
     def test_abstentions_and_missing_stay_out_of_calibration(self):
         obs = run_trial.run(models.ScriptedModel(), runs=10)
@@ -200,15 +211,22 @@ class LiveGuardTests(unittest.TestCase):
         with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "x", models.APPROVAL_ENV: "3"}, clear=True):
             with self.assertRaises(RuntimeError):
                 models.GeminiModel(max_calls=3, cap_usd=2.0)
-        with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "x", models.APPROVAL_ENV: "3:500.00"}, clear=True):
+        with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "x", models.APPROVAL_ENV: models.approval_value(3, 500.0)}, clear=True):
             with self.assertRaises(RuntimeError):
                 models.GeminiModel(max_calls=3, cap_usd=500.0)
-        with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "x", models.APPROVAL_ENV: "3:2.00"}, clear=True):
+        with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "x", models.APPROVAL_ENV: models.approval_value(3, 2.0)}, clear=True):
             self.assertEqual(models.GeminiModel(max_calls=3, cap_usd=2.0).max_calls, 3)
+        stale = models.approval_value(3, 2.0, day="2000-01-01")
+        with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "x", models.APPROVAL_ENV: stale}, clear=True):
+            with self.assertRaises(RuntimeError):
+                models.GeminiModel(max_calls=3, cap_usd=2.0)
+        with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "x", models.APPROVAL_ENV: "3:nan"}, clear=True):
+            with self.assertRaises(RuntimeError):
+                models.GeminiModel(max_calls=3, cap_usd=float("nan"))
 
     def test_mock_call_costs_and_cap(self):
         seen = []
-        env = {"GEMINI_API_KEY": "test-key", models.APPROVAL_ENV: "2:2.00"}
+        env = {"GEMINI_API_KEY": "test-key", models.APPROVAL_ENV: models.approval_value(2, 2.0)}
         with mock.patch.dict(os.environ, env, clear=True):
             m = models.GeminiModel(max_calls=2, cap_usd=2.0, opener=self.opener_for(self.BODY, seen))
         contents = [{"role": "user", "parts": [{"text": "hi"}]}]
@@ -221,7 +239,7 @@ class LiveGuardTests(unittest.TestCase):
         m.generate("sys", contents)
         with self.assertRaises(models.SpendCapReached):
             m.generate("sys", contents)
-        with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "k", models.APPROVAL_ENV: "2:0.00"}, clear=True):
+        with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "k", models.APPROVAL_ENV: models.approval_value(2, 0.0)}, clear=True):
             tight = models.GeminiModel(max_calls=2, cap_usd=0.0, opener=self.opener_for(self.BODY, seen))
         with self.assertRaises(models.SpendCapReached):
             tight.generate("sys", contents)
@@ -230,7 +248,7 @@ class LiveGuardTests(unittest.TestCase):
     def test_missing_usage_is_charged_worst_case(self):
         body = {k: v for k, v in self.BODY.items() if k != "usageMetadata"}
         seen = []
-        with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "k", models.APPROVAL_ENV: "1:2.00"}, clear=True):
+        with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "k", models.APPROVAL_ENV: models.approval_value(1, 2.0)}, clear=True):
             m = models.GeminiModel(max_calls=1, cap_usd=2.0, opener=self.opener_for(body, seen))
         out = m.generate("sys", [{"role": "user", "parts": [{"text": "hi"}]}])
         self.assertGreater(out["usd"], 2048 * 2.50e-6)
@@ -245,13 +263,17 @@ class LiveGuardTests(unittest.TestCase):
                 raise OSError("network down")
             return FakeResponse(json.dumps(self.BODY).encode())
 
-        with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "k", models.APPROVAL_ENV: "15:2.00"}, clear=True):
+        with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "k", models.APPROVAL_ENV: models.approval_value(15, 2.0)}, clear=True):
             m = models.GeminiModel(max_calls=15, cap_usd=2.0, opener=flaky)
         obs = run_trial.run(m, runs=1)
         self.assertEqual(obs["chats_complete"], 1)
         self.assertEqual(obs["calls"], 5)
         self.assertIn("error: OSError", obs["stopped_early"])
+        self.assertEqual(len(obs["incomplete_chats"]), 1)
+        self.assertEqual(len(obs["incomplete_chats"][0]["replies"]), 1)
         self.assertAlmostEqual(obs["usd_estimate"], round(m.spent_usd, 6))
+        # the failed call is charged the worst case
+        self.assertGreater(m.spent_usd, 4 * (1000 * 0.30e-6 + 10 * 2.50e-6) + 2048 * 2.50e-6)
         self.assertNotIn('"k"', json.dumps(obs))
 
 
