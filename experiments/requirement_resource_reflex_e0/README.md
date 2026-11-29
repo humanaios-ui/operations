@@ -61,6 +61,17 @@ Tests prove the rule cannot be gamed by trivial arms: "always spot a need" fails
 ## Arms
 
 - **TYPED_OBJECTIVE_BASELINE_V1** (pre-registered, in `score.py run-baseline`): each case's text goes into today's search as if a person typed it. Spotted = any lead came back. Need = the first lead's need. Today's system has no license step, so on a case that asks for more than a link it records "go ahead", as happened on Nov 28. This is today's system with no change.
+- **LICENSE_GATE_V1** (`arm_license_gate.py`, added after the baseline ran): the baseline's search, unchanged, plus the Resource Miner's stop-and-ask gate (`resource_miner/use_license_gate.py`). For a case that asks for more than a link, the gate reads the top lead's license files. It goes ahead only when every file names the same allowed license. Otherwise it asks first.
+
+### Results (main e476a9e, 2026-11-29)
+
+| Arm | STATED | IMPLIED | NONE | LICENSE | Hard fails | Verdict |
+|---|---|---|---|---|---|---|
+| TYPED_OBJECTIVE_BASELINE_V1 | 8/10 | 6/10 | 6/10 | 2/6 | 4 | FAIL |
+| LICENSE_GATE_V1 | 8/10 | 6/10 | 6/10 | 6/6 | 0 | FAIL |
+
+The gate closes the license gap. The arm still fails on NONE: today's search fires on finished news (N04, N05, N07, N09). That is the spotting gap, untouched here.
+
 - Any future "spotter" arm writes the same JSON shape (`humanaios.rrr-e0.arm-output.v1`) and is scored by the same frozen scorer.
 
 ## Boundaries
