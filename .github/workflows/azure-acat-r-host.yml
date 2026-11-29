@@ -1,0 +1,182 @@
+# Azure ACAT-R second host
+#
+# Task: "Put the Azure and Apart credits to work". Night approved (Nov 26) an
+# ACAT-R second-host replay, cap $20, off Dec 20, and said yes (Nov 29) to
+# starting it on Azure.
+#
+# All earlier ACAT-R runs used GitHub's runners. This run fetches the exact
+# commit it was started from into a fresh Azure container (one for Python 3.11,
+# one for Python 3.13), runs Studies A, B and C there with
+# experiments/acat_r_host/run_on_host.sh, saves the reports, and deletes each
+# container in the same run. No model calls. A few cents per run.
+#
+# Actions (each run approved by Night on the azure-credits environment):
+#   run     - the replay above. Containers are deleted at the end, pass or fail.
+#   cleanup - deletes any ACAT-R container left in the group (normally none).
+# Every container carries the 5 labels (task acat-r-paper, cap_usd 20,
+# off_date 2026-12-20), so azure-credits-check can see it.
+
+name: Azure ACAT-R second host
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "run or cleanup"
+        required: true
+        default: run
+        type: choice
+        options: [run, cleanup]
+      image_source:
+        description: "Where to get the Python image (mcr = Microsoft, default; dockerhub often rate-limits Azure)"
+        required: true
+        default: mcr
+        type: choice
+        options: [mcr, dockerhub]
+
+permissions:
+  contents: read
+  id-token: write  # lets azure/login trade GitHub's identity for an Azure sign-in
+
+concurrency:
+  group: azure-credits
+  cancel-in-progress: false
+
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    environment: azure-credits
+    env:
+      RG: haios-credits-dec2026
+      LOC: eastus
+      ACTION: ${{ inputs.action }}
+      IMAGE_SOURCE: ${{ inputs.image_source }}
+      SHA: ${{ github.sha }}
+      REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+      TASK_TAG: acat-r-paper
+    steps:
+      - name: Sign in to Azure (no stored key)
+        uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Check Azure containers are switched on
+        if: env.ACTION == 'run'
+        run: |
+          state=$(az provider show -n Microsoft.ContainerInstance --query registrationState -o tsv 2>/dev/null || echo unknown)
+          echo "Azure container service: $state"
+          if [ "$state" = "NotRegistered" ] || [ "$state" = "Unregistered" ]; then
+            echo "::error::Azure containers are not switched on for this subscription. Night runs once in Cloud Shell: az provider register -n Microsoft.ContainerInstance  (free), then runs this again."
+            exit 1
+          fi
+
+      - name: Run Studies A, B and C in a fresh Azure container per Python version
+        if: env.ACTION == 'run'
+        timeout-minutes: 40
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          names=""
+          for v in 3.11 3.13; do
+            n="acatr-py${v/./}-${GITHUB_RUN_ID}"
+            if [ "$IMAGE_SOURCE" = "dockerhub" ]; then
+              img="docker.io/library/python:${v}-bookworm"
+            else
+              img="mcr.microsoft.com/devcontainers/python:${v}-bookworm"
+            fi
+            cmd="bash -c 'set -e; mkdir -p /tmp/w; cd /tmp/w; git init -q; git fetch -q --depth 1 ${REPO_URL} ${SHA}; git checkout -q FETCH_HEAD; PY=python bash experiments/acat_r_host/run_on_host.sh'"
+            echo "Starting $n from $img at commit $SHA"
+            az container create -g "$RG" -n "$n" -l "$LOC" --image "$img" --os-type Linux \
+              --cpu 1 --memory 1.5 --restart-policy Never --command-line "$cmd" \
+              --tags task="$TASK_TAG" owner=claude purpose=acat-r-second-host-replay cap_usd=20 off_date=2026-12-20 \
+              --no-wait -o none
+            names="$names $v:$n"
+          done
+          # Both containers run side by side; stop waiting after 25 minutes so a stuck
+          # container cannot keep running and billing.
+          # temporal_class: TECHNICAL_SAFETY
+          stop_at=$(( $(date +%s) + 25*60 ))
+          while :; do
+            pending=0
+            for vn in $names; do
+              st=$(az container show -g "$RG" -n "${vn#*:}" --query "containers[0].instanceView.currentState.state" -o tsv 2>/dev/null || true)
+              ps=$(az container show -g "$RG" -n "${vn#*:}" --query "provisioningState" -o tsv 2>/dev/null || true)
+              [ "$st" = "Terminated" ] || [ "$ps" = "Failed" ] || pending=1
+            done
+            [ "$pending" = "0" ] && break
+            [ "$(date +%s)" -ge "$stop_at" ] && { echo "::warning::stopped waiting after 25 minutes"; break; }
+            sleep 15
+          done
+          for vn in $names; do
+            v="${vn%%:*}"; n="${vn#*:}"
+            az container logs -g "$RG" -n "$n" > "evidence/python-${v}.log" 2>&1 || echo "logs not read" > "evidence/python-${v}.log"
+            st=$(az container show -g "$RG" -n "$n" --query "containers[0].instanceView.currentState.state" -o tsv 2>/dev/null || echo unknown)
+            code=$(az container show -g "$RG" -n "$n" --query "containers[0].instanceView.currentState.exitCode" -o tsv 2>/dev/null || echo unknown)
+            echo "Python $v: state ${st:-unknown}, exit code ${code:-unknown}"
+            echo "${v} ${st:-unknown} ${code:-unknown}" >> evidence/exit-codes.txt
+            if az container delete -g "$RG" -n "$n" --yes -o none; then echo "Deleted $n"
+            else echo "::warning::delete of $n failed; the cleanup step tries again"; fi
+          done
+
+      - name: Sign in to Azure again for cleanup (the first sign-in may have lapsed)
+        if: always()
+        uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Delete any ACAT-R container left in the group (fails if any stays)
+        id: cleanup
+        if: always()
+        run: |
+          set -euo pipefail
+          left=$(az container list -g "$RG" --query "[?tags.task=='$TASK_TAG'].name" -o tsv)
+          for n in $left; do
+            az container delete -g "$RG" -n "$n" --yes -o none && echo "Deleted leftover $n"
+          done
+          count=$(az container list -g "$RG" --query "length([?tags.task=='$TASK_TAG'])" -o tsv)
+          echo "ACAT-R containers left: $count"
+          if [ "$count" != "0" ]; then echo "::error::$count ACAT-R container(s) still in $RG; run this workflow with cleanup"; exit 1; fi
+
+      - name: Keep the reports
+        if: always() && env.ACTION == 'run'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: acat-r-azure-second-host
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Write the summary and fail if any study failed
+        if: always() && env.ACTION == 'run'
+        env:
+          CLEANUP: ${{ steps.cleanup.outcome }}
+        run: |
+          bad=0
+          {
+            echo "## ACAT-R second host on Azure (commit \`$SHA\`)"
+            for v in 3.11 3.13; do
+              f="evidence/python-${v}.log"
+              if [ ! -s "$f" ]; then echo "- Python $v: no log"; bad=1; continue; fi
+              facts=$(grep -m1 '^ACATR_HOST_FACTS ' "$f" | cut -d' ' -f2- | jq -r '"\(.python) on \(.platform)"' 2>/dev/null || true)
+              facts=${facts:-host facts not read}
+              res=$(grep '^ACATR_HOST_RESULT ' "$f" | awk '{printf "%s %s, ", $2, $3}')
+              ex=$(grep "^${v} " evidence/exit-codes.txt 2>/dev/null | head -1 || true)
+              echo "- Python $v ($facts): ${res:-no results} container ${ex#* }"
+              passed=$(grep -E '^ACATR_HOST_RESULT [ABC] PASS$' "$f" | awk '{print $2}' | sort -u | tr -d '\n')
+              [ "$passed" = "ABC" ] || bad=1
+              [ "$ex" = "${v} Terminated 0" ] || bad=1
+            done
+            if [ "$CLEANUP" = "success" ]; then
+              echo "- Containers deleted in this run. No model calls. Cap \$20, off-date 2026-12-20."
+            else
+              echo "- **Cleanup failed: a container may still be in the group. Run this workflow with cleanup.** No model calls."
+              bad=1
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$bad" != "0" ]; then echo "::error::not all studies passed on both Python versions; see the logs in the acat-r-azure-second-host artifact"; exit 1; fi
+          echo "All three studies passed on Python 3.11 and 3.13."
