@@ -82,16 +82,15 @@ Cherokee Nation citizen-founded.
 ## Words that stay off every surface
 
 - **Paper claims.** No arXiv number, DOI, "preprint", "peer-reviewed" or "manuscript under review" until the paper or record is public and someone has opened it. Today none is: the arXiv submission is not public, and the Zenodo record could not be confirmed.
-- **A dimension count.** Live surfaces say 6, 11 and 12. No count goes out until Night rules on one (open question 1).
+- **A wrong dimension count.** ACAT has 12 dimensions (Night, 2026-11-29). A page about an older dataset or study gives that dataset's own count and says ACAT now has 12.
 - **Private details.** No health, money, family or rate details. No home address. The city, Fort Walton Beach, FL, may stay where it already shows (Night, 2026-11-28, for AI Lounge).
 - **Big talk.** No "first", "only", "validated" or "proven" about ACAT, except to deny it, as the status line does.
 
 ## Open questions for Night
 
-1. **Dimension count.** The Hugging Face card says 6. The Observatory site says 11 (6 core plus 5 extended). The `acat-x` repo says 12. Which one is true today?
-2. **Brand.** Is "Lasting Light AI" still a public name? The Hugging Face card and the pages.dev sites use it. Everything else says HumanAIOS LLC.
-3. **RentAHuman.** Your GitHub profile links a RentAHuman profile with a different headline and an hourly rate. Keep the link, or drop it?
-4. **Profits line.** "100% of profits fund recovery programs" is a promise, and HumanAIOS is pre-launch. Keep it as is, or add "once there are profits"?
+1. **Brand.** Is "Lasting Light AI" still a public name? The Hugging Face card and the pages.dev sites use it. Everything else says HumanAIOS LLC.
+2. **RentAHuman.** Your GitHub profile links a RentAHuman profile with a different headline and an hourly rate. Keep the link, or drop it?
+3. **Profits line.** "100% of profits fund recovery programs" is a promise, and HumanAIOS is pre-launch. Keep it as is, or add "once there are profits"?
 
 ## Where each text goes
 
@@ -100,11 +99,11 @@ Cherokee Nation citizen-founded.
 | Surface | What it says now (2026-11-28) | Fix | How |
 |---|---|---|---|
 | GitHub profile bio | "Open behavioral-observability infrastructure for AI. Building ACAT — measuring the gap…" | Short bio | Paste |
-| GitHub profile links | site, X, LinkedIn, ORCID, RentAHuman, Substack | Keep; RentAHuman waits on question 3 | Paste |
+| GitHub profile links | site, X, LinkedIn, ORCID, RentAHuman, Substack | Keep; RentAHuman waits on question 2 | Paste |
 | `operations` About | "Canonical operating process for HumanAIOS - class 2/3 source of truth…" | `How HumanAIOS runs: AI agents propose, a human ratifies. Governance records, findings and CI for ACAT.` Night said yes on 2026-11-28. | Paste |
 | `humanaios` About | "HumanAIOS is a AI-human orchestration platform…" | `Open research on how people and AI work together, with evidence and human approval. Home of ACAT. Pre-launch R&D. Cherokee Nation citizen-founded. Apache 2.0. 100% of profits fund recovery programs.` Night said yes on 2026-11-28. | Paste |
 | `lasting-light-ai` About | "AI Governance Awareness Assessment Platform — Open tools for measuring how AI systems show up in the world." | `Public site for ACAT, an open test of the gap between what an AI system says about itself and how it behaves. Research prototype.` | Paste |
-| `acat-x` About | "ACAT-X: Inspect AI evaluation suite for behavioral assessment across 12 dimensions" | `ACAT-X: an Inspect AI evaluation suite for ACAT, an open test of the gap between what an AI system says about itself and how it behaves.` | Paste |
+| `acat-x` About | "ACAT-X: Inspect AI evaluation suite for behavioral assessment across 12 dimensions" | Keep as is: 12 is the right count. | Done |
 | `oracle-agent` About | empty | Text in Q-AEO-GEO-AI-LOUNGE-01 | Paste |
 | Substack publication | name "Carly's Substack", subtitle "My personal Substack" | Name `HumanAIOS`; subtitle `Notes from HumanAIOS LLC on ACAT, an open test of whether AI systems do what they say they do.` | Paste |
 | Substack profile bio (substack.com/@humanaios) | "I am the founder of HumanAIOS LLC and lead researcher on ACAT, an AI behavioral calibration framework" | Short bio | Paste |
@@ -114,13 +113,13 @@ Cherokee Nation citizen-founded.
 | ORCID biography | not readable here | Short bio; websites: site and code links | Paste |
 | Hugging Face user | display "HumanAIOS (HAIOS)", no bio | Display `HumanAIOS`; AI & ML interests `AI evaluation, behavioral calibration, AI governance` | Paste |
 | Hugging Face org `HumanAIOS2026` | "HumanAIOS LLC", no description page, no items | Org description page: company line, ACAT line, status line, data link | Paste |
-| Hugging Face dataset card | cites arXiv:submit/7336774; "HumanAIOS / Lasting Light AI" | Edits already drafted 2026-11-28 (HF task). Maintainer line waits on question 2. | Paste |
+| Hugging Face dataset card | cites arXiv:submit/7336774; "HumanAIOS / Lasting Light AI" | Edits already drafted 2026-11-28 (HF task). Add: `This release covers 6 dimensions. ACAT now has 12.` Maintainer line waits on question 1. | Paste |
 | humanaios.ai | title only; bots and answer engines see an empty page | Add a meta description (the ACAT line plus `Active research by HumanAIOS LLC.`) and a no-JavaScript paragraph with the company line, ACAT line, status line and links | PR |
 | humanaios.pages.dev (another HumanAIOS site) | header "ACAT v5.2 (arXiv)" | Drop "(arXiv)" | PR |
-| lasting-light-ai.pages.dev | "eleven dimensions"; "Gate 1 (Apr 21, 2026)"; March 2026 counts | Count waits on question 1; drop the past gate date; mark the counts as a March 2026 snapshot | PR |
+| lasting-light-ai.pages.dev | "eleven dimensions"; "Gate 1 (Apr 21, 2026)"; March 2026 counts | Change "eleven" to 12 on the Observatory and How It Works pages (Night words the core and extended split); drop the past gate date; mark the counts as a March 2026 snapshot | PR |
 | humanaios-ui.github.io/lasting-light-ai | title only | Same meta description and paragraph as humanaios.ai, or retire the page | PR |
 | AI Lounge | Updated 2026-11-28 and matches | Nothing | Done |
-| RentAHuman | its own healthcare headline and rate | Waits on question 3 | Paste |
+| RentAHuman | its own healthcare headline and rate | Waits on question 2 | Paste |
 
 ## Could not be read on 2026-11-28
 
