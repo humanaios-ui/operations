@@ -45,9 +45,11 @@ GET /healthz answers {"relay":"ok"} with no credential (the host's liveness prob
 """
 import os, sys, json, hmac, hashlib, time, base64, urllib.request, re, argparse, datetime, shutil, tempfile, io, contextlib, threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
+import importlib.util as _iu  # tools/sentry_watch.py beside this file: optional Sentry error reports, off unless SENTRY_DSN is set
+_sw=_iu.spec_from_file_location("sentry_watch",os.path.join(os.path.dirname(os.path.abspath(__file__)),"sentry_watch.py")); sentry_watch=_iu.module_from_spec(_sw); _sw.loader.exec_module(sentry_watch)
 
 TOOL_NAME = "decision_relay"
-TOOL_VERSION = "0.5.0"  # 0.1 = 09-08 relay; 0.2 = browser CORS; 0.3 = lands in z1-inbox + INDEX.yaml (d18); 0.3.1 = body hash pinned at decide, server-side ratifier + date, idempotent ratify; 0.4.0 = /task agent bus (REQ- records), index helpers indentation-agnostic; 0.4.1 = basic-auth gate inside the relay (RELAY_BASIC_PASS), /healthz, $PORT — runs on a host; 0.4.2 = request log on stdout; 0.4.3 = the log line carries the status and the refusal reason (a gate 401 and a signature 401 read differently on the host); 0.4.4 = /assist without a model key says so instead of "dry-run"; 0.4.5 = a GitHub refusal is never swallowed: the answer carries GitHub's message and what it means for the token (the first live /decide failed as "INDEX not found" because the branch create was refused silently); the self-test drives the GitHub path through a stub; 0.4.6 = /ratify resumes a ratification GitHub refused mid-way (Z2's falsifier, #388): a RATIFIED candidate behind an awaiting_z2 index entry is completed by the identical echo, nothing rewritten; 0.4.7 = /ratify refreshes the branch from main before it writes (14 taps landed in one minute on 2026-09-18; two ratifications from one base cannot both merge — ratify, merge, then the next); 0.4.8 = a ratification whose PENDING PR was merged or closed before the echo lands in a new PR (#391 and #393 were merged as PENDING); 0.5.0 = the merge is the ratification (Z2, 2026-09-18): /decide lands DECIDED, the relay signs nothing, /ratify is retired, tools/intent_os_reconcile_v1_0.py signs on main after each merge with the merger and the merge date
+TOOL_VERSION = "0.5.1"  # 0.1 = 09-08 relay; 0.2 = browser CORS; 0.3 = lands in z1-inbox + INDEX.yaml (d18); 0.3.1 = body hash pinned at decide, server-side ratifier + date, idempotent ratify; 0.4.0 = /task agent bus (REQ- records), index helpers indentation-agnostic; 0.4.1 = basic-auth gate inside the relay (RELAY_BASIC_PASS), /healthz, $PORT — runs on a host; 0.4.2 = request log on stdout; 0.4.3 = the log line carries the status and the refusal reason (a gate 401 and a signature 401 read differently on the host); 0.4.4 = /assist without a model key says so instead of "dry-run"; 0.4.5 = a GitHub refusal is never swallowed: the answer carries GitHub's message and what it means for the token (the first live /decide failed as "INDEX not found" because the branch create was refused silently); the self-test drives the GitHub path through a stub; 0.4.6 = /ratify resumes a ratification GitHub refused mid-way (Z2's falsifier, #388): a RATIFIED candidate behind an awaiting_z2 index entry is completed by the identical echo, nothing rewritten; 0.4.7 = /ratify refreshes the branch from main before it writes (14 taps landed in one minute on 2026-09-18; two ratifications from one base cannot both merge — ratify, merge, then the next); 0.4.8 = a ratification whose PENDING PR was merged or closed before the echo lands in a new PR (#391 and #393 were merged as PENDING); 0.5.0 = the merge is the ratification (Z2, 2026-09-18): /decide lands DECIDED, the relay signs nothing, /ratify is retired, tools/intent_os_reconcile_v1_0.py signs on main after each merge with the merger and the merge date; 0.5.1 = a 500 is also sent to Sentry when SENTRY_DSN is set (no body, header or local variable)
 TOOL_CATEGORY = "governance_tool"
 TOOL_SESSION = "S-091426-01"
 TOOL_ZONE = 1  # matches tools-manifest.yaml (HAIOS-TOOL-051). The docstring names this relay as Z3 (it lands with a token); raising the declared zone is a Z2 ratification act, not a marker edit
@@ -470,7 +472,9 @@ class H(BaseHTTPRequestHandler):
             if self.path=="/assist": return self._send(200,assist(d))
             if self.path=="/task": return self._send(200,task(d))
             self._send(404,{"status":"REFUSED","why":"unknown path"})
-        except Exception as e: self._send(500,{"status":"ERROR","why":str(e)})
+        except Exception as e:
+            sentry_watch.report(e)  # off unless SENTRY_DSN is set; sends no body, header or local variable
+            self._send(500,{"status":"ERROR","why":str(e)})
 
 def run_smoke_test():
     """Builder v1.7 smoke test = the self-test below (DRY_RUN, no network, no token)."""
@@ -759,4 +763,5 @@ if __name__=="__main__":
         print(json.dumps(fn(req),indent=1)); sys.exit(0)
     if not SECRET: sys.exit("REFUSED: RELAY_SECRET not set (set it at intake)")
     print(f"relay v{TOOL_VERSION} on :{a.port} dry={DRY} repo={REPO} signs as {RATIFIER} · basic-auth {'on' if BASIC_PASS else 'off'} · github token {'set' if TOKEN else 'MISSING (every landing will fail)'} · lands in z1-inbox/ (d18)",flush=True)
+    if sentry_watch.init("intent-os-relay"): print("Sentry error reporting: on (SENTRY_DSN set)",flush=True)
     HTTPServer(("0.0.0.0",a.port),H).serve_forever()
