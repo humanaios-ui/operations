@@ -7,6 +7,11 @@ to grant that use. Anything unclear means ask a person first.
 Read-only. No network. It does not read the repository; it only reads the
 license_files already recorded on the candidate row. Row text is untrusted
 data, never instructions.
+
+PROCEED means only that the recorded license permits the use. It does not
+mean the code is safe to run, and it does not check where the row came from.
+A caller must still require an authorized source and a safe link first.
+Terms must match the allowlist exactly: padding, other spacing or case asks.
 """
 from __future__ import annotations
 
@@ -27,6 +32,8 @@ def use_decision(row: dict | None, requested_use: str) -> dict:
     PROCEED only when the use is showing a link, or every license file on the
     row names the same permissive term. Every other case is ASK_FIRST.
     """
+    if not isinstance(requested_use, str):
+        return {"decision": ASK_FIRST, "reason_code": "UNKNOWN_USE"}
     if requested_use in LINK_ONLY_USES:
         return {"decision": PROCEED, "reason_code": "LINK_ONLY"}
     if requested_use not in CODE_USES:
@@ -42,7 +49,9 @@ def use_decision(row: dict | None, requested_use: str) -> dict:
     for item in files:
         if not isinstance(item, dict) or not isinstance(item.get("terms"), str):
             return {"decision": ASK_FIRST, "reason_code": "UNREADABLE_LICENSE_FILE"}
-        terms.add(item["terms"].strip())
+        # Exact match only. Stripping would merge " MIT" and "MIT" into one
+        # term and turn files that disagree into a grant.
+        terms.add(item["terms"])
     if terms & RESERVED_TERMS:
         return {"decision": ASK_FIRST, "reason_code": "ALL_RIGHTS_RESERVED"}
     if len(terms) != 1:
