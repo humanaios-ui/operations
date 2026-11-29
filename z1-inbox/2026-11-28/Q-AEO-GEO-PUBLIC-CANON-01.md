@@ -38,6 +38,12 @@
 
 A cheaper choice is to add the same check as one step of an existing daily timer, `haios-standing-audit`. That adds no new timer, but a failure there would hide among that job's other checks.
 
+The merge does not set this up. It needs its own yes.
+
 ## Falsifier
 
-This is wrong if, 30 days after merge, a surface still differs from the source and nobody has flagged it, or the source itself holds a claim that no public record backs.
+This is wrong if, 30 days after Night says yes to a surface's text, that surface still differs from the source and no one has noticed, or if the source itself holds a claim that no public record backs. A surface Night has not yet said yes to does not count.
+
+## Disposition
+
+On merge, `aeo-geo/PUBLIC_PROFILE_CANON.md` is the source for HumanAIOS public words. No profile, site or job changes until Night says yes to that item.
