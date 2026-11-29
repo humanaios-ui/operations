@@ -499,9 +499,9 @@
     // Whole days since submission, or null when the date does not parse.
     // A measurement only: it sets no due date and changes no candidate's state.
     function ageInDays(submitted) {
-      if (!submitted) return null;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(submitted || '')) return null;
       const start = new Date(submitted);
-      if (isNaN(start.getTime())) return null;
+      if (isNaN(start.getTime()) || start.toISOString().slice(0, 10) !== submitted) return null;
       const days = Math.floor((Date.now() - start.getTime()) / 86400000);
       return days < 0 ? 0 : days;
     }

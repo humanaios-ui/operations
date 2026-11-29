@@ -214,7 +214,7 @@ Possible causes:
 - Retroactively change a signed decision (you can only emit a new RATIFY event with updated hash)
 
 **Escalation Path:**
-- If Z1 contests your decision:
+- If Z1 contests a rejection:
   - Z1 (Claude) will re-request via the Priority Queue
   - You review as "contested" and re-sign with a contest response
   - Your new decision overturns the prior one
