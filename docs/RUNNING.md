@@ -33,7 +33,7 @@ Times are CT in standard time. GitHub timers run on UTC, so add one hour during 
 | coordinator-admission-sweep | every 6 hours | |
 | haios-harmonizer-pulse | 10 AM, 6 PM, 2 AM | |
 | molt-window-close-trigger | 6 PM daily | |
-| resource-miner-scan | 12:15 AM daily | failed all 6 runs this week |
+| resource-miner-scan | 12:15 AM daily | failed all 6 runs this week. Also reads 3 public AI Lounge pages (perks, tools, member repos) once a day, no sign-in, $0 (Q-AEO-GEO-AI-LOUNGE-01) |
 | daily-deadline-alerts | 2 AM daily | |
 | haios-standing-audit | 3 AM daily | |
 | ura-hmbm-daily-regression | 7:17 AM daily | |
