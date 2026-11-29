@@ -166,6 +166,10 @@ class MainWiringTests(unittest.TestCase):
         self.assertIn('RESEARCH_MODEL.startswith(("asknews/", "smart-searcher"))', self.src)
         self.assertIn("Use only information", self.src)
 
+    def test_pick_resolved_asks_only_for_resolved_binary_questions(self):
+        self.assertIn('ApiFilter(allowed_statuses=["resolved"], allowed_types=["binary"],', self.src)
+        self.assertIn("scheduled_resolve_time_gt=cutoff_dt", self.src)
+
     def test_dockerfile_ships_calibration_module(self):
         text = (ROOT / "Dockerfile").read_text(encoding="utf-8")
         self.assertIn("calibration.py", text)

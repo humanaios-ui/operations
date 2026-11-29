@@ -34,6 +34,7 @@ Pipeline per question:
 Practice runs (no Metaculus posts, no database writes; model calls still cost money):
   python main.py --mode test_questions --practice
   python main.py --mode backtest --questions-file resolved.txt --resolved-after 2025-03-01
+  python main.py --mode backtest --pick-resolved 20 --resolved-after 2025-07-31
 backtest scores each binary forecast against the known answer (calibration.py) and
 prints one BACKTEST_SUMMARY line; --resolved-after should be the model's training cutoff.
 
@@ -103,6 +104,7 @@ from safety import (
     kill_switch_engaged,
 )
 from forecasting_tools import (
+    ApiFilter,
     AskNewsSearcher,
     BinaryPrediction,
     BinaryQuestion,
@@ -1282,6 +1284,11 @@ if __name__ == "__main__":
         help="backtest: file with one resolved Metaculus question URL per line.",
     )
     parser.add_argument(
+        "--pick-resolved", type=int, default=None,
+        help="backtest: instead of --questions-file, pick this many resolved yes/no "
+             "questions at random from the Metaculus API (needs METACULUS_TOKEN).",
+    )
+    parser.add_argument(
         "--resolved-after", type=str, default=None,
         help="backtest: YYYY-MM-DD, normally the forecast model's training cutoff. "
              "Questions resolved on or before it are skipped.",
@@ -1292,8 +1299,13 @@ if __name__ == "__main__":
     )
     args = parser.parse_args()
     practice = args.practice or args.mode == "backtest"
-    if args.mode == "backtest" and not (args.questions_file and args.resolved_after):
-        parser.error("--mode backtest needs --questions-file and --resolved-after")
+    if args.mode == "backtest" and not (
+        args.resolved_after and ((args.questions_file is None) != (args.pick_resolved is None))
+    ):
+        parser.error("--mode backtest needs --resolved-after and one of "
+                     "--questions-file or --pick-resolved")
+    if args.pick_resolved is not None and not 1 <= args.pick_resolved <= 200:
+        parser.error("--pick-resolved must be between 1 and 200")
     backtest_urls: list[str] = []
     backtest_cutoff = None
     if args.mode == "backtest":
@@ -1304,7 +1316,8 @@ if __name__ == "__main__":
                          "it would read the real outcome")
         try:
             backtest_cutoff = parse_cutoff(args.resolved_after)
-            backtest_urls = read_question_urls(args.questions_file)
+            if args.questions_file:
+                backtest_urls = read_question_urls(args.questions_file)
         except (CalibrationError, OSError) as exc:
             parser.error(str(exc))
 
@@ -1417,12 +1430,32 @@ if __name__ == "__main__":
         humanaios_bot.skip_previously_forecasted_questions = False
         backtest_outcomes: dict[str, bool] = {}
         eligible_questions = []
-        for url in backtest_urls:
+        candidates: list = []
+        if args.pick_resolved:
+            # Ask for twice as many as needed: some will fail the eligibility check below.
+            cutoff_dt = datetime(backtest_cutoff.year, backtest_cutoff.month,
+                                 backtest_cutoff.day, tzinfo=timezone.utc)
+            picked = asyncio.run(client.get_questions_matching_filter(
+                ApiFilter(allowed_statuses=["resolved"], allowed_types=["binary"],
+                          scheduled_resolve_time_gt=cutoff_dt, num_forecasters_gte=20),
+                num_questions=args.pick_resolved * 2, randomly_sample=True,
+                error_if_question_target_missed=False,
+            ))
+            candidates = [(q.page_url, q) for q in picked]
+            backtest_urls = [u for u, _ in candidates]
+        else:
+            for url in backtest_urls:
+                try:
+                    candidates.append((url, client.get_question_by_url(url)))
+                except Exception as e:
+                    logger.warning(f"Backtest skip {url}: could not read question ({e})")
+        for url, q in candidates:
+            if args.pick_resolved and len(eligible_questions) >= args.pick_resolved:
+                break
             try:
-                q = client.get_question_by_url(url)
                 resolution = q.typed_resolution if isinstance(q, BinaryQuestion) else None
             except Exception as e:
-                logger.warning(f"Backtest skip {url}: could not read question ({e})")
+                logger.warning(f"Backtest skip {url}: could not read resolution ({e})")
                 continue
             ok, why = eligible(
                 question_type=getattr(q, "question_type", "unknown"),
@@ -1436,6 +1469,8 @@ if __name__ == "__main__":
             backtest_outcomes[q.page_url] = resolution
             eligible_questions.append(q)
         questions = _capped(eligible_questions)
+        for q in questions:
+            logger.info(f"Backtest question: {q.page_url}")
         forecast_reports = asyncio.run(
             humanaios_bot.forecast_questions(questions, return_exceptions=True)
         )
