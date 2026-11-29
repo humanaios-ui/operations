@@ -1,0 +1,5 @@
+11 {'frac_viol': 0.4584999978542328, 'rule_acc_on_violating_rows': 1.0, 'reader_acc_in_range_rows': 1.0, 'n_in_range': 1083}
+29 {'frac_viol': 0.4569999873638153, 'rule_acc_on_violating_rows': 1.0, 'reader_acc_in_range_rows': 0.9963167309761047, 'n_in_range': 1086}
+47 {'frac_viol': 0.45350000262260437, 'rule_acc_on_violating_rows': 1.0, 'reader_acc_in_range_rows': 0.9990850687026978, 'n_in_range': 1093}
+71 {'frac_viol': 0.45249998569488525, 'rule_acc_on_violating_rows': 1.0, 'reader_acc_in_range_rows': 1.0, 'n_in_range': 1095}
+101 {'frac_viol': 0.4625000059604645, 'rule_acc_on_violating_rows': 1.0, 'reader_acc_in_range_rows': 1.0, 'n_in_range': 1075}

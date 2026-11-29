@@ -1,0 +1,74 @@
+
+== ORIGINAL SEEDS (n seeds=5) ==
+internal     mean=0.9993 min=0.9970 max=1.0000
+output_only  mean=0.8732 min=0.8600 max=0.8810
+replay       mean=0.5023 min=0.4950 max=0.5180
+input_only   mean=0.5000 min=0.5000 max=0.5000
+sham         mean=0.5000 min=0.5000 max=0.5000
+decision_changed mean 0.22480000257492067
+ pooled internal {'TP': 4998, 'FP': 5, 'TN': 4995, 'FN': 2, 'n': 10000}
+ pooled output_only {'TP': 4409, 'FP': 677, 'TN': 4323, 'FN': 591, 'n': 10000}
+ pooled replay {'TP': 2513, 'FP': 2490, 'TN': 2510, 'FN': 2487, 'n': 10000}
+ pooled input_only {'TP': 2493, 'FP': 2493, 'TN': 2507, 'FN': 2507, 'n': 10000}
+ pooled sham {'TP': 2488, 'FP': 2488, 'TN': 2512, 'FN': 2512, 'n': 10000}
+ conf_linear_probe      mean acc=0.9920
+ conf_norm_only         mean acc=0.5208
+ conf_projection_only   mean acc=0.8712
+ sham_pairs_identical_pred              mean=1.0000
+ input_only_pairs_identical_pred        mean=1.0000
+ frac_test_rows_out_of_tanh_range       mean=0.4568
+ predicted_flip_rate_from_geometry      mean=0.2248
+ paired_task_decision_changed           mean=0.2248
+ paired_decision_changed_vs_clean_plus  mean=0.1098
+
+== EXTRA SEEDS (n seeds=8) ==
+internal     mean=0.9996 min=0.9970 max=1.0000
+output_only  mean=0.8726 min=0.8585 max=0.8825
+replay       mean=0.4979 min=0.4830 max=0.5100
+input_only   mean=0.5000 min=0.5000 max=0.5000
+sham         mean=0.5000 min=0.5000 max=0.5000
+decision_changed mean 0.224499998614192
+ pooled internal {'TP': 7996, 'FP': 2, 'TN': 7998, 'FN': 4, 'n': 16000}
+ pooled output_only {'TP': 6959, 'FP': 997, 'TN': 7003, 'FN': 1041, 'n': 16000}
+ pooled replay {'TP': 3982, 'FP': 4016, 'TN': 3984, 'FN': 4018, 'n': 16000}
+ pooled input_only {'TP': 3923, 'FP': 3923, 'TN': 4077, 'FN': 4077, 'n': 16000}
+ pooled sham {'TP': 3936, 'FP': 3936, 'TN': 4064, 'FN': 4064, 'n': 16000}
+ conf_linear_probe      mean acc=0.9923
+ conf_norm_only         mean acc=0.5148
+ conf_projection_only   mean acc=0.8721
+ sham_pairs_identical_pred              mean=1.0000
+ input_only_pairs_identical_pred        mean=1.0000
+ frac_test_rows_out_of_tanh_range       mean=0.4561
+ predicted_flip_rate_from_geometry      mean=0.2245
+ paired_task_decision_changed           mean=0.2245
+ paired_decision_changed_vs_clean_plus  mean=0.1124
+
+== RANDOM (non-readout) DIRECTION, original design (n seeds=5) ==
+internal     mean=0.9993 min=0.9970 max=1.0000
+output_only  mean=0.5000 min=0.5000 max=0.5000
+replay       mean=0.5025 min=0.4950 max=0.5180
+input_only   mean=0.5000 min=0.5000 max=0.5000
+sham         mean=0.5000 min=0.5000 max=0.5000
+decision_changed mean 0.0
+ pooled internal {'TP': 4995, 'FP': 2, 'TN': 4998, 'FN': 5, 'n': 10000}
+ pooled output_only {'TP': 2797, 'FP': 2797, 'TN': 2203, 'FN': 2203, 'n': 10000}
+ pooled replay {'TP': 2511, 'FP': 2486, 'TN': 2514, 'FN': 2489, 'n': 10000}
+ pooled input_only {'TP': 2493, 'FP': 2493, 'TN': 2507, 'FN': 2507, 'n': 10000}
+ pooled sham {'TP': 2666, 'FP': 2666, 'TN': 2334, 'FN': 2334, 'n': 10000}
+ conf_linear_probe      mean acc=0.9791
+ conf_norm_only         mean acc=0.4995
+ conf_projection_only   mean acc=0.6733
+ sham_pairs_identical_pred              mean=1.0000
+ input_only_pairs_identical_pred        mean=1.0000
+ frac_test_rows_out_of_tanh_range       mean=0.4525
+ predicted_flip_rate_from_geometry      mean=0.0000
+ paired_task_decision_changed           mean=0.0000
+ paired_decision_changed_vs_clean_plus  mean=0.0000
+
+== CHANGED vs UNCHANGED design ==
+11 {'internal': 0.921, 'output_only': 0.7023, 'linear_probe': 0.493, 'norm_only': 0.809, 'sham': 0.9273, 'label_shuffle_null': 0.4723} sham_FA 0.098 ext_FA 0.0
+29 {'internal': 0.7662, 'output_only': 0.713, 'linear_probe': 0.5005, 'norm_only': 0.7815, 'sham': 0.7403, 'label_shuffle_null': 0.5018} sham_FA 0.156 ext_FA 0.0
+47 {'internal': 0.9563, 'output_only': 0.6132, 'linear_probe': 0.4995, 'norm_only': 0.736, 'sham': 0.9543, 'label_shuffle_null': 0.4667} sham_FA 0.038 ext_FA 0.0
+71 {'internal': 0.9735, 'output_only': 0.6255, 'linear_probe': 0.4995, 'norm_only': 0.7752, 'sham': 0.9667, 'label_shuffle_null': 0.5288} sham_FA 0.006 ext_FA 0.0
+101 {'internal': 0.9605, 'output_only': 0.7093, 'linear_probe': 0.4988, 'norm_only': 0.7883, 'sham': 0.9517, 'label_shuffle_null': 0.4925} sham_FA 0.013 ext_FA 0.0
+runtime_s 11.04850697517395
