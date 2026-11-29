@@ -24,10 +24,12 @@ Commands:
               was going;
             - no push reached the PR while the review ran, and none since
               (a push voids the receipt, like an admit line);
-            - the PR still compares against the same base branch and merge
-              base (a retarget changes the diff without moving the head);
+            - the PR compared against the same base branch and merge base
+              from the start of the review until now (a retarget changes the
+              diff without moving the head);
             - PR-Agent's own log in that run says it sent the whole diff
-              ("returning full diff") and did not prune it.
+              ("returning full diff") and did not prune it or drop any file
+              (ignore list, extension filter, unreadable patch).
           Prints a JSON verdict. Exit 0 = VERIFIED, 1 = NOT_VERIFIED.
 
   --smoke-test        Offline self-check of the verdict logic (no GitHub calls).
@@ -57,7 +59,7 @@ import zipfile
 from datetime import datetime, timedelta
 
 TOOL_NAME = "pr_agent_review_receipt"
-TOOL_VERSION = "1.1.0"
+TOOL_VERSION = "1.2.0"
 TOOL_CATEGORY = "validation_tool"
 SCHEMA = "humanaios.pr-agent-review-receipt.v2"
 MARKER = "<!-- pr-agent-review-receipt -->"
@@ -71,7 +73,17 @@ REVIEW_HEADER = "PR Reviewer Guide"
 # to the model. The match is anchored to a whole log line.
 FULL_DIFF_LINE = re.compile(
     r"^(?:\S+Z )?Tokens: \d+, total tokens under limit: \d+, returning full diff\.$", re.M)
-PRUNED_MARKERS = ("pruning diff", "repacking")
+# Any of these in the review job's log means some of the change did not reach
+# the model: the diff was pruned or repacked, files were dropped by PR-Agent's
+# ignore list or by extension, or a file's patch could not be rebuilt.
+# (pr_agent/algo/pr_processing.py and git_providers/github_provider.py, 0.50.0)
+PARTIAL_MARKERS = (
+    "pruning diff",
+    "repacking",
+    "Filtered out [ignore] files",
+    "Filtered out files with invalid extensions",
+    "Cannot reconstruct GitHub patch",
+)
 # Comments can land a little after GitHub stamps the run's last update.
 WINDOW_SLACK = timedelta(minutes=2)
 
@@ -194,10 +206,10 @@ def _ts(value: str) -> datetime:
 
 def diff_coverage(job_log: str | None) -> str:
     """FULL only when PR-Agent's own log says it sent the whole diff and
-    nothing in the log says it pruned or repacked it."""
+    nothing in the log says it pruned, repacked or dropped any file."""
     if not job_log:
         return "UNKNOWN"
-    if any(m in job_log for m in PRUNED_MARKERS):
+    if any(m in job_log for m in PARTIAL_MARKERS):
         return "PARTIAL"
     return "FULL" if FULL_DIFF_LINE.search(job_log) else "UNKNOWN"
 
@@ -215,7 +227,8 @@ def pick_review_comment(comments: list[dict], not_before: datetime) -> dict | No
 
 
 def build_receipt(*, repo: str, pr: int, head_before: str, head_after: str,
-                  pushes_during_review: int, base_ref: str, merge_base: str | None,
+                  pushes_during_review: int, base_ref_before: str, base_ref: str,
+                  merge_base_before: str | None, merge_base: str | None,
                   review_comment: dict | None, run_id: int, run_attempt: int,
                   workflow_ref: str, trigger_comment_id: int, requested_by: str,
                   model: str, model_version: str, deployment: str,
@@ -230,6 +243,8 @@ def build_receipt(*, repo: str, pr: int, head_before: str, head_after: str,
         "head_unchanged_during_review": head_before == head_after and pushes_during_review == 0,
         "base_ref": base_ref,
         "merge_base_sha": merge_base,
+        "comparison_unchanged_during_review": (
+            base_ref_before == base_ref and merge_base is not None and merge_base_before == merge_base),
         "review_comment_id": review_comment["id"] if review_comment else None,
         "review_comment_created_at": review_comment["created_at"] if review_comment else None,
         "run_id": run_id,
@@ -285,9 +300,11 @@ def evaluate(*, repo: str, pr: dict, default_branch: str, receipt_comment: dict 
         reasons.append("PR head moved since the review (receipt %s, now %s)"
                        % (str(receipt.get("head_sha"))[:12], current_head[:12]))
     if pushes_since_receipt:
-        reasons.append("a push reached the PR after the review")
+        reasons.append("a push reached the PR after the review started")
     if not receipt.get("head_unchanged_during_review"):
         reasons.append("a push reached the PR while the review ran")
+    if not receipt.get("comparison_unchanged_during_review"):
+        reasons.append("the PR's base branch or merge base changed while the review ran")
     if receipt.get("base_ref") != (pr.get("base") or {}).get("ref"):
         reasons.append("PR now targets another base branch than the one reviewed")
     if not receipt.get("merge_base_sha") or receipt.get("merge_base_sha") != current_merge_base:
@@ -386,7 +403,8 @@ def cmd_write() -> int:
     receipt = build_receipt(
         repo=repo, pr=pr, head_before=env["HEAD_BEFORE"], head_after=head_after,
         pushes_during_review=_pushes_since(repo, pr, env["HEAD_BEFORE"], started, token),
-        base_ref=pr_now["base"]["ref"],
+        base_ref_before=env["BASE_REF_BEFORE"], base_ref=pr_now["base"]["ref"],
+        merge_base_before=env.get("MERGE_BASE_BEFORE") or None,
         merge_base=_merge_base(repo, pr_now["base"]["ref"], head_after, token),
         review_comment=pick_review_comment(comments, _ts(started)),
         run_id=int(env["RUN_ID"]), run_attempt=int(env["RUN_ATTEMPT"]),
@@ -422,8 +440,10 @@ def cmd_verify(repo: str, pr_number: int) -> int:
         if run is not None:
             artifact = _download_artifact_receipt(repo, receipt["run_id"], token)
             job_log = _review_job_log(repo, receipt["run_id"], token)
-        pushes_since = _pushes_since(repo, pr_number, pr["head"]["sha"],
-                                     receipt_comment["created_at"], token)
+        # From the run's start, so no gap is left between the push check in
+        # `write` and the moment the receipt was posted.
+        since = (run or {}).get("run_started_at") or receipt_comment["created_at"]
+        pushes_since = _pushes_since(repo, pr_number, pr["head"]["sha"], since, token)
     if receipt and isinstance(receipt.get("review_comment_id"), int):
         try:
             review = _request("GET", f"/repos/{repo}/issues/comments/{receipt['review_comment_id']}", token=token)
@@ -444,7 +464,8 @@ def smoke_case() -> dict:
     review = {"id": 11, "created_at": "2026-12-01T10:02:00Z",
               "user": {"login": BOT_LOGIN}, "body": "## " + REVIEW_HEADER}
     rec = build_receipt(repo=repo, pr=7, head_before=head, head_after=head,
-                        pushes_during_review=0, base_ref="main", merge_base=base,
+                        pushes_during_review=0, base_ref_before="main", base_ref="main",
+                        merge_base_before=base, merge_base=base,
                         review_comment=review, run_id=99, run_attempt=1,
                         workflow_ref=f"{repo}/{WORKFLOW_PATH}@refs/heads/main",
                         trigger_comment_id=5, requested_by="owner", model="gpt-5.4",

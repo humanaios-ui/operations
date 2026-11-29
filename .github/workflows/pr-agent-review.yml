@@ -102,9 +102,16 @@ jobs:
           else
             echo "ok=true" >> "$GITHUB_OUTPUT"
           fi
-          # PR version and time at the start, for the review receipt.
-          echo "head=$(gh api "repos/${REPO}/pulls/${PR_NUMBER}" --jq .head.sha)" >> "$GITHUB_OUTPUT"
+          # Time, PR version and comparison at the start, for the review receipt.
           echo "started=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+          pr_json="$(gh api "repos/${REPO}/pulls/${PR_NUMBER}")"
+          head="$(jq -r .head.sha <<<"$pr_json")"
+          base_ref="$(jq -r .base.ref <<<"$pr_json")"
+          base_enc="$(jq -rn --arg r "$base_ref" '$r|@uri')"
+          merge_base="$(gh api "repos/${REPO}/compare/${base_enc}...${head}" --jq .merge_base_commit.sha)"
+          echo "head=${head}" >> "$GITHUB_OUTPUT"
+          echo "base_ref=${base_ref}" >> "$GITHUB_OUTPUT"
+          echo "merge_base=${merge_base}" >> "$GITHUB_OUTPUT"
 
       - name: PR-Agent review (GPT on Azure)
         if: steps.gate.outputs.ok == 'true'
@@ -146,6 +153,8 @@ jobs:
           REPO: ${{ github.repository }}
           PR_NUMBER: ${{ github.event.issue.number }}
           HEAD_BEFORE: ${{ steps.gate.outputs.head }}
+          BASE_REF_BEFORE: ${{ steps.gate.outputs.base_ref }}
+          MERGE_BASE_BEFORE: ${{ steps.gate.outputs.merge_base }}
           RUN_STARTED_AT: ${{ steps.gate.outputs.started }}
           RUN_ID: ${{ github.run_id }}
           RUN_ATTEMPT: ${{ github.run_attempt }}

@@ -47,7 +47,7 @@ class VerdictTests(unittest.TestCase):
 
     def test_push_and_push_back_after_review_voids_it(self):
         out = R.evaluate(**_case(pushes_since_receipt=2))
-        self.assertIn("a push reached the PR after the review", out["reasons"])
+        self.assertIn("a push reached the PR after the review started", out["reasons"])
 
     def test_push_while_review_ran(self):
         out = R.evaluate(**_with_receipt(pushes_during_review=1, head_unchanged_during_review=False))
@@ -56,6 +56,35 @@ class VerdictTests(unittest.TestCase):
     def test_retarget_voids_it(self):
         out = R.evaluate(**_case(pr={"number": 7, "head": {"sha": "a" * 40}, "base": {"ref": "release"}}))
         self.assertIn("PR now targets another base branch than the one reviewed", out["reasons"])
+
+    def test_retarget_during_review_voids_it(self):
+        out = R.evaluate(**_with_receipt(comparison_unchanged_during_review=False))
+        self.assertIn("the PR's base branch or merge base changed while the review ran", out["reasons"])
+
+    def test_build_receipt_flags_comparison_change(self):
+        rec = _receipt(_case())
+        args = dict(repo="r", pr=1, head_before="a", head_after="a", pushes_during_review=0,
+                    review_comment=None, run_id=1, run_attempt=1, workflow_ref="w",
+                    trigger_comment_id=1, requested_by="u", model="m", model_version="v",
+                    deployment="d", max_model_tokens=1)
+        same = R.build_receipt(base_ref_before="main", base_ref="main",
+                               merge_base_before="c", merge_base="c", **args)
+        moved = R.build_receipt(base_ref_before="main", base_ref="release",
+                                merge_base_before="c", merge_base="c", **args)
+        new_mb = R.build_receipt(base_ref_before="main", base_ref="main",
+                                 merge_base_before="c", merge_base="d", **args)
+        unknown = R.build_receipt(base_ref_before="main", base_ref="main",
+                                  merge_base_before=None, merge_base=None, **args)
+        self.assertTrue(same["comparison_unchanged_during_review"])
+        self.assertTrue(rec["comparison_unchanged_during_review"])
+        for r in (moved, new_mb, unknown):
+            self.assertFalse(r["comparison_unchanged_during_review"])
+
+    def test_dropped_files_mean_partial_coverage(self):
+        for line in ("Filtered out [ignore] files for pull request:",
+                     "Filtered out files with invalid extensions: ['a.png']",
+                     "Cannot reconstruct GitHub patch for big.json: content read failed"):
+            self.assertEqual(R.diff_coverage(FULL_LOG + line + "\n"), "PARTIAL", line)
 
     def test_merge_base_change_voids_it(self):
         out = R.evaluate(**_case(current_merge_base="d" * 40))
