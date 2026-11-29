@@ -15,10 +15,10 @@
 
 ## What Z2 is asked to decide (each item ruled by name)
 
-1. **Role.** PR-Agent (MIT license, The-PR-Agent/pr-agent 0.50.0, image pinned by digest) running an OpenAI GPT model on Azure becomes a second reviewer on `operations`, started only by a `/review` comment. CodeRabbit stays the default reviewer. PR-Agent is used when CodeRabbit is rate-limited or a non-Claude second opinion is wanted.
-2. **Reviewer's word.** A PR-Agent review counts as the "different agent" review in the PR card's *Safe to merge (reviewer's word)* line, because it is a different model family from the builder (Claude). It is a signal for Night, not a ratification.
-3. **GOVERNANCE.md P7.** Question for Z2, not settled here: P7 says outside-model output is not Z1 work product until processed by the repo's tools. Is a PR review comment work product under P7? If yes, PR-Agent reviews stay observation-only and item 2 falls. If no, item 2 stands.
-4. **Money.** A 5th Azure use inside resource group `haios-credits-dec2026` (shared $500 cap), with its own $25 budget alert (email, not a hard stop). Night's yes above. Off-date 2026-12-30, when the group is deleted.
+1. **Role (advisory).** PR-Agent (MIT license, The-PR-Agent/pr-agent 0.50.0, image pinned by digest) running an OpenAI GPT model on Azure becomes an advisory second reviewer on `operations`, started only by a `/review` comment. CodeRabbit stays the default reviewer. Its output is evidence for Night, not a formal review.
+2. **Reviewer's word (default: no).** Both outside reviews of PR #1414 (Grok-HAIOS red-team, ChatGPT) say a PR-Agent review should not fill the *Safe to merge (reviewer's word)* line or any admission requirement. Default here: it does not. Night may rule yes only together with item 3.
+3. **GOVERNANCE.md P7.** Open question for Z2, not settled here: P7 says outside-model output is not Z1 work product until processed by the repo's tools. Ruling P7 "not engaged" for PR review comments would let item 2 be yes. Ruling it engaged keeps PR-Agent advisory.
+4. **Money.** A 5th Azure use inside resource group `haios-credits-dec2026` (shared $500 cap). Two limits: a hard ceiling of 50 model runs per calendar month in the workflow, and a $25 budget alert (email, not a stop). Night's yes above. Off-date 2026-12-30, when the group is deleted.
 
 ## Night's ruling
 
@@ -28,6 +28,7 @@ Pending. Each item gets Night's own words here before merge.
 
 - Starts only on a `/review` comment from an owner, member or collaborator, on a PR whose author is an owner, member or collaborator (planted instructions in outside PRs never reach the model).
 - Switches itself off after 2026-12-30.
+- Hard ceiling: 50 model runs per calendar month, counted from the workflow's own run history; one run at a time repo-wide. If GitHub's API cannot be read, the job fails before any model call.
 - 32,000-token input cap per call; 10-minute timeout; one run per PR at a time.
 - PR-Agent's own labels are off; auto review, describe and improve are off.
 - Reads the PR through the GitHub API; runs no PR code.
