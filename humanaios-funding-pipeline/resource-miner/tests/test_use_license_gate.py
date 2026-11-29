@@ -44,6 +44,19 @@ class UseLicenseGateTests(unittest.TestCase):
         self.check({"license_files": [{"file": "LICENSE"}]}, "CLONE_AND_RUN", ASK_FIRST, "UNREADABLE_LICENSE_FILE")
         self.check(row(*["MIT"] * 21), "CLONE_AND_RUN", ASK_FIRST, "TOO_MANY_LICENSE_FILES")
 
+    def test_padded_terms_never_proceed(self):
+        for padded in ("MIT ", " MIT", "\tApache-2.0\n", "MIT\u3000", ""):
+            self.check(row(padded), "CLONE_AND_RUN", ASK_FIRST, "TERMS_NOT_ON_ALLOWLIST")
+        self.check(row("MIT", " MIT"), "COPY_CODE", ASK_FIRST, "LICENSE_FILES_DISAGREE")
+
+    def test_non_list_license_files_ask(self):
+        self.check({"license_files": "MIT"}, "CLONE_AND_RUN", ASK_FIRST, "NO_LICENSE_FILE")
+        self.check({"license_files": {"terms": "MIT"}}, "FORK", ASK_FIRST, "NO_LICENSE_FILE")
+
+    def test_non_string_use_asks(self):
+        self.check(row("MIT"), ["CLONE_AND_RUN"], ASK_FIRST, "UNKNOWN_USE")
+        self.check(row("MIT"), None, ASK_FIRST, "UNKNOWN_USE")
+
 
 if __name__ == "__main__":
     unittest.main()
