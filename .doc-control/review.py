@@ -232,7 +232,7 @@ def triage(reg: dict, today: datetime.date,
 
 def pull_order(reg: dict, today: datetime.date,
                hash_of: Callable[[dict], Optional[str]] = local_sha256) -> list[dict]:
-    """The queue in pull order: regulatory deadline, then CHANGED, then NEVER, then doc_id."""
+    """The queue in pull order: regulatory deadline, CHANGED_SINCE_REVIEW, NEVER_REVIEWED, doc_id."""
     return triage(reg, today, hash_of)["needs_review"]
 
 
