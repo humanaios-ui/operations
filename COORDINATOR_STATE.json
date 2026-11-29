@@ -57,13 +57,6 @@
       "command_ref": "RCC-GITHUB-COMMENT-7256052693",
       "event_id": "RCSEVT-CF88333CF1118F3D",
       "objective_issue_number": null
-    },
-    "PULL_REQUEST#1459": {
-      "admission_scope": "subject:PULL_REQUEST#1459",
-      "admitted_head_sha": "a05acf8c13ef03d12472209a1e86b4725eb312dc",
-      "command_ref": "RCC-GITHUB-COMMENT-7263889826",
-      "event_id": "RCSEVT-9622C6DACE5B15E9",
-      "objective_issue_number": null
     }
   },
   "active_event_ids": {
@@ -75,8 +68,7 @@
     "PULL_REQUEST#1333": "RCSEVT-740D53022103004C",
     "PULL_REQUEST#1380": "RCSEVT-0AB76F97AEBDC7FF",
     "PULL_REQUEST#1383": "RCSEVT-080987217B3C58BA",
-    "PULL_REQUEST#1417": "RCSEVT-CF88333CF1118F3D",
-    "PULL_REQUEST#1459": "RCSEVT-9622C6DACE5B15E9"
+    "PULL_REQUEST#1417": "RCSEVT-CF88333CF1118F3D"
   },
   "admitted_issue_numbers": [
     378,
@@ -89,8 +81,7 @@
     1333,
     1380,
     1383,
-    1417,
-    1459
+    1417
   ],
   "authority_effect": "ADMISSION_ROUTING_ONLY",
   "consumed_command_refs": [
@@ -595,14 +586,15 @@
     "RCC-GITHUB-RECONCILE-46285554510-PR-1422-MERGED",
     "RCC-GITHUB-RECONCILE-46285886173-PR-1401-CARRY-FORWARD-e5a7d69ee0057854c85cccf204bc2d93083c056c",
     "RCC-GITHUB-RECONCILE-46292649625-PR-1442-CARRY-FORWARD-eb2be834e84286658eecd4688b1c746ef2214523",
+    "RCC-GITHUB-RECONCILE-46320269371-PR-1459-MERGED",
     "RCC-Z2-INSTRUCTION-2026-10-15",
     "RCC-Z2-INSTRUCTION-2026-10-15-PR843"
   ],
-  "last_event_hash": "26fb84fb739b31cf9eae8addaf9ce1455bac9e4f6c8f6e8586ada0c0e260e1f4",
-  "last_event_id": "RCSEVT-26FB84FB739B31CF",
-  "last_sequence": 528,
-  "ledger_event_count": 528,
-  "ledger_sha256": "01f8eb649ad93961c8e00a089a0c616ce8f23fdec45bf4eff6e9e688116620b4",
+  "last_event_hash": "9cb277f8fe7a5f48f2448079d9f0a026c8ce2ba2153e10ad948cc3fbaae614b6",
+  "last_event_id": "RCSEVT-9CB277F8FE7A5F48",
+  "last_sequence": 529,
+  "ledger_event_count": 529,
+  "ledger_sha256": "03365c02a213f6cff7b0d5ad631287b552845302d7d8a3f7ed5489ca22e6a073",
   "merge_authority": false,
   "schema": "humanaios.repository-coordinator-state.v1.1",
   "source_ledger": "ADMISSION_LEDGER.jsonl",
