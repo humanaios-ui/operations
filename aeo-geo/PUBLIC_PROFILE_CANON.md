@@ -91,7 +91,7 @@ Cherokee Nation citizen-founded.
 1. **Dimension count.** The Hugging Face card says 6. The Observatory site says 11 (6 core plus 5 extended). The `acat-x` repo says 12. Which one is true today?
 2. **Brand.** Is "Lasting Light AI" still a public name? The Hugging Face card and the pages.dev sites use it. Everything else says HumanAIOS LLC.
 3. **RentAHuman.** Your GitHub profile links a RentAHuman profile with a different headline and an hourly rate. Keep the link, or drop it?
-4. **Profits line.** "100% of profits fund recovery programs" is a promise. HumanAIOS has no profits yet. Keep it as is, or add "once there are profits"?
+4. **Profits line.** "100% of profits fund recovery programs" is a promise, and HumanAIOS is pre-launch. Keep it as is, or add "once there are profits"?
 
 ## Where each text goes
 
@@ -116,7 +116,7 @@ Cherokee Nation citizen-founded.
 | Hugging Face org `HumanAIOS2026` | "HumanAIOS LLC", no description page, no items | Org description page: company line, ACAT line, status line, data link | Paste |
 | Hugging Face dataset card | cites arXiv:submit/7336774; "HumanAIOS / Lasting Light AI" | Edits already drafted 2026-11-28 (HF task). Maintainer line waits on question 2. | Paste |
 | humanaios.ai | title only; bots and answer engines see an empty page | Add a meta description (the ACAT line plus `Active research by HumanAIOS LLC.`) and a no-JavaScript paragraph with the company line, ACAT line, status line and links | PR |
-| humanaios.pages.dev (a second copy of the site) | header "ACAT v5.2 (arXiv)" | Drop "(arXiv)" | PR |
+| humanaios.pages.dev (another HumanAIOS site) | header "ACAT v5.2 (arXiv)" | Drop "(arXiv)" | PR |
 | lasting-light-ai.pages.dev | "eleven dimensions"; "Gate 1 (Apr 21, 2026)"; March 2026 counts | Count waits on question 1; drop the past gate date; mark the counts as a March 2026 snapshot | PR |
 | humanaios-ui.github.io/lasting-light-ai | title only | Same meta description and paragraph as humanaios.ai, or retire the page | PR |
 | AI Lounge | Updated 2026-11-28 and matches | Nothing | Done |
