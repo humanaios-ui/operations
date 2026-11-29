@@ -2,7 +2,7 @@
 
 **Z1 Proposer:** Claude (Z1)
 **Date Submitted:** 2026-11-29
-**Status:** AWAITING Z2 RATIFICATION (merging PR #1414 ratifies; see Z2 ruling 2026-09-18 "merge is ratification")
+**Status:** AWAITING Z2 RATIFICATION. Night rules on each item below by name, in words; the answers are quoted under "Night's ruling" before PR #1414 merges. The merge then records them.
 **AUTHORITY_EFFECT:** NONE until PR #1414 merges. Nothing runs until then.
 **Filed because:** the red-team review of PR #1414 (2026-11-29) found that a new reviewer role had no recorded ruling. Q-AGENT-WORKFLOWS-01 (ratified 2026-11-26) names CodeRabbit as the only reviewer with a verified runtime.
 
@@ -13,12 +13,16 @@
 - "azure key set" — after running `infra/pr-agent-reviewer-setup.sh` in Azure Cloud Shell
 - "grok is reviewing 1414" — Grok chosen as the different-agent reviewer for this PR
 
-## What Z2 is asked to decide (merge = accept all four; strike any line to reject it)
+## What Z2 is asked to decide (each item ruled by name)
 
 1. **Role.** PR-Agent (MIT license, The-PR-Agent/pr-agent 0.50.0, image pinned by digest) running an OpenAI GPT model on Azure becomes a second reviewer on `operations`, started only by a `/review` comment. CodeRabbit stays the default reviewer. PR-Agent is used when CodeRabbit is rate-limited or a non-Claude second opinion is wanted.
 2. **Reviewer's word.** A PR-Agent review counts as the "different agent" review in the PR card's *Safe to merge (reviewer's word)* line, because it is a different model family from the builder (Claude). It is a signal for Night, not a ratification.
-3. **GOVERNANCE.md P7.** P7 governs outside-model output used as Z1 work product. A PR review comment is advisory, not work product, so P7 is not engaged. If Z2 disagrees, PR-Agent reviews stay observation-only.
+3. **GOVERNANCE.md P7.** Question for Z2, not settled here: P7 says outside-model output is not Z1 work product until processed by the repo's tools. Is a PR review comment work product under P7? If yes, PR-Agent reviews stay observation-only and item 2 falls. If no, item 2 stands.
 4. **Money.** A 5th Azure use inside resource group `haios-credits-dec2026` (shared $500 cap), with its own $25 budget alert (email, not a hard stop). Night's yes above. Off-date 2026-12-30, when the group is deleted.
+
+## Night's ruling
+
+Pending. Each item gets Night's own words here before merge.
 
 ## Guards in the workflow (`.github/workflows/pr-agent-review.yml`)
 
