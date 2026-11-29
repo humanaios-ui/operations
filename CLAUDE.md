@@ -42,7 +42,7 @@
 
 **Both emails authorized for Z2 ratification signatures, stop-hook validation, governance decisions.**  
 **Availability:** Standard business hours + on-call for emergencies  
-**Decision timing:** a candidate stays open until a decision lands; a state, not a clock, closes the work (Q-STATE-CLOSURE-01). Age is measured and shown in the Z2 queue issue, and closes or escalates nothing. Urgent items are flagged urgent by Z1 and read first.
+**Decision timing:** a candidate stays open until a decision lands; a state, not a clock, closes the work (Q-STATE-CLOSURE-01). Age is measured and shown in the Z2 queue issue, and closes or escalates nothing. Z1 states urgency in the candidate block.
 
 **Responsibilities:**
 - Accept/edit/reject all Z1 candidate blocks
@@ -138,7 +138,7 @@
 6. Z2 signs: `sha256(candidate | by=Night | at=timestamp | decision=ACCEPT|EDIT|REJECT)`
 7. If ACCEPT: CI gate merges; Z3 executes
 8. If EDIT: Z2 proposes changes; Z1 revises; goto step 5
-9. If REJECT: Z2 documents reason; Z1 may re-propose with new evidence
+9. If REJECT: Z2 documents reason; Z1 may re-propose
 
 ### **Contested Decisions (Z2 → Admiral)**
 

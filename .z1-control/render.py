@@ -145,9 +145,9 @@ def render(index: dict, read=None) -> str:
         add("|---|---|---|---|")
         for c in sorted(waiting, key=lambda x: (str(_date(x.get("submitted"))), str(x.get("q_id")))):
             sub = _date(c.get("submitted"))
-            due = sub.isoformat() if sub else "—"
+            shown = sub.isoformat() if sub else "—"
             flag = " ⚠️ falsifier waived" if c.get("falsifier_waiver") else ""
-            add(f"| {due} | **{_esc(c.get('q_id'))}**{flag} | {_esc(c.get('title'))} | "
+            add(f"| {shown} | **{_esc(c.get('q_id'))}**{flag} | {_esc(c.get('title'))} | "
                 f"`{_esc(c.get('path'))}` |")
         add("")
 

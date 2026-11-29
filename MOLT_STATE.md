@@ -13,7 +13,8 @@
 > under Q-STATE-CLOSURE-01 (one rule for every clock: a state, not a clock,
 > closes the work). The v1 fields `window_days`, `window_start` and
 > `window_end` are `HISTORICAL_RECORD` where a signed record carries them; they
-> close nothing. This resolves the `O-MOLT-CYCLE → O-TEMPORAL-GATE` row in
+> close nothing. The one molt still measuring, the pilot below, closes on Z2's
+> answer to the question written beside it. This resolves the `O-MOLT-CYCLE → O-TEMPORAL-GATE` row in
 > `INTENT_GRAPH.yaml`.
 
 ---
@@ -547,9 +548,14 @@ clears an 0.80 falsifier on noise alone. Under **Measurement closure** the same
 molt would pin its observation set and close on `min_resolved_observations`, and
 the 7-day figure would survive as the reporting normalization it actually is.
 
-Z2 decision needed: re-ratify this molt under v2 with a new hash, or let it run
-to closure under v1 as the last molt of the old shape. Z1 recommends the latter —
-re-ratifying mid-measurement changes the instrument while it is reading.
+Z2 decision needed. Its v1 `window_end` (2026-09-28) has passed with no
+measurement recorded; the ledger still reads `MEASURING`. Under Q-STATE-CLOSURE-01
+the date closes nothing, so "run to closure under v1" is no longer an option.
+The two that remain: re-ratify it under measurement closure with a new hash and
+a `min_resolved_observations`, or close it with `z2_explicit_close`, which
+resolves to `INCONCLUSIVE` (no Brier or Sharpe verdict, no freeze increment).
+`molt-window-close-trigger.yml` lists it every run until Z2 answers; it
+changes nothing itself.
 
 ---
 

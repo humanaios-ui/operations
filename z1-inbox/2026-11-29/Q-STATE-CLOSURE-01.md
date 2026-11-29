@@ -21,31 +21,36 @@ It resolves the three `conflicts_with` rows that point at `O-TEMPORAL-GATE`:
 
 ## What the merge changes
 
-This pull request (decision routing, molt text, this ruling, the graph):
+The principle bot fails any pull request that touches more than 10 files, so the change lands as three pull requests. This one carries the ruling.
+
+**This pull request (the ruling, decision routing, molt closing):**
 
 - `z1-inbox/INDEX.yaml`: `decision_window_days` removed.
 - `.z1-control/validate.py`: no window; a candidate carrying `decision_due` is an error; a leftover `decision_window_days` warns; `--report` gives each open candidate its `age_days`, oldest first, and nothing warns on it.
 - `.z1-control/render.py` and `Z1_INBOX_INDEX.md`: the "decision due" column becomes "submitted".
 - `.github/workflows/governance-triage.yml` (Z2 step): the queue issue lists open candidates by age; no "past the window" section.
 - `CLAUDE.md`: decision window, re-read, escalation and molt-window lines restated as states.
-- `MOLT_STATE.md`: measurement closure marked in force (it was ratified on 2026-09-21 and the file still called it proposed); v1 window fields read as `HISTORICAL_RECORD`.
-- `INTENT_GRAPH.yaml` / `INTENT_GRAPH.md`: the three rows above move OPEN → RESOLVED; `O-DECISION-ROUTING`, `O-MOLT-CYCLE` and `O-DOC-CONTROL` move CONFLICTED → LIVE.
+- `MOLT_STATE.md`: measurement closure marked in force (ratified 2026-09-21; the file still called it proposed); v1 window fields read as `HISTORICAL_RECORD`; the pilot molt's open question restated now that its window date has passed.
+- `.github/workflows/molt-window-close-trigger.yml`: it selected molts whose `window_end` fell on today and printed "falsifier evaluation required". It now lists every `MEASURING` molt with the state it closes on, and asks for nothing. Same file name, title and schedule, so `docs/RUNNING.md` and `.github/WORKFLOWS.md` stay accurate.
+- `molt_ledger.py`: the `now + 30 days` stub for `window_close_at` is replaced by the ratified `closes_on` predicates.
 
-Companion pull requests, split only because the principle bot caps a pull request at 10 files:
+**Document review** (second pull request, merged after this one): `.doc-control/review.py`, `.doc-control/validate.py`, `.doc-control/render.py`, `document-registry.yaml`, `CONTROLLED_DOCUMENTS.md`, the document step of `governance-triage.yml`, `document-control.yml`. It also moves the three `INTENT_GRAPH.yaml` rows above from OPEN to RESOLVED and the three objectives from CONFLICTED to LIVE, so the graph says "resolved" only once all three are.
 
-- Document review: `.doc-control/review.py`, `.doc-control/validate.py`, `.doc-control/render.py`, `document-registry.yaml`, `CONTROLLED_DOCUMENTS.md`, the document step of `governance-triage.yml`, `document-control.yml`.
-- Drift monitor: `scripts/drift_monitor.py` flags a document changed since its review instead of one past `review_due`; schema and template drop `review_due`.
+**Drift monitor** (third pull request, independent): `scripts/drift_monitor.py` flags a document changed since its review instead of one past `review_due`; `review_due` leaves the frontmatter schema, the template and the six controlled documents that still carried it.
 
 ## Not decided here (left as they stand)
 
-- The pilot molt `Q-BLOCKCHAIN-TRADING-CALIBRATION-W90PD1-MOL-001` in `MOLT_STATE.md` carries `window_days: 7` inside a signed record. Editing it breaks its hash. Whether it is re-ratified under measurement closure or runs to closure under v1 stays the open Z2 question already written beside it.
+- The pilot molt `Q-BLOCKCHAIN-TRADING-CALIBRATION-W90PD1-MOL-001` is still `MEASURING` in `molt_ledger.jsonl`. Its signed record carries `window_days: 7`; editing it breaks its hash. Whether it is re-ratified under measurement closure or closed by Z2 (`INCONCLUSIVE`) is the open Z2 question written beside it in `MOLT_STATE.md`.
 - `.tool-control/` and `tools-manifest.yaml` carry their own `review_due` for tools. A separate subsystem, not one of the three conflicts; a follow-up candidate if wanted.
+- `ui/z2-ratification-reviewer.html` is the Z2 reviewer page the board worker serves. It still falls back to a 2-day window and styles old candidates as overdue. A follow-up removes the fallback; until then that page disagrees with the validator.
+- `tools/intent_os_test_harness_v1_0.py` prints the validator's window figures; after this merge it prints an empty count and window. A follow-up rewords that line.
+- `GOVERNANCE_FILES.md` and `.gov-control/governance-files.yaml` still describe `decision_due` as derived from the CLAUDE.md window. A follow-up corrects the description.
+- `ci_gates.py` reads `window_start` / `window_end` to enforce anti-cascade rule 2 (no candidate built from events inside its own observation range). That bounds what is measured, not when work closes, so it stays.
 - `min_resolved_observations` has no default. Z2 sets it per molt, as Q-MOLT-TEMPORAL-PURITY-01 already says.
-- Read-only snapshots that still mention the window (`ui/z2-ratification-reviewer.html`, the test harness's printed queue line) read missing fields with a fallback and are not changed here.
 
 ## Falsifier
 
-This candidate fails if, over the next 20 merges to `main` that touch `.z1-control/`, `.doc-control/`, `MOLT_STATE.md`, `CLAUDE.md` or `document-registry.yaml`, any live control surface in decision routing, molt closure or document review again closes, escalates or creates an obligation because time passed. Checked at each such merge by `tests/test_temporal_dissolution_gate.py` (PR-diff scan), by `.z1-control/validate.py` (a `decision_due` field is an error) and by `.doc-control/review.py --check` (a `review_due` field is an error). One such surface found is a trip.
+This candidate fails if, over the next 20 merges to `main` that touch `.z1-control/`, `.doc-control/`, `MOLT_STATE.md`, `CLAUDE.md`, `molt_ledger.py`, `document-registry.yaml` or `.github/workflows/molt-window-close-trigger.yml`, any of these again closes, escalates or creates an obligation because time passed. The checks that fire on it: `.z1-control/validate.py` refuses a `decision_due` field; `.doc-control/review.py --check` and `.doc-control/validate.py` refuse `review_due`, `review_policy`, `review_baseline` and `review_interval_days` in the registry. A reintroduced `decision_window_days`, a window clause in `CLAUDE.md` or `MOLT_STATE.md`, or a date test in the molt workflow is caught only by reading the diff; `tests/test_temporal_dissolution_gate.py` does not scan these paths for these field names. One such surface found is a trip.
 
 ## Z2 Review Checklist
 

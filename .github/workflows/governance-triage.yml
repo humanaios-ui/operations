@@ -170,7 +170,7 @@ jobs:
                     issue_number: existing.number, state: "closed",
                   });
                 }
-                core.info(`${label}: nothing overdue`);
+                core.info(`${label}: queue clear`);
                 return;
               }
               if (existing) {
