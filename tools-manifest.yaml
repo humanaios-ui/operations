@@ -30,10 +30,10 @@ excluded_dirs:
 - skills
 - tests
 counts:
-  tools: 234
+  tools: 235
   mcp_servers: 2
   excluded: 4
-  builder_markers_present: 185
+  builder_markers_present: 186
   missing_from_tree: 0
   unclassified: 0
 categories:
@@ -1761,7 +1761,8 @@ tools:
   lang: python
   smoke_test: false
   builder_markers: false
-  purpose: 'Enforces the mechanical controlled-document rules, written out in its own header (there is no separate plan document).'
+  purpose: Enforces the mechanical controlled-document rules, written out in its own header (there is
+    no separate plan document).
 - tool_id: HAIOS-TOOL-147
   name: tool_manifest_renderer
   path: .tool-control/render.py
@@ -2973,6 +2974,18 @@ tools:
   builder_markers: true
   purpose: Regenerate the workflow inventory inside .github/WORKFLOWS.md.
   session: S-112826-01
+- tool_id: HAIOS-TOOL-248
+  name: metaculus_calibration
+  path: tools/Metaculus/calibration.py
+  version: 0.1.0
+  category: calibration_tool
+  zone: 1
+  status: draft
+  interface: module
+  lang: python
+  smoke_test: true
+  builder_markers: true
+  purpose: Pairs what the model said about itself before forecasting (ACAT_PRE self-scores)
 mcp_servers:
 - server_id: HAIOS-MCP-001
   server: rentahuman
