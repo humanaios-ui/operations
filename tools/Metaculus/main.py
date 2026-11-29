@@ -688,6 +688,10 @@ class HumanAIOSBotV2(ForecastBot):
                 Resolution criteria: {question.resolution_criteria}
                 {question.fine_print}
             """)
+            if BACKTEST_AS_OF_OPEN_TIME:
+                # Backtest: the research model must not report what happened later.
+                prompt += (f"\nToday is {_prompt_today(question)}. Use only information "
+                           "from on or before that date.")
             if isinstance(researcher, GeneralLlm):
                 return await researcher.invoke(prompt)
             elif researcher in (
@@ -1293,6 +1297,11 @@ if __name__ == "__main__":
     backtest_urls: list[str] = []
     backtest_cutoff = None
     if args.mode == "backtest":
+        # A web or news researcher would read the real outcome, so backtest allows
+        # only a plain model researcher (no live search).
+        if RESEARCH_MODEL.startswith(("asknews/", "smart-searcher")):
+            parser.error(f"backtest cannot use a search researcher ({RESEARCH_MODEL}); "
+                         "it would read the real outcome")
         try:
             backtest_cutoff = parse_cutoff(args.resolved_after)
             backtest_urls = read_question_urls(args.questions_file)
@@ -1450,6 +1459,11 @@ if __name__ == "__main__":
             and rep.question.page_url in backtest_outcomes
             and isinstance(rep.prediction, float)
         ]
+        summary["research_model"] = RESEARCH_MODEL
+        summary["note_on_averages"] = (
+            "mean_brier is per forecast sample (up to 5 per question); "
+            "question_mean_brier is per question"
+        )
         summary["questions_listed"] = len(backtest_urls)
         summary["questions_eligible"] = len(backtest_outcomes)
         summary["questions_dispatched"] = len(questions)
@@ -1465,4 +1479,7 @@ if __name__ == "__main__":
         errors = [rep for rep in forecast_reports if isinstance(rep, BaseException)]
         if errors:
             logger.error(f"Backtest: {len(errors)} questions failed; see errors above.")
+            sys.exit(1)
+        if not final:
+            logger.error("Backtest: no question was scored.")
             sys.exit(1)

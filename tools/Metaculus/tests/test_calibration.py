@@ -162,6 +162,10 @@ class MainWiringTests(unittest.TestCase):
         self.assertIn('os.getenv("BOT_RESEARCH_MODEL") or "groq/openai/gpt-oss-120b"', self.src)
         self.assertIn('os.getenv("BOT_PARSER_MODEL") or "openai/gpt-4o-mini"', self.src)
 
+    def test_backtest_refuses_search_researchers_and_dates_research(self):
+        self.assertIn('RESEARCH_MODEL.startswith(("asknews/", "smart-searcher"))', self.src)
+        self.assertIn("Use only information", self.src)
+
     def test_dockerfile_ships_calibration_module(self):
         text = (ROOT / "Dockerfile").read_text(encoding="utf-8")
         self.assertIn("calibration.py", text)
