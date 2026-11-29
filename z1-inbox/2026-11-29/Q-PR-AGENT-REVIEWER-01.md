@@ -11,6 +11,7 @@
 - "Why don't we use the resource-miner to fill our gap and find us an open source independent reviewer"
 - "Yes" — to: "Should I set up PR-Agent on your Azure credits, capped at $25 and off Jan 1?" (off-date later moved to 2026-12-30 to match the Azure ledger rule)
 - "azure key set" — after running `infra/pr-agent-reviewer-setup.sh` in Azure Cloud Shell
+- Deployment readback Night pasted from Azure Cloud Shell (2026-11-29): deployment `pr-review` runs model `gpt-5.4`, version `2026-03-05`, format OpenAI. The workflow's `config.model: "gpt-5.4"` matches.
 - "grok is reviewing 1414" — Grok chosen as the different-agent reviewer for this PR
 
 ## What Z2 is asked to decide (each item ruled by name)

@@ -95,6 +95,7 @@ jobs:
           OPENAI.API_VERSION: "2025-04-01-preview"
           OPENAI.API_BASE: "https://haios-prreview-f945ccaf.openai.azure.com/"
           OPENAI.DEPLOYMENT_ID: "pr-review"
+          # Matches the Azure readback of deployment pr-review: gpt-5.4, version 2026-03-05.
           config.model: "gpt-5.4"
           config.fallback_models: '[]'
           config.max_model_tokens: "32000"
