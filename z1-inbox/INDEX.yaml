@@ -1,12 +1,18 @@
 version: 1
 generated: '2026-10-27'
-decision_window_days: 2
 counts:
-  candidates: 141
+  candidates: 142
   records: 97
 ratifiers:
 - Night
 candidates:
+- q_id: Q-STATE-CLOSURE-01
+  title: "One rule for every clock: a state, not a clock, closes the work (decision routing, molt closure, document review)"
+  path: "z1-inbox/2026-11-29/Q-STATE-CLOSURE-01.md"
+  submitted: '2026-11-29'
+  status: awaiting_z2
+  tier: 1
+  note: "Night chose this in session on 2026-11-29 (\"Yes, one rule\"). Resolves the three INTENT_GRAPH conflicts with O-TEMPORAL-GATE; document review and the drift monitor land in two companion pull requests. The merge of this pull request is the ruling. Falsifier stated."
 - q_id: Q-AEO-GEO-PUBLIC-CANON-01
   title: "One source for every public profile (LinkedIn, Substack, GitHub, X, ORCID, Hugging Face, websites), kept matched by AEO/GEO"
   path: "z1-inbox/2026-11-28/Q-AEO-GEO-PUBLIC-CANON-01.md"
