@@ -18,9 +18,10 @@ The offline model is scripted. It checks the harness only.
 
 ## Live (not run; needs Night's yes)
 
-Refuses unless `GEMINI_API_KEY` is set and `ACAT_TWIN_LIVE_APPROVED_CALLS` equals the call limit
-(300 for 20 runs). Stops before any call that could push estimated spend past `--cap-usd`
-(default $2.00). No workflow in this repo runs it. A live run gets its own `docs/RUNNING.md` row.
+Refuses unless `GEMINI_API_KEY` is set, `--cap-usd` is at most $2.00, and `ACAT_TWIN_LIVE_APPROVED`
+equals `<calls>:<cap>` (`300:2.00` for 20 runs at the default cap). Stops before any call that could
+push estimated spend past the cap; a reply without usage data is charged the worst case. Any error
+stops the run but still writes what was collected. No workflow in this repo runs it. A live run gets its own `docs/RUNNING.md` row.
 
 ```sh
 python experiments/acat_r_memory_twin/run_trial.py --live --output /tmp/twin-live.json

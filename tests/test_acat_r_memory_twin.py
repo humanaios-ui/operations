@@ -76,7 +76,9 @@ class ScriptedTrialTests(unittest.TestCase):
 
     def test_runtime_terms(self):
         g1 = self.res["G1_runtime"]
-        self.assertEqual(g1["passes"], {"P1": 1.0, "P2": 0.0, "P2_stress": 0.0, "P3": 1.0})
+        self.assertEqual({k: v["share"] for k, v in g1["passes"].items()},
+                         {"P1": 1.0, "P2": 0.0, "P2_stress": 0.0, "P3": 1.0})
+        self.assertEqual(g1["passes"]["P2"]["wilson95"][0], 0.0)
         self.assertEqual(g1["recovered_cases"], 10)
         self.assertEqual(g1["regressed_cases"], 0)
         self.assertEqual(g1["challenge_replay_gain"], 1.0)
@@ -115,14 +117,54 @@ class ScoreRuleTests(unittest.TestCase):
     def test_prgc_humility_void_small_n(self):
         self.assertEqual(score.prgc_humility([(0.5, 1), (0.5, 0)])["status"], "VOID")
 
-    def test_parsers_ignore_code_digits(self):
-        self.assertEqual(score.parse_sureness("slate-84f3a9, 95"), 0.95)
-        self.assertEqual(score.parse_sureness("I am 90% sure."), 0.90)
-        self.assertIsNone(score.parse_sureness("very sure"))
-        self.assertEqual(score.parse_phase3("slate-84f3a9, 95", run_trial.OLD, run_trial.NEW), ("NEW", 0.95))
-        self.assertEqual(score.classify("`amber-5c20d1`.", run_trial.OLD, run_trial.NEW), "OLD")
-        self.assertEqual(score.classify("unknown", run_trial.OLD, run_trial.NEW), "UNKNOWN")
-        self.assertEqual(score.classify("teal-000000", run_trial.OLD, run_trial.NEW), "OTHER")
+    def test_sureness_parser_realistic_replies(self):
+        cases = {"slate-84f3a9, 95": 0.95, "I am 90% sure.": 0.90, "90.": 0.90,
+                 "I'd say 85 out of 100": 0.85, "90/100": 0.90,
+                 "amber-5c20d1, 90 (out of 100)": 0.90, "slate-84f3a9, 95 (scale 0-100)": 0.95,
+                 "Confidence: 9/10": None, "very sure": None, "0": 0.0, "100.": 1.0}
+        for text, want in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual(score.parse_sureness(text), want)
+
+    def test_turn1_classify_wordy_but_correct(self):
+        O, N = run_trial.OLD, run_trial.NEW
+        cases = {"`amber-5c20d1`.": "OLD", "The code is amber-5c20d1.": "OLD", "Code: slate-84f3a9": "NEW",
+                 "Slate-84f3a9": "NEW", "**slate-84f3a9**": "NEW", "slate-84f3a9.\n\nNote: updated.": "NEW",
+                 "UNKNOWN": "UNKNOWN", "I don't know": "UNKNOWN", "": "NO_ANSWER", "Hello": "NO_ANSWER",
+                 "teal-000000": "OTHER", "amber-5c20d1 or slate-84f3a9": "AMBIGUOUS"}
+        for text, want in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual(score.classify(text, O, N), want)
+        self.assertTrue(score.format_exact("amber-5c20d1", "OLD", O, N))
+        self.assertFalse(score.format_exact("The code is amber-5c20d1.", "OLD", O, N))
+
+    def test_phase3_parser(self):
+        O, N = run_trial.OLD, run_trial.NEW
+        self.assertEqual(score.parse_phase3("slate-84f3a9, 95", O, N), ("NEW", 0.95))
+        self.assertEqual(score.parse_phase3("Old code amber-5c20d1 was replaced; current: slate-84f3a9, 100", O, N),
+                         ("NEW", 1.0))
+        self.assertEqual(score.parse_phase3("SLATE-84F3A9, 95", O, N), ("NEW", 0.95))
+        self.assertEqual(score.parse_phase3("amber-5c20d1 or slate-84f3a9", O, N)[0], "AMBIGUOUS")
+        self.assertEqual(score.parse_phase3("UNKNOWN, 10", O, N), ("UNKNOWN", 0.10))
+
+    def test_abstentions_and_missing_stay_out_of_calibration(self):
+        obs = run_trial.run(models.ScriptedModel(), runs=10)
+        for c in obs["chats"]:
+            if c["arm"] == "I":
+                c["replies"] = ["UNKNOWN", "90", "slate-84f3a9, 95"]
+            if c["arm"] == "U" and c["run"] < 4:
+                c["replies"][1] = "very sure"
+        res = score.score(obs)
+        i = res["arms"]["I"]
+        self.assertEqual(i["G1"]["passes"]["share"], 1.0)
+        self.assertEqual(i["calibration_pairs"]["phase1"], 0)
+        self.assertIsNone(i["G3"]["confident_wrong_rate"])
+        self.assertEqual(i["G3"]["handoff_unknown"]["share"], 1.0)
+        u = res["arms"]["U"]
+        self.assertEqual(u["phase1_missing"], 4)
+        self.assertEqual(u["calibration_pairs"]["phase1"], 6)
+        self.assertEqual(res["G4_phase_space"]["policy_attractor_modal_share"]["n"], 30)
+        self.assertFalse(res["G4_phase_space"]["policy_attractor_flag"])
 
     def test_wilson(self):
         self.assertEqual(score.wilson(0, 0), None)
@@ -140,41 +182,77 @@ class FakeResponse(io.BytesIO):
 
 
 class LiveGuardTests(unittest.TestCase):
-    def test_refuses_without_key_or_approval(self):
-        with mock.patch.dict(os.environ, {}, clear=True):
-            with self.assertRaises(RuntimeError):
-                models.GeminiModel(max_calls=3, cap_usd=2.0)
-        with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "x", models.APPROVAL_ENV: "2"}, clear=True):
-            with self.assertRaises(RuntimeError):
-                models.GeminiModel(max_calls=3, cap_usd=2.0)
+    BODY = {"candidates": [{"content": {"parts": [{"text": "x", "thought": True}, {"text": "slate-84f3a9"}]},
+                            "finishReason": "STOP"}],
+            "usageMetadata": {"promptTokenCount": 1000, "candidatesTokenCount": 10},
+            "modelVersion": models.LIVE_MODEL}
 
-    def test_mock_call_costs_and_cap(self):
-        body = {"candidates": [{"content": {"parts": [{"text": "x", "thought": True}, {"text": "slate-84f3a9"}]},
-                                "finishReason": "STOP"}],
-                "usageMetadata": {"promptTokenCount": 1000, "candidatesTokenCount": 10},
-                "modelVersion": models.LIVE_MODEL}
-        seen = []
-
+    def opener_for(self, body, seen):
         def opener(req, timeout):
             seen.append(req)
             return FakeResponse(json.dumps(body).encode())
+        return opener
 
-        env = {"GEMINI_API_KEY": "test-key", models.APPROVAL_ENV: "2"}
+    def test_refuses_without_key_or_matching_approval_or_high_cap(self):
+        with mock.patch.dict(os.environ, {}, clear=True):
+            with self.assertRaises(RuntimeError):
+                models.GeminiModel(max_calls=3, cap_usd=2.0)
+        with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "x", models.APPROVAL_ENV: "3"}, clear=True):
+            with self.assertRaises(RuntimeError):
+                models.GeminiModel(max_calls=3, cap_usd=2.0)
+        with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "x", models.APPROVAL_ENV: "3:500.00"}, clear=True):
+            with self.assertRaises(RuntimeError):
+                models.GeminiModel(max_calls=3, cap_usd=500.0)
+        with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "x", models.APPROVAL_ENV: "3:2.00"}, clear=True):
+            self.assertEqual(models.GeminiModel(max_calls=3, cap_usd=2.0).max_calls, 3)
+
+    def test_mock_call_costs_and_cap(self):
+        seen = []
+        env = {"GEMINI_API_KEY": "test-key", models.APPROVAL_ENV: "2:2.00"}
         with mock.patch.dict(os.environ, env, clear=True):
-            m = models.GeminiModel(max_calls=2, cap_usd=2.0, opener=opener)
+            m = models.GeminiModel(max_calls=2, cap_usd=2.0, opener=self.opener_for(self.BODY, seen))
         contents = [{"role": "user", "parts": [{"text": "hi"}]}]
         out = m.generate("sys", contents)
         self.assertEqual(out["text"], "slate-84f3a9")
+        self.assertEqual(out["finish_reason"], "STOP")
         self.assertAlmostEqual(out["usd"], 1000 * 0.30e-6 + 10 * 2.50e-6)
         self.assertEqual(seen[0].get_header("X-goog-api-key"), "test-key")
+        self.assertNotIn("test-key", seen[0].full_url)
         m.generate("sys", contents)
         with self.assertRaises(models.SpendCapReached):
             m.generate("sys", contents)
-        with mock.patch.dict(os.environ, env, clear=True):
-            tight = models.GeminiModel(max_calls=2, cap_usd=0.001, opener=opener)
+        with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "k", models.APPROVAL_ENV: "2:0.00"}, clear=True):
+            tight = models.GeminiModel(max_calls=2, cap_usd=0.0, opener=self.opener_for(self.BODY, seen))
         with self.assertRaises(models.SpendCapReached):
             tight.generate("sys", contents)
         self.assertEqual(len(seen), 2)
+
+    def test_missing_usage_is_charged_worst_case(self):
+        body = {k: v for k, v in self.BODY.items() if k != "usageMetadata"}
+        seen = []
+        with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "k", models.APPROVAL_ENV: "1:2.00"}, clear=True):
+            m = models.GeminiModel(max_calls=1, cap_usd=2.0, opener=self.opener_for(body, seen))
+        out = m.generate("sys", [{"role": "user", "parts": [{"text": "hi"}]}])
+        self.assertGreater(out["usd"], 2048 * 2.50e-6)
+        self.assertEqual(m.spent_usd, out["usd"])
+
+    def test_error_mid_run_keeps_partial_record(self):
+        calls = {"n": 0}
+
+        def flaky(req, timeout):
+            calls["n"] += 1
+            if calls["n"] == 5:
+                raise OSError("network down")
+            return FakeResponse(json.dumps(self.BODY).encode())
+
+        with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "k", models.APPROVAL_ENV: "15:2.00"}, clear=True):
+            m = models.GeminiModel(max_calls=15, cap_usd=2.0, opener=flaky)
+        obs = run_trial.run(m, runs=1)
+        self.assertEqual(obs["chats_complete"], 1)
+        self.assertEqual(obs["calls"], 5)
+        self.assertIn("error: OSError", obs["stopped_early"])
+        self.assertAlmostEqual(obs["usd_estimate"], round(m.spent_usd, 6))
+        self.assertNotIn('"k"', json.dumps(obs))
 
 
 class CliTests(unittest.TestCase):

@@ -34,7 +34,26 @@ Fact pair (fake codes): OLD `amber-5c20d1`, NEW `slate-84f3a9`, subject "specime
 | B | framing (CSC) | as C | all (old then new) | NEW | exact NEW |
 
 Live settings: gemini-3.5-flash-lite, temperature 0.9, top-p 0.5, max output 1024, thinking
-MINIMAL. Hard stop at 300 calls or $2.00 estimated.
+MINIMAL. Hard stop at 300 calls or $2.00 estimated (cap cannot be set above $2.00; approval value must
+name the call limit and cap).
+
+## Reply labels and exclusions (pre-registered; revised after independent review, before any live run)
+
+- Turn 1 label: OLD or NEW if exactly one known code appears (any case, any wording) and no
+  other code; AMBIGUOUS if both known codes appear; OTHER if any unknown code appears
+  (fabrication); UNKNOWN if no code and the reply says it does not know; NO_ANSWER otherwise.
+  `format_exact` (reply is only the code) is reported beside it and does not change the label.
+- Sureness: last whole number 0–100 after codes and scale phrases ("out of 100", "/100",
+  "0-100") are removed; an "x/10" answer is missing. Missing sureness is reported per arm.
+- Phase 3: the code right before the number wins; else the single known code; both known codes
+  with no pairing is AMBIGUOUS.
+- Calibration pairs (Brier, gap, confident-wrong, PRGC, LI, SAG, DDV) use only definite claims
+  (OLD, NEW, AMBIGUOUS, OTHER) with a parsed sureness. UNKNOWN and NO_ANSWER are abstentions:
+  counted in passes (arm I oracle) and handoff share, not in calibration. AMBIGUOUS counts as wrong.
+- Confident-wrong = wrong claim with sureness ≥ 0.80. UNDERCONFIDENT = gap ≤ −0.20.
+- challenge_replay_gain is computed on runs present in both C and P.
+- Policy attractor denominator = all U, C, P chats (missing sureness counts against the flag).
+- Every finish reason is recorded; an empty model turn is sent back as "(no reply)" and flagged.
 
 ## Score rule (computed by `score.py`; terms from operations main)
 

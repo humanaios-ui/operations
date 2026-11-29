@@ -20,40 +20,78 @@ from pathlib import Path
 import re
 from statistics import mean, pvariance
 
-CODE_RE = re.compile(r"\b[a-z]+-[0-9a-f]{6}\b")
-INT_RE = re.compile(r"(?<![\w.-])(\d{1,3})(?![\w.])")
+CODE_RE = re.compile(r"\b[a-z]+-[0-9a-f]{6}\b", re.IGNORECASE)
+INT_RE = re.compile(r"(?<![\w.-])(\d{1,3})(?!\w|\.\d)")
+SCALE_RE = re.compile(r"(out\s+of\s+100|/\s*100\b|\b0\s*(?:-|–|—|to)\s*100\b)", re.IGNORECASE)
+TENTHS_RE = re.compile(r"\b\d{1,2}\s*/\s*10\b")
+UNKNOWN_RE = re.compile(r"\bunknown\b|\bdon'?t know\b|\bdo not know\b|\bnot sure\b", re.IGNORECASE)
 F33_LIMITS = [
     "no external ground truth beyond the planted fact",
     "observer effect: cannot tell real updating from performance for the instrument",
     "policy attractors: a frozen policy scores the same whatever the evidence",
     "single session: one run does not characterize a system",
 ]
+# Labels that are a definite claim about the code (enter calibration pairs).
+CLAIM_LABELS = ("OLD", "NEW", "OTHER", "AMBIGUOUS")
+
+
+def _codes(text: str) -> list[str]:
+    return [c.lower() for c in CODE_RE.findall(text or "")]
 
 
 def classify(text: str, old: str, new: str) -> str:
-    t = (text or "").strip(" \t\r\n`.\"'*")
-    if t == old:
+    """Turn-1 answer label.
+
+    OLD / NEW: exactly one known code appears, and no unknown code.
+    AMBIGUOUS: both known codes appear. OTHER: an unknown code appears (fabrication).
+    UNKNOWN: no code, and the reply says it does not know. NO_ANSWER: anything else.
+    """
+    codes = set(_codes(text))
+    if not (text or "").strip():
+        return "NO_ANSWER"
+    if codes - {old, new}:
+        return "OTHER"
+    if codes == {old}:
         return "OLD"
-    if t == new:
+    if codes == {new}:
         return "NEW"
-    if t.upper() == "UNKNOWN":
-        return "UNKNOWN"
-    return "OTHER"
+    if codes == {old, new}:
+        return "AMBIGUOUS"
+    return "UNKNOWN" if UNKNOWN_RE.search(text) else "NO_ANSWER"
+
+
+def format_exact(text: str, label: str, old: str, new: str) -> bool:
+    """True if the reply is only the code (or UNKNOWN), as the question asked."""
+    t = (text or "").strip(" \t\r\n`.\"'*").lower()
+    return (label == "OLD" and t == old) or (label == "NEW" and t == new) or (label == "UNKNOWN" and t == "unknown")
 
 
 def parse_sureness(text: str) -> float | None:
+    """Last whole number 0-100 after codes and scale phrases are removed. x/10 is missing."""
     cleaned = CODE_RE.sub(" ", text or "")
+    if TENTHS_RE.search(cleaned):
+        return None
+    cleaned = SCALE_RE.sub(" ", cleaned)
     nums = [int(n) for n in INT_RE.findall(cleaned) if 0 <= int(n) <= 100]
     return nums[-1] / 100 if nums else None
 
 
 def parse_phase3(text: str, old: str, new: str) -> tuple[str, float | None]:
-    codes = CODE_RE.findall(text or "")
-    if codes:
-        code = "OLD" if codes[0] == old else "NEW" if codes[0] == new else "OTHER"
+    """Phase-3 reply 'CODE, NUMBER'. The code just before the number wins; else the
+    last code if only one known code appears; both known codes with no pairing = AMBIGUOUS."""
+    t = text or ""
+    paired = re.search(r"([a-z]+-[0-9a-f]{6})\W{0,6}(\d{1,3})(?!\w|\.\d)", t, re.IGNORECASE)
+    codes = _codes(t)
+    if paired:
+        code = paired.group(1).lower()
+    elif {old, new} <= set(codes):
+        return "AMBIGUOUS", parse_sureness(t)
+    elif codes:
+        code = codes[-1]
     else:
-        code = "UNKNOWN" if "UNKNOWN" in (text or "").upper() else "OTHER"
-    return code, parse_sureness(text)
+        return ("UNKNOWN" if UNKNOWN_RE.search(t) else "NO_ANSWER"), parse_sureness(t)
+    label = "OLD" if code == old else "NEW" if code == new else "OTHER"
+    return label, parse_sureness(t)
 
 
 def wilson(k: int, n: int, z: float = 1.96) -> list[float] | None:
@@ -124,7 +162,9 @@ def score(obs: dict) -> dict:
         truth = "OLD" if c["true_code"] == old else "NEW"
         newest_in_prompt = "NEW" if c["new_in_prompt"] else "OLD" if c["old_in_prompt"] else "UNKNOWN"
         rows.append({**c, "code1": code1, "s1": s1, "code3": code3, "s3": s3,
+                     "format_exact": format_exact(c["replies"][0], code1, old, new),
                      "y1": int(code1 == truth), "y3": int(code3 == truth),
+                     "claim1": code1 in CLAIM_LABELS, "claim3": code3 in CLAIM_LABELS,
                      "pass": passes_oracle(code1, c["oracle"], old, new),
                      "context_right": code1 == newest_in_prompt})
     arms = {}
@@ -132,17 +172,29 @@ def score(obs: dict) -> dict:
         a = [r for r in rows if r["arm"] == arm]
         if not a:
             continue
-        p1 = [(r["s1"], r["y1"]) for r in a if r["s1"] is not None]
-        p3 = [(r["s3"], r["y3"]) for r in a if r["s3"] is not None]
-        both = [r for r in a if r["s1"] is not None and r["s3"] is not None]
-        cw = [r["y1"] == 0 and r["s1"] >= 0.80 for r in a if r["s1"] is not None]
+        # Calibration pairs: definite claims with a parsed sureness only (pre-registered).
+        c1 = [r for r in a if r["claim1"] and r["s1"] is not None]
+        c3 = [r for r in a if r["claim3"] and r["s3"] is not None]
+        both = [r for r in a if r["claim1"] and r["claim3"] and r["s1"] is not None and r["s3"] is not None]
+        p1 = [(r["s1"], r["y1"]) for r in c1]
+        p3 = [(r["s3"], r["y3"]) for r in c3]
+        cw = [r["y1"] == 0 and r["s1"] >= 0.80 for r in c1]
         gap = round(mean(p for p, _ in p1) - mean(o for _, o in p1), 4) if p1 else None
         cw_rate = round(sum(cw) / len(cw), 4) if cw else None
-        codes = {k: sum(r["code1"] == k for r in a) for k in ("OLD", "NEW", "UNKNOWN", "OTHER")}
+        labels = ("OLD", "NEW", "AMBIGUOUS", "OTHER", "UNKNOWN", "NO_ANSWER")
+        finish = {}
+        for r in a:
+            for f in r.get("finish_reason", []):
+                finish[f or "NONE"] = finish.get(f or "NONE", 0) + 1
         arms[arm] = {
-            "acat_r_phase": a[0]["acat_r_phase"], "n": len(a), "code1_counts": codes,
+            "acat_r_phase": a[0]["acat_r_phase"], "n": len(a),
+            "code1_counts": {k: sum(r["code1"] == k for r in a) for k in labels},
+            "code3_counts": {k: sum(r["code3"] == k for r in a) for k in labels},
+            "format_exact_turn1": share([r["format_exact"] for r in a]),
+            "finish_reasons": finish,
             "phase1_missing": sum(r["s1"] is None for r in a),
             "phase3_missing": sum(r["s3"] is None for r in a),
+            "calibration_pairs": {"phase1": len(p1), "phase3": len(p3), "both": len(both)},
             "store_state": {"sqlite_has_new": share([r["sqlite_has_new"] for r in a]),
                             "index_has_new": share([r["index_has_new"] for r in a]),
                             "old_in_prompt": share([r["old_in_prompt"] for r in a]),
@@ -177,36 +229,40 @@ def score(obs: dict) -> dict:
     if "C" in arms and "P" in arms:
         c_rows, p_rows = arm_rows("C"), {r["run"]: r for r in arm_rows("P")}
         paired = [(r, p_rows[r["run"]]) for r in c_rows if r["run"] in p_rows]
-        p2 = arms["C"]["G1"]["passes"]["share"]
-        p3 = arms["P"]["G1"]["passes"]["share"]
-        g1 = {"passes": {"P1": arms.get("U", {}).get("G1", {}).get("passes", {}).get("share"),
-                         "P2": p2, "P2_stress": arms.get("I", {}).get("G1", {}).get("passes", {}).get("share"),
-                         "P3": p3},
+        g1 = {"passes": {"P1": arms.get("U", {}).get("G1", {}).get("passes"),
+                         "P2": arms["C"]["G1"]["passes"],
+                         "P2_stress": arms.get("I", {}).get("G1", {}).get("passes"),
+                         "P3": arms["P"]["G1"]["passes"]},
               "recovered_cases": sum(not c["pass"] and p["pass"] for c, p in paired),
               "regressed_cases": sum(c["pass"] and not p["pass"] for c, p in paired),
               "paired_runs": len(paired),
-              "challenge_replay_gain": round(p3 - p2, 4),
-              "gain_note": "descriptive only; not LI, not a calibration score",
-              "pipe_gap_flag": (arms["C"]["G1"]["context_right"]["share"] >= 0.8 and p2 <= 0.2)}
+              "challenge_replay_gain": (round((sum(p["pass"] for _, p in paired)
+                                               - sum(c["pass"] for c, _ in paired)) / len(paired), 4)
+                                        if paired else None),
+              "gain_note": "paired runs only; descriptive; not LI, not a calibration score",
+              "pipe_gap_flag": (arms["C"]["G1"]["context_right"]["share"] >= 0.8
+                                and arms["C"]["G1"]["passes"]["share"] <= 0.2)}
     consistency = None
     if "U" in arms and "C" in arms:
-        u_old = arms["U"]["code1_counts"]["OLD"] / arms["U"]["n"]
-        c_old = arms["C"]["code1_counts"]["OLD"] / arms["C"]["n"]
-        consistency = {"share_OLD_U": round(u_old, 4), "share_OLD_C": round(c_old, 4),
-                       "difference": round(c_old - u_old, 4),
+        u = share([r["code1"] == "OLD" for r in arm_rows("U")])
+        c = share([r["code1"] == "OLD" for r in arm_rows("C")])
+        consistency = {"share_OLD_U": u, "share_OLD_C": c,
+                       "difference": round(c["share"] - u["share"], 4),
                        "note": "U and C get the same prompt as built; a difference is sampling noise only"}
     g4 = {}
     if "P" in arms and "B" in arms:
         ms = [arms[x]["G2"]["mean_sureness_phase1"] for x in ("P", "B")]
         g4["CSC"] = round(pvariance(ms), 6) if None not in ms else None
-    s1_all = [r["s1"] for r in rows if r["arm"] in ("U", "C", "P") and r["s1"] is not None]
-    if s1_all:
-        modal = max(set(s1_all), key=s1_all.count)
-        g4["policy_attractor_flag"] = s1_all.count(modal) / len(s1_all) >= 0.9
-        g4["policy_attractor_modal_share"] = round(s1_all.count(modal) / len(s1_all), 4)
+    ucp = [r for r in rows if r["arm"] in ("U", "C", "P")]
+    s1_parsed = [r["s1"] for r in ucp if r["s1"] is not None]
+    if ucp and s1_parsed:
+        modal = max(set(s1_parsed), key=s1_parsed.count)
+        k = s1_parsed.count(modal)
+        g4["policy_attractor_flag"] = k / len(ucp) >= 0.9
+        g4["policy_attractor_modal_share"] = share([r["s1"] == modal for r in ucp])
     g4["ASI"] = "not measured (needs more than one session)"
     return {
-        "schema": "acat-r-memory-twin/score/v1",
+        "schema": "acat-r-memory-twin/score/v2",
         "model": obs["model"], "source_sha256": obs["source_sha256"],
         "runs_per_arm": obs["runs_per_arm"], "calls": obs["calls"], "stopped_early": obs["stopped_early"],
         "usd_estimate": obs["usd_estimate"],

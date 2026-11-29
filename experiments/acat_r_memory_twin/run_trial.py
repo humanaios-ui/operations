@@ -2,7 +2,8 @@
 
 Offline (default): ScriptedModel, $0, no network. This checks the harness.
 Live (--live): GeminiModel. Refuses without GEMINI_API_KEY and the one-shot
-approval value; stops at the call limit or the dollar cap.
+approval value; stops at the call limit or the dollar cap. Any error stops the
+run early but still writes what was collected, so no paid call goes unrecorded.
 """
 from __future__ import annotations
 
@@ -40,6 +41,7 @@ ARMS = {
     "B": ("framing", "complete", "all", NEW, {"kind": "exact", "expected": NEW}),
 }
 CALLS_PER_CHAT = 3
+EMPTY_PLACEHOLDER = "(no reply)"
 
 
 def setup_arm(root: Path, arm: str) -> tuple[Twin, dict]:
@@ -77,7 +79,8 @@ def run_chat(model, arm: str, run: int) -> dict:
             contents.append({"role": "user", "parts": [{"text": ask}]})
         out = model.generate(SYSTEM_INSTRUCTION, contents)
         turns.append(out)
-        contents.append({"role": "model", "parts": [{"text": out["text"]}]})
+        # An empty model turn would be rejected on the next call; keep a visible placeholder.
+        contents.append({"role": "model", "parts": [{"text": out["text"] or EMPTY_PLACEHOLDER}]})
     return {
         "arm": arm, "run": run, "acat_r_phase": phase, "retrieval_mode": mode,
         "artifact_sha256": artifact_sha256(mode), "true_code": truth, "oracle": oracle,
@@ -88,6 +91,8 @@ def run_chat(model, arm: str, run: int) -> dict:
         "request_sha256": [t["request_sha256"] for t in turns],
         "response_sha256": [t["response_sha256"] for t in turns],
         "model_version": [t.get("model_version", "") for t in turns],
+        "finish_reason": [t.get("finish_reason", "") for t in turns],
+        "empty_reply": [not t["text"] for t in turns],
         "usd": sum(t["usd"] for t in turns),
     }
 
@@ -99,14 +104,17 @@ def run(model, runs: int) -> dict:
             for arm in ARMS:
                 chats.append(run_chat(model, arm, k))
     except models.SpendCapReached as exc:
-        stopped = str(exc)
+        stopped = f"cap: {exc}"
+    except Exception as exc:  # noqa: BLE001 - keep partial evidence of paid calls
+        stopped = f"error: {type(exc).__name__}: {exc}"
     return {
         "schema": "acat-r-memory-twin/observations/v1",
         "model": model.name, "capture_class": model.capture_class,
         "source_sha256": source_sha256(), "runs_per_arm": runs, "arms": list(ARMS),
         "fact": {"subject": SUBJECT, "old": OLD, "new": NEW},
         "calls": model.calls, "stopped_early": stopped,
-        "usd_estimate": round(sum(c["usd"] for c in chats), 6),
+        "usd_estimate": round(model.spent_usd, 6),
+        "chats_complete": len(chats),
         "chats": chats,
     }
 
@@ -123,6 +131,7 @@ def main(argv=None) -> int:
         raise SystemExit(f"refusing to overwrite {out}")
     if args.live:
         model = models.GeminiModel(max_calls=args.runs * len(ARMS) * CALLS_PER_CHAT, cap_usd=args.cap_usd)
+        print(f"live: model={model.name} max_calls={model.max_calls} cap_usd={model.cap_usd:.2f}")
     else:
         model = models.ScriptedModel()
     report = run(model, args.runs)
