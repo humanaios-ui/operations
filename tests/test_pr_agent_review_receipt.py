@@ -200,6 +200,27 @@ class HistoryTests(unittest.TestCase):
         n, _ = self._run([page], [], total=250)
         self.assertIsNone(n)
 
+    def _raising(self, where):
+        def boom(*a, **k):
+            raise R.urllib.error.HTTPError("u", 403, "rate limit", {}, None)
+        orig_req, orig_paged = R._request, R._paged
+        if where == "runs":
+            R._request = boom
+            R._paged = lambda path, token=None, key=None: []
+        else:
+            R._request = lambda m, path, body=None, token=None: {"total_count": 0, "workflow_runs": []}
+            R._paged = boom
+        try:
+            return R._changes_since("o/r", 7, "feat", "A", "2026-12-01T10:00:00Z", "t")
+        finally:
+            R._request, R._paged = orig_req, orig_paged
+
+    def test_run_list_http_error_returns_none(self):
+        self.assertIsNone(self._raising("runs"))
+
+    def test_timeline_http_error_returns_none(self):
+        self.assertIsNone(self._raising("timeline"))
+
     def _verify(self, changes):
         """Run cmd_verify on the smoke case with GitHub stubbed; `changes` is
         what the push/retarget history returns from the run's start."""

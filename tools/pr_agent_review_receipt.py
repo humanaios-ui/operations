@@ -59,7 +59,7 @@ import zipfile
 from datetime import datetime, timedelta
 
 TOOL_NAME = "pr_agent_review_receipt"
-TOOL_VERSION = "1.3.0"
+TOOL_VERSION = "1.3.1"
 TOOL_CATEGORY = "validation_tool"
 SCHEMA = "humanaios.pr-agent-review-receipt.v2"
 MARKER = "<!-- pr-agent-review-receipt -->"
@@ -185,6 +185,17 @@ def _changes_since(repo: str, pr: int, head_ref: str, head_sha: str, since: str,
                    token: str) -> int | None:
     """Pushes and retargets of the PR since `since`, or None when the history
     could not be read in full (callers treat None as a change: fail closed).
+    A failed history request (HTTP error, timeout, bad JSON) also gives None,
+    so verify still prints its verdict and write still posts its receipt."""
+    try:
+        return _read_changes(repo, pr, head_ref, head_sha, since, token)
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def _read_changes(repo: str, pr: int, head_ref: str, head_sha: str, since: str,
+                  token: str) -> int | None:
+    """The reads behind _changes_since; may raise on a failed request.
 
     Counted: pull_request workflow runs on this PR's branch for any other head
     (this repo runs many pull_request workflows, so a push leaves runs behind),
