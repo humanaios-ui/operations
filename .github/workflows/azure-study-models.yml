@@ -112,7 +112,12 @@ jobs:
               actual50:{enabled:true,operator:"GreaterThanOrEqualTo",threshold:50,thresholdType:"Actual",contactRoles:["Owner"]},
               actual100:{enabled:true,operator:"GreaterThanOrEqualTo",threshold:100,thresholdType:"Actual",contactRoles:["Owner"]}}}}')
           burl="https://management.azure.com/subscriptions/${SUB}/resourceGroups/${RG}/providers/Microsoft.Consumption/budgets/${BUDGET}?api-version=2023-05-01"
-          if az rest --method get --url "$burl" -o none 2>/dev/null; then
+          if existing=$(az rest --method get --url "$burl" 2>/dev/null); then
+            amt=$(echo "$existing" | jq -r '.properties.amount')
+            tag=$(echo "$existing" | jq -r '.properties.filter.tags.values[0] // ""')
+            if [ "$amt" != "30" ] || [ "$tag" != "$TASK_TAG" ]; then
+              echo "::error::alert $BUDGET exists but is \$$amt on '$tag', not \$30 on $TASK_TAG; no model deployed"; exit 1
+            fi
             echo "\$30 alert already exists"
           else
             az rest --method put --url "$burl" --body "$body" -o none \
@@ -180,9 +185,13 @@ jobs:
             az cognitiveservices account deployment delete -g "$RG" -n "$NAME" --deployment-name "${spec%%:*}" -o none 2>/dev/null || true
           done <<< "$SPECS"
           az cognitiveservices account delete -g "$RG" -n "$NAME" -o none
-          az rest --method delete \
-            --url "https://management.azure.com/subscriptions/${SUB}/resourceGroups/${RG}/providers/Microsoft.Consumption/budgets/${BUDGET}?api-version=2023-05-01" \
-            -o none 2>/dev/null || echo "\$30 alert was already gone"
+          burl="https://management.azure.com/subscriptions/${SUB}/resourceGroups/${RG}/providers/Microsoft.Consumption/budgets/${BUDGET}?api-version=2023-05-01"
+          if ! az rest --method delete --url "$burl" -o none 2> del.err; then
+            if az rest --method get --url "$burl" -o none 2>/dev/null; then
+              echo "::error::\$30 alert $BUDGET could not be deleted"; cat del.err; exit 1
+            fi
+            echo "\$30 alert was already gone"
+          fi
           echo "Deleted $NAME and its \$30 alert. Azure keeps a deleted AI account for 48 hours before it is gone."
 
       - name: Write the summary

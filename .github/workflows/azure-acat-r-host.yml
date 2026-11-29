@@ -130,6 +130,7 @@ jobs:
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
 
       - name: Delete any ACAT-R container left in the group (fails if any stays)
+        id: cleanup
         if: always()
         run: |
           set -euo pipefail
@@ -152,6 +153,8 @@ jobs:
 
       - name: Write the summary and fail if any study failed
         if: always() && env.ACTION == 'run'
+        env:
+          CLEANUP: ${{ steps.cleanup.outcome }}
         run: |
           bad=0
           {
@@ -168,7 +171,12 @@ jobs:
               [ "$passed" = "ABC" ] || bad=1
               [ "$ex" = "${v} Terminated 0" ] || bad=1
             done
-            echo "- Containers deleted in this run. No model calls. Cap \$20, off-date 2026-12-20."
+            if [ "$CLEANUP" = "success" ]; then
+              echo "- Containers deleted in this run. No model calls. Cap \$20, off-date 2026-12-20."
+            else
+              echo "- **Cleanup failed: a container may still be in the group. Run this workflow with cleanup.** No model calls."
+              bad=1
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
           if [ "$bad" != "0" ]; then echo "::error::not all studies passed on both Python versions; see the logs in the acat-r-azure-second-host artifact"; exit 1; fi
           echo "All three studies passed on Python 3.11 and 3.13."
