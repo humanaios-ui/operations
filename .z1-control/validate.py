@@ -9,7 +9,8 @@ what Z2 owed a decision on, or for how long.
 
 This enforces the mechanical rules over z1-inbox/INDEX.yaml:
 
-  1. INDEX.yaml parses; `decision_window_days` and `ratifiers` are declared.
+  1. INDEX.yaml parses; `ratifiers` is declared. A leftover
+     `decision_window_days` warns: Q-STATE-CLOSURE-01 retired the window.
   2. Every candidate has q_id / title / path / submitted / status; q_id is
      unique and well-formed; status is in the enum.
   3. COVERAGE — every *.md under z1-inbox/ is a candidate, a record, or
@@ -27,15 +28,15 @@ This enforces the mechanical rules over z1-inbox/INDEX.yaml:
      submission, and a `z2_ruling` that resolves to a real file. Z1 cannot
      sign for Z2. Conversely `awaiting_z2` and `withdrawn` may carry none of
      those fields.
-  7. `decision_due` is DERIVED (submitted + decision_window_days). A hand-set
-     value that disagrees is an error — the window cannot be extended by
-     editing the record of it.
+  7. No candidate carries `decision_due`. Q-STATE-CLOSURE-01 (a state, not a
+     clock, closes the work): a candidate stays open until a decision lands,
+     whatever its age. A due date in the index is an error.
   8. Records carry no decision fields (q_id / status / ratified_*).
   9. The index's own `counts:` block matches reality — the header cannot lie.
 
-Rule 10 is advisory, not blocking: a candidate still `awaiting_z2` past its
-`decision_due` is Z2's clock running out, not a defect in the PR that happens
-to be open. It warns, and `--report` is what the scheduled triage job reads.
+Age is a measurement, not a rule. `--report` gives each open candidate its
+`age_days` (today minus submitted), oldest first, for the scheduled triage job
+to show. Nothing warns, escalates or closes on it.
 
 Exit 0 = clean, 1 = violations (blocks merge), 2 = missing dependency.
 
@@ -184,11 +185,9 @@ def validate(index: dict, tree: list[str], today: datetime.date,
         warnings.append(m)
 
     # --- 1: index integrity -------------------------------------------------
-    window = index.get("decision_window_days")
-    if not isinstance(window, int) or window <= 0:
-        err("INDEX.yaml: decision_window_days must be a positive integer "
-            "(CLAUDE.md sets the Z2 routine window at 48h)")
-        window = 0
+    if "decision_window_days" in index:
+        warn("INDEX.yaml: decision_window_days is retired by Q-STATE-CLOSURE-01 "
+             "(a state, not a clock, closes the work); nothing reads it — remove it")
     ratifiers = index.get("ratifiers") or []
     if not isinstance(ratifiers, list) or not ratifiers:
         err("INDEX.yaml: ratifiers must be a non-empty list — with none declared, "
@@ -276,31 +275,21 @@ def validate(index: dict, tree: list[str], today: datetime.date,
                     err(f"{qid}: status '{status}' must not carry {field} — "
                         f"an undecided candidate carries no signature")
 
-        # 7 — decision_due is derived, never negotiated.
-        due = None
-        if submitted and window:
-            due = submitted + datetime.timedelta(days=window)
-            declared = parse_date(c.get("decision_due"))
-            if c.get("decision_due") and declared != due:
-                err(f"{qid}: decision_due is derived (submitted + {window}d = "
-                    f"{due.isoformat()}); '{c.get('decision_due')}' disagrees")
+        # 7 — a decision lands; a date does not close it (Q-STATE-CLOSURE-01).
+        if "decision_due" in c:
+            err(f"{qid}: carries decision_due — a candidate has no due date. It stays "
+                f"open until a decision lands (Q-STATE-CLOSURE-01)")
 
-        # 10 — advisory: Z2's window has closed.
-        overdue_days = 0
-        if due and status == "awaiting_z2" and today > due:
-            overdue_days = (today - due).days
-            warn(f"{qid}: awaiting Z2 for {overdue_days}d past the "
-                 f"{window}d window (due {due.isoformat()}) — CLAUDE.md routes this to "
-                 f"Admiral re-read")
+        # Age is measured and reported. It decides nothing.
+        age_days = (today - submitted).days if submitted and today >= submitted else 0
 
         report_rows.append({
             "q_id": c.get("q_id"),
             "title": c.get("title"),
             "path": c.get("path"),
             "submitted": submitted.isoformat() if submitted else None,
-            "decision_due": due.isoformat() if due else None,
             "status": status,
-            "overdue_days": overdue_days,
+            "age_days": age_days,
         })
 
     # --- 8: records carry no decision fields --------------------------------
@@ -379,13 +368,12 @@ def validate(index: dict, tree: list[str], today: datetime.date,
     open_rows = [r for r in report_rows if r["status"] == "awaiting_z2"]
     report = {
         "generated": today.isoformat(),
-        "decision_window_days": window,
         "candidates": len(candidates),
         "records": len(records),
         "awaiting_z2": len(open_rows),
-        "overdue": sorted((r for r in open_rows if r["overdue_days"] > 0),
-                          key=lambda r: -r["overdue_days"]),
-        "open": sorted(open_rows, key=lambda r: str(r["decision_due"])),
+        # Oldest first. age_days is a measurement: it orders the list a reader
+        # sees and changes no candidate's state.
+        "open": sorted(open_rows, key=lambda r: (-r["age_days"], str(r["q_id"]))),
         "falsifier_waivers": sorted(waived, key=lambda r: str(r["q_id"])),
     }
     return errors, warnings, report
@@ -407,7 +395,7 @@ def run_smoke_test() -> int:
           BARE: "# a candidate that predicts nothing\n",
           RULING: "# Z2 ruling\nHash: `real-hash-20260908`\n"}
     RECORDS = [{"path": RULING, "title": "ruling"}]
-    base = {"decision_window_days": 2, "ratifiers": ["Night"],
+    base = {"ratifiers": ["Night"],
             "counts": {"candidates": 1, "records": 1}, "records": RECORDS, "excluded": []}
 
     def check(candidate: dict, tree: list[str] | None = None, **over):
@@ -474,9 +462,14 @@ def run_smoke_test() -> int:
     errs, _, _ = check({**ok, "z2_hash": "looks-official-20260908"})
     assert any("must not carry z2_hash" in e for e in errs), errs
 
-    # A hand-extended window must be refused.
+    # A due date must be refused: a state closes the work, not a clock.
     errs, _, _ = check({**ok, "decision_due": "2026-09-30"})
-    assert any("decision_due is derived" in e for e in errs), errs
+    assert any("carries decision_due" in e for e in errs), errs
+
+    # A leftover window warns, and blocks nothing.
+    errs, warns, _ = check(ok, decision_window_days=2)
+    assert not errs, errs
+    assert any("decision_window_days is retired" in w for w in warns), warns
 
     # A file on disk and not in the index must be refused (the coverage rule).
     errs, _, _ = check(ok, tree=[GOOD, "z1-inbox/x/untracked.md"])
@@ -505,11 +498,12 @@ def run_smoke_test() -> int:
     errs, _, _ = check({**ok, "falsifier_waiver": "unnecessary"})
     assert any("drop the waiver" in e for e in errs), errs
 
-    # An overdue candidate WARNS — it must not block the PR that happens to be open.
+    # An old candidate is measured, not flagged: age in the report, no warning.
     errs, warns, rep = check({**ok, "submitted": "2026-09-05"})
     assert not errs, errs
-    assert any("awaiting Z2 for 6d" in w for w in warns), warns
-    assert rep["overdue"][0]["q_id"] == "Q-GOOD-01", rep
+    assert not any("Q-GOOD-01" in w for w in warns), warns
+    assert rep["open"][0]["age_days"] == 8, rep
+    assert "overdue" not in rep and "decision_window_days" not in rep, rep
 
     # A record must not carry a decision field.
     errs, _, _ = validate({**base, "counts": {"candidates": 0, "records": 1}, "candidates": [],
@@ -536,9 +530,9 @@ def run_smoke_test() -> int:
 
     print("smoke-test OK — 20 rules driven red: self-grant (including via a widened "
           "ratifiers list), unsourced/unindexed/ghost/back-dated/unhashed ratification, "
-          "signed-while-open, stretched window, path escape, uncovered file, false count, "
+          "signed-while-open, a due date, path escape, uncovered file, false count, "
           "malformed q_id, missing falsifier, waiver misuse, decision fields on records, "
-          "duplicate SSOT keys; waived and overdue warn only.")
+          "duplicate SSOT keys; waivers and a leftover window warn only; age is reported, not flagged.")
     return 0
 
 
@@ -586,8 +580,7 @@ def main() -> int:
         return 1
 
     print(f"z1-inbox: OK — {report['candidates']} candidates "
-          f"({report['awaiting_z2']} awaiting Z2, {len(report['overdue'])} past the "
-          f"{report['decision_window_days']}d window), {report['records']} records, "
+          f"({report['awaiting_z2']} awaiting Z2), {report['records']} records, "
           f"no violations ({len(warnings)} advisory warning(s)).")
     return 0
 
