@@ -21,16 +21,34 @@ class ExternalWritesNotApproved(RuntimeError):
 
 
 LIVE_MODES = frozenset({"tournament", "metaculus_cup", "test_questions"})
+# Modes that can only ever run as practice: forecasts are made and scored locally,
+# nothing is posted to Metaculus and nothing is written to the database.
+PRACTICE_ONLY_MODES = frozenset({"backtest"})
 
 
 def require_explicit_live_approval(
-    *, mode: str, publish: bool, environ: Mapping[str, str] | None = None
+    *, mode: str, publish: bool, environ: Mapping[str, str] | None = None,
+    practice: bool = False,
 ) -> None:
     """Require both a CLI opt-in and a deployment-scoped opt-in for writes.
 
     Test questions are *not* a dry-run: they can submit forecasts and comments.
     This gate is invoked before constructing clients or dispatching any forecast.
+
+    A practice run (``practice=True``, or a practice-only mode) needs no write
+    approval because it writes nothing outside the process. It is refused when
+    combined with ``--publish``, so a practice run can never post. Practice runs
+    still call paid models; the run budget in safety.py still applies.
     """
+    if practice or mode in PRACTICE_ONLY_MODES:
+        if mode not in LIVE_MODES | PRACTICE_ONLY_MODES:
+            raise ExternalWritesNotApproved(f"Unsupported mode: {mode!r}")
+        if publish:
+            raise ExternalWritesNotApproved(
+                "A practice run never posts. Remove --publish, or run a live mode "
+                "without --practice."
+            )
+        return
     if mode not in LIVE_MODES:
         raise ExternalWritesNotApproved(f"Unsupported live mode: {mode!r}")
     env = os.environ if environ is None else environ
