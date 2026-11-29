@@ -134,5 +134,14 @@ class EndToEnd(unittest.TestCase):
         self.assertLessEqual(res["usd_estimate_high"], 0.06)
 
 
+class TokenField(unittest.TestCase):
+    def test_mistral_takes_max_tokens(self):
+        self.assertEqual(runner.token_field({"format": "Mistral AI"}), "max_tokens")
+
+    def test_others_take_max_completion_tokens(self):
+        for fmt in ("OpenAI", "Meta", "Microsoft", "xAI", "DeepSeek"):
+            self.assertEqual(runner.token_field({"format": fmt}), "max_completion_tokens")
+
+
 if __name__ == "__main__":
     unittest.main()

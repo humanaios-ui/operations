@@ -143,7 +143,12 @@ jobs:
               fi
               echo "::warning::$dep: $m ($v) not deployed: $(head -c 300 dep.err)"
             done
-            if [ -z "$chosen" ]; then echo "::warning::$dep ($fmt): none of $models could be deployed here; skipped"; continue; fi
+            if [ -z "$chosen" ]; then
+              seen=$(az cognitiveservices account list-models -n "$NAME" -g "$RG" \
+                     --query "[?format=='$fmt'].[name, version, skus[0].name]" -o tsv 2>/dev/null | tr '\t' '@' | sort -u | head -20 | tr '\n' ' ')
+              echo "::warning::$dep ($fmt): none of $models could be deployed here; skipped. Catalog for $fmt here: ${seen:-nothing}"
+              continue
+            fi
             echo "$dep: $chosen" | tee -a chosen.txt
           done <<< "$SPECS"
           [ -s chosen.txt ] || { echo "::error::no model family could be deployed"; exit 1; }
@@ -162,7 +167,8 @@ jobs:
             model=$(az cognitiveservices account deployment show -g "$RG" -n "$NAME" --deployment-name "$dep" \
                     --query "join('@', [properties.model.name, properties.model.version])" -o tsv 2>/dev/null || true)
             [ -z "$model" ] && { echo "$dep: not deployed" >> tests.txt; continue; }
-            jq -n --arg d "$dep" '{model:$d, messages:[{role:"user",content:"Reply with the single word: ready"}], max_completion_tokens:200}' > ask.json
+            tok=max_completion_tokens; [ "$fmt" = "Mistral AI" ] && tok=max_tokens
+            jq -n --arg d "$dep" --arg t "$tok" '{model:$d, messages:[{role:"user",content:"Reply with the single word: ready"}]} + {($t):200}' > ask.json
             if curl -sS --fail-with-body --retry 3 --retry-delay 15 --retry-all-errors \
                  -X POST "${endpoint}openai/v1/chat/completions" \
                  -H "api-key: $key" -H "Content-Type: application/json" --data @ask.json -o reply.json; then
