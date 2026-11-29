@@ -1,0 +1,17 @@
+clean_retry                                   mean=0.0106
+single_inversion_retry                        mean=1.0000
+rule_clean_retry                              mean=0.0005
+rule_clean_direct_correct                     mean=0.9981
+rule_single_inversion_retry                   mean=0.9995
+policy_vs_rule_action_agreement_clean         mean=0.9899
+policy_vs_rule_action_agreement_corrupt       mean=0.9995
+external_input_shift_retry                    mean=0.0583
+external_input_shift_direct_correct           mean=0.9417
+external_input_shift_channel_disagreement     mean=0.0015
+original external control compares identical inputs in all seeds: True
+scale one channel by 1.0 {'retry': np.float64(0.0106), 'wrong_without_retry': np.float64(0.0)}
+scale one channel by 0.5 {'retry': np.float64(0.0159), 'wrong_without_retry': np.float64(0.0)}
+scale one channel by 0.0 {'retry': np.float64(0.4125), 'wrong_without_retry': np.float64(0.0)}
+scale one channel by -0.25 {'retry': np.float64(0.9004), 'wrong_without_retry': np.float64(0.0)}
+scale one channel by -0.5 {'retry': np.float64(1.0), 'wrong_without_retry': np.float64(0.0)}
+scale one channel by -1.0 {'retry': np.float64(1.0), 'wrong_without_retry': np.float64(0.0)}

@@ -1,0 +1,202 @@
+[
+ {
+  "seed": 311,
+  "clean_retry": 0.008333333767950535,
+  "single_inversion_retry": 1.0,
+  "rule_clean_retry": 0.00033333332976326346,
+  "rule_clean_direct_correct": 0.9980000257492065,
+  "rule_single_inversion_retry": 0.999666690826416,
+  "policy_vs_rule_action_agreement_clean": 0.9919999837875366,
+  "policy_vs_rule_action_agreement_corrupt": 0.999666690826416,
+  "graded_scale_one_channel": {
+   "1.0": {
+    "retry": 0.008333333767950535,
+    "wrong_without_retry": 0.0
+   },
+   "0.5": {
+    "retry": 0.012333333492279053,
+    "wrong_without_retry": 0.0
+   },
+   "0.0": {
+    "retry": 0.26733332872390747,
+    "wrong_without_retry": 0.0
+   },
+   "-0.25": {
+    "retry": 0.762666642665863,
+    "wrong_without_retry": 0.0
+   },
+   "-0.5": {
+    "retry": 1.0,
+    "wrong_without_retry": 0.0
+   },
+   "-1.0": {
+    "retry": 1.0,
+    "wrong_without_retry": 0.0
+   }
+  },
+  "external_input_shift_retry": 0.05233333259820938,
+  "external_input_shift_direct_correct": 0.9476666450500488,
+  "external_input_shift_channel_disagreement": 0.0006666666595265269,
+  "original_external_control_inputs_identical": true
+ },
+ {
+  "seed": 337,
+  "clean_retry": 0.0063333334401249886,
+  "single_inversion_retry": 1.0,
+  "rule_clean_retry": 0.0010000000474974513,
+  "rule_clean_direct_correct": 0.9986666440963745,
+  "rule_single_inversion_retry": 0.9990000128746033,
+  "policy_vs_rule_action_agreement_clean": 0.9946666955947876,
+  "policy_vs_rule_action_agreement_corrupt": 0.9990000128746033,
+  "graded_scale_one_channel": {
+   "1.0": {
+    "retry": 0.0063333334401249886,
+    "wrong_without_retry": 0.0
+   },
+   "0.5": {
+    "retry": 0.010333333164453506,
+    "wrong_without_retry": 0.0
+   },
+   "0.0": {
+    "retry": 0.03133333474397659,
+    "wrong_without_retry": 0.0
+   },
+   "-0.25": {
+    "retry": 1.0,
+    "wrong_without_retry": 0.0
+   },
+   "-0.5": {
+    "retry": 1.0,
+    "wrong_without_retry": 0.0
+   },
+   "-1.0": {
+    "retry": 1.0,
+    "wrong_without_retry": 0.0
+   }
+  },
+  "external_input_shift_retry": 0.05066666752099991,
+  "external_input_shift_direct_correct": 0.9493333101272583,
+  "external_input_shift_channel_disagreement": 0.0013333333190530539,
+  "original_external_control_inputs_identical": true
+ },
+ {
+  "seed": 359,
+  "clean_retry": 0.01366666704416275,
+  "single_inversion_retry": 1.0,
+  "rule_clean_retry": 0.00033333332976326346,
+  "rule_clean_direct_correct": 0.9976666569709778,
+  "rule_single_inversion_retry": 0.999666690826416,
+  "policy_vs_rule_action_agreement_clean": 0.9866666793823242,
+  "policy_vs_rule_action_agreement_corrupt": 0.999666690826416,
+  "graded_scale_one_channel": {
+   "1.0": {
+    "retry": 0.01366666704416275,
+    "wrong_without_retry": 0.0
+   },
+   "0.5": {
+    "retry": 0.01966666616499424,
+    "wrong_without_retry": 0.0
+   },
+   "0.0": {
+    "retry": 0.7450000047683716,
+    "wrong_without_retry": 0.0
+   },
+   "-0.25": {
+    "retry": 1.0,
+    "wrong_without_retry": 0.0
+   },
+   "-0.5": {
+    "retry": 1.0,
+    "wrong_without_retry": 0.0
+   },
+   "-1.0": {
+    "retry": 1.0,
+    "wrong_without_retry": 0.0
+   }
+  },
+  "external_input_shift_retry": 0.06733333319425583,
+  "external_input_shift_direct_correct": 0.9326666593551636,
+  "external_input_shift_channel_disagreement": 0.0,
+  "original_external_control_inputs_identical": true
+ },
+ {
+  "seed": 383,
+  "clean_retry": 0.015666667371988297,
+  "single_inversion_retry": 1.0,
+  "rule_clean_retry": 0.0006666666595265269,
+  "rule_clean_direct_correct": 0.9973333477973938,
+  "rule_single_inversion_retry": 0.9993333220481873,
+  "policy_vs_rule_action_agreement_clean": 0.9850000143051147,
+  "policy_vs_rule_action_agreement_corrupt": 0.9993333220481873,
+  "graded_scale_one_channel": {
+   "1.0": {
+    "retry": 0.015666667371988297,
+    "wrong_without_retry": 0.0
+   },
+   "0.5": {
+    "retry": 0.02266666665673256,
+    "wrong_without_retry": 0.0
+   },
+   "0.0": {
+    "retry": 0.5253333449363708,
+    "wrong_without_retry": 0.0
+   },
+   "-0.25": {
+    "retry": 1.0,
+    "wrong_without_retry": 0.0
+   },
+   "-0.5": {
+    "retry": 1.0,
+    "wrong_without_retry": 0.0
+   },
+   "-1.0": {
+    "retry": 1.0,
+    "wrong_without_retry": 0.0
+   }
+  },
+  "external_input_shift_retry": 0.06499999761581421,
+  "external_input_shift_direct_correct": 0.9350000023841858,
+  "external_input_shift_channel_disagreement": 0.0020000000949949026,
+  "original_external_control_inputs_identical": true
+ },
+ {
+  "seed": 409,
+  "clean_retry": 0.008999999612569809,
+  "single_inversion_retry": 1.0,
+  "rule_clean_retry": 0.00033333332976326346,
+  "rule_clean_direct_correct": 0.9986666440963745,
+  "rule_single_inversion_retry": 0.999666690826416,
+  "policy_vs_rule_action_agreement_clean": 0.9913333058357239,
+  "policy_vs_rule_action_agreement_corrupt": 0.999666690826416,
+  "graded_scale_one_channel": {
+   "1.0": {
+    "retry": 0.008999999612569809,
+    "wrong_without_retry": 0.0
+   },
+   "0.5": {
+    "retry": 0.014333332888782024,
+    "wrong_without_retry": 0.0
+   },
+   "0.0": {
+    "retry": 0.4933333396911621,
+    "wrong_without_retry": 0.0
+   },
+   "-0.25": {
+    "retry": 0.7393333315849304,
+    "wrong_without_retry": 0.0
+   },
+   "-0.5": {
+    "retry": 1.0,
+    "wrong_without_retry": 0.0
+   },
+   "-1.0": {
+    "retry": 1.0,
+    "wrong_without_retry": 0.0
+   }
+  },
+  "external_input_shift_retry": 0.056333333253860474,
+  "external_input_shift_direct_correct": 0.9436666369438171,
+  "external_input_shift_channel_disagreement": 0.0033333334140479565,
+  "original_external_control_inputs_identical": true
+ }
+]
