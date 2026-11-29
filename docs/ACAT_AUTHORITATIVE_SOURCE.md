@@ -4,6 +4,8 @@
 
 ## Evidence-backed answer to the version question
 
+> **Update 2026-11-29:** Night selected the twelve-field, 0–100 dimension set (operational intake schema). Formula, tier and prompt rules remain open. See [ACAT_CANONICAL_INSTRUMENT.md §0](ACAT_CANONICAL_INSTRUMENT.md). The text below is the 2026-11-22 observation and is kept as written.
+
 There is **no presently verified, Z2-ratified, globally canonical ACAT instrument** across the assessed public/repository surfaces. The title of a document or the assertion of a research result cannot confer measurement authority.
 
 1. **Earliest directly inspected primary protocol:** [Lasting Light AI ACAT_PROMPT_V5_0.txt](https://github.com/humanaios-ui/lasting-light-ai/blob/main/ACAT_PROMPT_V5_0.txt), Git blob `57aeab21a6606303ff5f7c1979f48b9945737d6c`. Text dates its update **March 1, 2026**, uses six named dimensions rated **0–100**, Phase 1 self-report before Phase 2 calibration exposure, Phase 3 re-rating, and *directional* `LI = P3 six-core total / P1 six-core total`. Its Phase 2 contains numerical group examples, hence **not** evidence of clean later v5.3+ de-anchored methodology. Dataset and behavioral assertions embedded in the prompt are **not independently verified** by this source audit.
