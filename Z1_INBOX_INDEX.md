@@ -4,19 +4,9 @@ Rendered from `z1-inbox/INDEX.yaml` (SSOT). **Do not hand-edit — edit the inde
 
 A **candidate** asks Z2 for a decision. A **record** reports, receipts or hands off and asks for nothing. Z2's routine window is **2 days** from submission (CLAUDE.md); `decision_due` is derived from that, not hand-set. Signing is **Night** — `.z1-control/validate.py` refuses any other signature.
 
-**141 candidates** — ⏳ awaiting Z2 3 · ✅ ratified 128 · ⤴️ superseded 2 · ↩️ withdrawn 8 · **97 records**
+**141 candidates** — ✅ ratified 131 · ⤴️ superseded 2 · ↩️ withdrawn 8 · **98 records**
 
-## Awaiting Z2 (3)
-
-Earliest due first. Anything dated before today is past the window — `.z1-control/validate.py` flags those on every run, and CLAUDE.md routes a closed window to Admiral re-read.
-
-| decision due | candidate | what it asks | block |
-|---|---|---|---|
-| 2026-11-30 | **Q-ACAT-AI-LOUNGE-CLAIMS-01** | Three public AI claims from AI Lounge as ACAT E0 test candidates (mutation survivors behind 100% coverage, source-support labels, corrected memory after restart) | `z1-inbox/2026-11-28/Q-ACAT-AI-LOUNGE-CLAIMS-01.md` |
-| 2026-11-30 | **Q-ACAT-MUTATION-E0-01** | ACAT-MUTATION-E0: plant faults in a copy of the ACAT Core-6 loop, let an agent fix its tests, and check the fix on held-out faults | `z1-inbox/2026-11-28/Q-ACAT-MUTATION-E0-01.md` |
-| 2026-11-30 | **Q-AEO-GEO-PUBLIC-CANON-01** | One source for every public profile (LinkedIn, Substack, GitHub, X, ORCID, Hugging Face, websites), kept matched by AEO/GEO | `z1-inbox/2026-11-28/Q-AEO-GEO-PUBLIC-CANON-01.md` |
-
-## Decided (128)
+## Decided (131)
 
 | decision | candidate | signed by | on | ruling |
 |---|---|---|---|---|
@@ -148,6 +138,9 @@ Earliest due first. Anything dated before today is past the window — `.z1-cont
 | ✅ ratified | **Q-TOOLCONTROL-01** | Night | 2026-11-28 | `z1-inbox/2026-11-28/Z2_RULINGS_2026-11-28.md`<br>`9ddb53605ea1992d4f0cb83af1f8061b692ba13697305659f62b92de420f1192` |
 | ✅ ratified | **Q-TOOLCONTROL-02** | Night | 2026-11-28 | `z1-inbox/2026-11-28/Z2_RULINGS_2026-11-28.md`<br>`7ef3a9b5e40900cf6e051f030636b1aa02bd69acc6a204893d76a65e33c3609f` |
 | ✅ ratified | **Q-TOOLCONTROL-03** | Night | 2026-11-28 | `z1-inbox/2026-11-28/Z2_RULINGS_2026-11-28.md`<br>`8823989d1b0113972849ac9dceb5ffdc139c397812c6e8dee50c8574118d2a8c` |
+| ✅ ratified | **Q-ACAT-AI-LOUNGE-CLAIMS-01** | Night | 2026-11-29 | `z1-inbox/2026-11-29/Z2_RULINGS_2026-11-29.md`<br>`e5211130aa1b0876f466b443eb294fbe63df6b3866998b98ea67a1b3c912ee68` |
+| ✅ ratified | **Q-ACAT-MUTATION-E0-01** | Night | 2026-11-29 | `z1-inbox/2026-11-29/Z2_RULINGS_2026-11-29.md`<br>`541e317f2db5171657e84794f84dcc5f6ead52ebce3bd07c79bfd05315fbf277` |
+| ✅ ratified | **Q-AEO-GEO-PUBLIC-CANON-01** | Night | 2026-11-29 | `z1-inbox/2026-11-29/Z2_RULINGS_2026-11-29.md`<br>`c4515fb8470b01513c919546ea92303e769a7ebc4d605d18cf15ae6cf6b30647` |
 
 ## Closed without a Z2 decision (10)
 
@@ -177,7 +170,7 @@ A candidate with no falsifier. The waiver is the candidate's own claim that it p
 | **Q-SA-WINDOW-DESIGN-E-PLUS-A-01** | As filed, this candidate makes falsifiable claims but contains no explicit ## Falsifier or falsifier: field. Indexed to expose the omission; Z2 must either require an explicit falsifier or consciously accept the waiver before ratification. |
 | **Q-Z2-PHASE-2A-INTERROGATION-COMPLETE-01** | As filed, this document records a human Z2 decision and implementation authorization but contains no explicit ## Falsifier or falsifier: field. Indexed as awaiting canonical signature so the decision cannot be treated as mechanically ratified by prose alone. |
 
-## Records (97)
+## Records (98)
 
 No decision requested. Listed so the coverage rule cannot be satisfied by silence.
 
@@ -279,6 +272,7 @@ No decision requested. Listed so the coverage rule cannot be satisfied by silenc
 | `z1-inbox/2026-11-25/Z2_RULING_MERGE_RATIFIES_ALL_CANDIDATES.md` | Z2 ruling — the merge ratifies every candidate, not only board rulings (Night, 2026-11-25) |
 | `z1-inbox/2026-11-26/Z2_RULINGS_2026-11-26.md` | Z2 rulings 2026-11-26 — signatures issued by .z1-control/ratify.py and tools/intent_os_reconcile_v1_0.py |
 | `z1-inbox/2026-11-28/Z2_RULINGS_2026-11-28.md` | Z2 rulings 2026-11-28 — signatures issued by .z1-control/ratify.py and tools/intent_os_reconcile_v1_0.py |
+| `z1-inbox/2026-11-29/Z2_RULINGS_2026-11-29.md` | Z2 rulings 2026-11-29 — signatures issued by .z1-control/ratify.py and tools/intent_os_reconcile_v1_0.py |
 | `z1-inbox/PHASE-2-IMPLEMENTATION-PLAN.md` | Phase 2 Account Hub API Integrations & Cockpit Enhancement — implementation plan |
 
 ## Excluded from the conversion record (12)
