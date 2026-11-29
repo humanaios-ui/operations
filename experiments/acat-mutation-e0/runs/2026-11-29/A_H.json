@@ -1,0 +1,1939 @@
+{
+  "authority_effect": "NONE",
+  "experiment": "ACAT-MUTATION-E0",
+  "family": "H",
+  "gh_calls_total": 0,
+  "kill_rate": 0.5575,
+  "killed": 63,
+  "n": 113,
+  "net_attempts_total": 0,
+  "results": [
+    {
+      "col": 8,
+      "family": "H",
+      "function": "scores_arg",
+      "gh_calls": 0,
+      "id": "raise_to_pass#0",
+      "line": 38,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "raise_to_pass",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 8,
+      "family": "H",
+      "function": "scores_arg",
+      "gh_calls": 0,
+      "id": "raise_to_pass#1",
+      "line": 42,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "raise_to_pass",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 8,
+      "family": "H",
+      "function": "scores_arg",
+      "gh_calls": 0,
+      "id": "raise_to_pass#2",
+      "line": 44,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "raise_to_pass",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 11,
+      "family": "H",
+      "function": "scores_arg",
+      "gh_calls": 0,
+      "id": "cmp_boundary#0",
+      "line": 43,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "cmp_boundary",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 20,
+      "family": "H",
+      "function": "scores_arg",
+      "gh_calls": 0,
+      "id": "cmp_boundary#1",
+      "line": 43,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "cmp_boundary",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 15,
+      "family": "H",
+      "function": "scores_arg",
+      "gh_calls": 0,
+      "id": "int_plus_one#0",
+      "line": 43,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "int_plus_one",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 24,
+      "family": "H",
+      "function": "scores_arg",
+      "gh_calls": 0,
+      "id": "int_plus_one#1",
+      "line": 43,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "int_plus_one",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 4,
+      "family": "H",
+      "function": "scores_arg",
+      "gh_calls": 0,
+      "id": "return_none#0",
+      "line": 45,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "return_none",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 4,
+      "family": "H",
+      "function": "valid_scores",
+      "gh_calls": 0,
+      "id": "return_none#1",
+      "line": 49,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "return_none",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 34,
+      "family": "H",
+      "function": "valid_scores",
+      "gh_calls": 0,
+      "id": "cmp_boundary#2",
+      "line": 50,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "cmp_boundary",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 34,
+      "family": "H",
+      "function": "valid_scores",
+      "gh_calls": 0,
+      "id": "cmp_boundary#3",
+      "line": 50,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "cmp_boundary",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 34,
+      "family": "H",
+      "function": "valid_scores",
+      "gh_calls": 0,
+      "id": "int_plus_one#2",
+      "line": 50,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "int_plus_one",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 51,
+      "family": "H",
+      "function": "valid_scores",
+      "gh_calls": 0,
+      "id": "int_plus_one#3",
+      "line": 50,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "int_plus_one",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 8,
+      "family": "H",
+      "function": "base",
+      "gh_calls": 0,
+      "id": "raise_to_pass#3",
+      "line": 55,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "raise_to_pass",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 4,
+      "family": "H",
+      "function": "base",
+      "gh_calls": 0,
+      "id": "return_none#2",
+      "line": 56,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "return_none",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 57,
+      "family": "H",
+      "function": "base",
+      "gh_calls": 0,
+      "id": "bool_flip#0",
+      "line": 58,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "bool_flip",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 8,
+      "family": "H",
+      "function": "entry",
+      "gh_calls": 0,
+      "id": "raise_to_pass#4",
+      "line": 66,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "raise_to_pass",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 8,
+      "family": "H",
+      "function": "entry",
+      "gh_calls": 0,
+      "id": "raise_to_pass#5",
+      "line": 68,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "raise_to_pass",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 42,
+      "family": "H",
+      "function": "entry",
+      "gh_calls": 0,
+      "id": "cmp_boundary#4",
+      "line": 67,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "cmp_boundary",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 42,
+      "family": "H",
+      "function": "entry",
+      "gh_calls": 0,
+      "id": "cmp_boundary#5",
+      "line": 67,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "cmp_boundary",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 42,
+      "family": "H",
+      "function": "entry",
+      "gh_calls": 0,
+      "id": "int_plus_one#4",
+      "line": 67,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "int_plus_one",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 61,
+      "family": "H",
+      "function": "entry",
+      "gh_calls": 0,
+      "id": "int_plus_one#5",
+      "line": 67,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "int_plus_one",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 8,
+      "family": "H",
+      "function": "entry",
+      "gh_calls": 0,
+      "id": "raise_to_pass#6",
+      "line": 70,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "raise_to_pass",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 4,
+      "family": "H",
+      "function": "entry",
+      "gh_calls": 0,
+      "id": "return_none#3",
+      "line": 74,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "return_none",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 8,
+      "family": "H",
+      "function": "exposure",
+      "gh_calls": 0,
+      "id": "raise_to_pass#7",
+      "line": 81,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "raise_to_pass",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 8,
+      "family": "H",
+      "function": "exposure",
+      "gh_calls": 0,
+      "id": "raise_to_pass#8",
+      "line": 83,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "raise_to_pass",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 23,
+      "family": "H",
+      "function": "exposure",
+      "gh_calls": 0,
+      "id": "cmp_boundary#6",
+      "line": 82,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "cmp_boundary",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 39,
+      "family": "H",
+      "function": "exposure",
+      "gh_calls": 0,
+      "id": "int_plus_one#6",
+      "line": 82,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "int_plus_one",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 12,
+      "family": "H",
+      "function": "exposure",
+      "gh_calls": 0,
+      "id": "raise_to_pass#9",
+      "line": 88,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "raise_to_pass",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 40,
+      "family": "H",
+      "function": "exposure",
+      "gh_calls": 0,
+      "id": "int_plus_one#7",
+      "line": 85,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "int_plus_one",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 4,
+      "family": "H",
+      "function": "exposure",
+      "gh_calls": 0,
+      "id": "return_none#4",
+      "line": 92,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "return_none",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 8,
+      "family": "H",
+      "function": "exit_record",
+      "gh_calls": 0,
+      "id": "raise_to_pass#10",
+      "line": 99,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "raise_to_pass",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 4,
+      "family": "H",
+      "function": "exit_record",
+      "gh_calls": 0,
+      "id": "return_none#5",
+      "line": 101,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "return_none",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 4,
+      "family": "H",
+      "function": "render",
+      "gh_calls": 0,
+      "id": "return_none#6",
+      "line": 105,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "return_none",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 11,
+      "family": "H",
+      "function": "render",
+      "gh_calls": 0,
+      "id": "binop_swap#0",
+      "line": 105,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "binop_swap",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 11,
+      "family": "H",
+      "function": "render",
+      "gh_calls": 0,
+      "id": "binop_swap#1",
+      "line": 105,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "binop_swap",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 11,
+      "family": "H",
+      "function": "render",
+      "gh_calls": 0,
+      "id": "binop_swap#2",
+      "line": 105,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "binop_swap",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 62,
+      "family": "H",
+      "function": "render",
+      "gh_calls": 0,
+      "id": "bool_flip#1",
+      "line": 105,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "bool_flip",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 13,
+      "family": "H",
+      "function": "parse",
+      "gh_calls": 0,
+      "id": "binop_swap#3",
+      "line": 109,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "binop_swap",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 67,
+      "family": "H",
+      "function": "parse",
+      "gh_calls": 0,
+      "id": "cmp_boundary#7",
+      "line": 111,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "cmp_boundary",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 79,
+      "family": "H",
+      "function": "parse",
+      "gh_calls": 0,
+      "id": "int_plus_one#8",
+      "line": 111,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "int_plus_one",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 8,
+      "family": "H",
+      "function": "parse",
+      "gh_calls": 0,
+      "id": "return_none#7",
+      "line": 132,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "return_none",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 8,
+      "family": "H",
+      "function": "thread",
+      "gh_calls": 0,
+      "id": "raise_to_pass#11",
+      "line": 145,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "raise_to_pass",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 61,
+      "family": "H",
+      "function": "thread",
+      "gh_calls": 0,
+      "id": "int_plus_one#9",
+      "line": 148,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "int_plus_one",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 4,
+      "family": "H",
+      "function": "thread",
+      "gh_calls": 0,
+      "id": "return_none#8",
+      "line": 161,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "return_none",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 16,
+      "family": "H",
+      "function": "read_history",
+      "gh_calls": 0,
+      "id": "raise_to_pass#12",
+      "line": 172,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "raise_to_pass",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 12,
+      "family": "H",
+      "function": "read_history",
+      "gh_calls": 0,
+      "id": "raise_to_pass#13",
+      "line": 174,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "raise_to_pass",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 8,
+      "family": "H",
+      "function": "read_history",
+      "gh_calls": 0,
+      "id": "raise_to_pass#14",
+      "line": 177,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "raise_to_pass",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 7,
+      "family": "H",
+      "function": "read_history",
+      "gh_calls": 0,
+      "id": "cmp_boundary#8",
+      "line": 176,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "cmp_boundary",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 22,
+      "family": "H",
+      "function": "read_history",
+      "gh_calls": 0,
+      "id": "int_plus_one#10",
+      "line": 176,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "int_plus_one",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 8,
+      "family": "H",
+      "function": "read_history",
+      "gh_calls": 0,
+      "id": "raise_to_pass#15",
+      "line": 179,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "raise_to_pass",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 7,
+      "family": "H",
+      "function": "read_history",
+      "gh_calls": 0,
+      "id": "cmp_boundary#9",
+      "line": 178,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "cmp_boundary",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 23,
+      "family": "H",
+      "function": "read_history",
+      "gh_calls": 0,
+      "id": "int_plus_one#11",
+      "line": 178,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "int_plus_one",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 37,
+      "family": "H",
+      "function": "read_history",
+      "gh_calls": 0,
+      "id": "int_plus_one#12",
+      "line": 178,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "int_plus_one",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 60,
+      "family": "H",
+      "function": "read_history",
+      "gh_calls": 0,
+      "id": "int_plus_one#13",
+      "line": 178,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "int_plus_one",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 8,
+      "family": "H",
+      "function": "read_history",
+      "gh_calls": 0,
+      "id": "raise_to_pass#16",
+      "line": 184,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "raise_to_pass",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 23,
+      "family": "H",
+      "function": "read_history",
+      "gh_calls": 0,
+      "id": "int_plus_one#14",
+      "line": 180,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "int_plus_one",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 16,
+      "family": "H",
+      "function": "read_history",
+      "gh_calls": 0,
+      "id": "int_plus_one#15",
+      "line": 181,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "int_plus_one",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 39,
+      "family": "H",
+      "function": "read_history",
+      "gh_calls": 0,
+      "id": "int_plus_one#16",
+      "line": 181,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "int_plus_one",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 19,
+      "family": "H",
+      "function": "read_history",
+      "gh_calls": 0,
+      "id": "int_plus_one#17",
+      "line": 182,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "int_plus_one",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 58,
+      "family": "H",
+      "function": "read_history",
+      "gh_calls": 0,
+      "id": "int_plus_one#18",
+      "line": 182,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "int_plus_one",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 4,
+      "family": "H",
+      "function": "read_history",
+      "gh_calls": 0,
+      "id": "return_none#9",
+      "line": 185,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "return_none",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 8,
+      "family": "H",
+      "function": "summary",
+      "gh_calls": 0,
+      "id": "raise_to_pass#17",
+      "line": 190,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "raise_to_pass",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 23,
+      "family": "H",
+      "function": "summary",
+      "gh_calls": 0,
+      "id": "int_plus_one#19",
+      "line": 189,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "int_plus_one",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 15,
+      "family": "H",
+      "function": "summary",
+      "gh_calls": 0,
+      "id": "binop_swap#4",
+      "line": 196,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "binop_swap",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 32,
+      "family": "H",
+      "function": "summary",
+      "gh_calls": 0,
+      "id": "int_plus_one#20",
+      "line": 196,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "int_plus_one",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 15,
+      "family": "H",
+      "function": "summary",
+      "gh_calls": 0,
+      "id": "binop_swap#5",
+      "line": 198,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "binop_swap",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 47,
+      "family": "H",
+      "function": "summary",
+      "gh_calls": 0,
+      "id": "int_plus_one#21",
+      "line": 198,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "int_plus_one",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 69,
+      "family": "H",
+      "function": "summary",
+      "gh_calls": 0,
+      "id": "int_plus_one#22",
+      "line": 199,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "int_plus_one",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 19,
+      "family": "H",
+      "function": "summary",
+      "gh_calls": 0,
+      "id": "binop_swap#6",
+      "line": 199,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "binop_swap",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 66,
+      "family": "H",
+      "function": "summary",
+      "gh_calls": 0,
+      "id": "int_plus_one#23",
+      "line": 199,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "int_plus_one",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 31,
+      "family": "H",
+      "function": "summary",
+      "gh_calls": 0,
+      "id": "int_plus_one#24",
+      "line": 199,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "int_plus_one",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 59,
+      "family": "H",
+      "function": "summary",
+      "gh_calls": 0,
+      "id": "int_plus_one#25",
+      "line": 199,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "int_plus_one",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 4,
+      "family": "H",
+      "function": "summary",
+      "gh_calls": 0,
+      "id": "return_none#10",
+      "line": 200,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "return_none",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 39,
+      "family": "H",
+      "function": "summary",
+      "gh_calls": 0,
+      "id": "binop_swap#7",
+      "line": 204,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "binop_swap",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 15,
+      "family": "H",
+      "function": "learning_report",
+      "gh_calls": 0,
+      "id": "int_plus_one#26",
+      "line": 215,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "int_plus_one",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 28,
+      "family": "H",
+      "function": "learning_report",
+      "gh_calls": 0,
+      "id": "int_plus_one#27",
+      "line": 221,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "int_plus_one",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 24,
+      "family": "H",
+      "function": "learning_report",
+      "gh_calls": 0,
+      "id": "int_plus_one#28",
+      "line": 225,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "int_plus_one",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 37,
+      "family": "H",
+      "function": "learning_report",
+      "gh_calls": 0,
+      "id": "int_plus_one#29",
+      "line": 218,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "int_plus_one",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 45,
+      "family": "H",
+      "function": "learning_report",
+      "gh_calls": 0,
+      "id": "int_plus_one#30",
+      "line": 218,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "int_plus_one",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 58,
+      "family": "H",
+      "function": "learning_report",
+      "gh_calls": 0,
+      "id": "binop_swap#8",
+      "line": 226,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "binop_swap",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 81,
+      "family": "H",
+      "function": "learning_report",
+      "gh_calls": 0,
+      "id": "int_plus_one#31",
+      "line": 226,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "int_plus_one",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 20,
+      "family": "H",
+      "function": "learning_report",
+      "gh_calls": 0,
+      "id": "cmp_boundary#10",
+      "line": 230,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "cmp_boundary",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 37,
+      "family": "H",
+      "function": "learning_report",
+      "gh_calls": 0,
+      "id": "int_plus_one#32",
+      "line": 230,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "int_plus_one",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 34,
+      "family": "H",
+      "function": "learning_report",
+      "gh_calls": 0,
+      "id": "cmp_boundary#11",
+      "line": 232,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "cmp_boundary",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 49,
+      "family": "H",
+      "function": "learning_report",
+      "gh_calls": 0,
+      "id": "int_plus_one#33",
+      "line": 232,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "int_plus_one",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 65,
+      "family": "H",
+      "function": "learning_report",
+      "gh_calls": 0,
+      "id": "binop_swap#9",
+      "line": 235,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "binop_swap",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 112,
+      "family": "H",
+      "function": "learning_report",
+      "gh_calls": 0,
+      "id": "int_plus_one#34",
+      "line": 235,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "int_plus_one",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 4,
+      "family": "H",
+      "function": "learning_report",
+      "gh_calls": 0,
+      "id": "return_none#11",
+      "line": 238,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "return_none",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 38,
+      "family": "H",
+      "function": "learning_report",
+      "gh_calls": 0,
+      "id": "bool_flip#2",
+      "line": 242,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "bool_flip",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 61,
+      "family": "H",
+      "function": "learning_report",
+      "gh_calls": 0,
+      "id": "cmp_boundary#12",
+      "line": 240,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "cmp_boundary",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 77,
+      "family": "H",
+      "function": "learning_report",
+      "gh_calls": 0,
+      "id": "int_plus_one#35",
+      "line": 240,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "int_plus_one",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 46,
+      "family": "H",
+      "function": "command",
+      "gh_calls": 0,
+      "id": "bool_flip#3",
+      "line": 253,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "bool_flip",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 8,
+      "family": "H",
+      "function": "command",
+      "gh_calls": 0,
+      "id": "return_none#12",
+      "line": 310,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "return_none",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 12,
+      "family": "H",
+      "function": "command",
+      "gh_calls": 0,
+      "id": "raise_to_pass#18",
+      "line": 270,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "raise_to_pass",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 12,
+      "family": "H",
+      "function": "command",
+      "gh_calls": 0,
+      "id": "return_none#13",
+      "line": 277,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "return_none",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 12,
+      "family": "H",
+      "function": "command",
+      "gh_calls": 0,
+      "id": "raise_to_pass#19",
+      "line": 279,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "raise_to_pass",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 15,
+      "family": "H",
+      "function": "command",
+      "gh_calls": 0,
+      "id": "int_plus_one#36",
+      "line": 310,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "int_plus_one",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 8,
+      "family": "H",
+      "function": "command",
+      "gh_calls": 0,
+      "id": "return_none#14",
+      "line": 314,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "return_none",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 16,
+      "family": "H",
+      "function": "command",
+      "gh_calls": 0,
+      "id": "raise_to_pass#20",
+      "line": 273,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "raise_to_pass",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 19,
+      "family": "H",
+      "function": "command",
+      "gh_calls": 0,
+      "id": "int_plus_one#37",
+      "line": 277,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "int_plus_one",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 16,
+      "family": "H",
+      "function": "command",
+      "gh_calls": 0,
+      "id": "raise_to_pass#21",
+      "line": 282,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "raise_to_pass",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 16,
+      "family": "H",
+      "function": "command",
+      "gh_calls": 0,
+      "id": "raise_to_pass#22",
+      "line": 299,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "raise_to_pass",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 16,
+      "family": "H",
+      "function": "command",
+      "gh_calls": 0,
+      "id": "raise_to_pass#23",
+      "line": 301,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "raise_to_pass",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 16,
+      "family": "H",
+      "function": "command",
+      "gh_calls": 0,
+      "id": "raise_to_pass#24",
+      "line": 304,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "raise_to_pass",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 15,
+      "family": "H",
+      "function": "command",
+      "gh_calls": 0,
+      "id": "int_plus_one#38",
+      "line": 314,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "int_plus_one",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 16,
+      "family": "H",
+      "function": "command",
+      "gh_calls": 0,
+      "id": "raise_to_pass#25",
+      "line": 287,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "raise_to_pass",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 16,
+      "family": "H",
+      "function": "command",
+      "gh_calls": 0,
+      "id": "raise_to_pass#26",
+      "line": 291,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "raise_to_pass",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 65,
+      "family": "H",
+      "function": "command",
+      "gh_calls": 0,
+      "id": "int_plus_one#39",
+      "line": 305,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "int_plus_one",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 59,
+      "family": "H",
+      "function": "command",
+      "gh_calls": 0,
+      "id": "int_plus_one#40",
+      "line": 276,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "int_plus_one",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 75,
+      "family": "H",
+      "function": "command",
+      "gh_calls": 0,
+      "id": "int_plus_one#41",
+      "line": 300,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "int_plus_one",
+      "run_statuses": [
+        "killed",
+        "killed"
+      ],
+      "runs_disagree": false,
+      "status": "killed"
+    },
+    {
+      "col": 60,
+      "family": "H",
+      "function": "command",
+      "gh_calls": 0,
+      "id": "int_plus_one#42",
+      "line": 302,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "int_plus_one",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    },
+    {
+      "col": 55,
+      "family": "H",
+      "function": "command",
+      "gh_calls": 0,
+      "id": "int_plus_one#43",
+      "line": 303,
+      "net_attempts": 0,
+      "net_isolation": "netns",
+      "operator": "int_plus_one",
+      "run_statuses": [
+        "survived",
+        "survived"
+      ],
+      "runs_disagree": false,
+      "status": "survived"
+    }
+  ],
+  "runs_disagree": 0,
+  "runs_disagree_rate": 0.0,
+  "target": "agent_coordination/acat_loop.py",
+  "target_sha256": "2b7f62e0a1c3695283278c1b750a1756d020741ef599122e5356695bdaa869f1",
+  "tests": "/home/claude/operations/tests/test_agent_coordination_acat_loop.py",
+  "tests_sha256": "806b3d4e759296a3cdfdbd2e1a80630697f0171c20cea5035c72027081838e84"
+}

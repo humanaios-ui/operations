@@ -25,7 +25,6 @@
     "canonical": { "type": "boolean", "description": "Exactly one canonical:true per doc_id across all repos." },
     "approved_by": { "type": "string" },
     "approved_date": { "type": "string", "format": "date" },
-    "review_due": { "type": "string", "format": "date" },
     "supersedes": { "type": "string", "pattern": "^HAIOS-[A-Z]+-[0-9]{3}$" },
     "retention": { "type": "string", "enum": ["permanent", "7y", "3y", "superseded-only"] }
   },
