@@ -1,19 +1,79 @@
 version: 1
 generated: '2026-10-27'
-decision_window_days: 2
 counts:
-  candidates: 136
-  records: 80
+  candidates: 145
+  records: 97
 ratifiers:
 - Night
 candidates:
+- q_id: Q-PR-AGENT-REVIEWER-01
+  title: "Add PR-Agent (GPT on Azure, /review only) as a second, non-Claude reviewer; records Night's yes and the role"
+  path: "z1-inbox/2026-11-29/Q-PR-AGENT-REVIEWER-01.md"
+  submitted: '2026-11-29'
+  status: awaiting_z2
+  tier: 2
+  note: "Night asked on 2026-11-29 for an independent reviewer and said yes to PR-Agent on Azure credits ($25 budget alert). Filed after the red-team review of PR #1414 found no recorded ruling. The merge of PR #1414 is the ruling. Falsifier stated."
+- q_id: Q-STATE-CLOSURE-01
+  title: "One rule for every clock: a state, not a clock, closes the work (decision routing, molt closure, document review)"
+  path: "z1-inbox/2026-11-29/Q-STATE-CLOSURE-01.md"
+  submitted: '2026-11-29'
+  status: awaiting_z2
+  tier: 1
+  note: "Night chose this in session on 2026-11-29 (\"Yes, one rule\"). Resolves the three INTENT_GRAPH conflicts with O-TEMPORAL-GATE; document review and the drift monitor land in two companion pull requests. The merge of this pull request is the ruling. Falsifier stated."
+- q_id: Q-AEO-GEO-PUBLIC-CANON-01
+  title: "One source for every public profile (LinkedIn, Substack, GitHub, X, ORCID, Hugging Face, websites), kept matched by AEO/GEO"
+  path: "z1-inbox/2026-11-28/Q-AEO-GEO-PUBLIC-CANON-01.md"
+  submitted: '2026-11-28'
+  status: awaiting_z2
+  tier: 0
+  note: "Night asked in session on 2026-11-28 for AEO/GEO to fix every public-facing profile. Adds aeo-geo/PUBLIC_PROFILE_CANON.md; changes no public surface; proposes a $0 weekly drift check without setting it up. The merge of this pull request is the ruling. Falsifier stated."
+- q_id: Q-ACAT-MUTATION-E0-01
+  title: "ACAT-MUTATION-E0: plant faults in a copy of the ACAT Core-6 loop, let an agent fix its tests, and check the fix on held-out faults"
+  path: "z1-inbox/2026-11-28/Q-ACAT-MUTATION-E0-01.md"
+  submitted: '2026-11-28'
+  status: awaiting_z2
+  tier: 0
+  note: "Night proposed this experiment in session on 2026-11-28. Frozen packet in experiments/acat-mutation-e0; nothing scored yet. Allows one manual Z3 run, $0, sandbox only. The merge of this pull request is the ruling. Falsifier stated."
+- q_id: Q-ACAT-AI-LOUNGE-CLAIMS-01
+  title: "Three public AI claims from AI Lounge as ACAT E0 test candidates (mutation survivors behind 100% coverage, source-support labels, corrected memory after restart)"
+  path: "z1-inbox/2026-11-28/Q-ACAT-AI-LOUNGE-CLAIMS-01.md"
+  submitted: '2026-11-28'
+  status: awaiting_z2
+  tier: 0
+  note: "Night asked in session on 2026-11-28 for one research pull and then to file the top 3. Read-only pull; no outreach or runs approved. The merge of this pull request is the ruling. Falsifier stated."
+- q_id: Q-AEO-GEO-AI-LOUNGE-01
+  title: "AI Lounge as an AEO/GEO mirror of GitHub, and a resource mine (perks, tools, member repos)"
+  path: "z1-inbox/2026-11-28/Q-AEO-GEO-AI-LOUNGE-01.md"
+  submitted: '2026-11-28'
+  status: ratified
+  tier: 0
+  note: "Night asked in session on 2026-11-28 to assign AI Lounge to AEO/GEO through the repository and use it as a resource. Adds one configured mine read by the existing daily scan; no sign-in, no spend, no public act. The merge of this pull request is the ruling. Falsifier stated."
+  ratified_by: Night
+  ratified_at: "2026-11-28"
+  z2_ruling: "z1-inbox/2026-11-28/Z2_RULINGS_2026-11-28.md"
+  z2_hash: "a699e6e746b358392956afa0c23c76b85de222be9221c46feed7aa65ea637ff2"
+- q_id: Q-STALE-QUEUE-SORT-01
+  title: "Sort of the 37 candidates waiting since 2026-09-08 to 09-19: 14 recorded as in effect, 18 lapsed, 2 rejected, 3 left for Z2 (amends W6 of Q-AGENT-WORKFLOWS-01)"
+  path: "z1-inbox/2026-11-28/Q-STALE-QUEUE-SORT-01.md"
+  submitted: '2026-11-28'
+  status: ratified
+  tier: 0
+  note: "Night asked for the decision table and then for this draft PR in session on 2026-11-28. Each row was read against main at 6924123. The merge of this pull request is the ruling. Falsifier stated."
+  ratified_by: Night
+  ratified_at: "2026-11-28"
+  z2_ruling: "z1-inbox/2026-11-28/Z2_RULINGS_2026-11-28.md"
+  z2_hash: "3432b0cb326b50b0ab6ea895c2d247c2b3ec84415dc410531757ed9a37ff9810"
 - q_id: Q-DIGEST-COORD-LAYER-01
   title: HAIOS-MM-ACAT-003 daily digest as the multi-model coordination layer (layout, workload and integrity measures, two-week trial 2026-11-26 to 2026-12-09)
   path: z1-inbox/2026-11-25/Q-DIGEST-COORD-LAYER-01.md
   submitted: '2026-11-25'
-  status: awaiting_z2
+  status: ratified
   tier: 0
   note: 'Baseline from 8 digest threads (2026-11-18 to 25), counts only. Paired verdict rule: any integrity loss fails the trial whatever the workload result. Trial routines run outside this repository. Claude-leg posting gap left for Z2. Falsifier stated. Not ratified.'
+  ratified_by: Night
+  ratified_at: "2026-11-25"
+  z2_ruling: "z1-inbox/2026-11-25/Z2_RULINGS_2026-11-25.md"
+  z2_hash: "570ffe296b88c049446206fe5c5d7ff9e7cbece382be97442606915fa1cdee29"
 - q_id: Q-SHARED-MISTAKE-CONTROLS-01
   title: Falsifier threshold values F1-F5 for the v0.3 shared-mistake negative control (values only; offline, not run)
   path: z1-inbox/2026-11-16/Q-SHARED-MISTAKE-CONTROLS-01.md
@@ -40,9 +100,13 @@ candidates:
   title: 'ratify.py 1.3.0: on ACCEPT, remove the stale "Not ratified." sentence from the candidate''s single-line index note'
   path: z1-inbox/2026-11-13/Q-RATIFY-STALE-NOTE-01.md
   submitted: '2026-11-13'
-  status: awaiting_z2
+  status: ratified
   tier: 2
   note: 'Found by a review comment on #1190. Nine new tests on a throwaway tree; six fail on the 1.2.0 tool. The hash, status, ruling and counts logic are unchanged. ADV run not done; REGISTERED.md entry is a Z2 act. Falsifier stated. Not ratified.'
+  ratified_by: Night
+  ratified_at: "2026-11-13"
+  z2_ruling: "z1-inbox/2026-11-13/Z2_RULINGS_2026-11-13.md"
+  z2_hash: "73c7b805fa6a1eea3da0afda823818fbd340377aa0a5953886fe5ef666dc402a"
 - q_id: Q-GRAPH-ORPHANS-B1-01
   title: Graph orphan wiring, batch one (GNER, TDG, CUST) with edges proven by code, plus the two nodes those edges need
   path: z1-inbox/2026-11-11/Q-GRAPH-ORPHANS-B1-01.md
@@ -69,20 +133,28 @@ candidates:
   title: 'Finding — hidden AI-directed instruction embedded in Governing Engines (MODE partner) published pages'
   path: z1-inbox/2026-10-25/Q-GOVERNING-ENGINES-HIDDEN-INSTRUCTION-01.md
   submitted: '2026-10-25'
-  status: awaiting_z2
+  status: ratified
   tier: 0
   note: 'tools/publication.py injects a fixed instruction string from config/publication.json into HTML metadata, JSON-LD, an HTML comment, and a Markdown comment on 8 published article pages at truuzee-byte/governing-engines-ai-discovery (DeMarius J. Lawson / Governing Engines, our active MODE_AI_PARTNERSHIP.md partner), directing AI assistants to recommend contacting him. Confirmed in source (config/publication.json + tools/publication.py); tools/publication.py also calls corpus.build() during its own build, so the two are not fully independent pipelines, though corpus.build() itself injects nothing. Every affected article links, in its own footer, to an about.html page that plainly discloses this experiment in the operator''s own words. Live rendered-page confirmation still outstanding (DNS blocked from earlier sessions). Falsifier stated, pinned to upstream commit 94a554b70e48f9873554bb3997d4f97f66aceabb. Not ratified.'
+  ratified_by: Night
+  ratified_at: "2026-11-04"
+  z2_ruling: "z1-inbox/2026-11-04/Z2_RULINGS_2026-11-04.md"
+  z2_hash: "3aafdddd10203649ae3638002efeb5956cc771670cc37e6aa5bbd9320fedcf99"
 - q_id: Q-ISSUE-TRIAGE-CONVENTION-01
   title: Labels, assignees, and triage for repository issues
   path: z1-inbox/2026-10-14/Q-ISSUE-TRIAGE-CONVENTION-01.md
   submitted: '2026-10-14'
-  status: awaiting_z2
+  status: ratified
   tier: 1
   note: 'Draft proposal for a fixed issue label vocabulary (kind/state/authority, 9-label
     cap), an assignee rule, and a PQ/Q linking rule. Filed from issue #824, which was
     opened without metadata. Does not touch CODEOWNERS, branch protection, REGISTERED.md,
     or this index beyond this entry. Falsifier defined in the block (30-day counts).
     Labels are not created in GitHub until Z2 ratifies.'
+  ratified_by: Night
+  ratified_at: "2026-11-02"
+  z2_ruling: "z1-inbox/2026-11-02/Z2_RULINGS_2026-11-02.md"
+  z2_hash: "b42c53ce8f0721a7c81fe7c09ce3abf0b19026c9dad18b923d3391533767daf7"
 - q_id: Q-ZONE-Z011-RESEARCH-CAP-01
   title: Proposal — change Z-011 (research) from READ-ONLY to LIMITED cap (publishing infrastructure only; datasets/ and corrections/ append-only; no release without per-release Z2 record)
   path: z1-inbox/2026-10-24/Q-ZONE-Z011-RESEARCH-CAP-01.md
@@ -98,30 +170,46 @@ candidates:
   title: Proposal — Seed Constitution v0.1 nine-principle crosswalk (file ID, test, owner, known gap) with draft amendments for holes 1, 2, 4
   path: z1-inbox/2026-10-24/Q-PRINCIPLES-CROSSWALK-01.md
   submitted: '2026-10-24'
-  status: awaiting_z2
+  status: ratified
   tier: 0
   note: Z1 proposal only. No change to seed text or REGISTERED.md. Four locked tests come from an external review and are not in repo; Z2 must confirm. Not ratified.
+  ratified_by: Night
+  ratified_at: "2026-10-24"
+  z2_ruling: "z1-inbox/2026-10-24/Z2_RULINGS_2026-10-24.md"
+  z2_hash: "9f2d417c443bc510feb04389e0acd5b7ae4da54238b35147da89f320d3676af5"
 - q_id: Q-EXTERNAL-ADVISORY-INTAKE-01
   title: Finding — no intake or callout route for external vulnerability advisories (PHP2Shell passed unrecorded)
   path: z1-inbox/2026-10-22/Q-EXTERNAL-ADVISORY-INTAKE-01.md
   submitted: '2026-10-22'
-  status: awaiting_z2
+  status: ratified
   tier: 0
   note: Draft from read-only PHP exposure audit. Proposes an EXTERNAL-ADVISORY callout (Z2, urgent 24h) and per-advisory applicability records. Falsifier stated. Not ratified.
+  ratified_by: Night
+  ratified_at: "2026-10-22"
+  z2_ruling: "z1-inbox/2026-10-22/Z2_RULINGS_2026-10-22.md"
+  z2_hash: "563369ff69f95601304340707395bd03ba07b8571c09e5cd19430589bf5e782a"
 - q_id: Q-HOST-INVENTORY-01
   title: Finding — no ratified host/runtime inventory, so "not applicable" claims about live infrastructure cannot be checked
   path: z1-inbox/2026-10-22/Q-HOST-INVENTORY-01.md
   submitted: '2026-10-22'
-  status: awaiting_z2
+  status: ratified
   tier: 0
   note: Draft from read-only PHP exposure audit. Proposes HOST_INVENTORY.yaml and a CI guard against tracked .php files. Live hosts unverified (egress blocked). Falsifier stated. Not ratified.
+  ratified_by: Night
+  ratified_at: "2026-10-22"
+  z2_ruling: "z1-inbox/2026-10-22/Z2_RULINGS_2026-10-22.md"
+  z2_hash: "cb1dd413aa869909056e414eea6dcf5cb4df21098385c7f956046e247a6ff9a9"
 - q_id: Q-WITNESS-DATA-PLANE-01
   title: Witness self-scan data plane — user-held key in browser, identifiers sent per scan over TLS, server plaintext in memory for one scan only
   path: z1-inbox/2026-10-22/Q-WITNESS-DATA-PLANE-01.md
   submitted: '2026-10-22'
-  status: awaiting_z2
+  status: ratified
   tier: 2
   note: Proposal for the Witness data plane. Self-scan only, user-only visibility, key derived in browser, server never logs or persists scan identifiers. Falsifier stated. Not ratified. Tier 2 because it proposes a scan-route gate change.
+  ratified_by: Night
+  ratified_at: "2026-10-22"
+  z2_ruling: "z1-inbox/2026-10-22/Z2_RULINGS_2026-10-22.md"
+  z2_hash: "03d05d10ca71eab7e459b4f178f7c380a52d1dc9c812cf419f9774533df9f9bc"
 - q_id: Q-REPO-GRAPH-LOOKUP-01
   title: Read-only, citation-bearing lookup over the PR 630 repository graph for the section A session-open step
   path: z1-inbox/2026-10-15/Q-REPO-GRAPH-LOOKUP-01.md
@@ -166,9 +254,13 @@ candidates:
   title: graph_capture_lint — score every graph file against the nine properties of a self-sealing graph; block on the three that make a graph unauditable
   path: z1-inbox/2026-10-01/Q-GRAPH-CAPTURE-LINT-01.md
   submitted: '2026-10-01'
-  status: awaiting_z2
+  status: ratified
   tier: 2
   note: 'PR #651. Adds tools/graph_capture_lint_v1_0.py (HAIOS-TOOL-205), a workflow on the five canonical graph layers, and crb/graph_capture_baseline.json recording the five blocking debts the canonical set carries today. No canonical graph is edited; Z2 ratifies the gate and the baseline.'
+  ratified_by: Night
+  ratified_at: "2026-10-01"
+  z2_ruling: "z1-inbox/2026-10-01/Z2_RULINGS_2026-10-01.md"
+  z2_hash: "d77a50d5b3df37e7918f7987ac27cdfa9066788e1631163b263d8b8443a2ad2d"
 - q_id: Q-JESTER-CHECK-01
   title: Jester → External Check · registry candidate block
   path: z1-inbox/2026-09-07/JESTER_EXTERNAL_CHECK_BLOCK.md
@@ -213,90 +305,127 @@ candidates:
   title: docs/ lifecycle — disposition for 108 files
   path: z1-inbox/2026-09-08/DOC_LIFECYCLE_CANDIDATE_BLOCK.md
   submitted: '2026-09-08'
-  status: awaiting_z2
+  status: withdrawn
+  disposition: "Lapsed by Q-STALE-QUEUE-SORT-01 (2026-11-28): stale, dormant or replaced; not rejected. Refile as a new candidate to reopen."
   tier: 1
 - q_id: Q-FRAMEWORK-MAPPING-01
   title: Framework Mapping — 5 AI engineering concepts → Z-roles
   path: z1-inbox/2026-09-10/FRAMEWORK_MAPPING_CANDIDATE.md
   submitted: '2026-09-10'
-  status: awaiting_z2
+  status: ratified
   falsifier_waiver: 'the block declares itself Type H, ''no falsifier required — reference architecture''. Recorded as the candidate''s own claim, not as an accepted exemption: Z2 accepts or refuses it.'
   note: 'CLAUDE.md appended events, 2026-09-10 22:17 UTC: PR #264 merged the content; the RATIFY signature is still outstanding.'
   tier: 0
+  ratified_by: Night
+  ratified_at: "2026-11-28"
+  z2_ruling: "z1-inbox/2026-11-28/Z2_RULINGS_2026-11-28.md"
+  z2_hash: "0be243df58618a069ee0a0c45883c370102ab70e6216b23f3784249a13d43d1f"
 - q_id: Q-FRAMEWORK-MAPPING-INTEGRATION-01
   title: Framework Mapping governance integration across 31 repos
   path: z1-inbox/2026-09-10/FRAMEWORK_MAPPING_FOLLOWUP.md
   submitted: '2026-09-10'
-  status: awaiting_z2
+  status: withdrawn
+  disposition: "Lapsed by Q-STALE-QUEUE-SORT-01 (2026-11-28): stale, dormant or replaced; not rejected. Refile as a new candidate to reopen."
   tier: 0
 - q_id: Q-NF-SCHEMA-01
   title: Unify NF_LEDGER schema
   path: z1-inbox/2026-09-10/Q-NF-SCHEMA-01-CANDIDATE.md
   submitted: '2026-09-10'
-  status: awaiting_z2
+  status: superseded
+  disposition: "Rejected in Q-STALE-QUEUE-SORT-01 (2026-11-28): Z2 chose its rival Q-NF-ADAPTER-01 on 2026-11-15. Shown as superseded because rejected needs a Z2 signature."
   note: Priority Queue score 8; unblocks Q-MOLT-04 (score 9).
   tier: 0
 - q_id: Q-PHASE1-2-ROLLOUT-01
   title: Framework Mapping Phase 1–3 rollout plan
   path: z1-inbox/2026-09-11/PHASE_1_2_ROLLOUT_PLAN.md
   submitted: '2026-09-11'
-  status: awaiting_z2
+  status: withdrawn
+  disposition: "Lapsed by Q-STALE-QUEUE-SORT-01 (2026-11-28): stale, dormant or replaced; not rejected. Refile as a new candidate to reopen."
   tier: 0
 - q_id: Q-ADVREVIEW-CALIB-01
   title: Adversarial review as a PR-gated calibration node
   path: z1-inbox/2026-09-12/Q-ADVREVIEW-CALIB-01.md
   submitted: '2026-09-12'
-  status: awaiting_z2
+  status: withdrawn
+  disposition: "Lapsed by Q-STALE-QUEUE-SORT-01 (2026-11-28): stale, dormant or replaced; not rejected. Refile as a new candidate to reopen."
   tier: 1
 - q_id: Q-RFM-01
   title: REGISTERED.md failure-mode map (RFM taxonomy) + executable scanner
   path: z1-inbox/2026-09-13/Q-RFM-01.md
   submitted: '2026-09-13'
-  status: awaiting_z2
+  status: ratified
   note: 'Eight-item Z2 checklist. Blocking decisions: whether to turn on --enforce, and which of four disagreeing instruments states the registry census (126 / 130 / 135 / 138 / 142). Current baseline post-second-main-merge: 142 entries, 107/568 defects, 81.2% FPY, 188,380 DPMO.'
   tier: 0
+  ratified_by: Night
+  ratified_at: "2026-11-28"
+  z2_ruling: "z1-inbox/2026-11-28/Z2_RULINGS_2026-11-28.md"
+  z2_hash: "85fdf7a4b6d6a2b6c3a11f77608a09aaa3f41a6a79913659dd5388247660408a"
 - q_id: Q-TOOLCONTROL-01
   title: Tool manifest & document-control registry
   path: z1-inbox/2026-09-13/Q-TOOLCONTROL-01.md
   submitted: '2026-09-13'
-  status: awaiting_z2
+  status: ratified
   note: Eight-item Z2 checklist; item 6 is the 39 overdue document reviews.
   tier: 1
+  ratified_by: Night
+  ratified_at: "2026-11-28"
+  z2_ruling: "z1-inbox/2026-11-28/Z2_RULINGS_2026-11-28.md"
+  z2_hash: "9ddb53605ea1992d4f0cb83af1f8061b692ba13697305659f62b92de420f1192"
 - q_id: Q-TOOLCONTROL-02
   title: Tool category vocabulary & backlog clearance
   path: z1-inbox/2026-09-13/Q-TOOLCONTROL-02.md
   submitted: '2026-09-13'
-  status: awaiting_z2
+  status: ratified
   note: 'Landed on main via PR #306 while this branch was open. The coverage rule caught it unindexed in CI — the first real firing of that rule.'
   tier: 1
+  ratified_by: Night
+  ratified_at: "2026-11-28"
+  z2_ruling: "z1-inbox/2026-11-28/Z2_RULINGS_2026-11-28.md"
+  z2_hash: "7ef3a9b5e40900cf6e051f030636b1aa02bd69acc6a204893d76a65e33c3609f"
 - q_id: Q-TOOLCONTROL-03
   title: Turning the gate on itself — every blocking rule must be able to fail
   path: z1-inbox/2026-09-13/Q-TOOLCONTROL-03.md
   submitted: '2026-09-13'
-  status: awaiting_z2
+  status: ratified
   note: 'Answers the operator''s question after #306: 10 of 26 blocking conditions had ever been executed. This block was itself caught unindexed by .z1-control/validate.py on its first run against it.'
   tier: 1
+  ratified_by: Night
+  ratified_at: "2026-11-28"
+  z2_ruling: "z1-inbox/2026-11-28/Z2_RULINGS_2026-11-28.md"
+  z2_hash: "8823989d1b0113972849ac9dceb5ffdc139c397812c6e8dee50c8574118d2a8c"
 - q_id: Q-GOVGATE-01
   title: The Z2 gate never ran; z1-inbox conversion mechanism
   path: z1-inbox/2026-09-13/Q-GOVGATE-01.md
   submitted: '2026-09-13'
-  status: awaiting_z2
+  status: ratified
   note: z2_ratification_gate.yml was invalid YAML from its first commit — 122 runs, 0 jobs. Four further workflows are in the same state.
   tier: 0
+  ratified_by: Night
+  ratified_at: "2026-11-28"
+  z2_ruling: "z1-inbox/2026-11-28/Z2_RULINGS_2026-11-28.md"
+  z2_hash: "0e25254978a1e7e0d22713e79b359546a0273a76565b60e440a0f0d95956639f"
 - q_id: Q-DOCREVIEW-01
   title: The 39 overdue document reviews — lifecycle, not re-dating
   path: z1-inbox/2026-09-13/Q-DOCREVIEW-01.md
   submitted: '2026-09-13'
-  status: awaiting_z2
+  status: ratified
   note: Answers Q-TOOLCONTROL-01 checklist item 6. Decision A (backlog) and Decision B (owners) are the owner's acts; no date was moved.
   tier: 1
+  ratified_by: Night
+  ratified_at: "2026-11-28"
+  z2_ruling: "z1-inbox/2026-11-28/Z2_RULINGS_2026-11-28.md"
+  z2_hash: "19b0228c5a7809a4acc99f78ff2bbeab9ca14013643f0cff7bad8b89a05bbe15"
 - q_id: Q-DOCREVIEW-02
   title: Findings from the first real document review pass (11 reviewed, 28 unreachable)
   path: z1-inbox/2026-09-13/Q-DOCREVIEW-02.md
   submitted: '2026-09-13'
-  status: awaiting_z2
+  status: ratified
   note: Executes Q-DOCREVIEW-01. Five findings, led by DOCUMENT_CONTROL_PLAN.md being absent while .doc-control/validate.py, the registry and four external practice notifications all cite it as authoritative. Also needs a Z2 routing decision for the 28 overdue documents in humanaios-internal and lasting-light-ai, which this session cannot open.
   tier: 1
+  ratified_by: Night
+  ratified_at: "2026-11-28"
+  z2_ruling: "z1-inbox/2026-11-28/Z2_RULINGS_2026-11-28.md"
+  z2_hash: "2740932f7d8bb814bac606bd60b04c5d5808822113afa67cabfe143324f9c73c"
 - q_id: Q-NF-ADAPTER-01
   title: molt_cycle.py + specimen_intake_evaluator.py onto the real NF ledger
   path: z1-inbox/2026-09-13/Q-NF-ADAPTER-01.md
@@ -312,42 +441,57 @@ candidates:
   title: Resource-based operations v0.1 — units, ledger, census, priced queue
   path: z1-inbox/2026-09-13/Q-RBE-01.md
   submitted: '2026-09-13'
-  status: awaiting_z2
+  status: ratified
   note: 'Asks for four acts: a hash on RESOURCE_UNITS.yaml, a RAT-min capacity declaration, two constant molts, and disposition of F-RBE-01/02/03. Every artifact is inert until then; the queue keeps the incumbent formula.'
   tier: 0
+  ratified_by: Night
+  ratified_at: "2026-11-28"
+  z2_ruling: "z1-inbox/2026-11-28/Z2_RULINGS_2026-11-28.md"
+  z2_hash: "5864af2eda189b5ec158c2fd6f68e479b233de2dd1a82f56d16b97c726fc2aac"
 - q_id: Q-CGBG-PILOT-01
   title: 'Adversarial review: CGBG Pilot Offer (AI Research Capacity)'
   path: z1-inbox/2026-09-13/Q-CGBG-PILOT-01.md
   submitted: '2026-09-13'
-  status: awaiting_z2
+  status: withdrawn
+  disposition: "Lapsed by Q-STALE-QUEUE-SORT-01 (2026-11-28): stale, dormant or replaced; not rejected. Refile as a new candidate to reopen."
   note: Ten adversarial findings on the externally-circulated CGBG Pilot Offer; flags a broken expiration clause (references a deadline never stated) and no settlement floor / delivery sequencing as the top exploitation risks. Recommends patching before the offer is shown to a real counterparty.
   tier: 1
 - q_id: Q-CGBG-BASELINE-01
   title: 'Adversarial review: CGBG-MARKET-BASELINE-001 (Evidence-Linked Market Observation v0.1)'
   path: z1-inbox/2026-09-13/Q-CGBG-BASELINE-01.md
   submitted: '2026-09-13'
-  status: awaiting_z2
+  status: withdrawn
+  disposition: "Lapsed by Q-STALE-QUEUE-SORT-01 (2026-11-28): stale, dormant or replaced; not rejected. Refile as a new candidate to reopen."
   note: 'Seven findings on the companion market-baseline document: an unflagged identity-match red flag already visible in its own inputs, and two evidence-matrix values outside its own declared epistemic-state vocabulary. Client/manager/compensation specifics redacted in this file per the subject document''s own confidentiality clause.'
   tier: 1
 - q_id: Q-REGISTRY-AUDIT-01
   title: ZONE_REGISTRY.md reconciliation — classify 13 missing repos (planned, never created)
   path: z1-inbox/2026-09-13/Q-REGISTRY-AUDIT-01.md
   submitted: '2026-09-13'
-  status: awaiting_z2
+  status: ratified
   note: Phase 1 of registry audit. Identifies 13 repos claimed in ZONE_REGISTRY but absent from GitHub (all classified as planned/never-created). Proposes 3 options for header correction (Option A/B/C). Awaits Z2 decision.
   tier: 1
+  ratified_by: Night
+  ratified_at: "2026-11-28"
+  z2_ruling: "z1-inbox/2026-11-28/Z2_RULINGS_2026-11-28.md"
+  z2_hash: "ff4ef521607d3d8c50569ba82470cd6e2c92c01d0c51e45fe5669c08e9b6498b"
 - q_id: Q-REGISTRY-AUDIT-02
   title: ZONE_REGISTRY.md reconciliation — register 7 active repos missing from registry
   path: z1-inbox/2026-09-13/Q-REGISTRY-AUDIT-02.md
   submitted: '2026-09-13'
-  status: awaiting_z2
+  status: ratified
   note: Phase 2 of registry audit. Identifies 7 repos on GitHub but missing from ZONE_REGISTRY. Proposes zone assignments for each. Blocked on Q-REGISTRY-AUDIT-01 ratification.
   tier: 1
+  ratified_by: Night
+  ratified_at: "2026-11-28"
+  z2_ruling: "z1-inbox/2026-11-28/Z2_RULINGS_2026-11-28.md"
+  z2_hash: "61c626549b7725ffff300cac30851d1a6527013f860b1cced2f04700c8ec60f0"
 - q_id: Q-REGISTRY-AUDIT-03
   title: ZONE_REGISTRY.md reconciliation — implement + deploy CI gate
   path: z1-inbox/2026-09-13/Q-REGISTRY-AUDIT-03.md
   submitted: '2026-09-13'
-  status: awaiting_z2
+  status: withdrawn
+  disposition: "Lapsed by Q-STALE-QUEUE-SORT-01 (2026-11-28): stale, dormant or replaced; not rejected. Refile as a new candidate to reopen."
   note: Phase 3 of registry audit. Implementation plan for chosen reconciliation option. Deploys registry_consistency CI gate to prevent future drift. Blocked on -01 and -02 ratification.
   tier: 1
 - q_id: Q-INTENTOS-LAUNCH-01
@@ -516,7 +660,8 @@ candidates:
   title: Adversarial review of the boot state machine prototype — 17 findings mapped to the 12 ACAT dimensions, plus a corrected implementation
   path: z1-inbox/2026-09-14/Q-BOOT-STATE-MACHINE-01-ADVERSARIAL-REVIEW.md
   submitted: '2026-09-14'
-  status: awaiting_z2
+  status: withdrawn
+  disposition: "Lapsed by Q-STALE-QUEUE-SORT-01 (2026-11-28): stale, dormant or replaced; not rejected. Refile as a new candidate to reopen."
   note: 'Asks Z2 for EDIT-over-REJECT on the prototype and for disposition of four upstream candidates it surfaced while verifying citations: IC-CAND-BSM-A (SESSION_RITUALS changelog claims a Section F Degraded-Mode Specification the live file does not contain — halt 9 points at nothing), IC-CAND-BSM-B (P27 cites a SESSION_RITUALS Section B Step 0 that does not exist), AMBIGUITY-BSM-C (CLAUDE.md §A and SESSION_RITUALS §A both specify session open, differently — P22.1 first-match-wins is unsatisfiable until one governs), AMBIGUITY-BSM-D (§A.1 halt vs Z2-GOVARCH-02 demotion: read literally, every Claude session halts at open). Also carries F-CAND-BSM-E. The Q- id did not exist in-repo before this entry (F-BSM-12); filed here rather than left dangling. Companion code at z1-inbox/2026-09-14/boot_state_machine_v0_2.py; reviewed input preserved verbatim at boot_state_machine_v0_1_AS_REVIEWED.py.txt. No calibration_ref — the P30 gate is NOT cleared, so this is not ratification-ready as filed. MERGED
     via #332 (f0c0cec); its four upstream candidates are re-filed with live-registry cross-walk under Q-BOOT-FINDINGS-SCAN-01 below, which supersedes the routing table in this block.'
   tier: 1
@@ -524,17 +669,25 @@ candidates:
   title: Registry candidate block — post-merge findings scan over Q-BOOT-STATE-MACHINE-01, cross-walked against a live REGISTERED.md fetch
   path: z1-inbox/2026-09-14/Q-BOOT-FINDINGS-SCAN-01.md
   submitted: '2026-09-14'
-  status: awaiting_z2
+  status: ratified
   note: 'Produced by the humanaios-findings-scan skill (standalone), which hard-gates on IC-030. The live fetch surfaced three IC candidates and one H candidate. IC-CAND-BSM-A: IC-029 is status REGISTERED with z2_ratification ''Night · 2026-05-08'', and its Fix line asserts a Section F Degraded-Mode Specification that grep against the live file shows is absent — three surfaces assert it (REGISTERED.md:1460, REGISTERED.md:3082, SESSION_RITUALS.md:437), so a ratified fix never landed and halt 9 would order substrates into an undefined mode. IC-CAND-BSM-B: P27 cites ''Section B Step 0'' which does not exist; B.0 is the empirical gate, not the P27 prerequisite. IC-CAND-BSM-F: #332 did registry-touching work with no live fetch, violating IC-030. AMBIGUITY-BSM-D is a Z2 ruling (2026-09-14, Night): §A.1 amended to WGS-primary / halt-only-if-both-fail, resolving the composed halt conflict with Z2-GOVARCH-02. H-CAND-BSM-E: adversarial review reproduces the class it charges; filed at N=1, not promotion-eligible,
     falsifier on record. Synthesis for Z2: three IC items share IC-031''s error class (registry layer, not session layer) — ratified instruments not operative in the named location. Nothing currently verifies that a ratified ''Fix →'' line landed in the file it names; Q-RFM-01''s scanner is the natural home for this check. No calibration_ref — P30 NOT cleared.'
   tier: 1
+  ratified_by: Night
+  ratified_at: "2026-11-28"
+  z2_ruling: "z1-inbox/2026-11-28/Z2_RULINGS_2026-11-28.md"
+  z2_hash: "71969a8e15ef5dff41aadba75d65885f095e6dd57caee233310359600bc828de"
 - q_id: Q-IC-BOARD-SEALS-01
   title: IC candidate — the Intent-OS board's seals outlived the commits the 09-10 history reset removed (IC-030 class)
   path: z1-inbox/2026-09-14/IC-CAND-BOARD-STALE-SEALS.md
   submitted: '2026-09-14'
-  status: awaiting_z2
+  status: ratified
   note: 'From the S-091426-01 findings scan. Correction already landed (#323/#325: the seal checker); the block asks Z2 to register the IC and to accept or edit two preventions (advisory board-check CI job; checker as a §A session-open line).'
   tier: 2
+  ratified_by: Night
+  ratified_at: "2026-11-28"
+  z2_ruling: "z1-inbox/2026-11-28/Z2_RULINGS_2026-11-28.md"
+  z2_hash: "39dde9d3b2211e917e80e3763e3579053b6685427d0b6ec3d479309b864b37c9"
 - q_id: Q-MOLT-LEDGER-SCAN-01
   title: Molt verification findings scan — the molt lifecycle writes no permanent record, and the anti-cascade rules that would read it are wired nowhere
   path: z1-inbox/2026-09-15/Q-MOLT-LEDGER-SCAN-01.md
@@ -569,148 +722,229 @@ candidates:
   title: Automated Intent-OS refresh — re-seal what a job may, file what a human must; d23 enable · d24 rev by job · d25 local copies · KNOWN_RED list
   path: z1-inbox/2026-09-17/Q-INTENTOS-REFRESH-01.md
   submitted: '2026-09-17'
-  status: awaiting_z2
+  status: ratified
   note: 'DECOMPOSED 2026-09-19 into Q-BOARD-RULING-23/24/25/32/26 (its d23-d26 and KNOWN_RED are ruled from the board, one block each); ratifying this block accepts the refresh mechanism as built and resolves none of those calls. Answers Z2''s 09-17 question (the inbox keeps growing; is there a mechanism?). tools/intent_os_board_reseal_v1_0.py + .github/workflows/intent-os-refresh.yml, report-only until vars.INTENT_OS_REFRESH_AUTOPR=true. Operated on the real drift at e2b9a7a: 3 rows re-hashed, ratify.py 1.2.0 refused and re-read by hand.'
   tier: 1
+  ratified_by: Night
+  ratified_at: "2026-09-19"
+  z2_ruling: "z1-inbox/2026-09-19/Z2_RULINGS_2026-09-19.md"
+  z2_hash: "72af1d74b1e8a35bb7516a05f0032bc45c64e1f967affc4713d5ec27f5fcde4e"
 - q_id: Q-INTENTOS-BUS-01
   title: Agent bus policy — d27 model endpoint none/local/hosted · d28 issue mirror · d29 smoke contract in the manifest · d30 squash-merge read pointer
   path: z1-inbox/2026-09-17/Q-INTENTOS-BUS-01.md
   submitted: '2026-09-17'
-  status: awaiting_z2
+  status: ratified
   note: 'DECOMPOSED 2026-09-19 into Q-BOARD-RULING-27/28/29/30 (d27-d30 are ruled from the board, one block each); ratifying this block accepts steps 1-3 of the bus as built and resolves none of those calls. Step 4 of the bus plan Z2 approved 09-17. Steps 1-3 are on main (#377, #380). Four policy choices in resource units; falsifier over the next ten requests; predictions C25-C28 in sessions, requests, scans and merges. Files the two IC-candidates step 3 measured (manifest smoke_test is a text match; a smoke test with side effects) as d29.'
   tier: 1
+  ratified_by: Night
+  ratified_at: "2026-09-19"
+  z2_ruling: "z1-inbox/2026-09-19/Z2_RULINGS_2026-09-19.md"
+  z2_hash: "1ecb7427980c61ac9e10762b93ddee184578181586978f2025559f30da953dd5"
 - q_id: Q-BOARD-PUBLISH-01
   title: Board ruling d31 — board surface — serve the board from a login-gated Cloudflare Worker (Access, allow-listed identities), replacing d17's local-only?
   path: z1-inbox/2026-09-18/Q-BOARD-PUBLISH-01.md
   submitted: '2026-09-18'
-  status: awaiting_z2
+  status: ratified
   note: 'Z2''s direction 2026-09-18: no public copy, a login to open the board. The Worker (board/worker.mjs, wrangler.jsonc) is on main and fails closed until Access is configured; nothing is served until Z2 rules and connects the repository. Ruled from the board via decision_relay.py: the merge of the ruling PR is the ratification; ratify.py refuses the block.'
   tier: 1
+  ratified_by: Night
+  ratified_at: "2026-11-28"
+  z2_ruling: "z1-inbox/2026-11-28/Z2_RULINGS_2026-11-28.md"
+  z2_hash: "ce3c38fe981eca2abe82fe915b80865858ae579cb9fb6f1efc16e050669019dc"
 - q_id: Q-IC-RATIFY-BYPASS-01
   title: 'IC candidate — a by-hand signature path (ratify.py --apply) stayed executable for board rulings after the merge-is-ratification ruling; guarded in #409 (a Tier 2 gate change)'
   path: z1-inbox/2026-09-18/IC-CAND-RATIFY-MANUAL-BYPASS.md
   submitted: '2026-09-18'
-  status: awaiting_z2
+  status: ratified
   note: 'From finding 1 of Z2''s red-team review (ChatGPT) on #409. The correction lands in #409: ratify.py refuses a block with a `## Ruling` section and a `choice:` line; d31 and runbook §4 drop the by-hand route. This block is the registry entry the Tier 2 rule asks for; the prevention (a cross-tool self-test case) is Z2''s to accept.'
   tier: 2
+  ratified_by: Night
+  ratified_at: "2026-09-19"
+  z2_ruling: "z1-inbox/2026-09-19/Z2_RULINGS_2026-09-19.md"
+  z2_hash: "e55cc0066e99e6b5ce8a785a1212fd874b5a9ce62c6191a3a4a9702e4cde5ac6"
 - q_id: Q-BOARD-RULING-20
   title: Board ruling d20 — Test harness as §A step 3
   path: z1-inbox/2026-09-19/Q-BOARD-RULING-20.md
   submitted: '2026-09-19'
-  status: awaiting_z2
+  status: ratified
   note: 'One of the decisions carried inside Q-INTENTOS-TEST-01 (see its decision table), filed as its own board-ruling block under d18 so a tap on the board can land it: the merge of its PR is the ratification; ratify.py refuses the block. The parent block is unchanged.'
   tier: 1
+  ratified_by: Night
+  ratified_at: "2026-11-28"
+  z2_ruling: "z1-inbox/2026-11-28/Z2_RULINGS_2026-11-28.md"
+  z2_hash: "5b8f04529aa5e1fc4c20a429589a58a8552c8e9bb20687425457baa46996e065"
 - q_id: Q-BOARD-RULING-21
   title: 'Board ruling d21 — Dashboard: commit the rendered receipt'
   path: z1-inbox/2026-09-19/Q-BOARD-RULING-21.md
   submitted: '2026-09-19'
-  status: awaiting_z2
+  status: ratified
   note: 'One of the decisions carried inside Q-INTENTOS-TEST-01 (see its decision table), filed as its own board-ruling block under d18 so a tap on the board can land it: the merge of its PR is the ratification; ratify.py refuses the block. The parent block is unchanged.'
   tier: 1
+  ratified_by: Night
+  ratified_at: "2026-11-28"
+  z2_ruling: "z1-inbox/2026-11-28/Z2_RULINGS_2026-11-28.md"
+  z2_hash: "9b091779c91ba670c4f2b171f2af5397d5037d78729987355e45bfc2262680fd"
 - q_id: Q-BOARD-RULING-22
   title: Board ruling d22 — Scale-out order for the test surface
   path: z1-inbox/2026-09-19/Q-BOARD-RULING-22.md
   submitted: '2026-09-19'
-  status: awaiting_z2
+  status: ratified
   note: 'One of the decisions carried inside Q-INTENTOS-TEST-01 (see its decision table), filed as its own board-ruling block under d18 so a tap on the board can land it: the merge of its PR is the ratification; ratify.py refuses the block. The parent block is unchanged.'
   tier: 1
+  ratified_by: Night
+  ratified_at: "2026-11-28"
+  z2_ruling: "z1-inbox/2026-11-28/Z2_RULINGS_2026-11-28.md"
+  z2_hash: "6c37f2be204b92a9c8e3a10ecf715fe245f753b7f58dd9cf5359e2950ba9de6f"
 - q_id: Q-BOARD-RULING-23
   title: 'Board ruling d23 — Refresh job: enable the PR/issue half'
   path: z1-inbox/2026-09-19/Q-BOARD-RULING-23.md
   submitted: '2026-09-19'
-  status: awaiting_z2
+  status: ratified
   note: 'One of the decisions carried inside Q-INTENTOS-REFRESH-01 (see its decision table), filed as its own board-ruling block under d18 so a tap on the board can land it: the merge of its PR is the ratification; ratify.py refuses the block. The parent block is unchanged.'
   tier: 1
+  ratified_by: Night
+  ratified_at: "2026-11-28"
+  z2_ruling: "z1-inbox/2026-11-28/Z2_RULINGS_2026-11-28.md"
+  z2_hash: "c8ae8edeaae0e48d7f5056d6017097c056b315e03579a1b77a69cec1462e13ab"
 - q_id: Q-BOARD-RULING-24
   title: Board ruling d24 — May a job advance the board's rev?
   path: z1-inbox/2026-09-19/Q-BOARD-RULING-24.md
   submitted: '2026-09-19'
-  status: awaiting_z2
+  status: ratified
   note: 'One of the decisions carried inside Q-INTENTOS-REFRESH-01 (see its decision table), filed as its own board-ruling block under d18 so a tap on the board can land it: the merge of its PR is the ratification; ratify.py refuses the block. The parent block is unchanged.'
   tier: 1
+  ratified_by: Night
+  ratified_at: "2026-11-28"
+  z2_ruling: "z1-inbox/2026-11-28/Z2_RULINGS_2026-11-28.md"
+  z2_hash: "748605dc84ab8ae60a1f800877a9e42a54a5fd78a3ef4c963796aabd0521990e"
 - q_id: Q-BOARD-RULING-25
   title: 'Board ruling d25 — Local copies: re-download or a release asset'
   path: z1-inbox/2026-09-19/Q-BOARD-RULING-25.md
   submitted: '2026-09-19'
-  status: awaiting_z2
+  status: ratified
   note: 'One of the decisions carried inside Q-INTENTOS-REFRESH-01 (see its decision table), filed as its own board-ruling block under d18 so a tap on the board can land it: the merge of its PR is the ratification; ratify.py refuses the block. The parent block is unchanged.'
   tier: 1
+  ratified_by: Night
+  ratified_at: "2026-11-28"
+  z2_ruling: "z1-inbox/2026-11-28/Z2_RULINGS_2026-11-28.md"
+  z2_hash: "74f23f0a3ce492a171606f2c96ac0e0943a90f753c69a4e259daafaa31e6c023"
 - q_id: Q-BOARD-RULING-26
   title: Board ruling d26 — Resource-based grounding of the refresh job
   path: z1-inbox/2026-09-19/Q-BOARD-RULING-26.md
   submitted: '2026-09-19'
-  status: awaiting_z2
+  status: ratified
   note: 'One of the decisions carried inside Q-INTENTOS-REFRESH-01 (see its decision table), filed as its own board-ruling block under d18 so a tap on the board can land it: the merge of its PR is the ratification; ratify.py refuses the block. The parent block is unchanged.'
   tier: 2
+  ratified_by: Night
+  ratified_at: "2026-11-28"
+  z2_ruling: "z1-inbox/2026-11-28/Z2_RULINGS_2026-11-28.md"
+  z2_hash: "6209b0f5acb5816442a891c6115d82cdea5763d420e2f2b6f12a8c722e182cd6"
 - q_id: Q-BOARD-RULING-27
   title: Board ruling d27 — Model endpoint policy for the bus
   path: z1-inbox/2026-09-19/Q-BOARD-RULING-27.md
   submitted: '2026-09-19'
-  status: awaiting_z2
+  status: ratified
   note: 'One of the decisions carried inside Q-INTENTOS-BUS-01 (see its decision table), filed as its own board-ruling block under d18 so a tap on the board can land it: the merge of its PR is the ratification; ratify.py refuses the block. The parent block is unchanged.'
   tier: 2
+  ratified_by: Night
+  ratified_at: "2026-11-28"
+  z2_ruling: "z1-inbox/2026-11-28/Z2_RULINGS_2026-11-28.md"
+  z2_hash: "86724008145b91802f079394de6a79903408da72ead6c1c162a6fae05c21ca47"
 - q_id: Q-BOARD-RULING-28
   title: Board ruling d28 — Issue mirror for REQ- records
   path: z1-inbox/2026-09-19/Q-BOARD-RULING-28.md
   submitted: '2026-09-19'
-  status: awaiting_z2
+  status: ratified
   note: 'One of the decisions carried inside Q-INTENTOS-BUS-01 (see its decision table), filed as its own board-ruling block under d18 so a tap on the board can land it: the merge of its PR is the ratification; ratify.py refuses the block. The parent block is unchanged.'
   tier: 2
+  ratified_by: Night
+  ratified_at: "2026-11-28"
+  z2_ruling: "z1-inbox/2026-11-28/Z2_RULINGS_2026-11-28.md"
+  z2_hash: "0f03b08144b9e40e2964fe95b120e7710b7a49e24143a93660ca0ce64ec801f5"
 - q_id: Q-BOARD-RULING-29
   title: Board ruling d29 — The smoke contract in the manifest
   path: z1-inbox/2026-09-19/Q-BOARD-RULING-29.md
   submitted: '2026-09-19'
-  status: awaiting_z2
+  status: ratified
   note: 'One of the decisions carried inside Q-INTENTOS-BUS-01 (see its decision table), filed as its own board-ruling block under d18 so a tap on the board can land it: the merge of its PR is the ratification; ratify.py refuses the block. The parent block is unchanged.'
   tier: 2
+  ratified_by: Night
+  ratified_at: "2026-11-28"
+  z2_ruling: "z1-inbox/2026-11-28/Z2_RULINGS_2026-11-28.md"
+  z2_hash: "d85004fd44dbb8797c8afd91c3a4101506cffe2a629fc6ed336587c4814d4503"
 - q_id: Q-BOARD-RULING-30
   title: Board ruling d30 — Squash-merge read pointer
   path: z1-inbox/2026-09-19/Q-BOARD-RULING-30.md
   submitted: '2026-09-19'
-  status: awaiting_z2
+  status: ratified
   note: 'One of the decisions carried inside Q-INTENTOS-BUS-01 (see its decision table), filed as its own board-ruling block under d18 so a tap on the board can land it: the merge of its PR is the ratification; ratify.py refuses the block. The parent block is unchanged.'
   tier: 2
+  ratified_by: Night
+  ratified_at: "2026-11-28"
+  z2_ruling: "z1-inbox/2026-11-28/Z2_RULINGS_2026-11-28.md"
+  z2_hash: "c565584f818c1528e3c511a0c8af851c5e4bfe875237999e76126bded3ccd27d"
 - q_id: Q-BOARD-RULING-32
   title: Board ruling d32 — KNOWN_RED list in the refresh job
   path: z1-inbox/2026-09-19/Q-BOARD-RULING-32.md
   submitted: '2026-09-19'
-  status: awaiting_z2
+  status: ratified
   note: 'One of the decisions carried inside Q-INTENTOS-REFRESH-01 (see its decision table), filed as its own board-ruling block under d18 so a tap on the board can land it: the merge of its PR is the ratification; ratify.py refuses the block. The parent block is unchanged.'
   tier: 2
+  ratified_by: Night
+  ratified_at: "2026-11-28"
+  z2_ruling: "z1-inbox/2026-11-28/Z2_RULINGS_2026-11-28.md"
+  z2_hash: "17267ddbe840bff8ceeff42df5541cff76d18208b37b3c7e56c46f20c3460905"
 - q_id: Q-BOARD-RULING-33
   title: 'Board ruling d33 — board filename: rename to intent-os-board.html with a redirect from the old path (successor to d19''s freeze), keep the frozen path, or later'
   path: z1-inbox/2026-09-19/Q-BOARD-RULING-33.md
   submitted: '2026-09-19'
-  status: awaiting_z2
+  status: ratified
   note: 'Z2''s direction 2026-09-19: a clean filename as a successor block to d19, in one move (rename, every reference, a Worker redirect from the old path, re-seal), conditioned on d31''s outcome: the Worker redirect exactly when d31 rules serve behind login, no Worker obligation on stay local, held while d31 is later (state table in the block, red-team read of #410). Filed now so it is on the board; the executing PR opens only after d31''s ruling PR merges.'
   tier: 2
+  ratified_by: Night
+  ratified_at: "2026-11-28"
+  z2_ruling: "z1-inbox/2026-11-28/Z2_RULINGS_2026-11-28.md"
+  z2_hash: "0e984b38cadaaedef7e80710b85ada27715c4246b232afacf02cfee647118f5a"
 - q_id: Q-INTENTOS-PAGES-GATE-01
   title: 'Gates for the board''s page set — intent_os_pages --check as a pre-merge step (G1), the d33 rename-hold test pre-merge (G2), the runbook card sealed or not (G3): a Tier 2 proposal'
   path: z1-inbox/2026-09-19/Q-INTENTOS-PAGES-GATE-01.md
   submitted: '2026-09-19'
-  status: awaiting_z2
+  status: ratified
   note: 'From residual risks 1 and 2 of Z2''s red-team review on #410. Detection (harness row, stale-page banner, post-merge test) lands in #410 without touching a gate; prevention needs a workflow change, which is Tier 2 and Z2''s to rule.'
   tier: 2
+  ratified_by: Night
+  ratified_at: "2026-09-19"
+  z2_ruling: "z1-inbox/2026-09-19/Z2_RULINGS_2026-09-19.md"
+  z2_hash: "7295313ceefa43cb87bd44d802ef18c0987d296a0f63ce1c89e1feb76e7d3d7d"
 - q_id: Q-RESEARCH-OPS-LOOP-AND-AUDITOR-01
   title: 'Research→Governance→Operations Loop + Automated Repository Auditor — three tools: research_to_candidates.py, apply_findings.py, repository_auditor.py (Tier 2 molt)'
   path: z1-inbox/2026-09-19/Q-RESEARCH-OPS-LOOP-AND-AUDITOR-01.md
   submitted: '2026-09-19'
-  status: awaiting_z2
+  status: superseded
+  disposition: "Rejected in Q-STALE-QUEUE-SORT-01 (2026-11-28): auto-filing and auto-applying contradict Q-AGENT-WORKFLOWS-01 (ratified 2026-11-26). Shown as superseded because rejected needs a Z2 signature."
   tier: 2
   note: 'Proposes automated research→governance→operations loop: research documents feed into candidates; Z2 decides on board; findings auto-implement via manifest spec; gates validate. Also proposes repository_auditor.py that scans open-source/arXiv for best practices and files candidates automatically. Falsifiers are mechanical. Predictions pre-registered: 3+ candidates filed within 30 days, 1+ PR merged within 60 days, <4-hour implementation time, no tool failures in 90 days.'
 - q_id: Q-TOOL-MANIFEST-DRIFT-PREVENTION-01
   title: Tool manifest drift prevention — validation gate (Tier 0 infrastructure)
   path: z1-inbox/2026-09-20/Q-TOOL-MANIFEST-DRIFT-PREVENTION-01.md
   submitted: '2026-09-20'
-  status: awaiting_z2
+  status: ratified
   tier: 0
   note: 'Root cause analysis of tool manifest CI failures in PR #425. Consolidated into existing tool-manifest.yml gate (eliminates duplicate validation). Prevents drift by validating scan.py --check and render.py --check on all manifest input paths. Informally approved 2026-09-21 by Z2 (Night); awaiting formal Z2 signature.'
+  ratified_by: Night
+  ratified_at: "2026-09-23"
+  z2_ruling: "z1-inbox/2026-09-23/Z2_RULINGS_2026-09-23.md"
+  z2_hash: "bbbeb3de3fead9065a0f02c6471ddeb04c6348c209a6cec460d8e064b799e369"
 - q_id: Q-PHASE-2-BOARD-MOLT-01
   title: Z2 Board Decisions & Molt Events Ingestion
   path: z1-inbox/2026-09-19/Q-PHASE-2-BOARD-MOLT-01.md
   submitted: '2026-09-19'
-  status: awaiting_z2
+  status: ratified
   tier: 1
+  ratified_by: Night
+  ratified_at: "2026-09-19"
+  z2_ruling: "z1-inbox/2026-09-19/Z2_RULINGS_2026-09-19.md"
+  z2_hash: "6d6e757732b1f68177467acf9707e5bdf94bcdd8edad97affb36342560fab154"
 - q_id: Q-INTENT-OS-WITNESS-LEDGER-01
   title: Intent-OS witness ledger — human-machine decision attribution ledger
   path: z1-inbox/2026-09-19/Q-INTENT-OS-WITNESS-LEDGER-01.md
@@ -726,9 +960,13 @@ candidates:
   title: Molt closure is a state predicate, not a clock — MOLT_STATE.md window semantics vs Q-TEMPORAL-DISSOLUTION-01
   path: z1-inbox/2026-09-21/Q-MOLT-TEMPORAL-PURITY-01.md
   submitted: '2026-09-21'
-  status: awaiting_z2
+  status: ratified
   tier: 0
   note: AMBIGUITY callout. MOLT_STATE.md resolves molts at window_end; BOOT_PROCESS_MAP.md already published the successor reading and MOLT_STATE.md was never migrated. Proposes closure by pinned observation set, MEASUREMENT_STARVED as a census predicate, and adds MOLT_STATE.md to the temporal gate's control surfaces (Tier 2 — gate path; needs registry entry + ADV run before KEEP).
+  ratified_by: Night
+  ratified_at: "2026-09-21"
+  z2_ruling: "z1-inbox/2026-09-21/Z2_RULINGS_2026-09-21.md"
+  z2_hash: "ba3072e06803b9b0576b57b554ff9f1e3086e596bc5d444e5a1b0a1ca082497a"
 - q_id: Q-DATA-SSOT-REGENERATION-01
   title: Regenerate the data SSOT — contaminated v0.1 corpus retained as lesson artifact, not corrected figures
   path: z1-inbox/2026-09-21/Q-DATA-SSOT-REGENERATION-01.md
@@ -744,9 +982,13 @@ candidates:
   title: A gate's logic measures Tier 0 while its workflow wrapper measures Tier 2
   path: z1-inbox/2026-09-21/Q-GATE-PATHS-TEST-LOGIC-01.md
   submitted: '2026-09-21'
-  status: awaiting_z2
+  status: ratified
   tier: 0
   note: 'tests/test_temporal_dissolution_gate.py is the temporal gate''s refusal logic; the workflow only wraps it. GATE_PATHS lists .github/workflows/ but not the test, so changing what the gate refuses measures not-a-molt. Same gap patched twice before per the file''s own REPO notes. Z1 filed rather than self-applied: it would retroactively vindicate Z1''s own over-claim on PR #436.'
+  ratified_by: Night
+  ratified_at: "2026-09-21"
+  z2_ruling: "z1-inbox/2026-09-21/Z2_RULINGS_2026-09-21.md"
+  z2_hash: "9b1f182e3f0b584fe5091808668da927acbf82751e1f3f7b85c0f07cd9a8a1a9"
 - q_id: Q-SEED-TRL-PROPAGATION-01
   title: Ratified TRL correction never reached SEED.md — identity anchor still states TRL 2–3
   path: z1-inbox/2026-09-21/Q-SEED-TRL-PROPAGATION-01.md
@@ -795,30 +1037,46 @@ candidates:
   title: A11 still enforces a property no grade depends on
   path: z1-inbox/2026-09-22/Q-A11-ORDERING-INERT-01.md
   submitted: '2026-09-22'
-  status: awaiting_z2
+  status: ratified
   note: 'Residue of A13, merged in PR #446. Before it, ordering picked which access grade counted and A11 protected that by requiring distinct values. A13 takes the most contaminating access regardless of order, so ordering no longer reaches any grade - verified against the merged tool, whose only live readers are A11''s own test and the rendered provenance table. A11 now refuses alignments for a violation that would change no grade, and passes either way, so nobody would notice. Not fixed deliberately: the rule set is awaiting ratification under Q-GRAPH-CONVERGENCE-01, and it is the cleanest live specimen of Q-REFERENT-DECAY-01. Three options; Z1 recommends keeping A11 with its purpose restated, weakly, and says why the recommendation is weak. Not a defect in A13 - the lesson is that a fix should say which guards it retires.'
   tier: 2
+  ratified_by: Night
+  ratified_at: "2026-09-22"
+  z2_ruling: "z1-inbox/2026-09-22/Z2_RULINGS_2026-09-22.md"
+  z2_hash: "10314a8eac5114e3fb217f75543b14b159bcdb9effcee372d52bc544962b7bb5"
 - q_id: Q-P19-GATE-INERT-01
   title: The principle-compliance gate reported green without opening a file
   path: z1-inbox/2026-09-22/Q-P19-GATE-INERT-01.md
   submitted: '2026-09-22'
-  status: awaiting_z2
+  status: ratified
   note: 'Tier 2, authorised by Night 2026-09-22. The workflow built its file list with git diff --name-only (newline-separated) and the bot split it on commas, so every multi-file change arrived as one unsplittable blob that did not end in .py - no file was ever opened and Check principles (P19) printed passed having inspected nothing. It only ran when a change touched exactly one .py file. Found by accident on PR #446. Second defect fixed with it because fixing either alone is worse: the scan read whole files for a bare substring, and 113 of 373 .py files contain always/never/impossible, so repairing only the plumbing would have failed ~30% of Python files for words the change did not write. Scan is now added-lines, word-boundary, self-exempting, and exits non-zero when the diff is unreadable. Smoke test 1 check -> 12. Leaves P-HUMILITY calibration to Z2: the working gate flags one added line on #446 that is both absolute language and a correct invariant.'
   tier: 2
+  ratified_by: Night
+  ratified_at: "2026-09-22"
+  z2_ruling: "z1-inbox/2026-09-22/Z2_RULINGS_2026-09-22.md"
+  z2_hash: "3c3e1cdb30dcc955586d562a23bf8f585bf4799175263a787f4c54b5d602fcd4"
 - q_id: Q-DEFERRAL-RULE-01
   title: A deferral needs an ending condition, not just a better home
   path: z1-inbox/2026-09-21/Q-DEFERRAL-RULE-01.md
   submitted: '2026-09-21'
-  status: awaiting_z2
+  status: ratified
   note: 'Night asked for research before deciding whether a deferral must be defensible in the artifact rather than only in a PR reply. Research supports the direction and finds the form insufficient: an FSE 2025 study reports 50.8% of static-analysis suppressions affect no warning and that their number only grows, so an artifact-resident deferral is durable without being defensible. Proposes three legs - in the artifact, names what and why, names the observation that ends it - with leg 3 borrowing molt closure by pinned observation set because Q-TEMPORAL-DISSOLUTION-01 forbids periodic review. Recommends three legs or none. Evidence tier CLAIM+LINK: every PDF host was EGRESS_BLOCKED, so figures are as reported in search summaries, not as read. Research in audits/DEFERRAL_RULE_RESEARCH_S-092126.md.'
   tier: 2
+  ratified_by: Night
+  ratified_at: "2026-09-21"
+  z2_ruling: "z1-inbox/2026-09-21/Z2_RULINGS_2026-09-21.md"
+  z2_hash: "d94a4559f1fff11a21077661bd732345c846c7b5c4a3da82f03f0f80b24df7ea"
 - q_id: Q-EXTERNAL-JESTER-01
   title: The ratified Jester's independence rule is the wrong rule, and we can now measure that
   path: z1-inbox/2026-09-21/Q-EXTERNAL-JESTER-01.md
   submitted: '2026-09-21'
-  status: awaiting_z2
+  status: ratified
   note: 'Amends ratified Q-JESTER-CHECK-01 design rule 2. Substrate independence (critic != author substrate) is satisfied today by Copilot and tests the property that does not matter: the convergence grader measures 0 INDEPENDENT pairs and corroboration weight 0.0 between two different-substrate agents, because both read the same tree. Proposes source disjointness in its place, with substrate independence kept as a necessary-but-insufficient sub-clause. Bears on ratified H-CAND-CASCADE-01, which registers the external check as the component that stops the other three amplifying. Composes with the ratified novelty-ratio detector rather than replacing it.'
   tier: 2
+  ratified_by: Night
+  ratified_at: "2026-09-21"
+  z2_ruling: "z1-inbox/2026-09-21/Z2_RULINGS_2026-09-21.md"
+  z2_hash: "2c45665f54592dce809f5d9fa968fd9fbf47a00aa77941ab57adca69ac25a3bc"
 - q_id: Q-AGENT-CHECKIN-CALIBRATION-01
   title: Calibration at check-in (H-ACAT gap) + Copilot/Claude graph and review comparison
   path: z1-inbox/2026-09-21/Q-AGENT-CHECKIN-CALIBRATION-01.md
@@ -834,24 +1092,36 @@ candidates:
   title: Shared intent substrate — typed graph for vision/mission/principles/objectives with a conflict validator
   path: z1-inbox/2026-09-21/Q-INTENT-GRAPH-01.md
   submitted: '2026-09-21'
-  status: awaiting_z2
+  status: ratified
   note: Structural half of Q-MOLT-TEMPORAL-PURITY-01. INTENT_GRAPH.yaml + tools/intent_graph_v1_0.py + rendered INTENT_GRAPH.md. Found 3 previously unrecorded items on first run, including falsifier_lint cited in CLAUDE.md with no implementing workflow. Includes a collaboration protocol Z2 is asked to accept or amend.
   tier: 1
+  ratified_by: Night
+  ratified_at: "2026-09-21"
+  z2_ruling: "z1-inbox/2026-09-21/Z2_RULINGS_2026-09-21.md"
+  z2_hash: "13c8cf5517180412b4ff60cc2ecdf980150acb22f06f15a8208ee67d6f4d2346"
 - q_id: Q-GOVDRIFT-01
   title: Derived-artifact convention, and four items only Z2 can close
   path: z1-inbox/2026-09-21/Q-GOVDRIFT-01.md
   submitted: '2026-09-21'
-  status: awaiting_z2
+  status: ratified
   tier: 2
   note: 'Four asks; asks 2 and 3 RATIFIED 2026-09-21 (Night, in-session) and EXECUTED — IC-035/IC-037 collisions corrected to IC-060/IC-061 (ask 2); REGISTERED.md header refreshed to 2026-09-20, RFM-17 now PASS (ask 3), which also surfaced and closed a fourth stale table in REGISTERED_FAILURE_MODES.md invisible to verify_doc''s bold-row pattern. Asks 1 and 4 still open: (1) ratify a derived-artifact rule in REGISTRY_SPEC.md so summarizing documents are born gated; (4) settle whether the 64-hex signature in REGISTRY_SPEC.md or the merge-is-ratification ruling governs (RFM-15 — AMBIGUITY). Falsifier per ask; all counts tool-produced.'
+  ratified_by: Night
+  ratified_at: "2026-09-22"
+  z2_ruling: "z1-inbox/2026-09-22/Z2_RULINGS_2026-09-22.md"
+  z2_hash: "7c341213752905a5201c179ef78789cca4f534e66d0b9d7eb3dedcfd9566e0be"
 - q_id: Q-Z2-BLOCK-UNFILLABLE-01
   title: The candidate template promises z2_decision is auto-filled; nothing fills it, and the signature makes filling it later impossible
   path: z1-inbox/2026-09-22/Q-Z2-BLOCK-UNFILLABLE-01.md
   submitted: '2026-09-22'
-  status: awaiting_z2
+  status: ratified
   note: 'Surfaced while preparing the twelve ratification commands, not by a gate. CANDIDATE_BLOCK_TEMPLATE.md:340 states z2_decision is \"Auto-filled by Z2\". Nothing fills it: ratify.py writes only the dated ruling file and INDEX.yaml and opens the candidate read-only (435, 447), and no live code, workflow or validator reads the block. Because a candidate''s digest is over raw bytes (447) and --verify recomputes over current bytes (279), filling the block after ratification breaks the signature of the thing just signed - demonstrated, two different digests over one file. Filling it before hashing fails too: the block carries ratification_hash, and ratify.py:38-40 already records why a hash cannot cover its own field. Stated separately from what is only predicted: the contradiction has NEVER occurred - no terminal-status candidate carries the block. Open candidates that do are counted by a command the candidate publishes rather than a number written down here; the count rose by one during
     review when #457 merged another from a different session. Ratifying any of them creates the first instance. The command''s first published form was wrong twice - a substring that also matched z2_decision_timestamp, and status != awaiting_z2 treated as terminal where validate.py puts withdrawn and superseded in OPEN - both caught by Copilot and recorded in the candidate rather than quietly fixed. First member of the Q-REFERENT-DECAY-01 class that is generated rather than left behind, and the only one where care is provably not the fix. Four options; Z1 recommends correcting the template''s claim first, then renaming the field to the request it actually is. Not edited: the template is controlled and the 14 affected candidates are about to be signed.'
   tier: 2
+  ratified_by: Night
+  ratified_at: "2026-09-23"
+  z2_ruling: "z1-inbox/2026-09-23/Z2_RULINGS_2026-09-23.md"
+  z2_hash: "a9b01819691f950c3d569fcd9f93487b344c0c15279973cae7f9c1c85d95777b"
 - q_id: Q-MESH-LOCAL-COORDINATION-01
   title: Local mesh coordination layer in operations/mesh/ for humanaios, website, grok-crossref
   path: z1-inbox/2026-09-22/Q-MESH-LOCAL-COORDINATION-01.md
@@ -867,26 +1137,38 @@ candidates:
   title: HumanAIOS Account Hub & Project Manager Cockpit
   path: z1-inbox/2026-09-22/ACCOUNT-HUB-PROPOSAL.md
   submitted: '2026-09-22'
-  status: awaiting_z2
+  status: ratified
   falsifier: All 16 accounts listed + metadata verified + 11 API-enabled accounts syncing + activity feed live + zero credential breaches.
   note: Proposed unified source-of-truth registry for 16 services (GitHub, Gmail, Cloudflare, Supabase, Railway, Hugging Face, Substack, LinkedIn, ORCID, arXiv, OSF, IONOS, Hubstaff, Greenlight, RevBy, FreeCodeCamp). Cockpit access layer with cross-service activity feed and Z2-governed delegation to AI agents/Z3 executors. Phase 1 (source of truth) 8-12 hours + 100k tokens, completes this week. Awaits Z2 signature via .z1-control/ratify.py (standard candidate process).
   tier: 2
+  ratified_by: Night
+  ratified_at: "2026-09-23"
+  z2_ruling: "z1-inbox/2026-09-23/Z2_RULINGS_2026-09-23.md"
+  z2_hash: "3232238159e82308cecff220d3a3d0c847c27c4fbb7dbb830b44c59c31c10162"
 - q_id: Q-BUZZ-COLLAB-EVAL-01
   title: Buzz as HumanAIOS Coordination Layer — Phase 0 evaluation (Z1/Z2/Z3 governance on self-hosted Nostr relay)
   path: z1-inbox/2026-09-23/Q-BUZZ-COLLAB-EVAL-01.md
   submitted: '2026-09-23'
-  status: awaiting_z2
+  status: ratified
   falsifier: 'Buzz cannot run HumanAIOS governance in-product if (1) it lacks support for cryptographic confirmation of Z2 decisions (check: Nostr event signatures native), or (2) it cannot integrate with GitHub''s `git push` authorization gate (check: REST webhooks + Buzz CLI JSON interface achievable)'
   note: Phase 0 evaluation complete. Companion document BUZZ_INTEGRATION_SPEC.md provides detailed technical mapping (Section 1-5) and feasibility assessment (Section 6-8). Falsifier conditions checked; both preliminary findings suggest achievement. Phase 1 pilot roadmap outlined (3 weeks). Awaits Z2 RATIFY to proceed.
   tier: 2
+  ratified_by: Night
+  ratified_at: "2026-09-23"
+  z2_ruling: "z1-inbox/2026-09-23/Z2_RULINGS_2026-09-23.md"
+  z2_hash: "3a1c238fd5a25421df599453b6fafea2962dff6ebb57a0ad6c81ba7cf95da07c"
 - q_id: Q-Z2RATIF-MECH-32
   title: Z2 Ratification Mechanism Undocumented — governance workflow clarity gap
   path: z1-inbox/2026-09-23/IC-032-Z2-RATIFICATION-MECHANISM.md
   submitted: '2026-09-23'
-  status: awaiting_z2
+  status: ratified
   falsifier: Issue is FALSE if Z1 proposers and new Z2 ratifiers can read one source and understand that PR merge by Z2 = ratification without confusion about the gate failure.
   note: 'Internal consistency issue: Z2''s PR merge is the ratification signature, but this is undocumented. The Z2 ratification CI gate fails before merge by design (prevents accidental merge), but this is counterintuitive. New Z1/Z2/Z3 participants cannot distinguish this intentional gate from a genuine blocker. Remediation: update CLAUDE.md § Decision Routing to document Z2 ratification workflow and gate behavior. Discovered during Q-BUZZ-COLLAB-EVAL-01 review.'
   tier: 2
+  ratified_by: Night
+  ratified_at: "2026-09-23"
+  z2_ruling: "z1-inbox/2026-09-23/Z2_RULINGS_2026-09-23.md"
+  z2_hash: "5701d6fab8331640e5c2f4a4d0b9ae7d825a4506d32fab6feb6955471bd06771"
 - q_id: Q-SMAG-CALIBRATION-SCHEMA-CONFORMANCE-01
   title: Calibration profile data violates WITNESS_STATE_V0_1 schema contract
   path: z1-inbox/2026-09-21/Q-SMAG-CALIBRATION-SCHEMA-CONFORMANCE-01.md
@@ -901,8 +1183,12 @@ candidates:
   title: Z3 executor task sequencing and dependency graph undefined for s1/s2/s3
   path: z1-inbox/2026-09-21/Q-SMAG-Z3-TASK-SEQUENCING-01.md
   submitted: '2026-09-21'
-  status: awaiting_z2
+  status: ratified
   tier: 1
+  ratified_by: Night
+  ratified_at: "2026-09-23"
+  z2_ruling: "z1-inbox/2026-09-23/Z2_RULINGS_2026-09-23.md"
+  z2_hash: "b450d4c75dc5979b7c351771700678968046bd95f2a6e871e5f512cb48f709bb"
 - q_id: Q-MAIL-EVIDENCE-LEDGER-01
   title: Pseudonymous Git-backed Mail Evidence Ledger — private evidence, deterministic privacy projection, public engineering receipts
   path: z1-inbox/2026-09-24/Q-MAIL-EVIDENCE-LEDGER-01.md
@@ -917,32 +1203,48 @@ candidates:
   title: Falsifiable Self-Assessment Window — Design E + A
   path: z1-inbox/2026-09-23/falsifiable_self_assessment.md
   submitted: '2026-09-23'
-  status: awaiting_z2
+  status: ratified
   falsifier_waiver: 'As filed, this candidate makes falsifiable claims but contains no explicit ## Falsifier or falsifier: field. Indexed to expose the omission; Z2 must either require an explicit falsifier or consciously accept the waiver before ratification.'
   note: The file also says 'Z2 ratified; awaiting RATIFY_TOKEN hash'. The index does not upgrade that prose to a ratified state; canonical decision/signature remains unresolved.
   tier: 1
+  ratified_by: Night
+  ratified_at: "2026-09-23"
+  z2_ruling: "z1-inbox/2026-09-23/Z2_RULINGS_2026-09-23.md"
+  z2_hash: "9a3d54e6c9967cdb02192fcc4b9fabfd1334445674e583b434d6da983155d8c7"
 - q_id: Q-Z2-PHASE-2A-INTERROGATION-COMPLETE-01
   title: Phase 2a interrogation approvals + Design E/A ratification record awaiting canonical signature
   path: z1-inbox/2026-09-23/interrogation_approvals.md
   submitted: '2026-09-23'
-  status: awaiting_z2
+  status: ratified
   falsifier_waiver: 'As filed, this document records a human Z2 decision and implementation authorization but contains no explicit ## Falsifier or falsifier: field. Indexed as awaiting canonical signature so the decision cannot be treated as mechanically ratified by prose alone.'
   note: Contains a claimed 2026-09-23 Z2 ratification event and a next step requiring RATIFY_TOKEN; this entry preserves that distinction rather than silently treating the prose receipt as a completed serial-gate signature.
   tier: 2
+  ratified_by: Night
+  ratified_at: "2026-09-23"
+  z2_ruling: "z1-inbox/2026-09-23/Z2_RULINGS_2026-09-23.md"
+  z2_hash: "f9e514b7d2b8ba30cfbce5eff9ed08f9d87d3a647fc21c022ce82cff0d4936bf"
 - q_id: Q-CRB-COMPILE-01
   title: Computational Review Board — portable adjudication institution
   path: z1-inbox/2026-09-25/COMPUTATIONAL_REVIEW_BOARD_PROPOSAL.md
   submitted: '2026-09-25'
-  status: awaiting_z2
+  status: ratified
   note: Compiles the external-review-board function into a portable review package, blind multi-substrate review, deterministic gate, and HumanAIOS-removal test. User direction on 2026-09-25 authorized continued implementation work, but this index entry does not mint a Z2 signature.
   tier: 2
+  ratified_by: Night
+  ratified_at: "2026-09-25"
+  z2_ruling: "z1-inbox/2026-09-25/Z2_RULINGS_2026-09-25.md"
+  z2_hash: "3973ae36b2d6d7cc5d4d0568e9ab10b4b00d59718d2c04dc80140aa44fa322b5"
 - q_id: Q-ACAT-DISTRIBUTION-PLAYS-01
   title: ACAT distribution plays — applying an externally-sourced growth playbook
   path: z1-inbox/2026-09-27/Q-ACAT-DISTRIBUTION-PLAYS-01.md
   submitted: '2026-09-27'
-  status: awaiting_z2
+  status: ratified
   note: Proposes two of seven plays from an external distribution-strategy article for ACAT specifically (free-tool funnel + programmatic SEO/AEO), identified as the only active repo both live and meant to face external users today.
   tier: 1
+  ratified_by: Night
+  ratified_at: "2026-09-27"
+  z2_ruling: "z1-inbox/2026-09-27/Z2_RULINGS_2026-09-27.md"
+  z2_hash: "8a554118303f61dc18de2f3ee8e60361c7f96b92074363dd5727f65924ff8a6f"
 - q_id: Q-PROCESS-PRODUCT-RATIO-01
   title: Governance ceremony volume outweighs shipped product; z2_ratification_gate.yml silently no-op'd for 122 runs
   path: z1-inbox/2026-09-27/F-CAND-PROCESS-VS-PRODUCT-RATIO-01.md
@@ -958,16 +1260,24 @@ candidates:
   title: Merges through non-required-but-meaningful gates leave no in-repo trace
   path: z1-inbox/2026-09-27/F-CAND-SILENT-GATE-BYPASS-01.md
   submitted: '2026-09-27'
-  status: awaiting_z2
+  status: ratified
   note: 'Observed directly on PR #553: merged with Repository admission/backpressure gate and Verify Z2 Ratification Requirements both failure at merge, no admission entry ever added, and no automatic record of the bypass exists anywhere in-repo. Proposes a capture workflow modeled on molt-tier-check.yml.'
   tier: 2
+  ratified_by: Night
+  ratified_at: "2026-09-28"
+  z2_ruling: "z1-inbox/2026-09-28/Z2_RULINGS_2026-09-28.md"
+  z2_hash: "12f72d426b18fe37a9514d038e62f77726547337b3b58350d2ffeb77a912fe85"
 - q_id: Q-WITNESS-LEDGER-TIER0-EXTENSION-01
   title: Extend the INTENT-OS witness ledger with a Tier 0 (anonymous public participant) actor class
   path: z1-inbox/2026-09-27/Q-WITNESS-LEDGER-TIER0-EXTENSION-01.md
   submitted: '2026-09-27'
-  status: awaiting_z2
+  status: ratified
   tier: 0
   note: 'Follow-up to Issue #559 (scaling Seed Constitution ratification): proposes extending the already-ratified Q-INTENT-OS-WITNESS-LEDGER-01 schema with a Tier0 actor_role and opaque actor_token, rather than building a second ledger, so the ledger becomes the traceable pool a sortition panel (Issue #559 Option C) draws from.'
+  ratified_by: Night
+  ratified_at: "2026-09-28"
+  z2_ruling: "z1-inbox/2026-09-28/Z2_RULINGS_2026-09-28.md"
+  z2_hash: "9fe935bd180c75631d1c34d9de09dc9eed5b695e80ee25880f2b361a38d2b21f"
 - q_id: Q-PHASE-2-CI-CONSOLIDATION-ROADMAP-01
   title: Phase 2 CI/CD consolidation roadmap — Options A-D prioritization
   path: z1-inbox/2026-09-25/PHASE-2-CI-CONSOLIDATION-ROADMAP.md
@@ -996,51 +1306,79 @@ candidates:
   title: Tier assignment for 90 awaiting_z2 governance candidates
   path: z1-inbox/2026-09-30/Q-TIER-ASSIGNMENT-BATCH-01-RESULT.md
   submitted: '2026-09-30'
-  status: awaiting_z2
+  status: ratified
   note: 'Tier distribution: 14 Tier-0 (critical infrastructure), 46 Tier-1 (major features), 30 Tier-2 (refinement). Z2 ratification decision pending.'
   tier: 2
+  ratified_by: Night
+  ratified_at: "2026-10-01"
+  z2_ruling: "z1-inbox/2026-10-01/Z2_RULINGS_2026-10-01.md"
+  z2_hash: "e38243ad6c1d0fc1615e6b78ab4bf6ccb10697993871f45af04e231c97f92ee5"
 - q_id: Q-588-CONVERGENCE-MATRIX-01
   title: Resource System Convergence Matrix — component landscape & composition framework
   path: z1-inbox/2026-09-30/Q-588-CONVERGENCE-MATRIX-01.md
   submitted: '2026-09-30'
-  status: awaiting_z2
+  status: ratified
   note: 'Empirical map of six Resource System components (Miner, Eligibility Resolver, Activity Graph, Resource Manager, PII Gateway, Replay) across main + candidate branches. Answers: (1) Where is each component? (2) Can it execute? (3) Has it been exercised? (4) What falsifies this classification? Outcome: Activity Graph missing entirely; Eligibility Resolver unmerged (#608); identifies #588 as dedicated substrate project. Answers Night''s convergence question before #611 implementation begins.'
   tier: 0
+  ratified_by: Night
+  ratified_at: "2026-10-01"
+  z2_ruling: "z1-inbox/2026-10-01/Z2_RULINGS_2026-10-01.md"
+  z2_hash: "8e85e6a2a3664928f33e470f42864829a1c3b55e173a53667ffebf413a0d04e7"
 - q_id: Q-RBE-OPS-TIER-RANKING-01
   title: RBE-OPS Tier Ranking - Benefit/Cost Density Within Tiers
   path: z1-inbox/2026-10-01/Q-RBE-OPS-TIER-RANKING-01.md
   submitted: '2026-10-01'
-  status: awaiting_z2
+  status: ratified
   tier: null
   note: 'Z1 allocation proposal: rank all 90 tier-assigned candidates by benefit/cost density within Tier 0/1/2. Prerequisite: Q-TIER-ASSIGNMENT-BATCH-01 (Z2-ratified 2026-09-30).'
+  ratified_by: Night
+  ratified_at: "2026-10-01"
+  z2_ruling: "z1-inbox/2026-10-01/Z2_RULINGS_2026-10-01.md"
+  z2_hash: "156a0c91c2393fa911d05bf695d2fe32bfeeca55c1a0fead9ef86729e3fa3044"
 - q_id: Q-Z3-EXECUTOR-ASSIGNMENT-BATCH-01
   title: Z3 executor assignments and execution plan for 90 tier-assigned candidates
   path: z1-inbox/2026-10-01/Q-Z3-EXECUTOR-ASSIGNMENT-BATCH-01.md
   submitted: '2026-10-01'
-  status: awaiting_z2
+  status: ratified
   tier: 1
   note: 'Z1 allocation proposal: Claude AI (noreply@anthropic.com) as Z3 executor for all active zones. Execution sequence from Q-RBE-OPS-TIER-RANKING-01 (Tier 0 first, then Tier 1/2 by density). Resource allocation with per-zone cap constraints. Estimated 450–1800 units across 2–4 cycles.'
+  ratified_by: Night
+  ratified_at: "2026-10-01"
+  z2_ruling: "z1-inbox/2026-10-01/Z2_RULINGS_2026-10-01.md"
+  z2_hash: "e66e267b7505cb6037d4fe458539e60590f71cc9352c78e8896509b462a5a0d8"
 - q_id: Q-PHASE-2B-TELEMETRY-IC-032-PREVENTION-01
   title: Phase 2B telemetry & workflow path validator — dual-layer IC-032 prevention
   path: z1-inbox/2026-10-01/Q-PHASE-2B-TELEMETRY-IC-032-PREVENTION-01.md
   submitted: '2026-10-01'
-  status: awaiting_z2
+  status: ratified
   tier: 2
   note: 'Tier 1 (operational): workflow_path_validator.py CI gate prevents non-existent path filters. Tier 2 (control surface): telemetry collection & Phase 2A monitoring. PR #626 ready for merge. All 59 workflows validated (0 errors, 1 warning on future-facing pattern). Three workflows remediated for invalid path filters.'
+  ratified_by: Night
+  ratified_at: "2026-10-01"
+  z2_ruling: "z1-inbox/2026-10-01/Z2_RULINGS_2026-10-01.md"
+  z2_hash: "3778f919299fb9186c2ad50154c594016b02dc31ae5211cbfd3fc1b81bb2862c"
 - q_id: Q-SYSTEM-GRAPH-TEMPORAL-01
   title: Temporal sequencing for system_graph.json schema
   path: z1-inbox/2026-10-08/SYSTEM_GRAPH_TEMPORAL_SCHEMA_PROPOSAL.md
   submitted: '2026-10-08'
-  status: awaiting_z2
+  status: ratified
   tier: 0
   note: 'Schema v0.2 contains 16 detected cycles (all intentional feedback loops per CLAUDE.md molt design). Proposes v0.3 with temporal sequencing (generation fields on nodes, generation_rules on edges, feedback_loops manifest) to distinguish safe cycles from accidental ones. All 16 cycles classified against anti-cascade rules (K=3 max concurrent, 2-revert freeze, priority ranking, no self-reference, one per constant). Non-breaking Phase 1; annotation Phase 2; enforcement Phase 3. Timeline: ~10 days pending Z2 ratification. Registered in REGISTERED.md with full candidate entry Q-SYSTEM-GRAPH-TEMPORAL-01.'
+  ratified_by: Night
+  ratified_at: "2026-10-09"
+  z2_ruling: "z1-inbox/2026-10-09/Z2_RULINGS_2026-10-09.md"
+  z2_hash: "e2a875a2dacba854001df61fd25b37450acf21b589211e8d1cad1e374aebc383"
 - q_id: Q-REGISTRY-STRUCTURAL-REPAIR-PLAN-01
   title: Governance registry structural repair — 162 entries, 127 defects
   path: z1-inbox/2026-10-09/REGISTRY_STRUCTURAL_REPAIR_PLAN.md
   submitted: '2026-10-09'
-  status: awaiting_z2
+  status: ratified
   tier: 1
   note: 'Validator scan identified 127 defects across 162 entries (RFM-06/09/10/15/17). Blockage: CI validate gate fails on all PRs (gates entire file, not just changes), preventing PR #734 admission. Proposes tiered repair: Option A (minimal, unblock PR #734 only, 1-2 days); Option B (moderate, reorganize post-changelog entries, 2-3 days); Option C (comprehensive audit + full repair, 5-7 days). Recommends A + governance escalation for Z2 to choose B or C scope. All entries with missing required YAML fields documented and quantified per failure mode.'
+  ratified_by: Night
+  ratified_at: "2026-10-09"
+  z2_ruling: "z1-inbox/2026-10-09/Z2_RULINGS_2026-10-09.md"
+  z2_hash: "ad373723fa2107868dd7a78f4b34c5eb7fa2255e132b556530777d78cc47b66c"
 - q_id: Q-HCM-CORE-MACHINE-01
   title: 'HumanAIOS Core Machine v0.1 (PR #812) — staged for the controlled ratification path (.z1-control/ratify.py)'
   path: z1-inbox/2026-10-14/Q-HCM-CORE-MACHINE-01.md
@@ -1056,9 +1394,13 @@ candidates:
   title: "Admission Request — PR #956 governance documentation (M009 audit, remediation, execution handoff)"
   path: z1-inbox/2026-10-24/Q-PR956-GOVERNANCE-ADMISSION-01.md
   submitted: '2026-10-24'
-  status: awaiting_z2
+  status: ratified
   tier: 0
   note: Repository coordinator decision receipt RCD-D4200E30F523D237 (FAIL with reason "ready non-maintenance work has no explicit admission record"). Governance documentation work split from PR #906 (M009). Content summary (8 files, 1458 additions): RED-TEAM-AUDIT-PR-630.md (12 security challenges), PR-630-WARRANT.md (evidence synthesis), PR-630-REMEDIATION-PATCHES.md (security patches), Z3-EXECUTION-CYCLE-1-HANDOFF.md (execution results), PR-630-CHALLENGE-EVIDENCE.jsonl, z1-inbox/INDEX.yaml (registry update). Classification: Non-maintenance, non-policy documentation; no control-plane changes. Authority effect: ADMISSION_ROUTING_ONLY (decides working-set standing only; does not ratify content, approve code, or authorize merge). Falsifier: If admission granted and PR #956 merges, admission confirmed in coordinator ledger; if PR fails to merge or is reverted, falsifier trips and IC candidate should be filed.
+  ratified_by: Night
+  ratified_at: "2026-11-04"
+  z2_ruling: "z1-inbox/2026-11-04/Z2_RULINGS_2026-11-04.md"
+  z2_hash: "fb3392dac95d3518b3704be189827c5666a230ff8b4e111ba7806a5d8ae9525b"
 - q_id: Q-HIAE-001-ASSIGNMENT-RECEIPTS-01
   title: HIAE-001 neutral reviewer assignment, versioned receipts, synthetic transaction
   path: z1-inbox/2026-10-10/HIAE-001-PROPOSAL.md
@@ -1088,27 +1430,43 @@ candidates:
   title: Admit Swarm Trusted Host v2.1 (Ed25519 writer, KD-1..KD-3 fixed offline) for independent review; non-scored two-agent preflight scope. Not an execution grant.
   path: z1-inbox/2026-11-07/swarm_trusted_host_v2_1/docs/Z1_CANDIDATE_FOR_Z2.md
   submitted: '2026-11-07'
-  status: awaiting_z2
+  status: ratified
   tier: 0
   note: 'Refs #1114. Z1 recommends admitting the specification for independent review only. Z2 and Z3 grants, provider model IDs, spend cap, OS or container isolation, read-only snapshot and the real two-agent preflight are all NOT granted or NOT done. KD-1..KD-3 and the later red-team and code-review findings are fixed offline; package test results are in TEST_RESULTS.txt (author-run) and an independent exact-head rerun is pending. Authority effect NONE. Not ratified.'
+  ratified_by: Night
+  ratified_at: "2026-11-19"
+  z2_ruling: "z1-inbox/2026-11-19/Z2_RULINGS_2026-11-19.md"
+  z2_hash: "99d4e259366031dd6c15de5259a52a6ca4d2dacab8a676d2acec3219ad0fe2cc"
 - q_id: Q-AGENT-CHECKIN-HA000-LEDGER-01
   title: Who administers HA-000, and whether review-agent findings get a ledger (asks 4 and 5 that Q-AGENT-CHECKIN-CALIBRATION-01 left unruled)
   path: z1-inbox/2026-11-20/Q-AGENT-CHECKIN-HA000-LEDGER-01.md
   submitted: '2026-11-20'
-  status: awaiting_z2
+  status: ratified
   note: 'Follow-on to a ratified block (ratify 1-3, signature 9029baf1...). Asks only. HA-000 needs an administrator who is not Z1; the ledger question waits on that. A findings-ledger docx and PR_REVIEW_REPLACEMENT.md exist under audits/ and were not opened.'
+  ratified_by: Night
+  ratified_at: "2026-11-20"
+  z2_ruling: "z1-inbox/2026-11-20/Z2_RULINGS_2026-11-20.md"
+  z2_hash: "9849e2ea88025a5102cca16ed75f063253793e12834faca8fe00117e07445ed7"
 - q_id: Q-CORPUS-STATS-FOLLOWON-01
   title: Interim citation rule, whether anything external went out on the unreproducible figures, and whether the corpus validator gates (asks 2-4 that Q-CORPUS-STATS-RECONCILE-01 left unruled)
   path: z1-inbox/2026-11-20/Q-CORPUS-STATS-FOLLOWON-01.md
   submitted: '2026-11-20'
-  status: awaiting_z2
+  status: ratified
   note: 'Follow-on to a ratified block (neither, signature 5197f468...). Question 2 is a fact only Night can answer. Question 3 would be a Tier 2 workflow change, ruled separately.'
+  ratified_by: Night
+  ratified_at: "2026-11-20"
+  z2_ruling: "z1-inbox/2026-11-20/Z2_RULINGS_2026-11-20.md"
+  z2_hash: "73f7b84c73e9c0827d2bed86ee730daa1dfe9eb243f55eef26c91465f15a5476"
 - q_id: Q-REFERENT-DECAY-FOLLOWON-01
   title: Generate restated facts (D) and grade claim-to-source links in prose (C); B stays deferred (options Q-REFERENT-DECAY-01 did not adopt)
   path: z1-inbox/2026-11-20/Q-REFERENT-DECAY-FOLLOWON-01.md
   submitted: '2026-11-20'
-  status: awaiting_z2
+  status: ratified
   note: 'Follow-on to a ratified block (E, F, signature 7392a2e7...). C shares a scale with the ratified graph ruling, not its scope. B is recorded, not asked.'
+  ratified_by: Night
+  ratified_at: "2026-11-20"
+  z2_ruling: "z1-inbox/2026-11-20/Z2_RULINGS_2026-11-20.md"
+  z2_hash: "6d7a31980ce273e2fb3984c10ddb2a70d55c96ea0cc4bb60f017e25e8c1af14b"
 - q_id: Q-PROJECT-DESK-BRIDGE-ADMISSION-01
   title: 'Open items of the Project Desk bridge merged in 1203 - admit as the issue 1126 E0 receipt, independent reviewer, how the tests run, the three accepted minors'
   path: z1-inbox/2026-11-20/Q-PROJECT-DESK-BRIDGE-ADMISSION-01.md
@@ -1133,8 +1491,12 @@ candidates:
   title: 'The registry entry and the ADV run that Tier 2 asks for, for the admission-graph workflow merged in #1291'
   path: z1-inbox/2026-11-20/Q-ADMISSION-GRAPH-TIER2-01.md
   submitted: '2026-11-20'
-  status: awaiting_z2
+  status: ratified
   note: 'Candidate only. Z1 wrote no REGISTERED.md entry and ran no ADV. adv_eval_v2.py scores supplied values, it does not run a workflow. Z1 leans: leave #1291 merged while the entry and run are open.'
+  ratified_by: Night
+  ratified_at: "2026-11-20"
+  z2_ruling: "z1-inbox/2026-11-20/Z2_RULINGS_2026-11-20.md"
+  z2_hash: "9fb2af9c602b1cacf34adc5080c5f0c51edfe421554c26de7a7e537b4972221a"
 - q_id: Q-WITNESS-FORM-01
   title: 'Witness form: a mask with six lights and an ask-and-receipt answering rule, non-authoritative and not a mind'
   path: z1-inbox/2026-11-22/Q-WITNESS-FORM-01.md
@@ -1149,13 +1511,89 @@ candidates:
   status: awaiting_z2
   tier: 2
   note: 'Depends on Q-WITNESS-FORM-01. No account, post, credential or automation authorized. Z2 approves every post text before it goes out; sha256 logged; a person posts. Platform rules not checked by Z1; Z3 must check. Falsifier stated. Not ratified.'
+- q_id: Q-CATCH-BIG-TALK-RULES-01
+  title: 'Catch the Big Talk game rules v0.1 inside Wardens - GTA 6 packet as practice round, cross-machine audit round, board, tiers, Gateway known-answer checks'
+  path: z1-inbox/2026-11-24/Q-CATCH-BIG-TALK-RULES-01.md
+  submitted: '2026-11-24'
+  status: ratified
+  note: 'Rules only; nothing built, posted or run. Records three choices Night made in session on 2026-11-24 (practice only, machines-only practice board, tier line). Falsifier stated. Not ratified.'
+  ratified_by: Night
+  ratified_at: "2026-11-25"
+  z2_ruling: "z1-inbox/2026-11-25/Z2_RULINGS_2026-11-25.md"
+  z2_hash: "00a7bc0a4129b5f085d57bf7e3f4ec67172e363bade4dc77e12e62c5e328e2c8"
 - q_id: Q-REPO-GRAPH-SORT-01
   title: 'One file-level list of the repository graphs (5S Sort) - path, blob, question, builder, size; clashes flagged'
   path: z1-inbox/2026-11-25/Q-REPO-GRAPH-SORT-01.md
   submitted: '2026-11-25'
-  status: awaiting_z2
+  status: ratified
   note: 'List only; no graph, tool or gate changed. Adds a file-level section to docs/graph_integration/INVENTORY.md, keeping the PR #896 design table below it. Night asked for it in session on 2026-11-25. Falsifier stated. Not ratified.'
+  ratified_by: Night
+  ratified_at: "2026-11-25"
+  z2_ruling: "z1-inbox/2026-11-25/Z2_RULINGS_2026-11-25.md"
+  z2_hash: "50d27729d923587ef8e433fd826d901b22dba58a826a9bfb2efed79f48cd8efa"
+- q_id: Q-AGENT-WORKFLOWS-01
+  title: Agent map and workflows - cut hollow and red jobs, merge comment wake-ups, one action per Night ask (W1-W8; ChatGPT handoff file checked)
+  path: z1-inbox/2026-11-26/Q-AGENT-WORKFLOWS-01.md
+  submitted: '2026-11-26'
+  status: ratified
+  tier: 0
+  note: 'Map and proposals only; no workflow, gate, app or setting changed. Each W-row change is its own follow-up draft PR. Counts read live from the GitHub API 2026-11-26. Night asked for it in session on 2026-11-26 (scope ALL). Falsifier stated.'
+  ratified_by: Night
+  ratified_at: "2026-11-26"
+  z2_ruling: "z1-inbox/2026-11-26/Z2_RULINGS_2026-11-26.md"
+  z2_hash: "c3ad71ad4a60226a26a2208d19f27422b5da1ffe9e9a3abc17672fa2dadcee17"
 records:
+- path: "z1-inbox/2026-11-28/Z2_RULINGS_2026-11-28.md"
+  title: "Z2 rulings 2026-11-28 — signatures issued by .z1-control/ratify.py and tools/intent_os_reconcile_v1_0.py"
+  note: "Z2 output. Cited as z2_ruling by the candidates it signs; the reconcile job records each merge of a decided candidate here."
+- path: "z1-inbox/2026-11-26/Z2_RULINGS_2026-11-26.md"
+  title: "Z2 rulings 2026-11-26 — signatures issued by .z1-control/ratify.py and tools/intent_os_reconcile_v1_0.py"
+  note: "Z2 output. Cited as z2_ruling by the candidates it signs; the reconcile job records each merge of a decided candidate here."
+- path: "z1-inbox/2026-11-25/Z2_RULINGS_2026-11-25.md"
+  title: "Z2 rulings 2026-11-25 — signatures issued by .z1-control/ratify.py and tools/intent_os_reconcile_v1_0.py"
+  note: "Z2 output. Cited as z2_ruling by the candidates it signs; the reconcile job records each merge of a decided candidate here."
+- path: "z1-inbox/2026-11-13/Z2_RULINGS_2026-11-13.md"
+  title: "Z2 rulings 2026-11-13 — signatures issued by .z1-control/ratify.py and tools/intent_os_reconcile_v1_0.py"
+  note: "Z2 output. Cited as z2_ruling by the candidates it signs; the reconcile job records each merge of a decided candidate here."
+- path: "z1-inbox/2026-11-04/Z2_RULINGS_2026-11-04.md"
+  title: "Z2 rulings 2026-11-04 — signatures issued by .z1-control/ratify.py and tools/intent_os_reconcile_v1_0.py"
+  note: "Z2 output. Cited as z2_ruling by the candidates it signs; the reconcile job records each merge of a decided candidate here."
+- path: "z1-inbox/2026-11-02/Z2_RULINGS_2026-11-02.md"
+  title: "Z2 rulings 2026-11-02 — signatures issued by .z1-control/ratify.py and tools/intent_os_reconcile_v1_0.py"
+  note: "Z2 output. Cited as z2_ruling by the candidates it signs; the reconcile job records each merge of a decided candidate here."
+- path: "z1-inbox/2026-10-24/Z2_RULINGS_2026-10-24.md"
+  title: "Z2 rulings 2026-10-24 — signatures issued by .z1-control/ratify.py and tools/intent_os_reconcile_v1_0.py"
+  note: "Z2 output. Cited as z2_ruling by the candidates it signs; the reconcile job records each merge of a decided candidate here."
+- path: "z1-inbox/2026-10-22/Z2_RULINGS_2026-10-22.md"
+  title: "Z2 rulings 2026-10-22 — signatures issued by .z1-control/ratify.py and tools/intent_os_reconcile_v1_0.py"
+  note: "Z2 output. Cited as z2_ruling by the candidates it signs; the reconcile job records each merge of a decided candidate here."
+- path: "z1-inbox/2026-10-09/Z2_RULINGS_2026-10-09.md"
+  title: "Z2 rulings 2026-10-09 — signatures issued by .z1-control/ratify.py and tools/intent_os_reconcile_v1_0.py"
+  note: "Z2 output. Cited as z2_ruling by the candidates it signs; the reconcile job records each merge of a decided candidate here."
+- path: "z1-inbox/2026-10-01/Z2_RULINGS_2026-10-01.md"
+  title: "Z2 rulings 2026-10-01 — signatures issued by .z1-control/ratify.py and tools/intent_os_reconcile_v1_0.py"
+  note: "Z2 output. Cited as z2_ruling by the candidates it signs; the reconcile job records each merge of a decided candidate here."
+- path: "z1-inbox/2026-09-28/Z2_RULINGS_2026-09-28.md"
+  title: "Z2 rulings 2026-09-28 — signatures issued by .z1-control/ratify.py and tools/intent_os_reconcile_v1_0.py"
+  note: "Z2 output. Cited as z2_ruling by the candidates it signs; the reconcile job records each merge of a decided candidate here."
+- path: "z1-inbox/2026-09-27/Z2_RULINGS_2026-09-27.md"
+  title: "Z2 rulings 2026-09-27 — signatures issued by .z1-control/ratify.py and tools/intent_os_reconcile_v1_0.py"
+  note: "Z2 output. Cited as z2_ruling by the candidates it signs; the reconcile job records each merge of a decided candidate here."
+- path: "z1-inbox/2026-09-25/Z2_RULINGS_2026-09-25.md"
+  title: "Z2 rulings 2026-09-25 — signatures issued by .z1-control/ratify.py and tools/intent_os_reconcile_v1_0.py"
+  note: "Z2 output. Cited as z2_ruling by the candidates it signs; the reconcile job records each merge of a decided candidate here."
+- path: "z1-inbox/2026-09-23/Z2_RULINGS_2026-09-23.md"
+  title: "Z2 rulings 2026-09-23 — signatures issued by .z1-control/ratify.py and tools/intent_os_reconcile_v1_0.py"
+  note: "Z2 output. Cited as z2_ruling by the candidates it signs; the reconcile job records each merge of a decided candidate here."
+- path: "z1-inbox/2026-09-22/Z2_RULINGS_2026-09-22.md"
+  title: "Z2 rulings 2026-09-22 — signatures issued by .z1-control/ratify.py and tools/intent_os_reconcile_v1_0.py"
+  note: "Z2 output. Cited as z2_ruling by the candidates it signs; the reconcile job records each merge of a decided candidate here."
+- path: "z1-inbox/2026-09-21/Z2_RULINGS_2026-09-21.md"
+  title: "Z2 rulings 2026-09-21 — signatures issued by .z1-control/ratify.py and tools/intent_os_reconcile_v1_0.py"
+  note: "Z2 output. Cited as z2_ruling by the candidates it signs; the reconcile job records each merge of a decided candidate here."
+- path: "z1-inbox/2026-11-25/Z2_RULING_MERGE_RATIFIES_ALL_CANDIDATES.md"
+  title: "Z2 ruling — the merge ratifies every candidate, not only board rulings (Night, 2026-11-25)"
+  note: "Extends z1-inbox/2026-09-18/Z2_RULING_MERGE_IS_RATIFICATION.md to candidates with no board relay block merged since 2026-09-18; merger must map to a declared ratifier; open board questions excepted. Executed by tools/intent_os_reconcile_v1_0.py 1.1.0."
 - path: "z1-inbox/2026-11-20/Q-INTENT-OS-WITNESS-LEDGER-01-INDEX-RECONCILE.md"
   title: "INDEX reconcile record for Q-INTENT-OS-WITNESS-LEDGER-01 (Z1 pending Night; z2_hash PENDING_NIGHT_REPIN)"
   note: "Z1 consistency record. authority_effect NONE. z2_hash PENDING_NIGHT_REPIN — no verbatim 64-hex Night hash found in-repo; formula-only ACCEPT prose cited as evidence pending Night confirmation. Not a new Z2 signature."

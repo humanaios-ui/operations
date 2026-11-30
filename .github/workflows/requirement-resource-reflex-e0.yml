@@ -1,0 +1,32 @@
+name: Requirement resource reflex E0 (offline)
+on:
+  pull_request:
+    paths:
+      - 'experiments/requirement_resource_reflex_e0/**'
+      - 'tests/test_requirement_resource_reflex_e0.py'
+      - 'tests/test_rrr_e0_license_gate_arm.py'
+      - 'humanaios-funding-pipeline/resource-miner/resource_miner/use_license_gate.py'
+      - 'humanaios-funding-pipeline/resource-miner/resource_miner/intent_os.py'
+      - '.github/workflows/requirement-resource-reflex-e0.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  frozen-pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Check freeze hashes
+        run: python3 experiments/requirement_resource_reflex_e0/score.py verify
+      - name: Offline scorer and pack tests (fake arms only, no real run)
+        run: python3 -m unittest discover -s tests -p 'test_requirement_resource_reflex_e0.py' -v
+      - name: License gate arm on the frozen pack (offline)
+        run: python3 -m unittest discover -s tests -p 'test_rrr_e0_license_gate_arm.py' -v
