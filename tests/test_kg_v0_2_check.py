@@ -186,5 +186,43 @@ class UploadedProposal(unittest.TestCase):
             self.assertNotIn(e["target"], ("A02", "A06"))
 
 
+class ExternalRepoNamesWithheld(unittest.TestCase):
+    """Other repositories may be private. Names stay out of this audit's output. The test reads the names from the proposal at run time, so it does not write them down itself."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.p = K.load_json(PROPOSAL)
+        cls.c = K.Context.from_repo(cls.p)
+        cls.external = sorted({e["basis"]["repo"] for e in cls.p["edges"]
+                               if e["basis"].get("repo") not in (None, K.LOCAL_REPO)})
+
+    def test_there_are_external_repos_to_check(self):
+        self.assertGreaterEqual(len(self.external), 1)
+
+    def test_audit_rows_withhold_external_names(self):
+        text = json.dumps(K.audit_recorded(self.p, self.c))
+        for name in self.external:
+            self.assertNotIn(name, text)
+
+    def test_checker_messages_withhold_external_names(self):
+        text = json.dumps(K.validate(self.p, self.c))
+        for name in self.external:
+            self.assertNotIn(name, text)
+
+    def test_local_repo_name_is_kept(self):
+        self.assertEqual(K.withheld_repo(K.LOCAL_REPO), K.LOCAL_REPO)
+        self.assertIsNone(K.withheld_repo(None))
+
+    def test_committed_audit_file_withholds_external_names(self):
+        text = (ROOT / "kg" / "humanaios_kg_v0_2_recorded_link_audit.json").read_text(encoding="utf-8")
+        for name in self.external:
+            self.assertNotIn(name, text)
+
+    def test_committed_report_withholds_external_names(self):
+        text = (ROOT / "docs" / "design" / "KG_V0_2_EVIDENCE_REPORT.md").read_text(encoding="utf-8")
+        for name in self.external:
+            self.assertNotIn(name, text)
+
+
 if __name__ == "__main__":
     unittest.main()
