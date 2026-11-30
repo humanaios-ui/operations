@@ -50,19 +50,24 @@ def builder_is_agent(body: object) -> bool:
     return any(re.search(rf"\b{w}\b", who) for w in AGENT_WORDS)
 
 
-def names_pr(text: object, number: int) -> bool:
-    """'#N' or 'owner/repo#N', not '#N0' or 'abc#N'."""
-    return isinstance(text, str) and re.search(rf"(?:^|[^\w#/])(?:[\w.-]+/[\w.-]+)?#{number}\b", text) is not None
+def names_pr(text: object, number: int, repo: str = "") -> bool:
+    """'#N', or 'owner/repo#N' for this repo only; not '#N0', 'abc#N' or another repo's #N."""
+    if not isinstance(text, str):
+        return False
+    for m in re.finditer(rf"(?:^|[^\w#/])(?P<ref>[\w.-]+/[\w.-]+)?#{number}\b", text):
+        if m.group("ref") is None or m.group("ref").lower() == repo.lower():
+            return True
+    return False
 
 
-def names_as_followup(other: dict, number: int) -> bool:
+def names_as_followup(other: dict, number: int, repo: str = "") -> bool:
     """True when the title, or one line of the body, names #N together with a
     fix or revert word. HTML comments (template guidance) are removed first."""
     lines = [other.get("title") or ""] + HTML_COMMENT_RE.sub("", other.get("body") or "").splitlines()
-    return any(names_pr(line, number) and FOLLOWUP_WORDS.search(line) for line in lines)
+    return any(names_pr(line, number, repo) and FOLLOWUP_WORDS.search(line) for line in lines)
 
 
-def held(pr: dict, later: list[dict], now: datetime) -> bool | None:
+def held(pr: dict, later: list[dict], now: datetime, repo: str = "") -> bool | None:
     """False if a merged PR within 14 days names this one with a fix or revert word.
     None until the 14 days have passed, either way, so early reads are not
     biased toward failures."""
@@ -76,7 +81,7 @@ def held(pr: dict, later: list[dict], now: datetime) -> bool | None:
         t = parse_time(other.get("merged_at"))
         if t is None or other["number"] == pr["number"] or not (merged_at < t <= end):
             continue
-        if names_as_followup(other, pr["number"]):
+        if names_as_followup(other, pr["number"], repo):
             return False
         if pr.get("title") and (other.get("title") or "") == f'Revert "{pr["title"]}"':
             return False
@@ -113,13 +118,13 @@ def findings(pr: dict, review_comments: list[dict]) -> int:
 
 
 def build(prs: list[dict], extra: dict, window_start: str, now: datetime,
-          truncated: bool = False) -> tuple[dict, dict, dict]:
+          truncated: bool = False, repo: str = "") -> tuple[dict, dict, dict]:
     t1, t2, e = [], [], []
     merged = [p for p in prs if p.get("merged_at")]
     for pr in prs:
         n = pr["number"]
         info = extra.get(n, {})
-        h = held(pr, merged, now) if pr.get("merged_at") else None
+        h = held(pr, merged, now, repo) if pr.get("merged_at") else None
         ok = outcome_ok(pr, info.get("reviews", []))
         agent = builder_is_agent(pr.get("body"))
         exp = first_expect(info.get("comments", []), pr.get("merged_at"))
@@ -128,6 +133,7 @@ def build(prs: list[dict], extra: dict, window_start: str, now: datetime,
         t2.append({"pr": n, "builder_is_agent": agent, "smag_p": parse_smag_p(pr.get("body")),
                    "outcome_ok": ok, "created_at": pr.get("created_at"), "closed_at": pr.get("closed_at")})
         e.append({"pr": n, "builder_is_agent": agent, "merged": bool(pr.get("merged_at")),
+                  "created_at": pr.get("created_at"),
                   "merged_at": pr.get("merged_at"), "closed_at": pr.get("closed_at"), "held": h,
                   "outcome_ok": ok, "findings": findings(pr, info.get("review_comments", []))})
     meta = {"window_start": window_start, "collected_at": now.isoformat(), "truncated": truncated}
@@ -151,11 +157,8 @@ def gh_pages(path: str) -> list:
 
 
 def fetch(repo: str, since: datetime) -> tuple[list[dict], dict, bool]:
-    prs, page, truncated = [], 1, False
+    prs, page = [], 1
     while True:
-        if len(prs) >= MAX_PRS:
-            truncated = True
-            break
         batch = gh_json(f"repos/{repo}/pulls?state=closed&sort=updated&direction=desc&per_page=100&page={page}")
         if not batch:
             break
@@ -166,6 +169,8 @@ def fetch(repo: str, since: datetime) -> tuple[list[dict], dict, bool]:
         if last is None or last < since:
             break
         page += 1
+    truncated = len(prs) > MAX_PRS  # only when qualifying PRs really were left out
+    prs = prs[:MAX_PRS]
     extra = {}
     for p in prs:
         n = p["number"]
@@ -188,7 +193,7 @@ def main(argv: list[str] | None = None) -> int:
     prs, extra, truncated = fetch(args.repo, since)
     if truncated:
         print(f"warning: stopped at {MAX_PRS} PRs; the oldest are missing. Use a later --since.", file=sys.stderr)
-    t1, t2, e = build(prs, extra, args.window_start, datetime.now(timezone.utc), truncated)
+    t1, t2, e = build(prs, extra, args.window_start, datetime.now(timezone.utc), truncated, args.repo)
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
     for name, doc in (("t1.json", t1), ("t2.json", t2), ("e.json", e)):

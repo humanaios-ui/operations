@@ -231,6 +231,7 @@ class Efficiency(unittest.TestCase):
         for i in range(n):
             t = START + timedelta(days=offset_days, hours=i)
             out.append({"pr": f"{offset_days}-{i}", "builder_is_agent": True, "merged": True, "merged_at": iso(t),
+                        "created_at": iso(t - timedelta(hours=1)),
                         "held": i % held_every != 0, "outcome_ok": 1, "findings": findings})
         return out
 
@@ -256,8 +257,8 @@ class Efficiency(unittest.TestCase):
         base, cur = self.prs(-10, 20, held_every=100), self.prs(5, 20, held_every=2)
         b = S._window_stats(base, {}, set())
         c = S._window_stats(cur, {}, set())
-        b.update(cost_coverage=1.0, cost_per_merged_pr=2.0)
-        c.update(cost_coverage=1.0, cost_per_merged_pr=1.0)
+        b.update(usd_coverage=1.0, cost_per_merged_pr=2.0)
+        c.update(usd_coverage=1.0, cost_per_merged_pr=1.0)
         self.assertEqual(S.efficiency_verdict(b, c), "NOT_YET")
 
 
@@ -320,6 +321,75 @@ class ReviewFixes(unittest.TestCase):
             self.assertTrue(any("bad line" in p for p in S.verify_freeze(Path(tmp))))
 
 
+class CodeRabbitFixes(unittest.TestCase):
+    def test_truncated_or_unmarked_collection_is_not_scored(self):
+        for flag in (True, None):
+            doc = {"window_start": iso(START), "items": [], "truncated": flag}
+            if flag is None:
+                del doc["truncated"]
+            for test in ("T1", "T2"):
+                with self.assertRaises(S.InputError):
+                    S.score(test, doc)
+        self.assertEqual(S.score("T1", {"window_start": iso(START), "items": [], "truncated": False})["test"], "T1")
+
+    def test_other_repo_reference_is_ignored(self):
+        self.assertTrue(C.names_pr("Reverts humanaios-ui/operations#10", 10, "humanaios-ui/operations"))
+        self.assertFalse(C.names_pr("fix other/repo#10", 10, "humanaios-ui/operations"))
+        self.assertTrue(C.names_pr("fix #10", 10, "humanaios-ui/operations"))
+
+    def test_rework_uses_all_merged_and_open_holds_wait(self):
+        prs = Efficiency().prs(5, 4, held_every=100)
+        prs[0]["held"] = False
+        prs[1]["held"] = None
+        st = S._window_stats(prs, {}, set())
+        self.assertEqual(st["rework_rate"], 0.25)
+        self.assertEqual(st["unresolved_holds"], 1)
+        full = {**st, "usd_coverage": 1.0, "cost_per_merged_pr": 1.0}
+        base = {**S._window_stats(Efficiency().prs(-10, 4), {}, set()), "usd_coverage": 1.0, "cost_per_merged_pr": 2.0}
+        self.assertEqual(S.efficiency_verdict(base, full), "NOT_YET")
+
+    def test_usd_coverage_gates_cost_comparison(self):
+        cur = Efficiency().prs(5, 20)
+        rows = [cost_row(i, unit="tokens", pr=p["pr"]) for i, p in enumerate(cur)]
+        b = {**S._window_stats(Efficiency().prs(-10, 20), {}, set())}
+        c = S._window_stats(cur, {}, {str(p["pr"]) for p in cur})
+        self.assertEqual(c["cost_coverage"], 1.0)
+        self.assertEqual(c["usd_coverage"], 0.0)
+        self.assertEqual(S.efficiency_verdict(b, c), "UNKNOWN_COST")
+
+    def test_pr_opened_before_window_is_not_in_window(self):
+        prs = Efficiency().prs(5, 20)
+        for p in prs:
+            p["created_at"] = iso(START - timedelta(days=40))
+        r = S.score_e({"window_start": iso(START), "prs": prs, "cost_rows": []}, PREREG)
+        self.assertEqual(r["windows"], [])
+
+    def test_malformed_cost_row_is_rejected_not_crash(self):
+        r = S.score_t4({"window_start": iso(START), "rows": ["junk", None]}, PREREG)
+        self.assertEqual([x["why"] for x in r["rejected"]], ["row is not an object"] * 2)
+
+    def test_collector_truncates_only_when_more_remain(self):
+        def fake_pages(n):
+            rows = [{"number": i, "closed_at": iso(START), "updated_at": iso(START)} for i in range(n)]
+            def gh_json(path):
+                if "/pulls?" in path:
+                    page = int(path.rsplit("page=", 1)[1])
+                    return rows[(page - 1) * 100: page * 100]
+                return []
+            return gh_json
+        old_json, old_max = C.gh_json, C.MAX_PRS
+        try:
+            C.MAX_PRS = 200
+            C.gh_json = fake_pages(200)
+            prs, _, truncated = C.fetch("o/r", START - timedelta(days=1))
+            self.assertEqual((len(prs), truncated), (200, False))
+            C.gh_json = fake_pages(201)
+            prs, _, truncated = C.fetch("o/r", START - timedelta(days=1))
+            self.assertEqual((len(prs), truncated), (200, True))
+        finally:
+            C.gh_json, C.MAX_PRS = old_json, old_max
+
+
 class Collect(unittest.TestCase):
     def test_builder_is_agent(self):
         self.assertTrue(C.builder_is_agent("**Builder:** Claude (thread)  ·  **Reviewer:** CodeRabbit"))
@@ -344,7 +414,7 @@ class Collect(unittest.TestCase):
         self.assertIsNone(C.held(pr, [fix], START + timedelta(days=4)), "unknown until 14 days, even with a fix")
         self.assertFalse(C.names_pr("see #100", 10))
         self.assertFalse(C.names_pr("abc#10", 10))
-        self.assertTrue(C.names_pr("Reverts humanaios-ui/operations#10", 10))
+        self.assertTrue(C.names_pr("Reverts humanaios-ui/operations#10", 10, "humanaios-ui/operations"))
 
     def test_template_words_do_not_mark_not_held(self):
         template = (ROOT / ".github" / "PULL_REQUEST_TEMPLATE.md").read_text(encoding="utf-8")

@@ -47,6 +47,7 @@ HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
 WINDOW_DAYS = 28
 METERS = ("azure_usage", "plan_meter", "github_actions_minutes")
 MIN_SALT_CHARS = 32
+MIN_USD_COVERAGE = 0.5
 
 
 class InputError(ValueError):
@@ -348,7 +349,7 @@ def score_t4(doc: dict, prereg: dict) -> dict:
     for row in doc.get("rows", []):
         why = valid_cost_row(row)
         if why:
-            rejected.append({"job": row.get("job"), "why": why})
+            rejected.append({"job": row.get("job") if isinstance(row, dict) else None, "why": why})
             continue
         if not _in_window(row["job_started_at"], start):
             baseline += 1
@@ -379,20 +380,26 @@ def _window_stats(prs: list[dict], costs: dict, metered: set) -> dict:
     with_usd = [p for p in merged if str(p.get("pr")) in costs]
     spend = sum(costs[str(p["pr"])] for p in with_usd)
     covered = [p for p in merged if str(p.get("pr")) in metered]
+    unresolved = len(merged) - len(held_known)
     return {
         "merged_prs": len(merged),
         "cost_coverage": round(len(covered) / len(merged), 4) if merged else None,
+        "usd_coverage": round(len(with_usd) / len(merged), 4) if merged else None,
         "cost_per_merged_pr": round(spend / len(with_usd), 4) if with_usd else None,
-        "rework_rate": _mean([0.0 if p["held"] else 1.0 for p in held_known]),
+        "unresolved_holds": unresolved,
+        # denominator is every merged PR; only known failures count as rework
+        "rework_rate": round(sum(1 for p in held_known if not p["held"]) / len(merged), 4) if merged else None,
         "findings_per_pr": _mean([float(p.get("findings", 0)) for p in merged]),
         "pushback_rate": round(1 - sum(p["outcome_ok"] for p in ok_known) / len(ok_known), 4) if ok_known else None,
     }
 
 
 def efficiency_verdict(base: dict, cur: dict) -> str:
-    if cur["cost_coverage"] is None or cur["cost_coverage"] < 0.5 or base["cost_coverage"] is None \
-            or base["cost_coverage"] < 0.5:
+    if cur["usd_coverage"] is None or cur["usd_coverage"] < MIN_USD_COVERAGE or base["usd_coverage"] is None \
+            or base["usd_coverage"] < MIN_USD_COVERAGE:
         return "UNKNOWN_COST"
+    if base["unresolved_holds"] or cur["unresolved_holds"]:
+        return "NOT_YET"  # some 14-day holds are still open
     if None in (base["cost_per_merged_pr"], cur["cost_per_merged_pr"], base["rework_rate"],
                 cur["rework_rate"], base["findings_per_pr"], cur["findings_per_pr"]):
         return "NOT_YET"
@@ -416,7 +423,9 @@ def score_e(doc: dict, prereg: dict) -> dict:
     agent_prs = [p for p in doc.get("prs", []) if p.get("builder_is_agent")]
 
     def bucket(p):
-        t = parse_time(p.get("merged_at") or p.get("closed_at"))
+        # a PR belongs to the window it was opened in, so work begun before
+        # the window start never counts as the window's own
+        t = parse_time(p.get("created_at"))
         if t is None:
             return None
         if t < start:
@@ -447,6 +456,8 @@ def score_e(doc: dict, prereg: dict) -> dict:
 
 def score(test: str, doc: dict, pack: Path = PACK) -> dict:
     prereg = load_prereg(pack)
+    if test in ("T1", "T2", "E") and isinstance(doc, dict) and doc.get("truncated") is not False:
+        raise InputError("collection is truncated or does not say it is complete (truncated must be false)")
     if test == "T1":
         body = score_t1(doc, prereg)
     elif test == "T2":
