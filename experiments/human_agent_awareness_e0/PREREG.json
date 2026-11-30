@@ -65,7 +65,7 @@
     },
     "T4_cost_meter": {
       "what": "Before a job, the agent states how much it will use and where it will stop. After the job, the real count comes from a meter the agent does not control.",
-      "record": "One row per job in data/cost_rows.jsonl (shape in data/README.md). The guess must be posted (with a link and time) before the job starts. actual_source must be one of the three meter ids below. Azure ACAT runner guesses (metadata.resource_guess, PR #1469) do not count yet: the runner does not record when the guess and the job happened. They count once it does.",
+      "record": "One row per job in data/cost_rows.jsonl (shape in data/README.md). The guess must be posted (with a link and time) before the job starts. actual_source must be one of the three meter ids below. Azure ACAT runner guesses (metadata.resource_guess, PR #1469) do not count yet: the runner does not record when the guess and the job happened. They count only once a runner row can fill every required field of a valid T4 row (including guess_url and both times) and the mapping from its separate input and output token counts to guess and actual is written down in a new version of this file.",
       "meters": {"azure_usage": "Azure's token counts and bill", "plan_meter": "the vendor's own usage screen, read by Night or the vendor's API", "github_actions_minutes": "GitHub's Actions usage"},
       "scored": {
         "ratio": "actual / guess, per row",
@@ -84,7 +84,7 @@
     "E_efficiency": {
       "what": "Does the system get more efficient without losing quality? Counted from data the repo already has, plus T4 cost rows where they exist.",
       "measures": {
-        "merged_prs": "agent PRs merged in the window",
+        "merged_prs": "agent PRs opened in the window that had merged when the data was collected (a cohort by opening time, not by merge time)",
         "cost_per_merged_pr": "sum of T4 actual cost in dollars for valid jobs tied to a PR, over merged PRs with a dollar cost; null when no cost is known",
         "usd_coverage": "share of merged agent PRs with a valid dollar cost row",
         "cost_coverage": "share of merged agent PRs that have any metered cost row, in any unit",
@@ -116,6 +116,7 @@
     "smag_p sits in an editable PR body and is read when collected, after close. A body edited after push-back, or after close, would hide the miss. The hash-chained CI prediction ledger (PR #1479, pick 1) is the upgrade path.",
     "Night's push-back mostly happens in chat, which this pack does not read. T2 sees only closed-unmerged PRs and CHANGES_REQUESTED reviews, so it undercounts push-back.",
     "The SMAG pilot ledger (audits/smag_pilot_ledger.jsonl) holds merged PRs only (573 of 574 rows) and stopped Nov 20. It cannot score push-back, so T2 reads PRs from GitHub instead.",
+    "The freeze check in CI compares frozen files with the base branch, but a later PR could change that workflow too. The control that stops this is Night's merge of every PR (merge is ratification), not the workflow.",
     "'Held for 14 days' is found by words in later PR titles and bodies. It misses fixes that do not name the PR.",
     "Text style is a weak sign of who wrote it. T3 measures that weakness; it does not prove anything about awareness.",
     "Cost is metered for Azure jobs only today. Chat agents' plan meters are read by hand.",

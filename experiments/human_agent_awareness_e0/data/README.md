@@ -21,7 +21,7 @@ Empty on purpose. Nothing is collected until the pack merges and Night says yes 
 
 The guess and the meter reading come from different places. An agent never fills `actual` from its own count.
 
-Azure ACAT runner guesses (`metadata.resource_guess`, PR #1469) do not count in T4 yet. The runner records the guess and Azure's count, but not when the guess was made or when the job started, so the scorer cannot check the order. A small runner change that records both times would let them in.
+Azure ACAT runner guesses (`metadata.resource_guess`, PR #1469) do not count in T4 yet. The runner records the guess and Azure's count, but not when the guess was made or when the job started, so the scorer cannot check the order. They count only once a runner row can fill every required field above (including `guess_url` and both times) and a new version of this pack states how the runner's separate input and output token counts map to `guess` and `actual`.
 
 ## T3 files (after Night says yes to the blind author test)
 

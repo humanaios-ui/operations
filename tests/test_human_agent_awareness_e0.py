@@ -357,6 +357,15 @@ class CodeRabbitFixes(unittest.TestCase):
         self.assertEqual(c["usd_coverage"], 0.0)
         self.assertEqual(S.efficiency_verdict(b, c), "UNKNOWN_COST")
 
+    def test_one_usd_pr_of_twenty_is_unknown_cost(self):
+        base, cur = Efficiency().prs(-10, 20), Efficiency().prs(5, 20)
+        rows = [cost_row(i, unit="usd", guess=1, actual=2.0, pr=p["pr"]) for i, p in enumerate(base)]
+        rows.append(cost_row(100, unit="usd", guess=1, actual=0.1, pr=cur[0]["pr"]))
+        r = S.score_e({"window_start": iso(START), "prs": base + cur, "cost_rows": rows}, PREREG)
+        self.assertEqual(r["baseline"]["usd_coverage"], 1.0)
+        self.assertEqual(r["windows"][0]["usd_coverage"], 0.05)
+        self.assertEqual(r["windows"][0]["verdict"], "UNKNOWN_COST")
+
     def test_pr_opened_before_window_is_not_in_window(self):
         prs = Efficiency().prs(5, 20)
         for p in prs:
