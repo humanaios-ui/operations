@@ -20,6 +20,9 @@ import hashlib
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+# Repo root: these files live next to this test, not in one machine's home folder.
+REPO_ROOT = Path(__file__).resolve().parent
+
 from prs_run import PRSRunner, PreregisteredHypothesis, NFLedgerEntry
 from agent_caps_runtime import CapEnforcer
 from agent_core import AgentRuntime
@@ -459,7 +462,7 @@ class TestPhase3SystemGraphValidation:
     def test_system_graph_node_generation(self):
         """System graph generates 19 expected nodes."""
         # Read directly from system_graph.json since it's the canonical source
-        path = Path('/home/claude/system_graph.json')
+        path = REPO_ROOT / 'system_graph.json'
         assert path.exists()
 
         with open(path) as f:
@@ -476,7 +479,7 @@ class TestPhase3SystemGraphValidation:
 
     def test_system_graph_edge_validation(self):
         """System graph validates edges and enforces consistency."""
-        path = Path('/home/claude/system_graph.json')
+        path = REPO_ROOT / 'system_graph.json'
         assert path.exists()
 
         with open(path) as f:
@@ -493,7 +496,7 @@ class TestPhase3SystemGraphValidation:
 
     def test_system_graph_all_nodes_referenced(self):
         """All nodes referenced in edges exist in node list."""
-        path = Path('/home/claude/system_graph.json')
+        path = REPO_ROOT / 'system_graph.json'
         assert path.exists()
 
         with open(path) as f:
@@ -619,7 +622,7 @@ class TestPhase3ReadinessGates:
         ]
 
         for config_file in config_files:
-            path = Path(f'/home/claude/{config_file}')
+            path = REPO_ROOT / config_file
             if path.exists():
                 with open(path) as f:
                     data = json.load(f)
@@ -627,7 +630,7 @@ class TestPhase3ReadinessGates:
 
     def test_phase3_system_graph_valid(self):
         """System graph JSON is valid and complete."""
-        path = Path('/home/claude/system_graph.json')
+        path = REPO_ROOT / 'system_graph.json'
         assert path.exists()
 
         with open(path) as f:
