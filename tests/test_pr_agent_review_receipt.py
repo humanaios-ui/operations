@@ -311,8 +311,8 @@ class WorkflowWiringTests(unittest.TestCase):
         self.assertIn("COMMENT_BODY: ${{ github.event.comment.body }}", self.text)
 
     def test_start_time_is_githubs_not_the_runners(self):
-        self.assertIn("COMMENT_CREATED_AT: ${{ github.event.comment.created_at }}", self.text)
-        self.assertIn('echo "started=${COMMENT_CREATED_AT}"', self.text)
+        self.assertIn('actions/runs/${RUN_ID}" --jq .run_started_at', self.text)
+        self.assertIn('echo "started=${started}"', self.text)
         self.assertNotIn('started=$(date', self.text)
 
     def test_job_name_matches_tool(self):
