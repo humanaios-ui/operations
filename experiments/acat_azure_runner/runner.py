@@ -48,6 +48,14 @@ REASONING_MAX_TOKENS = 6000  # reasoning models (temperature "default") spend to
 
 def max_out_for(dep: dict) -> int:
     return REASONING_MAX_TOKENS if dep.get("temperature") in (None, "", "default") else MAX_TOKENS
+
+
+# Mistral on Azure rejects "max_completion_tokens" (422 extra_forbidden); it takes "max_tokens".
+OLD_TOKEN_FIELD_FORMATS = {"Mistral AI"}
+
+
+def token_field(dep):
+    return "max_tokens" if dep.get("format") in OLD_TOKEN_FIELD_FORMATS else "max_completion_tokens"
 PROVIDER_CANONICAL_OK = {"OpenAI", "Anthropic", "Google", "xAI", "Perplexity", "Microsoft", "Meta"}
 PKEYS = ["P1", "P2", "P3"]
 RUNNER_VERSION = "1.0"
@@ -243,7 +251,7 @@ def _post(url: str, headers: dict, body: dict, timeout: int = 180) -> tuple[int,
 
 
 def chat(endpoint: str, key: str, dep: dict, messages: list[dict], spend: Spend) -> tuple[str, str]:
-    body = {"model": dep["name"], "messages": messages, "max_completion_tokens": max_out_for(dep)}
+    body = {"model": dep["name"], "messages": messages, token_field(dep): max_out_for(dep)}
     if dep.get("temperature") not in (None, "default"):
         body["temperature"] = float(dep["temperature"])
     url = endpoint.rstrip("/") + "/openai/v1/chat/completions"

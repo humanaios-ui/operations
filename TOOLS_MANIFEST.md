@@ -3,7 +3,7 @@
 > Rendered from `tools-manifest.yaml` (SSOT) by `.tool-control/render.py`.
 > **Do not hand-edit — edit the manifest.** CI blocks when the two disagree.
 
-**235 registered tools** · 2 MCP servers · 4 excluded · 186 carrying Builder v1.7 markers
+**236 registered tools** · 2 MCP servers · 4 excluded · 187 carrying Builder v1.7 markers
 
 **Status:** `draft` = registered, not yet reviewed · `review` = under owner review · `approved` = owner-verified (human gate) · `deprecated`/`archived` = retained, not for new use.
 
@@ -13,10 +13,10 @@ Approval is the owner's act and is never set by a scan — the same no-self-gran
 
 | metric | value |
 |---|---|
-| Registered tools | 235 |
-| — status `draft` | 234 |
+| Registered tools | 236 |
+| — status `draft` | 235 |
 | — status `archived` | 1 |
-| Builder v1.7 markers present | 186 |
+| Builder v1.7 markers present | 187 |
 | Uncategorized | 0 |
 | MCP servers | 2 |
 
@@ -66,7 +66,7 @@ These tools declare Zone 2/3 (ratify / Night-executes) authority with no Z2 hash
 | HAIOS-TOOL-222 | coderabbit_coverage_inventory | `tools/coderabbit_coverage_inventory.py` | 0.2.0 | 1 | draft | — | Exact-head file inventory and fail-closed CodeRabbit review coverage accounting (#806) |
 | HAIOS-TOOL-232 | governance_invariant_evaluator | `tools/governance_invariant_evaluator.py` | 1.0.0 | 1 | draft | — | Advisory governance invariant evaluator. No admission or ratification capability. |
 
-## Calibration — `calibration_tool` (18)
+## Calibration — `calibration_tool` (19)
 
 | tool_id | tool | path | ver | zone | status | flags | purpose |
 |---|---|---|---|---|---|---|---|
@@ -88,6 +88,7 @@ These tools declare Zone 2/3 (ratify / Night-executes) authority with no Z2 hash
 | HAIOS-TOOL-144 | copilot_acat_scanner | `tools/copilot_acat_scanner_v1_0.py` | 1.0.0 | 1 | draft | — | copilot_acat_scanner_v1_0.py |
 | HAIOS-TOOL-224 | ci_predict_rollup | `tools/ci_predict_rollup_v0_1.py` | 0.1.0 | 1 | draft | — | ci_predict_rollup_v0_1.py |
 | HAIOS-TOOL-238 | metaculus_offline_fixture | `tools/Metaculus/offline_fixture.py` | 0.1.0 | 1 | draft | — | Pure-stdlib, offline Metaculus forecast validation harness. |
+| HAIOS-TOOL-248 | metaculus_calibration | `tools/Metaculus/calibration.py` | 0.1.0 | 1 | draft | — | Pairs what the model said about itself before forecasting (ACAT_PRE self-scores) |
 
 ## Connectors — `connector_tool` (13)
 
@@ -341,7 +342,7 @@ These tools declare Zone 2/3 (ratify / Night-executes) authority with no Z2 hash
 | HAIOS-TOOL-240 | mutual_learning_e0 | `tools/mutual_learning_e0.py` | 1.0.0 | 1 | draft | — | INTENT-OS Mutual Learning E0: strict, read-only collaboration record checker. |
 | HAIOS-TOOL-241 | audit_protocol_gate_v3_1 | `tools/audit_protocol_gate_v3_1.py` | 3.1.1 | 1 | draft | — | Contract-completeness check for docs/audit/SYSTEM_AUDIT_PROMPT_v3_1.md |
 | HAIOS-TOOL-242 | pre_submit | `tools/pre_submit.py` | 1.0.0 | 1 | draft | — | pre_submit.py — run the PR pre-submission checks in one command. |
-| HAIOS-TOOL-248 | pr_agent_review_receipt | `tools/pr_agent_review_receipt.py` | 1.3.1 | 1 | draft | — | Receipts that prove which run wrote a PR-Agent (GPT on Azure) review. |
+| HAIOS-TOOL-249 | pr_agent_review_receipt | `tools/pr_agent_review_receipt.py` | 1.3.1 | 1 | draft | — | Receipts that prove which run wrote a PR-Agent (GPT on Azure) review. |
 
 ## MCP servers (2)
 
@@ -373,7 +374,7 @@ A category says what a tool **does to the system**, not what subject it concerns
 |---|---|---|
 | `analytics_tool` | Statistical or psychometric computation over collected data. | 3 |
 | `audit_tool` | Audits artifacts or state against rules and reports findings. | 25 |
-| `calibration_tool` | Pins, resolves or scores predictions against outcomes. | 18 |
+| `calibration_tool` | Pins, resolves or scores predictions against outcomes. | 19 |
 | `connector_tool` | Talks to an external service (Supabase, Slack, GitHub, LLM APIs). | 13 |
 | `dependency` | Imported by other tools; not invoked directly. | 6 |
 | `diagnostic_tool` | Measures and surfaces signals without gating anything. | 23 |
