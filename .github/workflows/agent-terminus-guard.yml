@@ -1,0 +1,48 @@
+name: agent-terminus-guard
+
+# REPORT-ONLY. AUTHORITY_EFFECT: NONE. Proposed with the PR-Agent re-land
+# (z1-inbox/2026-11-29/Q-PR-AGENT-RELAND-01.md, items 3 and 4; worklist WL-1130-K6).
+#
+# Two checks, both written to the job summary as warnings; the job always exits 0:
+#   1. After-terminus: `/review` is the agent terminus marker, the last agent post
+#      before Night reviews and merges. A commit or an agent comment after the
+#      latest `/review` voids it: "terminus voided: post /review again before merge".
+#   2. Reviewer's word: PR-Agent is advisory only (Night, Q-PR-AGENT-REVIEWER-01
+#      item 2: no). A "Safe to merge (reviewer's word)" line naming PR-Agent, GPT,
+#      Azure or github-actions[bot] gets a warning.
+#
+# The tool has an --enforce flag (exit 1 on a warning). It is NOT passed here;
+# making this a blocking or required check is Night's decision.
+# The PR body and comments are read from the GitHub API by the tool as data;
+# no event text is interpolated into this file's scripts.
+# No model calls. Read-only token. About 3 API calls per run.
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: agent-terminus-guard-${{ github.event.pull_request.number || github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  report:
+    if: github.event_name == 'pull_request' || github.event.issue.pull_request
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Report terminus and reviewer's word (report-only)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
+        run: python3 tools/agent_terminus_guard_v0_1.py --repo "$REPO" --pr "$PR_NUMBER"
