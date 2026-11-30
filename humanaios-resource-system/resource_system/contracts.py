@@ -12,7 +12,7 @@ class ValidationError(ValueError):
 ROOT = Path(__file__).resolve().parents[1]
 
 def validate(kind, record):
-    path = ROOT / ('ui_contract' if kind in {'action_card', 'resource_card', 'checkin'} else 'schemas') / f'{kind}.schema.json'
+    path = ROOT / ('ui_contract' if kind in {'action_card', 'resource_card', 'checkin', 'priority_review'} else 'schemas') / f'{kind}.schema.json'
     schema = json.loads(path.read_text())
     _validate(schema, record)
     return record
@@ -27,7 +27,8 @@ def _validate(schema, value):
     types = [types] if isinstance(types, str) else types
     matches = {'object': isinstance(value, dict), 'array': isinstance(value, list),
                'string': isinstance(value, str), 'boolean': isinstance(value, bool),
-               'null': value is None, 'number': type(value) in (int, float) and math.isfinite(value)}
+               'null': value is None, 'integer': type(value) is int,
+               'number': type(value) in (int, float) and math.isfinite(value)}
     if types and not any(matches[t] for t in types):
         raise ValidationError('invalid value type')
     if 'const' in schema and (type(value) is not type(schema['const']) or value != schema['const']):
