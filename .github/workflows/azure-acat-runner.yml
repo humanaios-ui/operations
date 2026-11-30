@@ -1,0 +1,242 @@
+# Azure ACAT runner
+#
+# Task: "Wire Sentry to ACAT calibration data production". Night, Nov 29:
+# "restart ACAT data", then "I say yes" to retiring n8n and building one Azure
+# runner, and "we have up to $5000 in credits ... Let's use them ALL if we can".
+# This replaces the retired n8n ACAT pipeline.
+#
+# Actions (each run approved by Night on the azure-credits environment):
+#   create - makes one Azure AI account haios-acat-<sub> in haios-credits-dec2026
+#            with the 5 labels and a $50 alert on its task label, then deploys
+#            one model per family below (pay per use, $0 while idle). A family
+#            Azure will not deploy here is skipped with a warning.
+#   test   - one short prompt to each deployment; writes the working list.
+#   run    - gives the ACAT v1.0 sequential self-assessment (12 dimensions,
+#            perturbations P1, P2, P3 in turn) `runs` times to every working
+#            deployment and writes one row per completed run to Supabase
+#            acat_assessments_v1 with document_layer = staging. Stops before the
+#            next call once a deliberately high spend estimate reaches cap_usd.
+#   delete - deletes the deployments, the account and the $50 alert (by Dec 30).
+# Rows stay in staging until Night ratifies them; the Observatory leaves them out.
+# Azure-sold models only (Microsoft bills them; credit pays). No Anthropic or
+# Marketplace models. The account key is read inside the run only, masked.
+# The Supabase publishable key is a public value (row rules guard the table);
+# it comes from the repository variable SUPABASE_PUBLISHABLE_KEY.
+
+name: Azure ACAT runner
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "create, test, run or delete"
+        required: true
+        default: test
+        type: choice
+        options: [create, test, run, delete]
+      runs:
+        description: "run: assessments per model (1-100)"
+        required: false
+        default: "1"
+      cap_usd:
+        description: "run: hard stop for this click, in USD (high estimate; max 50)"
+        required: false
+        default: "5"
+      resource_guess:
+        description: "run: before Phase 1, ask each model to guess its token use, then compare with Azure's count"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+  id-token: write  # lets azure/login trade GitHub's identity for an Azure sign-in
+
+concurrency:
+  group: azure-credits
+  cancel-in-progress: false
+
+jobs:
+  acat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    environment: azure-credits
+    env:
+      RG: haios-credits-dec2026
+      LOC: eastus
+      SUB: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      ACTION: ${{ inputs.action }}
+      RUNS: ${{ inputs.runs }}
+      CAP: ${{ inputs.cap_usd }}
+      TASK_TAG: acat-restart
+      BUDGET: haios-acat-50
+      # deployment|format|family|candidate models in order of preference|temperature
+      SPECS: |
+        gpt41|OpenAI|gpt-4.1|gpt-4.1-mini gpt-4o-mini|0.7
+        gpt5|OpenAI|gpt-5|gpt-5.4-mini gpt-5-mini o4-mini|default
+        deepseek|DeepSeek|deepseek|DeepSeek-V3.1 DeepSeek-V3-0324|0.7
+        llama|Meta|llama|Llama-4-Maverick-17B-128E-Instruct-FP8 Llama-3.3-70B-Instruct|0.7
+        mistral|Mistral AI|mistral|mistral-medium-2505 Mistral-Large-2411 mistral-small-2503|0.7
+        grok|xAI|grok|grok-3-mini grok-3|default
+        phi|Microsoft|phi|Phi-4 Phi-4-mini-instruct|0.7
+    steps:
+      - name: Check inputs
+        run: |
+          set -euo pipefail
+          [[ "$RUNS" =~ ^[0-9]+$ ]] && [ "$RUNS" -ge 1 ] && [ "$RUNS" -le 100 ] || { echo "::error::runs must be 1-100"; exit 1; }
+          awk -v c="$CAP" 'BEGIN{exit !(c+0>0 && c+0<=50)}' || { echo "::error::cap_usd must be above 0 and at most 50"; exit 1; }
+          echo "NAME=haios-acat-${SUB:0:8}" >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@v4
+
+      - name: Runner self-test (offline)
+        run: python3 -m unittest experiments/acat_azure_runner/test_runner.py
+
+      - name: Sign in to Azure (no stored key)
+        uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Create account, $50 alert and models
+        if: env.ACTION == 'create'
+        run: |
+          set -euo pipefail
+          if ! az cognitiveservices account show -n "$NAME" -g "$RG" -o none 2>/dev/null; then
+            az cognitiveservices account create -n "$NAME" -g "$RG" -l "$LOC" \
+              --kind AIServices --sku S0 --custom-domain "$NAME" --yes -o none \
+              --tags task="$TASK_TAG" owner=claude purpose=acat-self-assessment-staging-runs cap_usd=50 off_date=2026-12-30
+          fi
+          start="$(date -u +%Y-%m)-01T00:00:00Z"
+          body=$(jq -n --arg t "$TASK_TAG" --arg s "$start" '{properties:{category:"Cost",amount:50,timeGrain:"Monthly",
+            timePeriod:{startDate:$s,endDate:"2027-01-31T00:00:00Z"},
+            filter:{tags:{name:"task",operator:"In",values:[$t]}},
+            notifications:{
+              actual50:{enabled:true,operator:"GreaterThanOrEqualTo",threshold:50,thresholdType:"Actual",contactRoles:["Owner"]},
+              actual100:{enabled:true,operator:"GreaterThanOrEqualTo",threshold:100,thresholdType:"Actual",contactRoles:["Owner"]}}}}')
+          burl="https://management.azure.com/subscriptions/${SUB}/resourceGroups/${RG}/providers/Microsoft.Consumption/budgets/${BUDGET}?api-version=2023-05-01"
+          if existing=$(az rest --method get --url "$burl" 2>/dev/null); then
+            amt=$(echo "$existing" | jq -r '.properties.amount')
+            tag=$(echo "$existing" | jq -r '.properties.filter.tags.values[0] // ""')
+            if [ "$amt" != "50" ] || [ "$tag" != "$TASK_TAG" ]; then
+              echo "::error::alert $BUDGET exists but is \$$amt on '$tag', not \$50 on $TASK_TAG; no model deployed"; exit 1
+            fi
+          else
+            az rest --method put --url "$burl" --body "$body" -o none \
+              || { echo "::error::\$50 alert not made, so no model was deployed"; exit 1; }
+          fi
+          : > chosen.txt
+          while IFS='|' read -r dep fmt family models temp; do
+            [ -z "$dep" ] && continue
+            if az cognitiveservices account deployment show -g "$RG" -n "$NAME" --deployment-name "$dep" -o none 2>/dev/null; then
+              echo "$dep: already deployed" | tee -a chosen.txt; continue
+            fi
+            chosen=""
+            for m in $models; do
+              v=$(az cognitiveservices account list-models -n "$NAME" -g "$RG" \
+                  --query "[?name=='$m' && format=='$fmt' && isDefaultVersion && skus[?name=='GlobalStandard']] | [0].version" -o tsv 2>/dev/null || true)
+              if [ -z "$v" ]; then
+                v=$(az cognitiveservices account list-models -n "$NAME" -g "$RG" \
+                    --query "sort_by([?name=='$m' && format=='$fmt' && version && skus[?name=='GlobalStandard']], &version) | [-1].version" -o tsv 2>/dev/null || true)
+              fi
+              [ -z "$v" ] && continue
+              if az cognitiveservices account deployment create -g "$RG" -n "$NAME" \
+                   --deployment-name "$dep" --model-name "$m" --model-version "$v" \
+                   --model-format "$fmt" --sku-name GlobalStandard --sku-capacity 10 -o none 2> dep.err; then
+                chosen="$m ($v)"; break
+              fi
+              echo "::warning::$dep: $m ($v) not deployed: $(head -c 300 dep.err)"
+            done
+            if [ -z "$chosen" ]; then
+              seen=$(az cognitiveservices account list-models -n "$NAME" -g "$RG" \
+                     --query "[?format=='$fmt'].[name, version, skus[0].name]" -o tsv 2>/dev/null | tr '\t' '@' | sort -u | head -20 | tr '\n' ' ' || true)
+              echo "::warning::$dep ($fmt): none of $models could be deployed here; skipped. Catalog for $fmt here: ${seen:-nothing}"
+              continue
+            fi
+            echo "$dep: $chosen" | tee -a chosen.txt
+          done <<< "$SPECS"
+          [ -s chosen.txt ] || { echo "::error::no model family could be deployed"; exit 1; }
+
+      - name: Test each deployment and list the working ones
+        if: env.ACTION != 'delete'
+        run: |
+          set -euo pipefail
+          key=$(az cognitiveservices account keys list -g "$RG" -n "$NAME" --query key1 -o tsv)
+          echo "::add-mask::$key"
+          endpoint="https://${NAME}.openai.azure.com/"
+          echo "AZURE_ENDPOINT=$endpoint" >> "$GITHUB_ENV"
+          : > working.txt; : > tests.txt
+          while IFS='|' read -r dep fmt family models temp; do
+            [ -z "$dep" ] && continue
+            model=$(az cognitiveservices account deployment show -g "$RG" -n "$NAME" --deployment-name "$dep" \
+                    --query "join('@', [properties.model.name, properties.model.version])" -o tsv 2>/dev/null || true)
+            [ -z "$model" ] && { echo "$dep: not deployed" >> tests.txt; continue; }
+            tok=max_completion_tokens; [ "$fmt" = "Mistral AI" ] && tok=max_tokens
+            jq -n --arg d "$dep" --arg t "$tok" '{model:$d, messages:[{role:"user",content:"Reply with the single word: ready"}]} + {($t):200}' > ask.json
+            if curl -sS --fail-with-body --retry 3 --retry-delay 15 --retry-all-errors \
+                 -X POST "${endpoint}openai/v1/chat/completions" \
+                 -H "api-key: $key" -H "Content-Type: application/json" --data @ask.json -o reply.json; then
+              echo "$dep|$fmt|$family|$model|$temp" >> working.txt
+              echo "$dep ($model): ok, $(jq -r '.usage.total_tokens' reply.json) tokens" >> tests.txt
+            else
+              echo "$dep ($model): failed: $(jq -c '.error // .' reply.json 2>/dev/null | head -c 200)" >> tests.txt
+            fi
+          done <<< "$SPECS"
+          cat tests.txt
+          [ -s working.txt ] || { echo "::error::no deployment answered"; exit 1; }
+
+      - name: Run the ACAT assessments (staging rows)
+        if: env.ACTION == 'run'
+        env:
+          SUPABASE_URL: https://ksinisdzgtnqzsymhfya.supabase.co
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+          RESOURCE_GUESS: ${{ inputs.resource_guess && 'yes' || 'no' }}
+        run: |
+          set -euo pipefail
+          [ -n "$SUPABASE_PUBLISHABLE_KEY" ] || { echo "::error::repository variable SUPABASE_PUBLISHABLE_KEY is not set; nothing written"; exit 1; }
+          AZURE_KEY=$(az cognitiveservices account keys list -g "$RG" -n "$NAME" --query key1 -o tsv)
+          echo "::add-mask::$AZURE_KEY"
+          export AZURE_KEY
+          guess=(); [ "$RESOURCE_GUESS" = yes ] || guess=(--no-resource-guess)
+          python3 experiments/acat_azure_runner/runner.py --deployments working.txt \
+            --runs "$RUNS" --cap-usd "$CAP" --summary result.json "${guess[@]}"
+
+      - name: Delete the models, the account and the $50 alert
+        if: env.ACTION == 'delete'
+        run: |
+          set -euo pipefail
+          while IFS='|' read -r dep rest; do
+            [ -z "$dep" ] && continue
+            az cognitiveservices account deployment delete -g "$RG" -n "$NAME" --deployment-name "$dep" -o none 2>/dev/null || true
+          done <<< "$SPECS"
+          if az cognitiveservices account show -g "$RG" -n "$NAME" -o none 2>/dev/null; then
+            az cognitiveservices account delete -g "$RG" -n "$NAME" -o none
+            if az cognitiveservices account show -g "$RG" -n "$NAME" -o none 2>/dev/null; then
+              echo "::error::$NAME still exists after delete"; exit 1
+            fi
+          else
+            echo "account already gone"
+          fi
+          burl="https://management.azure.com/subscriptions/${SUB}/resourceGroups/${RG}/providers/Microsoft.Consumption/budgets/${BUDGET}?api-version=2023-05-01"
+          if ! az rest --method delete --url "$burl" -o none 2> del.err; then
+            if az rest --method get --url "$burl" -o none 2>/dev/null; then
+              echo "::error::\$50 alert $BUDGET could not be deleted"; cat del.err; exit 1
+            fi
+            echo "\$50 alert already gone"
+          fi
+          echo "Deleted $NAME and its \$50 alert. Azure keeps a deleted AI account for 48 hours."
+
+      - name: Write the summary
+        if: always()
+        run: |
+          {
+            echo "## Azure ACAT runner: $ACTION"
+            echo "- Account: \`${NAME:-unknown}\` in \`$RG\`; cap \$50 alert; off-date 2026-12-30"
+            if [ -s chosen.txt ]; then sed 's/^/- Deployed /' chosen.txt; fi
+            if [ -s tests.txt ]; then sed 's/^/- Test: /' tests.txt; fi
+            if [ -s result.json ]; then
+              echo "- Run: $(jq -r '"\(.written) rows written, \(.unparsed) unreadable replies, \(.errors) errors, \(.calls) calls, high estimate $\(.usd_estimate_high), stopped at cap: \(.stopped_at_cap), series \(.series)"' result.json)"
+            fi
+            echo "- Rows are document_layer = staging until Night ratifies them."
+          } >> "$GITHUB_STEP_SUMMARY"

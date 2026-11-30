@@ -56,9 +56,9 @@ Status is read from each file: `timer` runs on a schedule, `events` runs on repo
 | --- | ---: |
 | events | 78 |
 | timer | 19 |
-| manual only | 6 |
-| paused | 4 |
+| manual only | 7 |
 | retired | 4 |
+| paused | 3 |
 | frozen | 2 |
 
 Trigger counts are file counts, not mutually exclusive.
@@ -79,7 +79,6 @@ Trigger counts are file counts, not mutually exclusive.
 
 | File | Name | Status | Triggers | Schedule |
 | --- | --- | --- | --- | --- |
-| `acat-pipeline-trigger.yml` | ACAT Research Pipeline | paused | `workflow_dispatch` | — |
 | `acat-r-memory-twin.yml` | ACAT-R Memory Twin Offline Tests | events | `pull_request`, `workflow_dispatch` | — |
 | `acat-r-noninjected.yml` | ACAT-R Existing Non-Injected Runtime Reference Pilot | events | `pull_request`, `workflow_dispatch` | — |
 | `acat-r-second-runtime-comparison.yml` | ACAT-R Second Runtime Fair Comparison | events | `pull_request`, `workflow_dispatch` | — |
@@ -91,6 +90,7 @@ Trigger counts are file counts, not mutually exclusive.
 | `audit-protocol-v3-1-regression.yml` | Audit Protocol v3.1 Synthetic Gates | events | `pull_request`, `workflow_dispatch` | — |
 | `auto-request-copilot-review.yml` | Legacy Copilot review request (disabled) | manual only | `workflow_dispatch` | — |
 | `azure-acat-r-host.yml` | Azure ACAT-R second host | manual only | `workflow_dispatch` | — |
+| `azure-acat-runner.yml` | Azure ACAT runner | manual only | `workflow_dispatch` | — |
 | `azure-budget-tests.yml` | Azure budget template tests | events | `pull_request`, `push` | — |
 | `azure-credits-check.yml` | Azure credits check | manual only | `workflow_dispatch` | — |
 | `azure-readiness-tests.yml` | Azure readiness report tests | events | `pull_request`, `push` | — |
