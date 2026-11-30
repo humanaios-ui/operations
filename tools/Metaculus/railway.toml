@@ -2,6 +2,11 @@
 builder = "NIXPACKS"
 
 [deploy]
-startCommand = "python main.py --mode test_questions --publish"
-restartPolicyType = "ON_FAILURE"
-restartPolicyMaxRetries = 3
+# Railway reads this file even when the dashboard start command differs, so the
+# command here is the one that runs. Practice backtest: posts nothing to Metaculus
+# and writes nothing to the database (mode_gate.py refuses --publish with it).
+# A live run needs a reviewed change to this line, plus --publish and
+# METACULUS_LIVE_WRITES=APPROVED.
+startCommand = "python main.py --mode backtest --pick-resolved 20 --resolved-after 2025-07-31"
+# One run per deploy. A failed run is read and reported, not retried on its own.
+restartPolicyType = "NEVER"
