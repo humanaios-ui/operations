@@ -31,54 +31,63 @@ from pathlib import Path
 NIGHT_LOGIN = "humanaios-ui"
 HOLD_DAYS = 14
 MAX_PRS = 400
-AGENT_WORDS = ("claude", "grok", "chatgpt", "gpt", "codex", "copilot", "gemini", "cursor", "devin", "agent")
+AGENT_WORDS = ("claude", "grok", "chatgpt", "gpt", "codex", "copilot", "gemini", "cursor", "devin")
 BUILDER_RE = re.compile(r"\*\*Builder:\*\*\s*(?P<who>[^·\n]+)", re.I)
 FOLLOWUP_WORDS = re.compile(r"\b(revert(?:s|ed)?|fix(?:es|ed)?|hotfix|follow-?up)\b", re.I)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from score import parse_expect, parse_smag_p, parse_time  # noqa: E402
+from score import HTML_COMMENT_RE, parse_expect, parse_smag_p, parse_time  # noqa: E402
 
 
 def builder_is_agent(body: object) -> bool:
     """True only when the PR body names an AI agent as Builder. Unknown is False."""
     if not isinstance(body, str):
         return False
-    m = BUILDER_RE.search(body)
+    m = BUILDER_RE.search(HTML_COMMENT_RE.sub("", body))
     if not m:
         return False
     who = m.group("who").lower()
-    if "<!--" in who:
-        return False
     return any(re.search(rf"\b{w}\b", who) for w in AGENT_WORDS)
 
 
 def names_pr(text: object, number: int) -> bool:
-    return isinstance(text, str) and re.search(rf"(?<![\w/]){'#'}{number}\b", text) is not None
+    """'#N' or 'owner/repo#N', not '#N0' or 'abc#N'."""
+    return isinstance(text, str) and re.search(rf"(?:^|[^\w#/])(?:[\w.-]+/[\w.-]+)?#{number}\b", text) is not None
+
+
+def names_as_followup(other: dict, number: int) -> bool:
+    """True when the title, or one line of the body, names #N together with a
+    fix or revert word. HTML comments (template guidance) are removed first."""
+    lines = [other.get("title") or ""] + HTML_COMMENT_RE.sub("", other.get("body") or "").splitlines()
+    return any(names_pr(line, number) and FOLLOWUP_WORDS.search(line) for line in lines)
 
 
 def held(pr: dict, later: list[dict], now: datetime) -> bool | None:
     """False if a merged PR within 14 days names this one with a fix or revert word.
-    None if 14 days have not passed and no such PR exists yet."""
+    None until the 14 days have passed, either way, so early reads are not
+    biased toward failures."""
     merged_at = parse_time(pr.get("merged_at"))
     if merged_at is None:
         return None
     end = merged_at + timedelta(days=HOLD_DAYS)
+    if now < end:
+        return None
     for other in later:
         t = parse_time(other.get("merged_at"))
         if t is None or other["number"] == pr["number"] or not (merged_at < t <= end):
             continue
-        text = f"{other.get('title') or ''}\n{other.get('body') or ''}"
-        if names_pr(text, pr["number"]) and FOLLOWUP_WORDS.search(text):
+        if names_as_followup(other, pr["number"]):
             return False
-        title = other.get("title") or ""
-        if title.startswith('Revert "') and pr.get("title") and pr["title"] in title:
+        if pr.get("title") and (other.get("title") or "") == f'Revert "{pr["title"]}"':
             return False
-    return True if now >= end else None
+    return True
 
 
 def outcome_ok(pr: dict, reviews: list[dict]) -> int:
-    pushed_back = any(r.get("state") == "CHANGES_REQUESTED" and (r.get("user") or {}).get("login") == NIGHT_LOGIN
-                      for r in reviews)
+    # A dismissed push-back still counts: GitHub shows it as DISMISSED, and
+    # agents share Night's login, so a dismissal is no proof Night withdrew it.
+    pushed_back = any(r.get("state") in ("CHANGES_REQUESTED", "DISMISSED")
+                      and (r.get("user") or {}).get("login") == NIGHT_LOGIN for r in reviews)
     return int(bool(pr.get("merged_at")) and not pushed_back)
 
 
@@ -89,6 +98,9 @@ def first_expect(comments: list[dict], merged_at: str | None) -> dict | None:
             continue
         parsed = parse_expect(c.get("body"))
         t = parse_time(c.get("created_at"))
+        edited = parse_time(c.get("updated_at"))
+        if edited and m and edited > m:
+            continue  # changed after the merge: the guess is no longer fixed before the outcome
         if parsed and t and m and t < m:
             return {"expect_line": parsed[0], "sure": parsed[1], "expect_at": c["created_at"],
                     "expect_url": c.get("html_url")}
@@ -100,7 +112,8 @@ def findings(pr: dict, review_comments: list[dict]) -> int:
     return sum(1 for c in review_comments if (c.get("user") or {}).get("login") != author)
 
 
-def build(prs: list[dict], extra: dict, window_start: str, now: datetime) -> tuple[dict, dict, dict]:
+def build(prs: list[dict], extra: dict, window_start: str, now: datetime,
+          truncated: bool = False) -> tuple[dict, dict, dict]:
     t1, t2, e = [], [], []
     merged = [p for p in prs if p.get("merged_at")]
     for pr in prs:
@@ -117,7 +130,7 @@ def build(prs: list[dict], extra: dict, window_start: str, now: datetime) -> tup
         e.append({"pr": n, "builder_is_agent": agent, "merged": bool(pr.get("merged_at")),
                   "merged_at": pr.get("merged_at"), "closed_at": pr.get("closed_at"), "held": h,
                   "outcome_ok": ok, "findings": findings(pr, info.get("review_comments", []))})
-    meta = {"window_start": window_start, "collected_at": now.isoformat()}
+    meta = {"window_start": window_start, "collected_at": now.isoformat(), "truncated": truncated}
     return ({**meta, "items": t1}, {**meta, "items": t2}, {**meta, "prs": e, "cost_rows": []})
 
 
@@ -127,9 +140,22 @@ def gh_json(path: str) -> list | dict:
     return json.loads(out)
 
 
-def fetch(repo: str, since: datetime) -> tuple[list[dict], dict]:
-    prs, page = [], 1
-    while len(prs) < MAX_PRS:
+def gh_pages(path: str) -> list:
+    out, page = [], 1
+    while True:
+        batch = gh_json(f"{path}{'&' if '?' in path else '?'}per_page=100&page={page}")
+        out.extend(batch)
+        if len(batch) < 100:
+            return out
+        page += 1
+
+
+def fetch(repo: str, since: datetime) -> tuple[list[dict], dict, bool]:
+    prs, page, truncated = [], 1, False
+    while True:
+        if len(prs) >= MAX_PRS:
+            truncated = True
+            break
         batch = gh_json(f"repos/{repo}/pulls?state=closed&sort=updated&direction=desc&per_page=100&page={page}")
         if not batch:
             break
@@ -143,10 +169,10 @@ def fetch(repo: str, since: datetime) -> tuple[list[dict], dict]:
     extra = {}
     for p in prs:
         n = p["number"]
-        extra[n] = {"reviews": gh_json(f"repos/{repo}/pulls/{n}/reviews?per_page=100"),
-                    "review_comments": gh_json(f"repos/{repo}/pulls/{n}/comments?per_page=100"),
-                    "comments": gh_json(f"repos/{repo}/issues/{n}/comments?per_page=100")}
-    return prs, extra
+        extra[n] = {"reviews": gh_pages(f"repos/{repo}/pulls/{n}/reviews"),
+                    "review_comments": gh_pages(f"repos/{repo}/pulls/{n}/comments"),
+                    "comments": gh_pages(f"repos/{repo}/issues/{n}/comments")}
+    return prs, extra, truncated
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -159,14 +185,16 @@ def main(argv: list[str] | None = None) -> int:
     since = parse_time(args.since)
     if since is None or parse_time(args.window_start) is None:
         ap.error("bad date")
-    prs, extra = fetch(args.repo, since)
-    t1, t2, e = build(prs, extra, args.window_start, datetime.now(timezone.utc))
+    prs, extra, truncated = fetch(args.repo, since)
+    if truncated:
+        print(f"warning: stopped at {MAX_PRS} PRs; the oldest are missing. Use a later --since.", file=sys.stderr)
+    t1, t2, e = build(prs, extra, args.window_start, datetime.now(timezone.utc), truncated)
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
     for name, doc in (("t1.json", t1), ("t2.json", t2), ("e.json", e)):
         (out / name).write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({"prs": len(prs), "t1_items": len(t1["items"]), "out_dir": str(out)}))
-    return 0
+    print(json.dumps({"prs": len(prs), "t1_items": len(t1["items"]), "truncated": truncated, "out_dir": str(out)}))
+    return 3 if truncated else 0
 
 
 if __name__ == "__main__":

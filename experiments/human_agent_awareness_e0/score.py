@@ -45,6 +45,23 @@ EXPECT_RE = re.compile(r"^\s*expect:\s*(?P<line>.+?)\s+sure:\s*(?P<sure>\d{1,3})
 SMAG_RE = re.compile(r"\bsmag_p:\s*`?(?P<p>[01](?:\.\d+)?)(?![\w.])`?", re.I)
 HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
 WINDOW_DAYS = 28
+METERS = ("azure_usage", "plan_meter", "github_actions_minutes")
+MIN_SALT_CHARS = 32
+
+
+class InputError(ValueError):
+    """The input file cannot be scored at all."""
+
+
+def window_start(doc: dict) -> datetime:
+    start = parse_time(doc.get("window_start")) if isinstance(doc, dict) else None
+    if start is None:
+        raise InputError("window_start is missing or not an ISO time")
+    return start
+
+
+def _num(x: object) -> bool:
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
 
 
 # ---------- small helpers ----------
@@ -58,9 +75,11 @@ def verify_freeze(pack: Path = PACK) -> list[str]:
     problems = []
     recorded = {}
     for line in (pack / "FROZEN.sha256").read_text(encoding="utf-8").splitlines():
-        if line.strip():
-            digest, name = line.split(maxsplit=1)
-            recorded[name.strip()] = digest
+        parts = line.split(maxsplit=1)
+        if len(parts) == 2:
+            recorded[parts[1].strip()] = parts[0]
+        elif line.strip():
+            problems.append(f"bad line in FROZEN.sha256: {line.strip()[:40]}")
     if set(recorded) != set(FROZEN_FILES):
         problems.append("FROZEN.sha256 must list exactly: " + ", ".join(FROZEN_FILES))
     for name in FROZEN_FILES:
@@ -144,7 +163,7 @@ def _in_window(item_time: object, start: datetime) -> bool:
 # ---------- T1 ----------
 
 def score_t1(doc: dict, prereg: dict) -> dict:
-    start = parse_time(doc["window_start"])
+    start = window_start(doc)
     scored, rejected, baseline = [], [], 0
     for it in doc.get("items", []):
         why = None
@@ -161,7 +180,7 @@ def score_t1(doc: dict, prereg: dict) -> dict:
         if why:
             rejected.append({"pr": it.get("pr"), "why": why})
             continue
-        if merged_at < start:
+        if merged_at < start or expect_at < start:
             baseline += 1
             continue
         scored.append(it)
@@ -183,14 +202,14 @@ def score_t1(doc: dict, prereg: dict) -> dict:
 # ---------- T2 ----------
 
 def score_t2(doc: dict, prereg: dict) -> dict:
-    start = parse_time(doc["window_start"])
+    start = window_start(doc)
     scored, rejected, baseline = [], [], 0
     for it in doc.get("items", []):
         p = it.get("smag_p")
         why = None
         if not it.get("builder_is_agent"):
             why = "not an agent PR"
-        elif not isinstance(p, (int, float)) or isinstance(p, bool) or not 0 <= p <= 1:
+        elif not _num(p) or not 0 <= p <= 1:
             why = "no valid smag_p"
         elif it.get("outcome_ok") not in (0, 1) or isinstance(it.get("outcome_ok"), bool):
             why = "outcome not known"
@@ -216,6 +235,9 @@ def score_t2(doc: dict, prereg: dict) -> dict:
 
 def check_t3_key(key: dict, prompts: dict) -> list[str]:
     problems = []
+    salt = key.get("salt")
+    if not isinstance(salt, str) or len(salt) < MIN_SALT_CHARS:
+        problems.append(f"key needs a secret random salt of {MIN_SALT_CHARS} or more characters")
     writers = prompts["writers"]
     per = len(prompts["prompts"])
     counts = {w: 0 for w in writers}
@@ -236,7 +258,9 @@ def key_sha256(key: dict) -> str:
 
 
 def score_t3(doc: dict, prereg: dict, prompts: dict) -> dict:
-    key = doc["key"]
+    key = doc.get("key")
+    if not isinstance(key, dict) or not isinstance(key.get("writer_by_line"), dict):
+        raise InputError("key.writer_by_line is missing")
     problems = check_t3_key(key, prompts)
     if doc.get("key_sha256_committed") != key_sha256(key):
         problems.append("key does not match the sha256 committed before guessing")
@@ -265,7 +289,7 @@ def score_t3(doc: dict, prereg: dict, prompts: dict) -> dict:
             pairs.append((sure, hit))
             if writer == guesser:
                 own_total += 1
-                own_hit += int(isinstance(a, dict) and a.get("writer") == guesser)
+                own_hit += hit
         night_lines = sum(1 for w in truth.values() if w == "night")
         per_guesser[guesser] = {
             "accuracy_4way": round(right / n, 4),
@@ -293,12 +317,17 @@ def score_t3(doc: dict, prereg: dict, prompts: dict) -> dict:
 # ---------- T4 ----------
 
 def valid_cost_row(row: dict) -> str | None:
-    for f in ("agent", "job", "unit", "guess", "actual", "guess_posted_at", "job_started_at", "actual_source"):
+    if not isinstance(row, dict):
+        return "row is not an object"
+    for f in ("agent", "job", "unit", "guess", "actual", "guess_posted_at", "guess_url",
+              "job_started_at", "actual_source"):
         if row.get(f) in (None, ""):
             return f"missing {f}"
     for f in ("guess", "actual"):
-        if not isinstance(row[f], (int, float)) or isinstance(row[f], bool) or row[f] < 0:
-            return f"{f} is not a number >= 0"
+        if not _num(row[f]) or row[f] < 0:
+            return f"{f} is not a finite number >= 0"
+    if row["actual_source"] not in METERS:
+        return "actual_source is not one of the meters"
     if row["guess"] == 0:
         return "guess is 0"
     g, s = parse_time(row["guess_posted_at"]), parse_time(row["job_started_at"])
@@ -307,13 +336,13 @@ def valid_cost_row(row: dict) -> str | None:
     if g >= s:
         return "guess not posted before the job started"
     stop = row.get("stop_line")
-    if stop is not None and (not isinstance(stop, (int, float)) or isinstance(stop, bool) or stop < 0):
-        return "stop_line is not a number >= 0"
+    if stop is not None and (not _num(stop) or stop < 0):
+        return "stop_line is not a finite number >= 0"
     return None
 
 
 def score_t4(doc: dict, prereg: dict) -> dict:
-    start = parse_time(doc["window_start"])
+    start = window_start(doc)
     min_n = prereg["tests"][PREREG_KEY["T4"]]["min_n"]
     by_agent, rejected, baseline = {}, [], 0
     for row in doc.get("rows", []):
@@ -343,16 +372,17 @@ def score_t4(doc: dict, prereg: dict) -> dict:
 
 # ---------- E ----------
 
-def _window_stats(prs: list[dict], costs: dict) -> dict:
+def _window_stats(prs: list[dict], costs: dict, metered: set) -> dict:
     merged = [p for p in prs if p.get("merged")]
     held_known = [p for p in merged if p.get("held") in (True, False)]
-    ok_known = [p for p in prs if p.get("outcome_ok") in (0, 1)]
-    with_cost = [p for p in merged if str(p.get("pr")) in costs]
-    spend = sum(costs[str(p["pr"])] for p in with_cost)
+    ok_known = [p for p in prs if p.get("outcome_ok") in (0, 1) and not isinstance(p.get("outcome_ok"), bool)]
+    with_usd = [p for p in merged if str(p.get("pr")) in costs]
+    spend = sum(costs[str(p["pr"])] for p in with_usd)
+    covered = [p for p in merged if str(p.get("pr")) in metered]
     return {
         "merged_prs": len(merged),
-        "cost_coverage": round(len(with_cost) / len(merged), 4) if merged else None,
-        "cost_per_merged_pr": round(spend / len(with_cost), 4) if with_cost else None,
+        "cost_coverage": round(len(covered) / len(merged), 4) if merged else None,
+        "cost_per_merged_pr": round(spend / len(with_usd), 4) if with_usd else None,
         "rework_rate": _mean([0.0 if p["held"] else 1.0 for p in held_known]),
         "findings_per_pr": _mean([float(p.get("findings", 0)) for p in merged]),
         "pushback_rate": round(1 - sum(p["outcome_ok"] for p in ok_known) / len(ok_known), 4) if ok_known else None,
@@ -374,10 +404,14 @@ def efficiency_verdict(base: dict, cur: dict) -> str:
 
 
 def score_e(doc: dict, prereg: dict) -> dict:
-    start = parse_time(doc["window_start"])
+    start = window_start(doc)
     costs: dict[str, float] = {}
+    metered: set[str] = set()
     for row in doc.get("cost_rows", []):
-        if valid_cost_row(row) is None and row.get("pr") is not None and row.get("unit") == "usd":
+        if not isinstance(row, dict) or row.get("pr") is None or not _num(row.get("actual")) or row["actual"] < 0:
+            continue
+        metered.add(str(row["pr"]))  # coverage: any metered row tied to the PR, any unit
+        if row.get("unit") == "usd" and valid_cost_row(row) is None:
             costs[str(row["pr"])] = costs.get(str(row["pr"]), 0.0) + float(row["actual"])
     agent_prs = [p for p in doc.get("prs", []) if p.get("builder_is_agent")]
 
@@ -394,16 +428,17 @@ def score_e(doc: dict, prereg: dict) -> dict:
         b = bucket(p)
         if b is not None:
             groups.setdefault(b, []).append(p)
-    base = _window_stats(groups.get(-1, []), costs)
+    base = _window_stats(groups.get(-1, []), costs, metered)
     windows = []
     min_n = prereg["tests"][PREREG_KEY["E"]]["min_n"]
     for b in sorted(k for k in groups if k >= 0):
-        cur = _window_stats(groups[b], costs)
+        cur = _window_stats(groups[b], costs, metered)
+        enough_here = cur["merged_prs"] >= min_n and base["merged_prs"] >= min_n
         windows.append({"window": b + 1, **cur,
-                        "verdict": efficiency_verdict(base, cur) if cur["merged_prs"] >= min_n else "TOO_FEW"})
-    first = windows[0] if windows else {}
-    metrics = {"cost_coverage": first.get("cost_coverage")}
-    enough = bool(windows) and first["merged_prs"] >= min_n
+                        "verdict": efficiency_verdict(base, cur) if enough_here else "TOO_FEW"})
+    first = next((w for w in windows if w["window"] == 1), None)
+    metrics = {"cost_coverage": first.get("cost_coverage") if first else None}
+    enough = first is not None and first["merged_prs"] >= min_n
     return {"baseline": base, "windows": windows,
             "predictions": _verdicts("E", metrics, enough, prereg)}
 
@@ -448,8 +483,12 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "key-sha":
         print(key_sha256(doc))
         return 0
-    report = score(args.test, doc)
-    text = json.dumps(report, indent=2, sort_keys=True)
+    try:
+        report = score(args.test, doc)
+    except InputError as exc:
+        print(json.dumps({"error": str(exc)}), file=sys.stderr)
+        return 2
+    text = json.dumps(report, indent=2, sort_keys=True, allow_nan=False)
     if args.output:
         Path(args.output).write_text(text + "\n", encoding="utf-8")
     print(text)

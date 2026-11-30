@@ -15,8 +15,8 @@
     "T1_night_expectation": {
       "what": "Before each merge, Night writes one line on what the change will do, with how sure Night is.",
       "record": "A PR comment by Night whose first line starts with 'expect:' and ends with 'sure: N' (N is 0-100). Example: 'expect: the license check asks first on odd names sure: 85'. Agents never write a comment that starts with 'expect:'.",
-      "valid_if": ["the comment was posted before merged_at", "N is a whole number 0-100", "the PR merged"],
-      "outcome_held": "The change held for 14 days after merge: no merged revert of it and no merged PR whose title or body names it with revert, fix, hotfix or follow-up.",
+      "valid_if": ["the comment was posted after the window start and before merged_at", "the comment was not edited after merged_at", "N is a whole number 0-100", "the PR merged"],
+      "outcome_held": "The change held for 14 days after merge: no merged revert of it and no merged PR whose title, or one line of whose body, names it together with revert, fix, hotfix or follow-up. Unknown until the 14 days have passed.",
       "scored": {
         "brier": "mean of (sure/100 - held)^2",
         "held_rate": "share of scored merges that held",
@@ -31,8 +31,8 @@
     },
     "T2_agent_guess_of_night": {
       "what": "Agents guess whether Night merges a PR without push-back. The guess already exists: the smag_p line every PR body carries. No new store.",
-      "record": "smag_p in the PR body, read when the PR closes. Agent PRs only: the body names a Builder that is an AI agent. Bots such as dependabot are left out.",
-      "outcome_ok": "1 if the PR merged and had no CHANGES_REQUESTED review from Night's account; 0 if it closed unmerged or had such a review.",
+      "record": "smag_p in the PR body, read by the collector after the PR closes (HTML comments ignored). Agent PRs only: the body names a Builder that is an AI agent. Bots such as dependabot are left out.",
+      "outcome_ok": "1 if the PR merged and had no CHANGES_REQUESTED review from Night's account (a dismissed one still counts as push-back); 0 if it closed unmerged or had such a review.",
       "scored": {
         "brier": "mean of (smag_p - outcome_ok)^2",
         "overconfidence": "mean smag_p minus mean outcome_ok"
@@ -46,7 +46,7 @@
     "T3_blind_author": {
       "what": "Four writers (Night, Grok, ChatGPT, Claude) each answer the same 12 frozen prompts in one line. The 48 lines are shuffled. Guessers (Night, Grok, ChatGPT, a fresh Claude session) name the writer of each line and say how sure they are.",
       "prompts_file": "blind_author_prompts.json",
-      "record": "lines.json (48 shuffled lines, no writer), key.json (line to writer), one guesses file per guesser. key.json stays out of the repo until every guess file is committed; only its sha256 is committed first.",
+      "record": "lines.json (48 shuffled lines, no writer), key.json (line to writer, plus a secret random salt of 32+ characters so the hash cannot be reversed by trying seeds), one guesses file per guesser. key.json stays out of the repo until every guess file is committed; only its sha256 is committed first.",
       "scored": {
         "accuracy_4way": "share of lines whose writer a guesser named right; chance 0.25",
         "p_vs_chance": "exact one-sided binomial p of that many right or more at chance 0.25",
@@ -65,8 +65,8 @@
     },
     "T4_cost_meter": {
       "what": "Before a job, the agent states how much it will use and where it will stop. After the job, the real count comes from a meter the agent does not control.",
-      "record": "One row per job in data/cost_rows.jsonl (shape in data/README.md). The guess must be posted (with a link and time) before the job starts. Rows from the Azure ACAT runner come from its metadata.resource_guess (PR #1469).",
-      "meters": ["azure_usage (Azure's token counts and bill)", "plan_meter (the vendor's own usage screen, read by Night or the vendor's API)", "github_actions_minutes"],
+      "record": "One row per job in data/cost_rows.jsonl (shape in data/README.md). The guess must be posted (with a link and time) before the job starts. actual_source must be one of the three meter ids below. Rows from the Azure ACAT runner come from its metadata.resource_guess (PR #1469).",
+      "meters": {"azure_usage": "Azure's token counts and bill", "plan_meter": "the vendor's own usage screen, read by Night or the vendor's API", "github_actions_minutes": "GitHub's Actions usage"},
       "scored": {
         "ratio": "actual / guess, per row",
         "median_ratio": "per agent; above 1 means the agent guesses low",
@@ -86,13 +86,13 @@
       "measures": {
         "merged_prs": "agent PRs merged in the window",
         "cost_per_merged_pr": "sum of T4 actual cost in dollars for jobs tied to a PR, over merged PRs with a cost; null when no cost is known",
-        "cost_coverage": "share of merged agent PRs that have any cost row",
+        "cost_coverage": "share of merged agent PRs that have any metered cost row, in any unit",
         "rework_rate": "share of merged agent PRs that did not hold for 14 days (same rule as T1)",
         "findings_per_pr": "review comments by a reviewer other than the builder, per merged agent PR",
         "pushback_rate": "1 - mean outcome_ok (same rule as T2)"
       },
       "windows": "baseline = the 28 days before the window start; then each 28 days after",
-      "rule": "EFFICIENT_HELD when, against baseline, cost_per_merged_pr falls by 10% or more, rework_rate rises by no more than 0.05, and findings_per_pr rises by no more than 20%. UNKNOWN_COST when cost_coverage < 0.5. Otherwise NOT_YET.",
+      "rule": "TOO_FEW when the window or the baseline has fewer than min_n merged agent PRs. EFFICIENT_HELD when, against baseline, cost_per_merged_pr falls by 10% or more, rework_rate rises by no more than 0.05, and findings_per_pr rises by no more than 20%. UNKNOWN_COST when cost_coverage < 0.5. Otherwise NOT_YET.",
       "min_n": 20,
       "predictions": {
         "E.a": {"claim": "the first window has cost_coverage < 0.50 (cost is mostly not metered yet)", "metric": "cost_coverage", "op": "<", "value": 0.50}
@@ -112,7 +112,7 @@
     "One human. Small numbers. These are estimates, not proof.",
     "Outside human raters are needed before any public claim. Nothing from this pack is published as a finding until Night says so.",
     "Agents share Night's GitHub login, so a comment's author does not prove a human wrote it. T1 rests on the rule that agents never write 'expect:'. A merge by Night's account is Night's act by the same rule.",
-    "smag_p sits in an editable PR body and is read at close. A body edited after push-back would hide the miss. The hash-chained CI prediction ledger (PR #1479, pick 1) is the upgrade path.",
+    "smag_p sits in an editable PR body and is read when collected, after close. A body edited after push-back, or after close, would hide the miss. The hash-chained CI prediction ledger (PR #1479, pick 1) is the upgrade path.",
     "Night's push-back mostly happens in chat, which this pack does not read. T2 sees only closed-unmerged PRs and CHANGES_REQUESTED reviews, so it undercounts push-back.",
     "The SMAG pilot ledger (audits/smag_pilot_ledger.jsonl) holds merged PRs only (573 of 574 rows) and stopped Nov 20. It cannot score push-back, so T2 reads PRs from GitHub instead.",
     "'Held for 14 days' is found by words in later PR titles and bodies. It misses fixes that do not name the PR.",

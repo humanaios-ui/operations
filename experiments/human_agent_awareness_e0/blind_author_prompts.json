@@ -10,7 +10,7 @@
   "rules_for_assembly": [
     "The assembler is an agent that does not guess. It gives each line an id L01-L48 in an order drawn with random.Random(seed).shuffle, seed written in key.json.",
     "It trims spaces at the ends and cuts nothing else. Style is the signal being measured.",
-    "It commits lines.json and the sha256 of key.json. key.json stays out of the repo until every guess file is committed."
+    "It adds a secret random salt (secrets.token_hex(32)) to key.json, then commits lines.json and the sha256 of key.json. key.json stays out of the repo until every guess file is committed."
   ],
   "rules_for_guessers": [
     "Guessers see lines.json only. Fresh sessions for AI guessers, with no repo or project access during guessing.",

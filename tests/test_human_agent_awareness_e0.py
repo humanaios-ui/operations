@@ -150,7 +150,7 @@ def t3_doc(guess_fn):
     ids = [f"L{i:02d}" for i in range(1, 49)]
     for i, line_id in enumerate(ids):
         truth[line_id] = S.WRITERS[i % 4]
-    key = {"seed": 7, "writer_by_line": truth}
+    key = {"salt": "ab" * 32, "seed": 7, "writer_by_line": truth}
     guesses = {g: {lid: guess_fn(g, lid, w) for lid, w in truth.items()} for g in S.WRITERS}
     return {"key": key, "key_sha256_committed": S.key_sha256(key), "guesses": guesses}
 
@@ -200,7 +200,7 @@ class T3(unittest.TestCase):
 def cost_row(i, agent="grok", guess=10, actual=20, stop=30, before=True, pr=None, unit="pct_weekly_cap"):
     start = START + timedelta(days=1, hours=i)
     return {"agent": agent, "job": f"j{i}", "unit": unit, "guess": guess, "actual": actual,
-            "stop_line": stop, "actual_source": "plan_meter", "pr": pr,
+            "stop_line": stop, "actual_source": "plan_meter", "pr": pr, "guess_url": "https://example.invalid/g",
             "guess_posted_at": iso(start - timedelta(minutes=1 if before else -1)), "job_started_at": iso(start)}
 
 
@@ -254,11 +254,70 @@ class Efficiency(unittest.TestCase):
 
     def test_more_rework_is_not_efficient(self):
         base, cur = self.prs(-10, 20, held_every=100), self.prs(5, 20, held_every=2)
-        b = S._window_stats(base, {})
-        c = S._window_stats(cur, {})
+        b = S._window_stats(base, {}, set())
+        c = S._window_stats(cur, {}, set())
         b.update(cost_coverage=1.0, cost_per_merged_pr=2.0)
         c.update(cost_coverage=1.0, cost_per_merged_pr=1.0)
         self.assertEqual(S.efficiency_verdict(b, c), "NOT_YET")
+
+
+class ReviewFixes(unittest.TestCase):
+    def test_bad_window_start_is_an_input_error(self):
+        for doc in ({"items": []}, {"window_start": "soon", "items": []}):
+            with self.assertRaises(S.InputError):
+                S.score_t1(doc, PREREG)
+            with self.assertRaises(S.InputError):
+                S.score_t2(doc, PREREG)
+
+    def test_t1_expect_before_window_is_baseline(self):
+        it = t1_item(1)
+        it["expect_at"] = iso(START - timedelta(hours=1))
+        r = S.score_t1({"window_start": iso(START), "items": [it]}, PREREG)
+        self.assertEqual((r["metrics"]["n"], r["baseline_items"]), (0, 1))
+
+    def test_t4_rejects_unlisted_meter_missing_link_and_nan(self):
+        self.assertEqual(S.valid_cost_row({**cost_row(1), "actual_source": "self_count"}),
+                         "actual_source is not one of the meters")
+        self.assertEqual(S.valid_cost_row({**cost_row(1), "guess_url": ""}), "missing guess_url")
+        self.assertEqual(S.valid_cost_row({**cost_row(1), "actual": float("nan")}),
+                         "actual is not a finite number >= 0")
+        self.assertEqual(S.valid_cost_row({**cost_row(1), "guess": float("inf")}),
+                         "guess is not a finite number >= 0")
+
+    def test_e_small_baseline_is_too_few(self):
+        base = Efficiency().prs(-10, 1)
+        cur = Efficiency().prs(5, 20)
+        rows = [cost_row(i, unit="usd", guess=1, actual=1.0, pr=p["pr"]) for i, p in enumerate(base + cur)]
+        r = S.score_e({"window_start": iso(START), "prs": base + cur, "cost_rows": rows}, PREREG)
+        self.assertEqual(r["windows"][0]["verdict"], "TOO_FEW")
+
+    def test_e_a_reads_window_one_only(self):
+        r = S.score_e({"window_start": iso(START), "prs": Efficiency().prs(40, 20), "cost_rows": []}, PREREG)
+        self.assertEqual(r["windows"][0]["window"], 2)
+        self.assertEqual(r["predictions"]["E.a"]["verdict"], "TOO_FEW")
+
+    def test_e_coverage_counts_any_unit(self):
+        cur = Efficiency().prs(5, 20)
+        rows = [cost_row(i, unit="tokens", pr=p["pr"]) for i, p in enumerate(cur)]
+        r = S.score_e({"window_start": iso(START), "prs": cur, "cost_rows": rows}, PREREG)
+        self.assertEqual(r["windows"][0]["cost_coverage"], 1.0)
+        self.assertEqual(r["predictions"]["E.a"]["verdict"], "NOT_HELD")
+        self.assertIsNone(r["windows"][0]["cost_per_merged_pr"])
+
+    def test_t3_key_needs_salt(self):
+        doc = t3_doc(lambda g, lid, w: {"writer": w, "sure": 90})
+        del doc["key"]["salt"]
+        doc["key_sha256_committed"] = S.key_sha256(doc["key"])
+        self.assertIn("error", S.score_t3(doc, PREREG, PROMPTS))
+
+    def test_bad_freeze_line_is_reported_not_crash(self):
+        import tempfile, shutil
+        with tempfile.TemporaryDirectory() as tmp:
+            for f in S.FROZEN_FILES + ("FROZEN.sha256",):
+                shutil.copy(PACK / f, Path(tmp) / f)
+            with open(Path(tmp) / "FROZEN.sha256", "a", encoding="utf-8") as fh:
+                fh.write("garbage\n")
+            self.assertTrue(any("bad line" in p for p in S.verify_freeze(Path(tmp))))
 
 
 class Collect(unittest.TestCase):
@@ -268,6 +327,8 @@ class Collect(unittest.TestCase):
         self.assertFalse(C.builder_is_agent("**Builder:** <!-- agent that wrote this -->"))
         self.assertFalse(C.builder_is_agent("**Builder:** Night"))
         self.assertFalse(C.builder_is_agent("no builder line"))
+        self.assertTrue(C.builder_is_agent("**Builder:** Claude <!-- agent that wrote this -->"))
+        self.assertFalse(C.builder_is_agent("**Builder:** Night (not an agent)"))
 
     def test_held(self):
         now = START + timedelta(days=30)
@@ -278,8 +339,19 @@ class Collect(unittest.TestCase):
         self.assertFalse(C.held(pr, [fix], now))
         self.assertTrue(C.held(pr, [mention, late], now))
         self.assertFalse(C.held(pr, [{"number": 14, "title": 'Revert "Add x"', "merged_at": iso(START + timedelta(days=1))}], now))
+        self.assertTrue(C.held(pr, [{"number": 15, "title": 'Revert "Add xyz"', "merged_at": iso(START + timedelta(days=1))}], now))
         self.assertIsNone(C.held(pr, [], START + timedelta(days=2)))
+        self.assertIsNone(C.held(pr, [fix], START + timedelta(days=4)), "unknown until 14 days, even with a fix")
         self.assertFalse(C.names_pr("see #100", 10))
+        self.assertFalse(C.names_pr("abc#10", 10))
+        self.assertTrue(C.names_pr("Reverts humanaios-ui/operations#10", 10))
+
+    def test_template_words_do_not_mark_not_held(self):
+        template = (ROOT / ".github" / "PULL_REQUEST_TEMPLATE.md").read_text(encoding="utf-8")
+        builds_on = {"number": 11, "title": "Next step", "merged_at": iso(START + timedelta(days=2)),
+                     "body": "Builds on #10.\n" + template}
+        pr = {"number": 10, "title": "Add x", "merged_at": iso(START)}
+        self.assertTrue(C.held(pr, [builds_on], START + timedelta(days=30)))
 
     def test_first_expect_and_outcome(self):
         merged = START + timedelta(hours=5)
@@ -294,6 +366,13 @@ class Collect(unittest.TestCase):
         self.assertEqual(C.outcome_ok(pr, []), 1)
         self.assertEqual(C.outcome_ok(pr, [{"state": "CHANGES_REQUESTED", "user": {"login": C.NIGHT_LOGIN}}]), 0)
         self.assertEqual(C.outcome_ok({"merged_at": None}, []), 0)
+        self.assertEqual(C.outcome_ok(pr, [{"state": "DISMISSED", "user": {"login": C.NIGHT_LOGIN}}]), 0)
+
+    def test_expect_edited_after_merge_is_dropped(self):
+        merged = START + timedelta(hours=5)
+        comments = [{"user": {"login": C.NIGHT_LOGIN}, "body": "expect: b sure: 70",
+                     "created_at": iso(START + timedelta(hours=1)), "updated_at": iso(merged + timedelta(days=20))}]
+        self.assertIsNone(C.first_expect(comments, iso(merged)))
 
     def test_build_shapes_feed_scorer(self):
         now = START + timedelta(days=40)
