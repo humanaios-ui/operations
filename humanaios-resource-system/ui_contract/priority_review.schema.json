@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:humanaios:resource-system:priority_review:1.0",
+  "type": "object",
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "case_count": {"type": "integer", "minimum": 0, "maximum": 100},
+    "ranked_active_count": {"type": "integer", "minimum": 0, "maximum": 100},
+    "selected_count": {"type": "integer", "minimum": 0, "maximum": 3},
+    "not_selected_count": {"type": "integer", "minimum": 0, "maximum": 100},
+    "excluded_count": {"type": "integer", "minimum": 0, "maximum": 100},
+    "items": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "properties": {
+          "case_id": {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,100}$"},
+          "title": {"type": "string", "minLength": 1},
+          "rank": {"type": "integer", "minimum": 1, "maximum": 3},
+          "priority_score": {"type": "integer", "minimum": 1, "maximum": 60},
+          "priority_score_state": {"const": "PROVISIONAL_EXISTING_SCORE"},
+          "human_priority": {"enum": ["NONE", "PRIORITIZE", "DEPRIORITIZE"]},
+          "pursuit": {"const": "ACTIVE"},
+          "source_attached": {"type": "boolean"},
+          "source_review_state": {
+            "enum": ["UNVERIFIED", "HUMAN_REPORTED_VERIFIED", "RECHECK_REQUIRED", "SOURCE_UNAVAILABLE", "CONFLICTING", "NOT_RELEVANT"]
+          },
+          "source_verification_standing": {
+            "enum": ["HUMAN_REPORTED_NOT_INDEPENDENT", "NOT_INDEPENDENTLY_VERIFIED", "SOURCE_UNAVAILABLE", "SOURCE_CONFLICT", "SOURCE_RECHECK_REQUIRED", "SOURCE_NOT_RELEVANT"]
+          },
+          "portfolio_evidence_count": {"type": "integer", "minimum": 0, "maximum": 50},
+          "case_plan_state": {"enum": ["NOT_BUILT", "BUILT", "IN_PROGRESS", "COMPLETE"]},
+          "geographic_eligibility": {
+            "enum": ["UNKNOWN", "HUMAN_CONFIRMED_ELIGIBLE", "HUMAN_CONFIRMED_INELIGIBLE", "NOT_APPLICABLE"]
+          },
+          "review_state": {"enum": ["NEEDS_PREPARATION", "READY_FOR_EXTERNAL_WITNESS_CHALLENGE"]},
+          "gaps": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "SOURCE_NOT_ATTACHED",
+                "SOURCE_REVIEW_REQUIRED",
+                "SOURCE_UNAVAILABLE",
+                "SOURCE_CONFLICT",
+                "SOURCE_NOT_RELEVANT",
+                "PORTFOLIO_EVIDENCE_NOT_LINKED",
+                "CASE_PLAN_NOT_BUILT",
+                "GEOGRAPHIC_ELIGIBILITY_UNKNOWN",
+                "GEOGRAPHICALLY_INELIGIBLE",
+                "EXTERNAL_WITNESS_CHALLENGE_NOT_RUN"
+              ]
+            }
+          },
+          "questions": {"type": "array", "items": {"type": "string", "minLength": 1}},
+          "witness_preflight": {"const": "LOCAL_DETERMINISTIC_ONLY"},
+          "external_witness_state": {"const": "NOT_CALLED"},
+          "eligibility": {"const": "NOT_ASSESSED"},
+          "authority_effect": {"const": "NONE"},
+          "execution": {"const": "DISABLED"}
+        },
+        "required": [
+          "case_id", "title", "rank", "priority_score", "priority_score_state",
+          "human_priority", "pursuit", "source_attached", "source_review_state",
+          "source_verification_standing", "portfolio_evidence_count",
+          "case_plan_state", "geographic_eligibility", "review_state",
+          "gaps", "questions", "witness_preflight", "external_witness_state",
+          "eligibility", "authority_effect", "execution"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "ranking_basis": {"const": "EXISTING_SCORE_THEN_EXPLICIT_HUMAN_PREFERENCE_NO_NEW_SCORING"},
+    "witness_preflight": {"const": "LOCAL_DETERMINISTIC_ONLY"},
+    "external_witness_state": {"const": "NOT_CALLED"},
+    "profile_content_read": {"const": false},
+    "portfolio_content_read": {"const": false},
+    "eligibility": {"const": "NOT_ASSESSED"},
+    "authority_effect": {"const": "NONE"},
+    "execution": {"const": "DISABLED"}
+  },
+  "required": [
+    "schema_version", "case_count", "ranked_active_count", "selected_count",
+    "not_selected_count", "excluded_count", "items", "ranking_basis",
+    "witness_preflight", "external_witness_state", "profile_content_read",
+    "portfolio_content_read", "eligibility", "authority_effect", "execution"
+  ],
+  "additionalProperties": false
+}
+
+[executed on device: Carlys-MacBook-Air.local (d52c53f6-e605-49f3-a35f-793f0a709e9b)]
