@@ -310,11 +310,17 @@ class WorkflowWiringTests(unittest.TestCase):
         self.assertIn('if [[ "$trimmed" != "/review" ]]; then', self.text)
         self.assertIn("COMMENT_BODY: ${{ github.event.comment.body }}", self.text)
 
+    def test_start_time_is_githubs_not_the_runners(self):
+        self.assertIn("COMMENT_CREATED_AT: ${{ github.event.comment.created_at }}", self.text)
+        self.assertIn('echo "started=${COMMENT_CREATED_AT}"', self.text)
+        self.assertNotIn('started=$(date', self.text)
+
     def test_job_name_matches_tool(self):
         self.assertIn(f"  {R.REVIEW_JOB}:\n", self.text)
 
-    def test_checkout_is_default_branch_without_credentials(self):
-        self.assertIn("ref: ${{ github.event.repository.default_branch }}", self.text)
+    def test_checkout_is_this_runs_commit_without_credentials(self):
+        self.assertIn("ref: ${{ github.sha }}", self.text)
+        self.assertNotIn("ref: ${{ github.event.repository.default_branch }}", self.text)
         self.assertIn("persist-credentials: false", self.text)
 
 

@@ -73,6 +73,9 @@ jobs:
           MONTHLY_CEILING: "50"
           PR_NUMBER: ${{ github.event.issue.number }}
           COMMENT_BODY: ${{ github.event.comment.body }}
+          # GitHub's own time for the /review comment, so the receipt's
+          # "since" does not depend on the runner's clock.
+          COMMENT_CREATED_AT: ${{ github.event.comment.created_at }}
         run: |
           set -euo pipefail
           # Plain "/review" only: options after it could change the model or
@@ -112,7 +115,7 @@ jobs:
             echo "ok=true" >> "$GITHUB_OUTPUT"
           fi
           # Time, PR version and comparison at the start, for the review receipt.
-          echo "started=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+          echo "started=${COMMENT_CREATED_AT}" >> "$GITHUB_OUTPUT"
           pr_json="$(gh api "repos/${REPO}/pulls/${PR_NUMBER}")"
           head="$(jq -r .head.sha <<<"$pr_json")"
           base_ref="$(jq -r .base.ref <<<"$pr_json")"
@@ -145,12 +148,12 @@ jobs:
           github_action_config.auto_describe: "false"
           github_action_config.auto_improve: "false"
 
-      # Checks out the default branch only (not PR code), for the receipt tool.
-      - name: Check out receipt tool (default branch)
+      # Checks out the default-branch commit this run came from (not PR code), for the receipt tool.
+      - name: Check out receipt tool (the commit this run's workflow came from)
         if: steps.gate.outputs.ok == 'true'
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
-          ref: ${{ github.event.repository.default_branch }}
+          ref: ${{ github.sha }}
           persist-credentials: false
           sparse-checkout: tools/pr_agent_review_receipt.py
           sparse-checkout-cone-mode: false
