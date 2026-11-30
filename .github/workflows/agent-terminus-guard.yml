@@ -3,7 +3,7 @@ name: agent-terminus-guard
 # REPORT-ONLY. AUTHORITY_EFFECT: NONE. Proposed with the PR-Agent re-land
 # (z1-inbox/2026-11-29/Q-PR-AGENT-RELAND-01.md, items 3 and 4; worklist WL-1130-K6).
 #
-# Two checks, both written to the job summary as warnings; the job always exits 0:
+# Two checks, both written to the job summary as warnings; the job exits 0:
 #   1. After-terminus: `/review` is the agent terminus marker, the last agent post
 #      before Night reviews and merges. A commit or an agent comment after the
 #      latest `/review` voids it: "terminus voided: post /review again before merge".

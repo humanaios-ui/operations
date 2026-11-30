@@ -190,9 +190,19 @@ def _gh(path: str) -> Any:
 
 
 def run(repo: str, pr_number: int, enforce: bool) -> int:
-    pr = _gh(f"repos/{repo}/pulls/{pr_number}")
-    commits = _gh(f"repos/{repo}/pulls/{pr_number}/commits?per_page=100")
-    comments = _gh(f"repos/{repo}/issues/{pr_number}/comments?per_page=100")
+    try:
+        pr = _gh(f"repos/{repo}/pulls/{pr_number}")
+        commits = _gh(f"repos/{repo}/pulls/{pr_number}/commits?per_page=100")
+        comments = _gh(f"repos/{repo}/issues/{pr_number}/comments?per_page=100")
+    except subprocess.CalledProcessError as exc:
+        # Report-only: an API failure (for example the shared rate limit) is
+        # reported, not turned into a red check. --enforce fails closed.
+        reason = (exc.stderr or "").strip().splitlines()[-1:] or ["unknown error"]
+        write_report(f"## Agent terminus guard — PR #{pr_number} (report-only)\n\n"
+                     f"- Could not read the PR from the GitHub API: {reason[0][:200]}\n"
+                     "- No terminus or reviewer's-word result this run.\n")
+        print("::warning::agent-terminus-guard could not read the PR from the GitHub API")
+        return 1 if enforce else 0
     result = evaluate(pr, commits, comments)
     write_report(summary_markdown(pr_number, result))
     for w in result["warnings"]:

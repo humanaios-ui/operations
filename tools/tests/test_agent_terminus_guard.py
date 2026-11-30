@@ -115,7 +115,7 @@ def test_reviewer_word_ok_for_other_agents_and_template():
     for line in [
         "- **Safe to merge (reviewer's word):** yes — reviewer: CodeRabbit",
         "- **Safe to merge (reviewer's word):** pending — reviewer: Grok-HAIOS",
-        "- **Safe to merge (reviewer's word):** yes / no — reviewer: <!-- agent name; never the builder -->",
+        "- **Safe to merge (reviewer's word):** yes / no — reviewer: <!-- agent name -->",
         "No reviewer line at all.",
     ]:
         assert g.reviewer_word_findings(line) == [], line
@@ -138,6 +138,18 @@ def test_summary_and_enforce_flag(monkeypatch):
     assert g.run("o/r", 7, enforce=True) == 1
     md = g.summary_markdown(7, g.evaluate({"body": ""}, commits, comments))
     assert g.VOID_MSG in md and "report-only" in md
+
+
+def test_api_failure_is_reported_not_red(monkeypatch):
+    import subprocess
+
+    def boom(path):
+        raise subprocess.CalledProcessError(1, ["gh"], stderr="gh: API rate limit exceeded (HTTP 403)")
+
+    monkeypatch.setattr(g, "_gh", boom)
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    assert g.run("o/r", 7, enforce=False) == 0
+    assert g.run("o/r", 7, enforce=True) == 1
 
 
 def test_smoke_test_passes():
