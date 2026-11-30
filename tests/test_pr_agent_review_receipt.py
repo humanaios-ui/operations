@@ -5,6 +5,10 @@ import copy
 import importlib.util
 import io
 import json
+import os
+import re
+import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -322,6 +326,52 @@ class WorkflowWiringTests(unittest.TestCase):
         self.assertIn("ref: ${{ github.sha }}", self.text)
         self.assertNotIn("ref: ${{ github.event.repository.default_branch }}", self.text)
         self.assertIn("persist-credentials: false", self.text)
+
+
+FAKE_GH = """#!/usr/bin/env bash
+# Stand-in for gh: run counts fail with a rate-limit error until the
+# marker file exists; the rate_limit endpoint says the reset is now.
+if [[ "$2" == rate_limit ]]; then date -u +%s; exit 0; fi
+if [[ "$MODE" == fail || ! -f "$STATE" ]]; then
+  touch "$STATE"; echo "API rate limit exceeded for installation (HTTP 403)" >&2; exit 1
+fi
+echo 7
+"""
+
+
+@unittest.skipUnless(shutil.which("bash"), "needs bash")
+class RunCountTests(unittest.TestCase):
+    """The gate's count() shell function, run with a stand-in gh."""
+
+    def _run(self, mode):
+        text = (ROOT / ".github" / "workflows" / "pr-agent-review.yml").read_text()
+        body = re.search(r"( {10}count\(\) \{.*?\n {10}\})", text, re.S).group(1)
+        with tempfile.TemporaryDirectory() as d:
+            gh = Path(d) / "gh"
+            gh.write_text(FAKE_GH)
+            gh.chmod(0o755)
+            script = "set -euo pipefail\nsince=2026-11-01\n" + body + "\nx=\"$(count o/r success)\"; echo \"got=$x\"\n"
+            env = dict(os.environ, PATH=f"{d}:{os.environ['PATH']}", STATE=str(Path(d) / "s"), MODE=mode)
+            return subprocess.run(["bash", "-c", script], env=env, capture_output=True, text=True, timeout=60)
+
+    def test_waits_for_reset_and_retries_once(self):
+        out = self._run("once")
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertIn("got=7", out.stdout)
+        self.assertIn("API rate limit exceeded", out.stderr)
+        self.assertIn("then trying once more", out.stderr)
+
+    def test_still_failing_stops_before_the_model(self):
+        out = self._run("fail")
+        self.assertNotEqual(out.returncode, 0)
+        self.assertNotIn("got=", out.stdout)
+        self.assertIn("Not calling the model", out.stderr)
+        self.assertEqual(out.stderr.count("Run count lookup failed for o/r (success), try"), 2)
+
+    def test_job_timeout_covers_the_wait(self):
+        text = (ROOT / ".github" / "workflows" / "pr-agent-review.yml").read_text()
+        self.assertIn("timeout-minutes: 25", text)
+        self.assertIn("(( wait > 600 ))", text)
 
 
 if __name__ == "__main__":
