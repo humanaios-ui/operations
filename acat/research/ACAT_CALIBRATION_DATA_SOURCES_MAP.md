@@ -170,6 +170,8 @@ From draft PR #1475 (`worklist/2026-11-30/FINDINGS.md`, `WORKLIST.md`). These ar
 - **WL-1130-D5:** `ci-predict-consolidate` fails every day ("merged rolling branch still exists"). It is the job behind source 2.1, so fixing it is step one of the top pick.
 - **§1:** PR-Agent shares Night's login with agent connectors. An agent posting `/review` spends credit. Keep source 2.4 read-only for agents.
 - **§2:** admission counts per merge are ready-made data for 2.6, scored on agents' claims only.
+- **FYI list:** `acat/api/routes/humility_audit_router.py` is missing `import math`. The file is orphaned but sits in the deployed tree, so it adds no data today.
+- **Open-PR table:** older ACAT drafts may hold collection paths not on `main`: #1307 (four-role synthetic receipt), #1039 (self-report vs paired evidence), #1083 (ACAT-R GNER-E1), #1033 (Imagined Harm Witness pilot), #1157 (ACAT-R source-hold), #1171 (AEO/GEO ACAT-002 runbook). Worth a Grok pass before anyone rebuilds what they hold.
 - **§7:** experiment-level audits (controls that cannot fail, thresholds frozen before runs) were out of reach in one night. Suits Grok next, starting with 4.4 and 4.5 before they run.
 
 ## Ranked short list
