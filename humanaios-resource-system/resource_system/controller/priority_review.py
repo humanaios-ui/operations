@@ -188,5 +188,3 @@ def project_priority_review(cases: object) -> dict:
     }
     validate("priority_review", result)
     return result
-
-[executed on device: Carlys-MacBook-Air.local (d52c53f6-e605-49f3-a35f-793f0a709e9b)]
