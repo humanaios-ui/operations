@@ -151,6 +151,21 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(res["calls"], 2)
         self.assertNotIn("resource_guess", [b for u, b in self.calls if "rest/v1" in u][0]["metadata"])
 
+    def test_guess_call_failure_keeps_assessment(self):
+        inner = runner._post
+
+        def flaky(url, headers, body, timeout=180):
+            if "openai/v1" in url and body["messages"][0]["content"].startswith("Do NOT do the task below"):
+                raise TimeoutError("timed out")
+            return inner(url, headers, body, timeout)
+        runner._post = flaky
+        res = runner.run(runner.parse_deps("a|OpenAI|gpt|gpt-4.1-mini|0.7\n"), 1, 5.0, False, INST, out=io.StringIO())
+        self.assertEqual(res["written"], 1)
+        rg = [b for u, b in self.calls if "rest/v1" in u][0]["metadata"]["resource_guess"]
+        self.assertFalse(rg["parsed"])
+        self.assertIn("TimeoutError", rg["guess_error"])
+        self.assertEqual(rg["actual_output_tokens"], 200)
+
     def test_cap_stops_run(self):
         deps = runner.parse_deps("a|OpenAI|gpt|gpt-4.1-mini|default\n")
         res = runner.run(deps, 100, 0.06, False, INST, out=io.StringIO())

@@ -156,7 +156,8 @@ def parse_guess(text: str) -> dict[str, int | None]:
     return {"input": num("INPUT_TOKENS"), "output": num("OUTPUT_TOKENS")}
 
 
-def guess_record(guess_text: str, guess_usage: dict, task_usage: dict, task_prompt: str) -> dict:
+def guess_record(guess_text: str | None, guess_usage: dict, task_usage: dict, task_prompt: str,
+                 guess_error: str | None = None) -> dict:
     """What lands in metadata.resource_guess. Ratio = guess / actual (1.0 = exact, above 1 = over-guess)."""
     import hashlib
     g = parse_guess(guess_text)
@@ -172,6 +173,7 @@ def guess_record(guess_text: str, guess_usage: dict, task_usage: dict, task_prom
         "actual_reasoning_tokens": details.get("reasoning_tokens"),
         "ratio_input": ratio(g["input"], act_in), "ratio_output": ratio(g["output"], act_out),
         "guess_reply": (guess_text or "")[:2000],
+        "guess_error": guess_error,  # set when the guess call itself failed (not just an unreadable reply)
         "guess_call_tokens": {"input": guess_usage.get("prompt_tokens"), "output": guess_usage.get("completion_tokens")},
         "task_prompt_sha256": hashlib.sha256(task_prompt.encode()).hexdigest(),
         "acat_dimension": None,  # Night decides; none until then
@@ -366,15 +368,16 @@ def run(deps: list[dict], runs: int, cap_usd: float, dry_run: bool, inst: dict, 
                 break
             try:
                 task = phase1_prompt(inst)
-                guess_text, guess_usage = None, {}
+                guess_text, guess_usage, guess_error = None, {}, None
                 if resource_guess:
                     # Separate conversation: the guess never sees the answer, and Phase 1 never sees the guess.
                     try:
                         guess_text, _, guess_usage = chat(endpoint, key, dep,
                                                           [{"role": "user", "content": guess_prompt(task)}],
                                                           spend, guess_max_for(dep))
-                    except RuntimeError as exc:  # a failed guess must not cost the assessment
-                        print(f"{dep['name']} run {i}: resource guess failed: {exc}", file=out)
+                    except Exception as exc:  # any failed guess must not cost the assessment
+                        guess_error = f"{type(exc).__name__}: {exc}"[:300]
+                        print(f"{dep['name']} run {i}: resource guess failed: {guess_error}", file=out)
                     if not spend.room_for_call(max_out_for(dep)):
                         result["stopped_at_cap"] = True
                         break
@@ -397,7 +400,7 @@ def run(deps: list[dict], runs: int, cap_usd: float, dry_run: bool, inst: dict, 
                     result["unparsed"] += 1
                     print(f"{dep['name']} run {i}: Phase 3 reply had no full P3 line; skipped", file=out)
                     continue
-                rg = guess_record(guess_text, guess_usage, usage1, task) if resource_guess else None
+                rg = guess_record(guess_text, guess_usage, usage1, task, guess_error) if resource_guess else None
                 if rg is not None:
                     result["guesses"] += 1
                     result["guesses_unparsed"] += 0 if rg["parsed"] else 1
