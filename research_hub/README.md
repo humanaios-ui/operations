@@ -39,6 +39,19 @@ Send `Authorization: Bearer <token>`.
 If the connector form has no header field, set `HUB_ALLOW_URL_TOKEN=1` and add `?key=<token>` to the URL.
 That puts the secret in the URL. Use a long random token and rotate it.
 
+## Deploy on Railway
+
+The repo-root `railway.toml` and `nixpacks.toml` start other services. This hub has its own config files.
+
+1. Create a new Railway service from this repo.
+2. Service Settings, Config as Code, set the custom config path to `/research_hub/railway.toml`.
+3. Add a volume mounted at `/data`. Set `HUB_STATE_DIR=/data`. Without it, staged proposals are lost on every redeploy.
+4. Set variables in the service, never in the repo: `HUB_TOKEN`, `HUB_PROVIDERS`, `ANTHROPIC_API_KEY`, `XAI_API_KEY`.
+   `HUB_ALLOW_URL_TOKEN=1` only if the connector form has no header field.
+5. Generate a domain. The connector URL is `https://<domain>/mcp`, with `?key=<HUB_TOKEN>` when the URL token is on.
+
+Without `HUB_TOKEN` the process exits on purpose, so the deploy fails closed. Railway health checks use `/healthz`, which needs no token.
+
 ## Configure bots
 
 `HUB_PROVIDERS` is a JSON list. A bot whose `key_env` variable is unset is skipped.
@@ -55,7 +68,7 @@ That puts the secret in the URL. Use a long random token and rotate it.
 Claude calls use the official `anthropic` SDK (`pip install anthropic`) with server-side refusal fallback on.
 Other bots use plain HTTPS. Tags steer routing; after 5 judged samples, reliability breaks ties.
 
-Other env: `HUB_STATE_DIR` (default `.hub_state`), `HUB_KG_PATH`, `HUB_DATASET_ROOT`, `HUB_ALLOWED_ORIGINS`.
+Other env: `HUB_STATE_DIR` (default `.hub_state`, set it to the volume path on Railway), `HUB_KG_PATH`, `HUB_DATASET_ROOT`, `HUB_ALLOWED_ORIGINS`.
 
 ## Falsifier
 
@@ -67,3 +80,6 @@ scoring bots on it.
 
 Live bot calls untested (no keys here). Whether Grok's connector wants `/mcp` or `/sse` is unconfirmed;
 both are served. No rate limit per client. No TLS (put it behind Railway or a proxy).
+The Railway config has not run on Railway. In particular, check in the first build log that the
+custom Nixpacks path is picked up and that `anthropic` installs. The Railway docs page for that
+setting could not be loaded when this was written.

@@ -191,3 +191,39 @@ def test_legacy_sse_roundtrip(live):
         stream.readline()  # blank line
         assert stream.readline().strip() == b"event: message"
         assert json.loads(stream.readline().decode().split("data: ")[1])["id"] == 7
+
+
+# ---- Railway deploy files -------------------------------------------------------
+
+import subprocess
+import sys
+import tomllib
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def test_railway_config_is_service_scoped():
+    cfg = tomllib.loads((ROOT / "research_hub" / "railway.toml").read_text())
+    assert cfg["build"]["builder"] == "NIXPACKS"
+    plan_path = ROOT / cfg["build"]["nixpacksConfigPath"]
+    assert plan_path.is_file()
+    plan = tomllib.loads(plan_path.read_text())
+    for cmd in (cfg["deploy"]["startCommand"], plan["start"]["cmd"]):
+        assert "-m research_hub" in cmd and "--host 0.0.0.0" in cmd
+    assert any("research_hub/requirements.txt" in c for c in plan["phases"]["install"]["cmds"])
+    assert cfg["deploy"]["healthcheckPath"] == "/healthz"
+    # the repo-root files must still belong to the other services
+    assert "acat.api.app" in tomllib.loads((ROOT / "railway.toml").read_text())["deploy"]["startCommand"]
+
+
+def test_requirements_list_only_what_the_hub_needs():
+    lines = [l.strip() for l in (ROOT / "research_hub" / "requirements.txt").read_text().splitlines()
+             if l.strip() and not l.startswith("#")]
+    assert len(lines) == 1 and lines[0].startswith("anthropic")
+
+
+def test_public_bind_without_token_exits():
+    env = {k: v for k, v in __import__("os").environ.items() if k != "HUB_TOKEN"}
+    out = subprocess.run([sys.executable, "-m", "research_hub", "--host", "0.0.0.0"], cwd=ROOT,
+                         env=env, capture_output=True, text=True, timeout=30)
+    assert out.returncode != 0 and "HUB_TOKEN" in (out.stdout + out.stderr)
