@@ -51,11 +51,11 @@ refusal, so it does not turn the job red on every run.
 Night, 2026-11-28, after the merge of PR #1387 signed Q-DOCREVIEW-01 while its nine `- [ ]` items under
 `## Z2 Review Checklist` were still unticked, and the regenerated index stopped listing them: "Mitigate
 this ... to reduce the likelihood of me merging a PR prematurely". From 1.2.0 a plain candidate (no relay
-block) with at least one unticked checklist item is LEFT-OPEN, never signed, and the reason names every
+block) with at least one unticked checklist item is LEFT-OPEN, not signed, and the reason names every
 unticked item. It stays `awaiting_z2`, so the index keeps listing its questions. To settle one: tick the
 box in the candidate (the answer is Z2's, recorded in the candidate's own pull request), or move the
 question out of the checklist into its own candidate. A board ruling decided by a tap is unaffected: the
-tap answers the one question its Ruling section asks. Records already signed are never rewritten
+tap answers the one question its Ruling section asks. Records already signed are not rewritten
 (append-only); z1-inbox/2026-11-28/Q-REOPEN-MERGE-RATIFIED-ITEMS-01.md puts the ones affected back in front of Z2.
 
 `--guard --base <sha>` is the pull-request half, run by .github/workflows/z2_ratification_gate.yml before
