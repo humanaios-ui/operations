@@ -1503,7 +1503,7 @@ candidates:
   submitted: '2026-11-22'
   status: awaiting_z2
   tier: 2
-  note: 'Presentation and answering rules only; synthetic demo in experiments/witness-voice-texture. No likeness on the mask, no Hawkins mapping on public surfaces, no live data, no account or posting. Falsifier stated. Not ratified.'
+  note: 'Presentation and answering rules only; synthetic demo in experiments/witness-voice-texture. No likeness on the mask, no internal-framework mapping on public surfaces, no live data, no account or posting. Falsifier stated. Not ratified.'
 - q_id: Q-WITNESS-X-ACCOUNT-01
   title: 'Witness X account: a 14-day, Z2-pre-read experiment testing whether visible receipts earn trust'
   path: z1-inbox/2026-11-22/Q-WITNESS-X-ACCOUNT-01.md

@@ -71,7 +71,7 @@ boundaries:
   - id: B1-NO-LIKENESS
     rule: "The Witness mask carries no person's likeness. A founder portrait may be used as a byline or founder mark, never as Witness."
   - id: B2-MAP-INTERNAL
-    rule: "Hawkins Map of Consciousness references stay internal-only per SEED.md. No public surface maps frequency, sound or color to Map levels. Public mapping uses the six channels only."
+    rule: "Frameworks that SEED.md classifies as internal-only stay internal. No public surface maps frequency, sound or color to levels of any such framework. Public mapping uses the six channels only."
   - id: B3-NON-AUTHORITY
     rule: "Every frame and answer carries authority_effect NONE and can_ratify false. Witness cannot ratify, merge, sign or approve."
   - id: B4-NO-LIVE-DATA
@@ -88,7 +88,7 @@ falsifier: |
   - OR the same frame and seed render a different light state on two runs
   - OR any Witness surface renders text claiming feeling, belief, desire or consciousness in the first person
   - OR the mask asset or any Witness surface includes a person's likeness
-  - OR a public surface maps color, sound or frequency to a Hawkins level
+  - OR a public surface maps color, sound or frequency to a level of an internal-only framework
   - OR a reviewer shown the demo with the disclosure hidden cannot, in a short usability check,
     tell that it is not a mind and also reports that it seemed to have feelings (the disclosure is
     then insufficient and the form must change)
@@ -97,8 +97,8 @@ evidence:
   - "WITNESS_STATE_V0_2.schema.json: non_authority_invariant WITNESS_IS_NOT_THE_AUTHORITY"
   - "experiments/witness-voice-texture/README.md: six channels, synthetic-only, authority_effect NONE"
   - "architecture/witness-arena/HARMONIC_CHANNEL_SPEC_V0_1.md: valence-neutral default; sound is not evidence"
-  - "SEED.md line 21: Hawkins Map internal-only"
-  - "deliverables/witness-stand-post-1.md: guardrails 'no Hawkins' and 'no CTA'; the Witness Problem framing"
+  - "SEED.md line 21: the internal-only framework rule"
+  - "deliverables/witness-stand-post-1.md: its internal-framework and 'no CTA' guardrails; the Witness Problem framing"
   - "ledgers/WITNESS_LEDGER_README.md and Q-INTENT-OS-WITNESS-LEDGER-01 (ratified 2026-09-19): decision attribution ledger"
 
 z2_decision:
@@ -117,7 +117,7 @@ external_constraint: null
 
 1. **Inward first or both.** Z1 proposes inward first (the record of decisions), outward later (briefing items with sources). Confirm or reorder.
 2. **Founder portrait.** B1 keeps the portrait out of Witness. The existing `assets/brand/humanaios-witness.jpg` should be checked against B1 before any further use; this candidate does not move or delete it.
-3. **Hawkins link.** B2 keeps the Map internal. Z2 owns that rule and may change it; Z1 recommends not.
+3. **Internal framework.** B2 keeps it internal. Z2 owns that rule and may change it; Z1 recommends not.
 4. **Public account.** B5 defers it. If wanted, Z1 files a separate candidate with a 14-day window, a sourced-post check, and a Z2 pre-read gate.
 
 ## What this candidate does not do

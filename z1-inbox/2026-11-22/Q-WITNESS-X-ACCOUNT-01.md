@@ -21,7 +21,7 @@ description: |
   Q-WITNESS-FORM-01: mask avatar (no likeness), record-voice, and every post carrying a receipt.
 
   Z2 direction given in session on 2026-11-22 (unsigned, not a ratification): both inward and
-  outward subjects, inward first; the no-likeness rule stands; Hawkins stays internal.
+  outward subjects, inward first; the no-likeness rule stands; internal-only frameworks stay internal.
 
   W1 WINDOW. 14 calendar days from the first post. At most one post per day, so at most 14 posts.
   W2 SUBJECTS. Days 1-7 inward only: decisions that Z2 has already ratified and that are marked
@@ -48,7 +48,7 @@ description: |
   operator act under Z2's identity. Z1 never holds credentials. No API key is created.
   W9 CLAIM BOUNDARY. No post claims feeling, belief, desire or consciousness. No post reports
   claim-separation or awareness experiment results until independent scoring of that experiment
-  exists. No Hawkins level, frequency or color-to-level mapping appears anywhere.
+  exists. No internal-only framework level, and no frequency or color-to-level mapping, appears anywhere.
   W10 KILL SWITCH. Z2 may stop the experiment at any time. On stop, posting ends, the account is
   paused or deleted at Z2's choice, and the log is kept.
 
@@ -93,7 +93,7 @@ boundaries:
   - id: X3-NO-LIKENESS
     rule: "The avatar and banner use the mask, not a person's likeness (B1 of Q-WITNESS-FORM-01)."
   - id: X4-NO-MAP
-    rule: "No Hawkins level, frequency or color mapping on the account (B2 of Q-WITNESS-FORM-01; SEED.md)."
+    rule: "No internal-only framework level, frequency or color mapping on the account (B2 of Q-WITNESS-FORM-01; SEED.md)."
   - id: X5-DISCLOSE
     rule: "Bio and any platform label state that the account is AI-assisted and is a record, not a mind."
   - id: X6-NO-CREDENTIALS-FOR-Z1
@@ -117,7 +117,7 @@ falsifier: |
   - a post cites a record or source that does not exist or does not say what the post says
   - OR a post differs from its Z2-approved, logged text
   - OR a post is made without a logged Z2 approval
-  - OR any post claims feeling, belief, desire or consciousness, or shows a Hawkins mapping
+  - OR any post claims feeling, belief, desire or consciousness, or shows a mapping to an internal-only framework
   - OR the avatar or any post shows a person's likeness
   - OR three or more reader replies in a week treat the account as a mind or an official
     authority despite the disclosure (the disclosure is then insufficient and the form must change)
@@ -125,10 +125,10 @@ falsifier: |
 
 evidence:
   - "Q-WITNESS-FORM-01 (this PR): form, boundaries B1-B5, ask-and-receipt rule"
-  - "deliverables/witness-stand-post-1.md and post-1-x-thread-ready.md: prior drafts with guardrails 'no Hawkins', 'no CTA', P-ANON"
+  - "deliverables/witness-stand-post-1.md and post-1-x-thread-ready.md: prior drafts with internal-framework, 'no CTA' and P-ANON guardrails"
   - "HARMONIC_CHANNEL_SPEC_V0_1.md: independence counted by model family, not by number of agreeing voices"
   - "Daily Top 10 Briefing 2026-11-22 (email, run GROK-TOP10-20261122): the Buffer candidate was kept in the email body only, not published or scheduled"
-  - "Z2 direction in session 2026-11-22: both subjects, inward first; no-likeness; Hawkins internal; file this candidate"
+  - "Z2 direction in session 2026-11-22: both subjects, inward first; no-likeness; internal-only frameworks stay internal; file this candidate"
 
 z2_decision:
   status: "awaiting_ratification"
