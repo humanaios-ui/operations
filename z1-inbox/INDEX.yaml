@@ -1,11 +1,18 @@
 version: 1
 generated: '2026-10-27'
 counts:
-  candidates: 143
+  candidates: 144
   records: 97
 ratifiers:
 - Night
 candidates:
+- q_id: Q-PR-AGENT-RELAND-01
+  title: "Re-land PR-Agent properly: advisory only, /review as the agent terminus marker (ACAT calibration), cost-guard hardening"
+  path: "z1-inbox/2026-11-29/Q-PR-AGENT-RELAND-01.md"
+  submitted: '2026-11-29'
+  status: awaiting_z2
+  tier: 2
+  note: "Night, 2026-11-29 9:22 PM CT: revert #1414 and re-land properly, with /review as the final agent post before the human review and merge. Proposed on branch overnight/reland-pr-agent; AUTHORITY_EFFECT NONE until Night ratifies the final head. Falsifier stated."
 - q_id: Q-PR-AGENT-REVIEWER-01
   title: "Add PR-Agent (GPT on Azure, /review only) as a second, non-Claude reviewer; records Night's yes and the role"
   path: "z1-inbox/2026-11-29/Q-PR-AGENT-REVIEWER-01.md"
