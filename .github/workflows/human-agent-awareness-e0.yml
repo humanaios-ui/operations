@@ -1,0 +1,27 @@
+name: Human-agent awareness E0 (offline)
+on:
+  pull_request:
+    paths:
+      - 'experiments/human_agent_awareness_e0/**'
+      - 'tests/test_human_agent_awareness_e0.py'
+      - '.github/workflows/human-agent-awareness-e0.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  frozen-pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Check freeze hashes
+        run: python3 experiments/human_agent_awareness_e0/score.py verify
+      - name: Offline scorer and collector tests (hand-made inputs only, no real run)
+        run: python3 -m unittest discover -s tests -p 'test_human_agent_awareness_e0.py' -v

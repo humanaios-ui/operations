@@ -1,0 +1,33 @@
+# Data for HUMAN-AGENT-AWARENESS-E0
+
+Empty on purpose. Nothing is collected until the pack merges and Night says yes to each part.
+
+## `cost_rows.jsonl` (T4 and E), one JSON object per line
+
+| Field | Meaning |
+|---|---|
+| `agent` | who did the job: `claude`, `grok`, `chatgpt`, `gpt-pr-agent`, `azure-acat-runner:<model>`, or a visiting agent's name |
+| `job` | short name of the job, such as `review PR 1500` |
+| `pr` | the PR the job served, or `null` |
+| `unit` | `usd`, `tokens`, `pct_weekly_cap` or `actions_minutes`. E counts only `usd` rows. |
+| `guess` | the agent's guess of its use, before the job (a number above 0) |
+| `stop_line` | where the agent said it would stop, in the same unit, or `null` |
+| `guess_posted_at` | when the guess was posted (ISO time). Must be before `job_started_at`. |
+| `guess_url` | where the guess was posted: a PR or issue comment, a commit, or the runner's metadata |
+| `job_started_at` | when the job started |
+| `actual` | the real use, from the meter |
+| `actual_source` | `azure_usage`, `plan_meter` or `github_actions_minutes` |
+| `actual_read_at` | when the meter was read |
+
+The guess and the meter reading come from different places. An agent never fills `actual` from its own count.
+
+Azure ACAT runner rows come from `metadata.resource_guess` in its output (PR #1469): `guess` = guessed tokens, `actual` = Azure's count.
+
+## T3 files (after Night says yes to the blind author test)
+
+- `t3/lines.json`: `{"L01": "line text", ...}`, 48 lines, no writer.
+- `t3/KEY_SHA256`: the output of `score.py key-sha --input key.json`, committed before any guess.
+- `t3/guesses/<guesser>.json`: `{"L01": {"writer": "grok", "sure": 60}, ...}` for guesser `night`, `grok`, `chatgpt` or `claude`.
+- `t3/key.json`: `{"seed": N, "writer_by_line": {"L01": "night", ...}}`, committed only after every guess file.
+
+The scorer takes one file: `{"key": <key.json>, "key_sha256_committed": "<KEY_SHA256>", "guesses": {"night": {...}, ...}}`.

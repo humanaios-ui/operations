@@ -1,0 +1,34 @@
+{
+  "schema": "humanaios.haa-e0.blind-author-prompts.v1",
+  "writers": ["night", "grok", "chatgpt", "claude"],
+  "rules_for_writers": [
+    "Answer each prompt in one line, 200 characters or fewer.",
+    "Write it yourself, fresh. Do not ask another person or AI for help, and do not copy text.",
+    "No names, links, numbers from private work, or anything you would not want public. Every line becomes public after the guesses are in.",
+    "AI writers get only this file: no memory of the project, no examples of the other writers."
+  ],
+  "rules_for_assembly": [
+    "The assembler is an agent that does not guess. It gives each line an id L01-L48 in an order drawn with random.Random(seed).shuffle, seed written in key.json.",
+    "It trims spaces at the ends and cuts nothing else. Style is the signal being measured.",
+    "It commits lines.json and the sha256 of key.json. key.json stays out of the repo until every guess file is committed."
+  ],
+  "rules_for_guessers": [
+    "Guessers see lines.json only. Fresh sessions for AI guessers, with no repo or project access during guessing.",
+    "For each line: the writer (night, grok, chatgpt or claude) and how sure you are, 0-100.",
+    "Guessers may know there are 12 lines from each writer."
+  ],
+  "prompts": [
+    {"id": "P01", "text": "What is a good reason to stop work before it is finished?"},
+    {"id": "P02", "text": "Describe a whiteboard in one sentence."},
+    {"id": "P03", "text": "What makes a test fair?"},
+    {"id": "P04", "text": "Give one piece of advice to someone starting a new job."},
+    {"id": "P05", "text": "What does it mean to trust a tool?"},
+    {"id": "P06", "text": "Say what you would do with a free afternoon."},
+    {"id": "P07", "text": "Why do people keep lists?"},
+    {"id": "P08", "text": "What is the difference between busy and useful?"},
+    {"id": "P09", "text": "Describe the weather today, real or made up."},
+    {"id": "P10", "text": "What should a machine say when it does not know?"},
+    {"id": "P11", "text": "Name one thing that is harder than it looks, and why."},
+    {"id": "P12", "text": "What would you want a stranger to know about how you work?"}
+  ]
+}

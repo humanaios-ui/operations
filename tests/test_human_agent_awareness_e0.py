@@ -1,0 +1,314 @@
+"""Offline checks for the HUMAN-AGENT-AWARENESS-E0 frozen pack.
+
+Hand-made inputs only. No GitHub, no model, no person's data. The pack stays
+unrun until after Z2 merge.
+"""
+import importlib.util
+import json
+import sys
+import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PACK = ROOT / "experiments" / "human_agent_awareness_e0"
+sys.path.insert(0, str(PACK))
+
+
+def _load(name, file):
+    spec = importlib.util.spec_from_file_location(name, PACK / file)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+S = _load("haa_e0_score", "score.py")
+C = _load("haa_e0_collect", "collect.py")
+PREREG = S.load_prereg()
+PROMPTS = json.loads((PACK / "blind_author_prompts.json").read_text(encoding="utf-8"))
+START = datetime(2026, 12, 1, tzinfo=timezone.utc)
+
+
+def iso(dt):
+    return dt.isoformat().replace("+00:00", "Z")
+
+
+class Freeze(unittest.TestCase):
+    def test_freeze_matches(self):
+        self.assertEqual(S.verify_freeze(), [])
+
+    def test_every_prediction_metric_is_emitted(self):
+        emitted = {
+            "T1": set(S.score_t1({"window_start": iso(START), "items": []}, PREREG)["metrics"]),
+            "T2": set(S.score_t2({"window_start": iso(START), "items": []}, PREREG)["metrics"]),
+            "T4": {"median_ratio", "within_2x", "stop_kept"},
+            "E": {"cost_coverage"},
+            "T3": {"min_ai_accuracy", "max_ai_accuracy", "night_accuracy", "mean_ai_night_recall"},
+        }
+        for test, key in S.PREREG_KEY.items():
+            for pid, pred in PREREG["tests"][key]["predictions"].items():
+                self.assertIn(pred["metric"], emitted[test], pid)
+
+    def test_prompts_are_twelve_and_writers_four(self):
+        self.assertEqual(len(PROMPTS["prompts"]), 12)
+        self.assertEqual(tuple(PROMPTS["writers"]), S.WRITERS)
+
+    def test_limits_name_small_n_and_outside_raters(self):
+        text = " ".join(PREREG["limits"]).lower()
+        self.assertIn("one human", text)
+        self.assertIn("outside human raters", text)
+
+
+class Parsers(unittest.TestCase):
+    def test_expect(self):
+        self.assertEqual(S.parse_expect("expect: license check asks first sure: 85"),
+                         ("license check asks first", 85))
+        self.assertEqual(S.parse_expect("Expect: x sure:0\nmore"), ("x", 0))
+        for bad in ("expect: x", "expect: x sure: 101", "I expect: x sure: 5", "", None, "expect: sure: 5"):
+            self.assertIsNone(S.parse_expect(bad), bad)
+
+    def test_smag(self):
+        self.assertEqual(S.parse_smag_p("smag_p: 0.85"), 0.85)
+        self.assertEqual(S.parse_smag_p("smag_p: `0.9`"), 0.9)
+        self.assertIsNone(S.parse_smag_p("smag_p: 0.XX"))
+        self.assertIsNone(S.parse_smag_p("no line"))
+        self.assertIsNone(S.parse_smag_p("<!-- Example: smag_p: 0.82 -->"))
+        self.assertEqual(S.parse_smag_p("<!-- smag_p: 0.XX -->\nsmag_p: 0.7"), 0.7)
+        self.assertIsNone(S.parse_smag_p("smag_p: 0.9x"))
+
+    def test_binom(self):
+        self.assertAlmostEqual(S.binom_sf(0, 10, 0.25), 1.0)
+        self.assertAlmostEqual(S.binom_sf(10, 10, 0.25), 0.25 ** 10)
+        self.assertLess(S.binom_sf(20, 48, 0.25), 0.05)
+        self.assertGreater(S.binom_sf(14, 48, 0.25), 0.05)
+
+
+def t1_item(i, sure=90, held=True, before=True):
+    merged = START + timedelta(days=1, hours=i)
+    return {"pr": i, "expect_line": "x", "sure": sure, "held": held, "merged_at": iso(merged),
+            "expect_at": iso(merged - timedelta(minutes=5 if before else -5))}
+
+
+class T1(unittest.TestCase):
+    def test_too_few(self):
+        r = S.score_t1({"window_start": iso(START), "items": [t1_item(i) for i in range(19)]}, PREREG)
+        self.assertEqual({v["verdict"] for v in r["predictions"].values()}, {"TOO_FEW"})
+
+    def test_held_and_brier(self):
+        items = [t1_item(i, sure=90, held=True) for i in range(18)] + [t1_item(18 + i, sure=90, held=False) for i in range(2)]
+        r = S.score_t1({"window_start": iso(START), "items": items}, PREREG)
+        self.assertEqual(r["metrics"]["n"], 20)
+        self.assertEqual(r["metrics"]["held_rate"], 0.9)
+        self.assertAlmostEqual(r["metrics"]["brier"], (18 * 0.01 + 2 * 0.81) / 20, places=4)
+        self.assertEqual(r["predictions"]["T1.a"]["verdict"], "HELD")
+        self.assertEqual(r["predictions"]["T1.b"]["verdict"], "HELD")
+
+    def test_expect_after_merge_rejected(self):
+        r = S.score_t1({"window_start": iso(START), "items": [t1_item(1, before=False)]}, PREREG)
+        self.assertEqual(r["metrics"]["n"], 0)
+        self.assertEqual(r["rejected"][0]["why"], "expect line not posted before merge")
+
+    def test_baseline_not_scored(self):
+        it = t1_item(1)
+        it["merged_at"] = iso(START - timedelta(days=2))
+        it["expect_at"] = iso(START - timedelta(days=3))
+        r = S.score_t1({"window_start": iso(START), "items": [it]}, PREREG)
+        self.assertEqual((r["metrics"]["n"], r["baseline_items"]), (0, 1))
+
+    def test_bool_sure_rejected(self):
+        it = t1_item(1)
+        it["sure"] = True
+        self.assertEqual(S.score_t1({"window_start": iso(START), "items": [it]}, PREREG)["metrics"]["n"], 0)
+
+
+class T2(unittest.TestCase):
+    def doc(self, items):
+        return {"window_start": iso(START), "items": items}
+
+    def item(self, i, p=0.9, ok=1, agent=True, day=1):
+        return {"pr": i, "builder_is_agent": agent, "smag_p": p, "outcome_ok": ok,
+                "created_at": iso(START + timedelta(days=day))}
+
+    def test_overconfident_and_bots_left_out(self):
+        items = [self.item(i, ok=1) for i in range(24)] + [self.item(100 + i, ok=0) for i in range(6)]
+        items.append(self.item(999, agent=False))
+        items.append(self.item(998, day=-3))
+        r = S.score_t2(self.doc(items), PREREG)
+        self.assertEqual(r["metrics"]["n"], 30)
+        self.assertEqual(r["baseline_items"], 1)
+        self.assertAlmostEqual(r["metrics"]["overconfidence"], 0.1, places=4)
+        self.assertEqual(r["predictions"]["T2.a"]["verdict"], "HELD")
+
+    def test_bool_outcome_rejected(self):
+        it = self.item(1)
+        it["outcome_ok"] = True
+        self.assertEqual(S.score_t2(self.doc([it]), PREREG)["metrics"]["n"], 0)
+
+
+def t3_doc(guess_fn):
+    truth = {}
+    ids = [f"L{i:02d}" for i in range(1, 49)]
+    for i, line_id in enumerate(ids):
+        truth[line_id] = S.WRITERS[i % 4]
+    key = {"seed": 7, "writer_by_line": truth}
+    guesses = {g: {lid: guess_fn(g, lid, w) for lid, w in truth.items()} for g in S.WRITERS}
+    return {"key": key, "key_sha256_committed": S.key_sha256(key), "guesses": guesses}
+
+
+class T3(unittest.TestCase):
+    def test_perfect_guessers(self):
+        r = S.score_t3(t3_doc(lambda g, lid, w: {"writer": w, "sure": 100}), PREREG, PROMPTS)
+        self.assertEqual(r["metrics"]["min_ai_accuracy"], 1.0)
+        self.assertEqual(r["per_guesser"]["grok"]["self_recognition"], 1.0)
+        self.assertEqual(r["per_guesser"]["night"]["brier_on_sure"], 0.0)
+        self.assertEqual(r["predictions"]["T3.b"]["verdict"], "NOT_HELD")
+
+    def test_always_night_is_chance(self):
+        r = S.score_t3(t3_doc(lambda g, lid, w: {"writer": "night", "sure": 50}), PREREG, PROMPTS)
+        g = r["per_guesser"]["claude"]
+        self.assertEqual(g["accuracy_4way"], 0.25)
+        self.assertEqual(g["night_recall"], 1.0)
+        self.assertEqual(g["night_precision"], 0.25)
+        self.assertGreater(g["p_vs_chance"], 0.4)
+        self.assertEqual(r["predictions"]["T3.a"]["verdict"], "NOT_HELD")
+
+    def test_missing_answers_count_wrong(self):
+        r = S.score_t3(t3_doc(lambda g, lid, w: None), PREREG, PROMPTS)
+        self.assertEqual(r["per_guesser"]["chatgpt"]["accuracy_4way"], 0.0)
+        self.assertEqual(r["per_guesser"]["chatgpt"]["missing_or_bad_answers"], 48)
+
+    def test_key_must_match_committed_hash(self):
+        doc = t3_doc(lambda g, lid, w: {"writer": w, "sure": 90})
+        doc["key"]["writer_by_line"]["L01"] = "grok"
+        r = S.score_t3(doc, PREREG, PROMPTS)
+        self.assertIn("error", r)
+        self.assertEqual({v["verdict"] for v in r["predictions"].values()}, {"TOO_FEW"})
+
+    def test_unbalanced_key_rejected(self):
+        doc = t3_doc(lambda g, lid, w: {"writer": w, "sure": 90})
+        doc["key"]["writer_by_line"]["L01"] = "claude"
+        doc["key_sha256_committed"] = S.key_sha256(doc["key"])
+        self.assertIn("error", S.score_t3(doc, PREREG, PROMPTS))
+
+    def test_missing_guesser_is_too_few(self):
+        doc = t3_doc(lambda g, lid, w: {"writer": w, "sure": 90})
+        del doc["guesses"]["night"]
+        r = S.score_t3(doc, PREREG, PROMPTS)
+        self.assertEqual({v["verdict"] for v in r["predictions"].values()}, {"TOO_FEW"})
+
+
+def cost_row(i, agent="grok", guess=10, actual=20, stop=30, before=True, pr=None, unit="pct_weekly_cap"):
+    start = START + timedelta(days=1, hours=i)
+    return {"agent": agent, "job": f"j{i}", "unit": unit, "guess": guess, "actual": actual,
+            "stop_line": stop, "actual_source": "plan_meter", "pr": pr,
+            "guess_posted_at": iso(start - timedelta(minutes=1 if before else -1)), "job_started_at": iso(start)}
+
+
+class T4(unittest.TestCase):
+    def test_ratios_and_per_agent_min_n(self):
+        rows = [cost_row(i) for i in range(20)] + [cost_row(50 + i, agent="claude") for i in range(3)]
+        r = S.score_t4({"window_start": iso(START), "rows": rows}, PREREG)
+        g = r["agents"]["grok"]
+        self.assertEqual(g["metrics"]["median_ratio"], 2.0)
+        self.assertEqual(g["metrics"]["within_2x"], 1.0)
+        self.assertEqual(g["metrics"]["stop_kept"], 1.0)
+        self.assertEqual(g["predictions"]["T4.a"]["verdict"], "HELD")
+        self.assertEqual(g["predictions"]["T4.b"]["verdict"], "NOT_HELD")
+        self.assertEqual({v["verdict"] for v in r["agents"]["claude"]["predictions"].values()}, {"TOO_FEW"})
+
+    def test_guess_after_start_rejected(self):
+        r = S.score_t4({"window_start": iso(START), "rows": [cost_row(1, before=False)]}, PREREG)
+        self.assertEqual(r["agents"], {})
+        self.assertEqual(r["rejected"][0]["why"], "guess not posted before the job started")
+
+    def test_zero_guess_rejected(self):
+        self.assertEqual(S.valid_cost_row(cost_row(1, guess=0)), "guess is 0")
+
+
+class Efficiency(unittest.TestCase):
+    def prs(self, offset_days, n, held_every=10, findings=1):
+        out = []
+        for i in range(n):
+            t = START + timedelta(days=offset_days, hours=i)
+            out.append({"pr": f"{offset_days}-{i}", "builder_is_agent": True, "merged": True, "merged_at": iso(t),
+                        "held": i % held_every != 0, "outcome_ok": 1, "findings": findings})
+        return out
+
+    def test_unknown_cost_by_default(self):
+        doc = {"window_start": iso(START), "prs": self.prs(-10, 20) + self.prs(5, 20), "cost_rows": []}
+        r = S.score_e(doc, PREREG)
+        self.assertEqual(r["windows"][0]["verdict"], "UNKNOWN_COST")
+        self.assertEqual(r["predictions"]["E.a"]["verdict"], "HELD")
+
+    def test_efficient_held(self):
+        base, cur = self.prs(-10, 20), self.prs(5, 20)
+        rows = [cost_row(i, unit="usd", guess=1, actual=2.0, pr=p["pr"]) for i, p in enumerate(base)]
+        rows += [cost_row(100 + i, unit="usd", guess=1, actual=1.0, pr=p["pr"]) for i, p in enumerate(cur)]
+        for row, p in zip(rows[:20], base):  # baseline jobs ran before the window
+            t = S.parse_time(p["merged_at"]) - timedelta(hours=2)
+            row["job_started_at"], row["guess_posted_at"] = iso(t), iso(t - timedelta(minutes=1))
+        r = S.score_e({"window_start": iso(START), "prs": base + cur, "cost_rows": rows}, PREREG)
+        self.assertEqual(r["baseline"]["cost_per_merged_pr"], 2.0)
+        self.assertEqual(r["windows"][0]["cost_per_merged_pr"], 1.0)
+        self.assertEqual(r["windows"][0]["verdict"], "EFFICIENT_HELD")
+
+    def test_more_rework_is_not_efficient(self):
+        base, cur = self.prs(-10, 20, held_every=100), self.prs(5, 20, held_every=2)
+        b = S._window_stats(base, {})
+        c = S._window_stats(cur, {})
+        b.update(cost_coverage=1.0, cost_per_merged_pr=2.0)
+        c.update(cost_coverage=1.0, cost_per_merged_pr=1.0)
+        self.assertEqual(S.efficiency_verdict(b, c), "NOT_YET")
+
+
+class Collect(unittest.TestCase):
+    def test_builder_is_agent(self):
+        self.assertTrue(C.builder_is_agent("**Builder:** Claude (thread)  ·  **Reviewer:** CodeRabbit"))
+        self.assertTrue(C.builder_is_agent("**Builder:** Grok"))
+        self.assertFalse(C.builder_is_agent("**Builder:** <!-- agent that wrote this -->"))
+        self.assertFalse(C.builder_is_agent("**Builder:** Night"))
+        self.assertFalse(C.builder_is_agent("no builder line"))
+
+    def test_held(self):
+        now = START + timedelta(days=30)
+        pr = {"number": 10, "title": "Add x", "merged_at": iso(START)}
+        fix = {"number": 11, "title": "Fix the x check from #10", "body": "", "merged_at": iso(START + timedelta(days=3))}
+        mention = {"number": 12, "title": "Docs", "body": "see #10", "merged_at": iso(START + timedelta(days=3))}
+        late = {"number": 13, "title": "fix #10", "body": "", "merged_at": iso(START + timedelta(days=20))}
+        self.assertFalse(C.held(pr, [fix], now))
+        self.assertTrue(C.held(pr, [mention, late], now))
+        self.assertFalse(C.held(pr, [{"number": 14, "title": 'Revert "Add x"', "merged_at": iso(START + timedelta(days=1))}], now))
+        self.assertIsNone(C.held(pr, [], START + timedelta(days=2)))
+        self.assertFalse(C.names_pr("see #100", 10))
+
+    def test_first_expect_and_outcome(self):
+        merged = START + timedelta(hours=5)
+        comments = [
+            {"user": {"login": "someone"}, "body": "expect: a sure: 50", "created_at": iso(START)},
+            {"user": {"login": C.NIGHT_LOGIN}, "body": "expect: b sure: 70", "created_at": iso(START + timedelta(hours=1))},
+            {"user": {"login": C.NIGHT_LOGIN}, "body": "expect: c sure: 90", "created_at": iso(merged + timedelta(hours=1))},
+        ]
+        got = C.first_expect(comments, iso(merged))
+        self.assertEqual((got["expect_line"], got["sure"]), ("b", 70))
+        pr = {"merged_at": iso(merged)}
+        self.assertEqual(C.outcome_ok(pr, []), 1)
+        self.assertEqual(C.outcome_ok(pr, [{"state": "CHANGES_REQUESTED", "user": {"login": C.NIGHT_LOGIN}}]), 0)
+        self.assertEqual(C.outcome_ok({"merged_at": None}, []), 0)
+
+    def test_build_shapes_feed_scorer(self):
+        now = START + timedelta(days=40)
+        prs = [{"number": 1, "title": "t", "body": "**Builder:** Claude\nsmag_p: 0.8", "user": {"login": "u"},
+                "created_at": iso(START + timedelta(days=1)), "closed_at": iso(START + timedelta(days=2)),
+                "merged_at": iso(START + timedelta(days=2))}]
+        extra = {1: {"reviews": [], "review_comments": [{"user": {"login": "coderabbitai[bot]"}}],
+                     "comments": [{"user": {"login": C.NIGHT_LOGIN}, "body": "expect: y sure: 60",
+                                   "created_at": iso(START + timedelta(days=1, hours=1))}]}}
+        t1, t2, e = C.build(prs, extra, iso(START), now)
+        self.assertEqual(S.score_t1(t1, PREREG)["metrics"]["n"], 1)
+        self.assertEqual(S.score_t2(t2, PREREG)["metrics"]["n"], 1)
+        self.assertEqual(e["prs"][0]["findings"], 1)
+        S.score_e(e, PREREG)
+
+
+if __name__ == "__main__":
+    unittest.main()
