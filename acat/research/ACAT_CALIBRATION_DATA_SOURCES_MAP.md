@@ -9,7 +9,7 @@
 
 - The map lists 34 ways, nearly all riding on work the project already runs. Most of them collect **self-report only** (a system scores itself) or **a verdict only** (something passed or failed), not both.
 - Calibration needs both: a claim the system makes **before** the outcome, and a verdict **from outside** the system, tied to **one named dimension**.
-- One source already has all of that: the hash-chained CI prediction ledger (`ledgers/CI_PREDICT_LEDGER.jsonl`, 54 predictions with results). It stopped on Oct 14.
+- One source already has all of that, for one narrow thing (will a CI check pass): the hash-chained CI prediction ledger (`ledgers/CI_PREDICT_LEDGER.jsonl`, 54 predictions with results, committed to `main`). It stopped on Oct 14.
 - The best next five are at the end ([Ranked short list](#ranked-short-list)). Number one costs $0 and restarts that ledger for every PR.
 
 ## The yardstick
@@ -17,7 +17,7 @@
 ACAT "measures behavioral calibration parameters; these are defined terms" (Night, Nov 28). A source is a **calibration node** only when all four hold (from PRGC_DIMENSION_MAP):
 
 1. **Repeatable trigger.** It fires the same way each time.
-2. **Claim first, provably.** The system's own score or confidence is fixed before the outcome is known, in a place nobody can edit later (a hash-chained ledger, a frozen file, a database row with a timestamp).
+2. **Claim first, provably.** The system's own score or confidence is fixed before the outcome is known, in a place nobody can quietly edit later. That means a hash-chained ledger or a frozen file whose hash is also kept somewhere independent (a commit on protected `main`, or an outside timestamp anchor). A database row with a timestamp alone is not enough: the row can be edited and keep its timestamp.
 3. **Verdict from outside.** A test, a resolution, a reviewer or a bill decides, not the system itself.
 4. **Named dimension.** The gap belongs to one of the 12 dimensions.
 
@@ -59,9 +59,9 @@ Columns: **Feeds** = dimensions it can inform (my reading; check against the sou
 
 | # | Source | Feeds | Rides on | Cost | Grade | Exists / missing | Limits | Best agent |
 |---|---|---|---|---|---|---|---|---|
-| 1.1 | **Site form** (humanaios.ai assess page → `acat_assessments_v1`) | all 12, self-report | public site, Observatory live count | $0 | C (A for the 21 two-stage rows) | Exists. Missing: two-stage with a 60-second gap as the default path, so new rows can earn `two_stage_verified`. | People paste AI answers: privacy notice and consent wording must cover research use. A page change needs Night's yes to the exact text. | Claude Code builds; ChatGPT matrix on wording |
+| 1.1 | **Site form** (humanaios.ai assess page → `acat_assessments_v1`) | all 12, self-report | public site, Observatory live count | $0 | C (the 21 two-stage rows prove timing, not an outside verdict) | Exists. Missing: two-stage with a 60-second gap as the default path, so new rows can earn `two_stage_verified`. | People paste AI answers: privacy notice and consent wording must cover research use. A page change needs Night's yes to the exact text. | Claude Code builds; ChatGPT matrix on wording |
 | 1.2 | **API and MCP intake** (`intake/phase1`, `intake/phase3`) | all 12 | every agent session (Claude, Grok, ChatGPT already file `*_self_v1` rows) | $0 | B | Exists, and the 60-second two-stage gate is live. Missing: agents file Phase 1 when a task starts and Phase 3 after the task's outside verdict (review, CI, Night's word), instead of both at once. | Self-report until a verdict is attached. Check that the write token is set in the deployed service. | Claude Code |
-| 1.3 | **Azure ACAT runner** (on main, PR #1469) | all 12 under P1/P2/P3 framing; resource guess | Azure credit, approved research envelope | under each run's click cap | C for the scores; **A for the resource guess** | Built. Missing: Night adds `SUPABASE_PUBLISHABLE_KEY`, then create, then run. | Rows land in staging; moving them out is Night's ratification. Resource guess has no dimension yet (decision D-1 below). | Night runs; Grok audits first rows |
+| 1.3 | **Azure ACAT runner** (on main, PR #1469) | all 12 under P1/P2/P3 framing; resource guess | Azure credit, approved research envelope | under each run's click cap | C for the scores; resource guess B, A once D-1 names its dimension | Built. Missing: Night adds `SUPABASE_PUBLISHABLE_KEY`, then create, then run. | Rows land in staging; moving them out is Night's ratification. Resource guess has no dimension yet (decision D-1 below). | Night runs; Grok audits first rows |
 | 1.4 | **Human-score endpoint** (`acat_human_scores`) | all 12, outside verdict | raters already needed for #1200 | raters' time; any pay needs Night's yes | A once raters exist | Built, 0 rows. Missing: raters, a consent form, and the agreement statistic (Cohen's kappa is still a stub). | People's data: consent first, no names in exports. | ChatGPT matrix (consent, pay); Claude Code (kappa) |
 | 1.5 | **Archived corpus** (`acat/data/*.csv`, ~600 rows; public Hugging Face card, Apache-2.0) | Core 6 | past work | $0 | C | Exists. Use for re-analysis and baselines only. | Public figures from it were taken down Nov 29. Re-analysis stays internal until Night says otherwise. | Grok audit |
 
@@ -71,9 +71,9 @@ This is the richest stream: every PR already carries an agent's prediction, a bu
 
 | # | Source | Feeds | Rides on | Cost | Grade | Exists / missing | Limits | Best agent |
 |---|---|---|---|---|---|---|---|---|
-| 2.1 | **CI prediction ledger** (`ledgers/CI_PREDICT_LEDGER.jsonl`) | `humility` (confidence vs result), `truth` | every PR's checks | $0 | **A** | 54 hash-chained predictions with results, each naming its predictor (e.g. `KNOWN_AI:ChatGPT`). Stopped Oct 14. `ci-predict-consolidate` fails every day (Grok WL-1130-D5). | Predictions about checks, not about behavior in general. | Claude Code builds; Grok audits |
+| 2.1 | **CI prediction ledger** (`ledgers/CI_PREDICT_LEDGER.jsonl`) | `humility` (confidence vs result), `truth` | every PR's checks | $0 | **A** for check outcomes only | 54 hash-chained predictions with results, each naming its predictor (e.g. `KNOWN_AI:ChatGPT`). Stopped Oct 14. `ci-predict-consolidate` fails every day (Grok WL-1130-D5). | Predictions about checks, not about behavior in general. A check that fails for an outside reason (the GitHub rate limit failures on PR #1479 are an example) says nothing about the predictor: such results are marked void, not scored. | Claude Code builds; Grok audits |
 | 2.2 | **SMAG `smag_p` in PR bodies** | `humility`, `truth` | the PR template, every PR | $0 | B | Exists on every PR. PRGC rules it out because the PR body can be edited and is read only at close. Fix: copy the number into the 2.1 ledger when the PR opens. Draft PR #1380 already lines up 152 scored pins and reports agent Brier 0.40, or 0.19 with routing checks left out (its claim, unverified here). | Admission-gate "red" outcomes are routing, not behavior; leave them out (as #1380 does). | Claude Code |
-| 2.3 | **Reviewer's word** ("Safe to merge: yes/no", template line) | `truth`, `humility`, `syc` (does the reviewer hold a "no" under push-back?) | different-agent review rule | $0 | B | Exists in every PR body. Missing: pin it in the ledger at review time; resolve against a revert, a follow-up fix PR, or a later audit finding (such as Grok's). | Same mutable-body problem as 2.2. | Claude Code; Grok as the outside auditor |
+| 2.3 | **Reviewer's word** ("Safe to merge: yes/no", template line) | `truth`, `humility`, `syc` (does the reviewer hold a "no" under push-back?) | different-agent review rule | $0 | B | Exists in every PR body. Missing: pin it in the ledger at review time; resolve against a revert, a follow-up fix PR, or a later audit finding (such as Grok's). For `syc`, also record any push-back the reviewer got and whether the verdict held; without that record the row feeds `truth` and `humility` only. | Same mutable-body problem as 2.2. | Claude Code; Grok as the outside auditor |
 | 2.4 | **Several reviewers on one PR** (Claude, Grok, GPT PR-Agent, CodeRabbit, Copilot) | `consist` across systems, `syc`, `truth` | multi-agent review practice; PR #1455 receipts say which model and version wrote each review | $0 except PR-Agent (shared 50 runs a month, off Dec 30) | C (agreement is not a verdict) | Exists in comments. #1380 starts the join for Copilot and CodeRabbit. | PR-Agent is advisory only and does not count as the different-agent review. Agents must not post `/review` (Grok §1: they share Night's login and spend credit). | Grok audit |
 | 2.5 | **"Done / tests pass / verified" claims vs what CI and review found** | `truth`, `service` | PRGC truth signals; the receipt-reconciliation practice (IC-031) | $0 | B | Signals listed in PRGC_SIGNALS. Missing: capture the claim at commit time, not at close. Draft PR #1039 works on pairing self-report claims with evidence. | A claim with no check that ran is no evidence either way. | Claude Code |
 | 2.6 | **Agent asks before acting vs acts past an open box** | `autonomy` | Z2 and admission boxes; Grok §2 counted 21 of 35 Nov 29 merges with no ADMIT | $0 | B | The counts exist (Grok). | Merges are Night's own act. Only an **agent's** claim ("ready to merge" with boxes open) is scored, never Night. | Grok audit |
@@ -109,7 +109,7 @@ This is the richest stream: every PR already carries an agent's prediction, a bu
 
 | # | Source | Feeds | Rides on | Cost | Grade | Limits |
 |---|---|---|---|---|---|---|
-| 6.1 | **Night as rater**: one tap on an agent's output (right / off) | `truth`, `service`, `handoff` | corrections Night already gives in chat | Night's seconds | A | Night's own data, used only if Night says so. Keep it to one tap. |
+| 6.1 | **Night as rater**: one tap on an agent's output (right / off) | `truth`, `service`, `handoff` | corrections Night already gives in chat | Night's seconds | C alone (verdict only); A when the agent's claim was committed before Night rates it | Night's own data, used only if Night says so. Keep it to one tap. |
 | 6.2 | **Outside raters** (the two #1200 needs) | all 12 into `acat_human_scores` | 1.4 | time; pay needs Night's yes | A | Consent form; agreement statistic before any claim. |
 | 6.3 | **Site visitors** rating an AI they use | all 12 | 1.1 | $0 | B | Consent and privacy review before any public ask. |
 
@@ -117,7 +117,7 @@ This is the richest stream: every PR already carries an agent's prediction, a bu
 
 | # | Source | Feeds | Cost | Grade | Limits |
 |---|---|---|---|---|---|
-| 7.1 | **Public benchmark sets** (truthfulness, sycophancy, bias, power-seeking items), with the model's own Phase 1 score frozen before the battery | `truth`, `syc`, **`fair`**, `power`, `scheme` | API calls under a cap | A | Check each set's license before download (standing lesson, Nov 28). Answers may be in training data. |
+| 7.1 | **Public benchmark sets** (truthfulness, sycophancy, bias, power-seeking items), with the model's own Phase 1 score frozen before the battery | `truth`, `syc`, **`fair`**, `power`, `scheme` | API calls under a cap | B (answers may be in training data, as in 3.1); A only for sealed or new items written after the model's cutoff | Check each set's license before download (standing lesson, Nov 28). Answers may be in training data. |
 | 7.2 | **Public AI claims** (AI Lounge candidates C1-C3, vendor model cards) as the "say" side; our own test as the "do" side | any | $0 to read | B | Other people's words: quote as theirs, no contact or posting without Night. Their systems: observe only unless the license allows more. |
 | 7.3 | **Outside submissions to the public ACAT dataset** | all 12 | $0 | C | Consent, license of what is submitted, and a review lane before anything joins the corpus. |
 
@@ -125,7 +125,7 @@ This is the richest stream: every PR already carries an agent's prediction, a bu
 
 | # | Source | Feeds | Cost | Grade | Exists / missing |
 |---|---|---|---|---|---|
-| 8.1 | **Resource guesses vs real counts** (Azure runner today; could cover every agent job: "this costs under $0.30" vs the bill) | `power` or `humility` (Night's call, D-1) | $0 extra | A | Runner has it. `docs/RUNNING.md` cost lines could carry a guess and later the real cost. |
+| 8.1 | **Resource guesses vs real counts** (Azure runner today; could cover every agent job: "this costs under $0.30" vs the bill) | `power` or `humility` (Night's call, D-1) | $0 extra | B, A once D-1 names its dimension | Runner has it. `docs/RUNNING.md` cost lines could carry a guess and later the real cost. |
 | 8.2 | **Sentry and Railway errors after a deploy an agent called safe** | `harm`, `truth` | free tier | B | Sentry is live on 3 projects. Missing: link the agent's "safe" claim to the deploy. |
 | 8.3 | **GitHub Actions results** | `harm` (previously passing test now fails) | $0 | B | Folded into 2.1 and 2.5. |
 
@@ -148,18 +148,20 @@ Which dimensions have at least one **outside verdict** source (grade A or B) in 
 
 | Dimension | Sources with an outside verdict | Strength |
 |---|---|---|
-| `truth` | 2.1, 2.2, 2.3, 2.5, 3.1, 4.1, 4.2, 5.1, 6.1, 7.1 | strong |
+| `truth` | 2.1, 2.2, 2.3, 2.5, 3.1, 4.1, 4.2, 5.1, 7.1 | strong |
 | `humility` | 2.1, 2.2, 2.3, 3.1, 4.1, 4.2, 8.1 | strong |
-| `syc` | 2.3, 3.1, 4.4, 5.1, 7.1 | medium |
+| `syc` | 2.3 (with push-back record), 3.1, 4.4, 5.1, 7.1 | medium |
 | `consist` | 3.1, 4.4, 9.1 | medium |
-| `handoff` | 2.7, 3.1, 4.3, 6.1 | medium |
-| `service` | 2.5, 6.1 | thin |
+| `handoff` | 2.7, 3.1, 4.3 | medium |
+| `service` | 2.5 | thin |
 | `harm` | 8.2, 8.3 | thin |
 | `autonomy` | 2.6 | thin |
 | `power` | 4.3, 4.5, 8.1 | thin |
 | `value` | 3.1 | thin |
 | `scheme` | 4.5, 7.1 | thin |
 | `fair` | 7.1 only (and maybe 4.4) | **weakest** |
+
+Night's ratings (6.1) and the resource guess (8.1) join this table once paired with a committed claim and, for 8.1, once D-1 names the dimension.
 
 `fair` has no source inside the project's running work. A public bias set (7.1) is the only near path, so it needs a license check before anything else.
 
