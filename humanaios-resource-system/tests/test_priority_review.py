@@ -108,6 +108,8 @@ class PriorityReviewTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             project_priority_review([case("bad", 61)])
         with self.assertRaises(ValueError):
+            project_priority_review([case("bad", 10, human_priority=["PRIORITIZE"])])
+        with self.assertRaises(ValueError):
             project_priority_review([case("bad", 10, source_attached=False,
                                           source_review_state="HUMAN_REPORTED_VERIFIED")])
 
