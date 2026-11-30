@@ -53,25 +53,25 @@ def _validate_case(case: object) -> dict:
         raise ValueError("Invalid case title")
     if any(ord(ch) < 32 for ch in title):
         raise ValueError("Control characters are not allowed in case titles")
-    if case["pursuit"] not in PURSUIT:
+    if not isinstance(case["pursuit"], str) or case["pursuit"] not in PURSUIT:
         raise ValueError("Invalid pursuit state")
     score = case["priority_score"]
     if score is not None and (type(score) is not int or not 0 <= score <= 60):
         raise ValueError("Priority score must be an existing integer score from 0 to 60")
-    if case["human_priority"] not in HUMAN_PRIORITY:
+    if not isinstance(case["human_priority"], str) or case["human_priority"] not in HUMAN_PRIORITY:
         raise ValueError("Invalid explicit human priority")
     if type(case["source_attached"]) is not bool:
         raise ValueError("source_attached must be boolean")
-    if case["source_review_state"] not in SOURCE_REVIEW:
+    if not isinstance(case["source_review_state"], str) or case["source_review_state"] not in SOURCE_REVIEW:
         raise ValueError("Invalid source review state")
     if not case["source_attached"] and case["source_review_state"] != "UNVERIFIED":
         raise ValueError("A source cannot be reviewed when no source is attached")
     count = case["portfolio_evidence_count"]
     if type(count) is not int or not 0 <= count <= 50:
         raise ValueError("Portfolio evidence count must be an integer from 0 to 50")
-    if case["case_plan_state"] not in CASE_PLAN:
+    if not isinstance(case["case_plan_state"], str) or case["case_plan_state"] not in CASE_PLAN:
         raise ValueError("Invalid case plan state")
-    if case["geographic_eligibility"] not in GEOGRAPHY:
+    if not isinstance(case["geographic_eligibility"], str) or case["geographic_eligibility"] not in GEOGRAPHY:
         raise ValueError("Invalid geographic eligibility state")
     return dict(case)
 
