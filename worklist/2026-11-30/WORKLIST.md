@@ -18,7 +18,7 @@
 | WL-1130-R3 | Three broken links in docs/README.md | CodeRabbit → Night | open | — | `overnight/docs-readme-links` |
 | WL-1130-R4 | PR title pasted into a CI script | CodeRabbit → Night | blocked (Tier 2 decision) | — | `overnight/workflow-pr-title-quoting` |
 | WL-1130-C1 | Build a report-only PR checklist / admission guard | Claude Code | blocked (D2) | — | — |
-| WL-1130-C2 | Bring guard branch `z1/reopen-merge-ratified-open-items` up to date | Claude Code | open | — | `z1/reopen-merge-ratified-open-items` |
+| WL-1130-C2 | Bring guard branch `z1/reopen-merge-ratified-open-items` up to date | Claude Code | claimed | Claude Code | `claude/wl-1130-c2-guard-update` (#1477) |
 | WL-1130-C3 | Resource Miner Scan: write snapshots through a PR | Claude Code | blocked (D5) | — | — |
 | WL-1130-C4 | Date-dependent P34-X test | Claude Code | open | — | — |
 | WL-1130-C5 | Same title-pasting bug in two governance workflows | Claude Code | blocked (owner OK) | — | — |
