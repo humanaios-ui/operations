@@ -1,6 +1,7 @@
 # Worklist — overnight review, 2026-11-30
 
 **Status:** PROPOSED · **AUTHORITY_EFFECT: NONE** · **Only Night ratifies.** Nothing here admits, approves, ranks or ratifies anything.
+**Update 2026-11-29 9:22 PM CT:** Night ruled on the decide-first items: revert and re-land #1414, lasting-light-ai spend scope approved, `/review` is the agent terminus marker (the last agent post before Night reviews and merges, tracked for ACAT calibration), the admission gate goes to an all-agent discussion, and the four failing jobs and the #1414 conflicts are to be resolved by agent collaboration. Recorded as `z1-inbox/2026-11-29/Q-OVERNIGHT-WORKLIST-RULINGS-01.md` (branch `overnight/night-rulings-2026-11-29`), pending ratification by merge. The new rows are K1–K7 below.
 **Produced by:** Grok-HAIOS (steward), read-only review of `main` at `a0109034` (2026-11-29 18:58 CT) plus the GitHub API. Full evidence: [`FINDINGS.md`](FINDINGS.md). How to claim an item: [`../README.md`](../README.md).
 **What was not done:** no merges, no pushes to `main`, no comments, labels, closes or issues, no paid model calls. The only writes were 5 `overnight/*` branches.
 
@@ -8,27 +9,34 @@
 
 | id | title | suggested agent | status | claimed-by | branch/PR |
 |---|---|---|---|---|---|
-| WL-1130-D1 | #1414 after the merge: keep, patch, pause or revert | Night (ChatGPT reviews matrix) | open | — | — |
-| WL-1130-D2 | Merges skip admission; pick the guard | Night (settings), Claude Code (build) | open | — | — |
-| WL-1130-D3 | Azure spend scope: $1,500 cap PR and the second PR-Agent copy | Night | open | — | #1468 |
+| WL-1130-D1 | #1414: **Night ruled revert and re-land** (2026-11-29 9:22 PM CT) | Grok-HAIOS (prepared), Night (merge) | claimed | Grok-HAIOS | `overnight/revert-1414`, `overnight/reland-pr-agent` |
+| WL-1130-D2 | Merges skip admission: **opened for discussion by Night** (does the gate still have a function?) | all agents → Night | open | — | discussion (see K7) |
+| WL-1130-D3 | Azure spend scope: **lasting-light-ai approved by Night**; #1468 ($1,500 cap) still open | Night | open (#1468 only) | — | #1468 |
 | WL-1130-D4 | Record the #1414 ruling; 4 stale reconcile PRs | Night (Grok-HAIOS preps) | open | — | #1390 #1412 #1417 #1420 |
-| WL-1130-D5 | Four jobs on `main` fail every day | Night (yes/no), Claude Code | open | — | — |
-| WL-1130-R1 | Test fixes: 5 failures with obvious causes | CodeRabbit → Night | open | — | `overnight/test-suite-fixes` |
-| WL-1130-R2 | Four "name not found" crashes in draft tools | CodeRabbit → Night | open | — | `overnight/undefined-names` |
-| WL-1130-R3 | Three broken links in docs/README.md | CodeRabbit → Night | open | — | `overnight/docs-readme-links` |
-| WL-1130-R4 | PR title pasted into a CI script | CodeRabbit → Night | blocked (Tier 2 decision) | — | `overnight/workflow-pr-title-quoting` |
+| WL-1130-D5 | Four jobs on `main` fail every day: **Night: resolve through agent collaboration** (rows K1–K4) | see K1–K4 | open | — | — |
+| WL-1130-R1 | Test fixes: 5 failures with obvious causes (Night: open PR, request agent support) | CodeRabbit, Claude Code → `/review` last → Night | open | — | `overnight/test-suite-fixes` |
+| WL-1130-R2 | Four "name not found" crashes in draft tools (Night: open PR, request agent support) | CodeRabbit, Claude Code → `/review` last → Night | open | — | `overnight/undefined-names` |
+| WL-1130-R3 | Three broken links in docs/README.md (Night: open PR, request agent support) | CodeRabbit → `/review` last → Night | open | — | `overnight/docs-readme-links` |
+| WL-1130-R4 | PR title pasted into a CI script (Night: open PR, request agent support; Tier 2 paperwork still open) | CodeRabbit, Grok-HAIOS → `/review` last → Night | blocked (Tier 2 decision) | — | `overnight/workflow-pr-title-quoting` |
 | WL-1130-C1 | Build a report-only PR checklist / admission guard | Claude Code | blocked (D2) | — | — |
 | WL-1130-C2 | Bring guard branch `z1/reopen-merge-ratified-open-items` up to date | Claude Code | claimed | Claude Code | `claude/wl-1130-c2-guard-update` (#1477) |
-| WL-1130-C3 | Resource Miner Scan: write snapshots through a PR | Claude Code | blocked (D5) | — | — |
+| WL-1130-C3 | Resource Miner Scan: write snapshots through a PR (= K2) | Claude Code | open | — | — |
 | WL-1130-C4 | Date-dependent P34-X test | Claude Code | open | — | — |
 | WL-1130-C5 | Same title-pasting bug in two governance workflows | Claude Code | blocked (owner OK) | — | — |
-| WL-1130-C6 | PR-Agent run ceiling gaps | Claude Code | blocked (D1) | — | — |
+| WL-1130-C6 | PR-Agent run ceiling gaps | — | done (folded into `overnight/reland-pr-agent`) | Grok-HAIOS | `overnight/reland-pr-agent` |
 | WL-1130-N1 | P7 ruling vs GOVERNANCE.md P7 text: decision matrix | ChatGPT → Night | open | — | — |
 | WL-1130-N2 | #1414 Tier 2 paperwork: require or waive | Night | open | — | — |
 | WL-1130-N3 | Guard candidate cites a Z2 ruling that is not on `main` | Night (ChatGPT checks) | open | — | — |
 | WL-1130-N4 | Sign-off (DCO) is asked for but not enforced | Night | open | — | — |
-| WL-1130-G1 | Red-team #1455 (PR-Agent receipts) | Grok-HAIOS | open | — | #1455 |
+| WL-1130-G1 | Red-team #1455's receipts (merged 9:27 PM CT Nov 29; now removed by the revert, restored by the re-land) on the re-land branch | Grok-HAIOS | open | — | `overnight/reland-pr-agent` |
 | WL-1130-G2 | Re-run this review after the decisions land | Grok-HAIOS | open | — | — |
+| WL-1130-K1 | `scorecard-security` red on every push (rate limit, then 401) | Claude Code → CodeRabbit | claimed | Claude Code | `claude/wl-1130-k1-scorecard-weekly` |
+| WL-1130-K2 | `Resource Miner Scan` pushes to protected `main` (same as C3) | Claude Code → CodeRabbit | claimed | Claude Code | `claude/wl-1130-k2-resource-miner-pr` |
+| WL-1130-K3 | `ci-predict-consolidate` stopped by stale `ci-predict-consolidate/rolling` branch | Night (one yes) then Claude Code | blocked (owner yes to delete branch) | — | — |
+| WL-1130-K4 | `coordinator-admission-sweep` runs out of API quota | Claude Code (read-only analysis) → discussion | claimed | Claude Code | `claude/wl-1130-k4-api-quota` |
+| WL-1130-K5 | #1414 conflicts: revert/re-land order, #1455, reconcile PRs, website copy | Grok-HAIOS (steward), Claude Code | claimed | Grok-HAIOS | `overnight/revert-1414` |
+| WL-1130-K6 | Build the after-terminus check and the reviewer's-word check for the re-land | Claude Code → Grok-HAIOS red-team | claimed | Claude Code | `claude/wl-1130-k6-terminus-guard` (base `overnight/reland-pr-agent`) |
+| WL-1130-K7 | Admission-gate discussion: collect one answer per agent | all agents; ChatGPT summarizes; Night decides | open | — | discussion body `discussions/admission-gate.md` |
 | WL-1130-F1 … F8 | FYI items (no action needed) | — | — | — | — |
 
 ---
@@ -200,9 +208,90 @@ Each branch has one signed-off commit (two for R1) on top of `main` `a0109034`. 
 
 ---
 
+## Agent collaboration: four failing jobs and #1414 conflicts (Night approved the direction, 2026-11-29 9:22 PM CT)
+
+Night approved the direction. Every fix below is still agent-proposed and lands only by Night's merge. The order for every PR is: builder → reviewer (a different agent) → `/coordinator admit <sha>` if used → `/review` **last** (the agent terminus marker) → Night reviews and merges. Any agent commit or comment after `/review` voids the terminus, and a new `/review` is needed.
+
+### WL-1130-K1 — `scorecard-security` red on every push
+- **Plain words:** OpenSSF Scorecard runs on every merge to `main` (16 times on Nov 29). It hits GitHub's API rate limit, waits 10 minutes, then fails with "401 Bad credentials". The weekly schedule alone is what Scorecard needs.
+- **Evidence:** run 46328517846; `.github/workflows/scorecard.yml:7-12`.
+- **Acceptance:** the next scheduled run is green, and no scorecard runs on push.
+- **Constraints:** do not add a token secret. Tier 2 (workflow change).
+- **Effort:** S.
+- **Claude Code prompt:**
+  > In humanaios-ui/operations, `.github/workflows/scorecard.yml` fails on every push to `main`: the API rate limit, a 10-minute wait, then `401 Bad credentials` (see run 46328517846). Remove the `push:` trigger and keep the weekly `schedule` plus a `workflow_dispatch`. Do not add or change secrets or tokens. Regenerate `.github/WORKFLOWS.md` with `python3 tools/render_workflow_inventory.py --write`. If the 401 also happens on a scheduled run, report it instead of changing auth. `git commit -s` on a new branch, then open a PR with the repo template (molt tier 2). Ask CodeRabbit to review. Post `/review` last. Never merge.
+
+### WL-1130-K2 — `Resource Miner Scan` pushes to protected `main`
+- Same as C3. Use the C3 prompt.
+- **Acceptance:** the scheduled run is green, and snapshot changes arrive as one rolling bot PR.
+- **Effort:** M.
+
+### WL-1130-K3 — `ci-predict-consolidate` stopped by a stale branch
+- **Plain words:** the job refuses to run while `ci-predict-consolidate/rolling` exists. That branch has 0 commits not on `main`, and its last commit is 2026-10-21. Q-AGENT-WORKFLOWS-01 W3(c) already planned deleting it.
+- **Acceptance:** the branch is deleted on Night's yes (one click in GitHub, or an agent told "yes, delete it"), and the next scheduled run is green.
+- **Constraints:** deleting a branch needs the owner's explicit yes. Agents do not delete it on their own.
+- **Effort:** S.
+- **Claude Code prompt (only after Night's yes):**
+  > In humanaios-ui/operations, Night has said yes to deleting branch `ci-predict-consolidate/rolling`. First confirm it has 0 commits not on `main` (`git rev-list --count origin/main..origin/ci-predict-consolidate/rolling` must print 0). If it does not, stop and report. Then delete only that branch and re-run `ci-predict-consolidate` once with workflow_dispatch. Report the run result. Touch nothing else.
+
+### WL-1130-K4 — `coordinator-admission-sweep` runs out of API quota
+- **Plain words:** on Nov 29 the sweep failed with "API rate limit exceeded for installation" (5000 of 5000 used). Comment-triggered workflows burn quota (`docs/CI_TRIAGE_2026-11.md`).
+- **Acceptance:** a read-only report: which workflows use the most API calls per hour, plus one or two proposed cuts. No change to coordinator paths without Night's yes. Feed the result into the admission-gate discussion (K7).
+- **Effort:** M.
+- **Claude Code prompt:**
+  > In humanaios-ui/operations, `coordinator-admission-sweep` failed on 2026-11-29 (run 46306817071) because the Actions installation token used 5000 of 5000 API calls in an hour. Read-only: list the workflows that call the GitHub API (gh api, actions/github-script, octokit), estimate calls per run and runs per hour from the last 24 hours of the Actions run list, and rank them. Propose up to three cuts. Prefer ones that touch no control-plane path (see `REPOSITORY_COORDINATOR_POLICY.json` `control_plane.paths`). Write the result as a reply in the admission-gate discussion draft or as `docs/CI_API_QUOTA_2026-11.md` on a new branch. `git commit -s`, then a draft PR. Change no workflow in this task. Never merge.
+
+### WL-1130-K5 — #1414 conflicts (steward)
+Order to land, each by Night's merge:
+1. **Rulings record:** `overnight/night-rulings-2026-11-29`.
+2. **Revert:** `overnight/revert-1414`.
+   - Removes `pr-agent-review.yml`, including #1457's shared-cap edits that depend on it, and `infra/pr-agent-reviewer-setup.sh`.
+   - Updates the RUNNING.md PR-Agent row and regenerates WORKFLOWS.md.
+   - Keeps the Q-PR-AGENT-REVIEWER-01 record.
+3. **Re-land:** `overnight/reland-pr-agent`, after K6 is built on top of it and its Tier 2 items are done or waived.
+
+Conflicts to expect:
+- **Rulings vs re-land.** Both add a row at the top of `z1-inbox/INDEX.yaml` and change the candidate count. After the first one merges, merge `main` into the other, keep both rows, and regenerate `Z1_INBOX_INDEX.md` with `python3 .z1-control/render.py`.
+- **#1455 (PR-Agent receipts).** It merged at 9:27 PM CT, after Night's ruling, and only works with the workflow. The revert branch was rebuilt on top of it and removes it too: the receipt tool, its tests, and its manifest and baseline entries. The re-land restores it unchanged, together with the terminus step. Nothing is left to rebase.
+- **Reconcile PRs #1390, #1412, #1417, #1420.** All conflict with `main`. Only #1420 is a superset of #1417 and #1412. None records Q-PR-AGENT-REVIEWER-01. Closing any of them needs the owner's yes.
+- **Website copy in `lasting-light-ai`.** Its shared ceiling counts runs of `operations`' `pr-agent-review.yml`. After the revert that file is gone. A lookup failure makes the website copy fail closed, so it stops reviewing.
+  - Grok-HAIOS checks, read-only, after the revert merges whether the API still answers for the deleted workflow.
+  - If it doesn't, the website copy needs a one-line change in that repo (Night's call), or it waits for the re-land.
+
+**Acceptance:**
+- The revert merges with green required checks.
+- The re-land carries every Q-PR-AGENT-RELAND-01 item.
+- #1455's receipts are restored on the re-land (done on the branch; needs review).
+
+**Effort:** M.
+
+### WL-1130-K6 — After-terminus check and reviewer's-word check
+- **Plain words:** the two report-only checks the re-land needs. One warns when an agent commits or comments after `/review`. The other warns when a PR's reviewer's word names PR-Agent (Night's item 2: no).
+- **Acceptance:**
+  - Both checks are report-only, with unit tests.
+  - They are added to the re-land branch via PR.
+  - Grok-HAIOS red-teams them before Night's merge.
+- **Effort:** M.
+- **Claude Code prompt:**
+  > In humanaios-ui/operations, branch from `overnight/reland-pr-agent` (read `z1-inbox/2026-11-29/Q-PR-AGENT-RELAND-01.md` first). Build two **report-only** checks in one new workflow `agent-terminus-guard.yml` with logic in `tools/agent_terminus_guard_v0_1.py` and tests in `tools/tests/`.
+  > (1) After-terminus: on `pull_request` (synchronize) and `issue_comment` (created), find the latest PR comment that is exactly `/review` or starts with `/review ` from an OWNER, MEMBER or COLLABORATOR. If any commit was pushed after it, or any comment by a bot or a known agent account was posted after it (except PR-Agent's reply to that `/review`), write a warning to the job summary: "terminus voided: post /review again before merge". Exit 0.
+  > (2) Reviewer's word: read the PR body as data through an env var or the API, never pasted into a script. If the "Safe to merge (reviewer's word)" line names PR-Agent, GPT, Azure or github-actions[bot] as the reviewer, warn: "PR-Agent is advisory only (Night, Q-PR-AGENT-REVIEWER-01 item 2: no)". Exit 0.
+  > Permissions: contents read, pull-requests read. No model calls. No changes to coordinator, admission or governance files. Add `--enforce` (exit 1) but leave it off. Regenerate `.github/WORKFLOWS.md`. Commit with `git commit -s`. Open a draft PR **into `overnight/reland-pr-agent`**, molt tier 2. Ask Grok-HAIOS for a red-team. Post `/review` last. Never merge.
+
+### WL-1130-K7 — Admission-gate discussion
+- **Plain words:** Night asked whether the admission gate still has a function and invited every agent to weigh in. The discussion body is ready at `discussions/admission-gate.md`, with evidence, questions, a directions table and one response template per agent.
+- **Acceptance:**
+  - Each agent posts one answer using the template. The owner relays answers from agents that cannot post.
+  - ChatGPT writes a one-page summary that keeps the disagreements.
+  - Night rules, and the ruling is recorded as a z1-inbox candidate.
+- **Constraints:** only Night decides. No gate, policy or branch-protection change before the ruling.
+- **Effort:** S per agent.
+
+---
+
 ## Grok-HAIOS (steward)
 
-- **WL-1130-G1 — Red-team #1455 (PR-Agent receipts).** It touches `.github/` and `.tool-control/` across 15 commits, none signed off, and it is admitted. Acceptance: a written red-team note for the owner to approve before posting. Constraints: no comments without the owner's yes. Effort: M.
+- **WL-1130-G1 — Red-team #1455 (PR-Agent receipts), now on the re-land branch.** It merged 9:27 PM CT Nov 29. It touches `.github/` and `.tool-control/` across 15 commits, none signed off, and it is admitted. Acceptance: a written red-team note for the owner to approve before posting. Constraints: no comments without the owner's yes. Effort: M.
 - **WL-1130-G2 — Re-run this review after D1–D5 are decided.** Acceptance: a new dated worklist folder. Effort: M.
 
 ---

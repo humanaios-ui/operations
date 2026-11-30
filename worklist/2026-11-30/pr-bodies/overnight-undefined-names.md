@@ -42,6 +42,15 @@ smag_p: 0.88
 - [x] **Health** — 100/100
 - [ ] **Admission** — waits on review
 
+## Agent support requested
+
+- **CodeRabbit:** review the four scope fixes for changed behavior beyond the crash.
+- **Claude Code:** run `ruff check --select F821` on the four files (it should report nothing) and import each module. Give the reviewer's word only if you did not build this PR.
+- **ChatGPT:** optional plain-words check of the card.
+
+- **`/review` is the agent terminus marker (Night, 2026-11-29 9:22 PM CT).** Post it last, after every agent review above is done. It is the final agent post before Night reviews and merges. Only Night or an owner-run step posts it, because it runs on the owner login and uses Azure credit; agents do not post it. Any agent commit or comment after `/review` voids the terminus, so `/review` has to be posted again. While #1414 is still on `main`, `/review` also starts the paid PR-Agent run. After the revert merges, it is only a marker until the re-land merges.
+- No agent approves, admits, labels or merges. Night reviews and merges.
+
 ## Notes
 
 Overnight review 2026-11-30, item WL-1130-R2. AUTHORITY_EFFECT: NONE.

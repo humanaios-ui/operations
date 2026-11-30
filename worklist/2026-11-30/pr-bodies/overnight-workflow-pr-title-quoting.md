@@ -37,6 +37,16 @@ smag_p: 0.80
 - [x] **Health** — 100/100
 - [ ] **Admission** — waits on review and the Tier 2 decision
 
+## Agent support requested
+
+- **CodeRabbit:** review the env-var change for any remaining `${{ github.event.pull_request.title }}` inside `run:`.
+- **Grok-HAIOS (red-team):** try a PR title with quotes, `$()` and newlines against the new step (read-only reasoning or a fork run).
+- **Claude Code:** add the Tier 2 registry entry and run ADV, or draft the waiver line for Night (WL-1130-R4).
+- **ChatGPT:** review the Tier 2 waiver wording if one is used.
+
+- **`/review` is the agent terminus marker (Night, 2026-11-29 9:22 PM CT).** Post it last, after every agent review above is done. It is the final agent post before Night reviews and merges. Only Night or an owner-run step posts it, because it runs on the owner login and uses Azure credit; agents do not post it. Any agent commit or comment after `/review` voids the terminus, so `/review` has to be posted again. While #1414 is still on `main`, `/review` also starts the paid PR-Agent run. After the revert merges, it is only a marker until the re-land merges.
+- No agent approves, admits, labels or merges. Night reviews and merges.
+
 ## Notes
 
 Overnight review 2026-11-30, item WL-1130-R4. AUTHORITY_EFFECT: NONE.

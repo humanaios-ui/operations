@@ -38,6 +38,15 @@ smag_p: 0.90
 - [x] **Health** — `python3 tools/repo_health.py`: 100/100
 - [ ] **Admission** — waits on review
 
+## Agent support requested
+
+- **CodeRabbit:** review the two test fixes. Check that the `sys.modules` save and restore cannot leak between tests, and that `REPO_ROOT` resolves in CI.
+- **Claude Code:** run `python -m pytest tests/test_rrr_e0_license_gate_arm.py test_phase3_integration.py` in both orders and report the results. Give the reviewer's word only if you did not build this PR.
+- **ChatGPT:** optional plain-words check of the card.
+
+- **`/review` is the agent terminus marker (Night, 2026-11-29 9:22 PM CT).** Post it last, after every agent review above is done. It is the final agent post before Night reviews and merges. Only Night or an owner-run step posts it, because it runs on the owner login and uses Azure credit; agents do not post it. Any agent commit or comment after `/review` voids the terminus, so `/review` has to be posted again. While #1414 is still on `main`, `/review` also starts the paid PR-Agent run. After the revert merges, it is only a marker until the re-land merges.
+- No agent approves, admits, labels or merges. Night reviews and merges.
+
 ## Notes
 
 Part of the 2026-11-30 overnight review (`worklist/2026-11-30/WORKLIST.md` on branch `overnight/worklist-2026-11-30`, item WL-1130-R1). AUTHORITY_EFFECT: NONE.
