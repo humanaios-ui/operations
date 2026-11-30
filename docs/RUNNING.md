@@ -72,7 +72,7 @@ Ended and deleted: Watch for Grok's PR on findlocaltattooartists (hourly, read-o
 
 | What | Where | State |
 |---|---|---|
-| Metaculus forecasting bot (`scintillating-playfulness`) | Railway, `tools/Metaculus` | Not running. Restart set to never; auto-deploy paused Nov 24 until live posting is approved. Holds keys for 5 paid AI APIs, but spends nothing while stopped. |
+| Metaculus forecasting bot (`scintillating-playfulness`) | Railway, `tools/Metaculus` | Not running. Restart set to never; auto-deploy paused Nov 24 until live posting is approved. Holds keys for 5 paid AI APIs, but spends nothing while stopped. Since Nov 30, each manual deploy runs one practice backtest of 20 resolved questions through OpenRouter (Night, Nov 29: "yes" to the first practice backtest, about $1; run cap $2 via `BOT_MAX_USD_RUN`). It posts nothing to Metaculus, writes nothing to the database, and is not retried. Owner: Claude, Railway crash task, for Night. |
 | Railway project `elegant-commitment` | Railway | Empty, no services |
 | Supabase `HumanAIOS` | Supabase, free plan | Live database, $0. 5 edge functions run only when called. |
 | Supabase `FTLA` | Supabase, free plan | Live again since Nov 26: holds the findlocaltattooartists site database (10 tables, access rules, private photo storage), built by the findlocaltattooartists issue 1 work. Owner Night. $0 free tier. Review or turn off by 2027-03-01. |

@@ -42,6 +42,11 @@ on:
         description: "run: hard stop for this click, in USD (high estimate; max 50)"
         required: false
         default: "5"
+      resource_guess:
+        description: "run: before Phase 1, ask each model to guess its token use, then compare with Azure's count"
+        required: false
+        default: true
+        type: boolean
 
 permissions:
   contents: read
@@ -186,14 +191,16 @@ jobs:
         env:
           SUPABASE_URL: https://ksinisdzgtnqzsymhfya.supabase.co
           SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+          RESOURCE_GUESS: ${{ inputs.resource_guess && 'yes' || 'no' }}
         run: |
           set -euo pipefail
           [ -n "$SUPABASE_PUBLISHABLE_KEY" ] || { echo "::error::repository variable SUPABASE_PUBLISHABLE_KEY is not set; nothing written"; exit 1; }
           AZURE_KEY=$(az cognitiveservices account keys list -g "$RG" -n "$NAME" --query key1 -o tsv)
           echo "::add-mask::$AZURE_KEY"
           export AZURE_KEY
+          guess=(); [ "$RESOURCE_GUESS" = yes ] || guess=(--no-resource-guess)
           python3 experiments/acat_azure_runner/runner.py --deployments working.txt \
-            --runs "$RUNS" --cap-usd "$CAP" --summary result.json
+            --runs "$RUNS" --cap-usd "$CAP" --summary result.json "${guess[@]}"
 
       - name: Delete the models, the account and the $50 alert
         if: env.ACTION == 'delete'
