@@ -49,7 +49,7 @@ The case plan is a checklist, not an execution engine. Browser field population,
 
 ## Acceptance criteria
 
-- Exactly the top three eligible active cases are selected from the existing scores.
+- At most the top three eligible active cases are selected from the existing scores.
 - Held, archived, zero-score and unranked cases are not pushed to Overview.
 - Stable tie-breaking produces repeatable output.
 - Source, portfolio, case-plan and geographic gaps remain visible.
