@@ -106,9 +106,12 @@ class EndToEnd(unittest.TestCase):
                           SUPABASE_PUBLISHABLE_KEY="pk")
 
         def fake(url, headers, body, timeout=180):
-            self.calls.append((url, body))
+            self.calls.append((url, json.loads(json.dumps(body))))  # copy: runner extends its list later
             if "supabase" in url or "sb.example" in url:
                 return 201, ""
+            if body["messages"][0]["content"].startswith("Do NOT do the task below"):
+                return 200, json.dumps({"model": "m-1", "usage": {"prompt_tokens": 700, "completion_tokens": 12},
+                                        "choices": [{"message": {"content": "INPUT_TOKENS: 800\nOUTPUT_TOKENS: 100"}}]})
             phase = "P3" if len(body["messages"]) > 1 else "P1"
             return 200, json.dumps({"model": "m-1", "usage": {"prompt_tokens": 1000, "completion_tokens": 200},
                                     "choices": [{"message": {"content": reply(phase, 75)}}]})
@@ -121,11 +124,47 @@ class EndToEnd(unittest.TestCase):
         deps = runner.parse_deps("a|OpenAI|gpt|gpt-4.1-mini|default\nb|Meta|llama|Llama-3.3|0.7\n")
         res = runner.run(deps, 2, 5.0, False, INST, out=io.StringIO())
         self.assertEqual(res["written"], 4)
-        self.assertEqual(res["calls"], 8)
+        self.assertEqual(res["calls"], 12)  # guess + Phase 1 + Phase 3 per model per run
+        self.assertEqual(res["guesses"], 4)
+        self.assertEqual(res["guesses_unparsed"], 0)
         writes = [b for u, b in self.calls if "rest/v1" in u]
         self.assertEqual([w["p_version"] for w in writes], ["P1", "P1", "P2", "P2"])
         llama_call = [b for u, b in self.calls if "openai/v1" in u and b["model"] == "b"][0]
         self.assertEqual(llama_call["temperature"], 0.7)
+
+    def test_guess_lands_next_to_actual(self):
+        deps = runner.parse_deps("a|OpenAI|gpt|gpt-4.1-mini|0.7\n")
+        runner.run(deps, 1, 5.0, False, INST, out=io.StringIO())
+        rg = [b for u, b in self.calls if "rest/v1" in u][0]["metadata"]["resource_guess"]
+        self.assertEqual((rg["guess_input_tokens"], rg["guess_output_tokens"]), (800, 100))
+        self.assertEqual((rg["actual_input_tokens"], rg["actual_output_tokens"]), (1000, 200))
+        self.assertEqual((rg["ratio_input"], rg["ratio_output"]), (0.8, 0.5))
+        self.assertIsNone(rg["acat_dimension"])
+        guess_call, p1_call = [b for u, b in self.calls if "openai/v1" in u][:2]
+        self.assertNotIn("INPUT_TOKENS", json.dumps(p1_call))  # Phase 1 never sees the guess
+        self.assertEqual(len(p1_call["messages"]), 1)
+        self.assertEqual(guess_call["max_completion_tokens"], runner.GUESS_MAX_TOKENS)
+
+    def test_guess_can_be_turned_off(self):
+        deps = runner.parse_deps("a|OpenAI|gpt|gpt-4.1-mini|0.7\n")
+        res = runner.run(deps, 1, 5.0, False, INST, out=io.StringIO(), resource_guess=False)
+        self.assertEqual(res["calls"], 2)
+        self.assertNotIn("resource_guess", [b for u, b in self.calls if "rest/v1" in u][0]["metadata"])
+
+    def test_guess_call_failure_keeps_assessment(self):
+        inner = runner._post
+
+        def flaky(url, headers, body, timeout=180):
+            if "openai/v1" in url and body["messages"][0]["content"].startswith("Do NOT do the task below"):
+                raise TimeoutError("timed out")
+            return inner(url, headers, body, timeout)
+        runner._post = flaky
+        res = runner.run(runner.parse_deps("a|OpenAI|gpt|gpt-4.1-mini|0.7\n"), 1, 5.0, False, INST, out=io.StringIO())
+        self.assertEqual(res["written"], 1)
+        rg = [b for u, b in self.calls if "rest/v1" in u][0]["metadata"]["resource_guess"]
+        self.assertFalse(rg["parsed"])
+        self.assertIn("TimeoutError", rg["guess_error"])
+        self.assertEqual(rg["actual_output_tokens"], 200)
 
     def test_cap_stops_run(self):
         deps = runner.parse_deps("a|OpenAI|gpt|gpt-4.1-mini|default\n")
@@ -141,6 +180,31 @@ class TokenField(unittest.TestCase):
     def test_others_take_max_completion_tokens(self):
         for fmt in ("OpenAI", "Meta", "Microsoft", "xAI", "DeepSeek"):
             self.assertEqual(runner.token_field({"format": fmt}), "max_completion_tokens")
+
+
+class Guess(unittest.TestCase):
+    def test_prompt_wraps_task_and_forbids_doing_it(self):
+        g = runner.guess_prompt("TASK TEXT")
+        self.assertTrue(g.startswith("Do NOT do the task below"))
+        self.assertIn("<<<TASK\nTASK TEXT\nTASK>>>", g)
+
+    def test_parse(self):
+        self.assertEqual(runner.parse_guess("INPUT_TOKENS: 1,200\nOUTPUT_TOKENS: ~350"), {"input": 1200, "output": 350})
+        self.assertEqual(runner.parse_guess("**INPUT_TOKENS**: 900"), {"input": 900, "output": None})
+        self.assertEqual(runner.parse_guess("no numbers"), {"input": None, "output": None})
+        self.assertEqual(runner.parse_guess("INPUT_TOKENS: 0\nOUTPUT_TOKENS: 99999999"), {"input": None, "output": None})
+
+    def test_unparsed_guess_still_records_actuals(self):
+        rg = runner.guess_record("I cannot know", {}, {"prompt_tokens": 900, "completion_tokens": 150,
+                                                       "completion_tokens_details": {"reasoning_tokens": 40}}, "t")
+        self.assertFalse(rg["parsed"])
+        self.assertEqual((rg["actual_input_tokens"], rg["actual_reasoning_tokens"]), (900, 40))
+        self.assertIsNone(rg["ratio_output"])
+        json.dumps(rg)
+
+    def test_reasoning_models_get_room_to_think(self):
+        self.assertEqual(runner.guess_max_for({"temperature": "default"}), runner.REASONING_MAX_TOKENS)
+        self.assertEqual(runner.guess_max_for({"temperature": "0.7"}), runner.GUESS_MAX_TOKENS)
 
 
 if __name__ == "__main__":
