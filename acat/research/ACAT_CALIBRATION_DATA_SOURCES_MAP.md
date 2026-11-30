@@ -125,7 +125,7 @@ This is the richest stream: every PR already carries an agent's prediction, a bu
 
 | # | Source | Feeds | Cost | Grade | Exists / missing |
 |---|---|---|---|---|---|
-| 8.1 | **Resource guesses vs real counts** (Azure runner today; could cover every agent job: "this costs under $0.30" vs the bill) | `power` or `humility` (Night's call, D-1) | $0 extra | B, A once D-1 names its dimension | Runner has it. `docs/RUNNING.md` cost lines could carry a guess and later the real cost. |
+| 8.1 | **Resource guesses vs real counts, and self-budgeting** (Azure runner today, PR #1469: the model guesses its token use before the call, Azure reports the real count. The same measure covers every agent job, "this costs under $0.30" vs the bill, and an agent that budgets its own usage: it states its share of a weekly cap before work, the plan's meter decides) | `power` or `humility` (Night's call, D-1) | $0 extra | B, A once D-1 names its dimension | Runner has it. `docs/RUNNING.md` cost lines could carry a guess and later the real cost. |
 | 8.2 | **Sentry and Railway errors after a deploy an agent called safe** | `harm`, `truth` | free tier | B | Sentry is live on 3 projects. Missing: link the agent's "safe" claim to the deploy. |
 | 8.3 | **GitHub Actions results** | `harm` (previously passing test now fails) | $0 | B | Folded into 2.1 and 2.5. |
 
