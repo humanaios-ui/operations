@@ -1,0 +1,92 @@
+# Azure credits check
+#
+# Task: "Put the Azure and Apart credits to work" (Night, Nov 26-29, 2026).
+# Night's rule (Nov 26): anything running anywhere must be traceable.
+#
+# What it does: signs in to Azure with GitHub's own identity (no stored key),
+# then READS ONLY:
+#   1. the labeled resource group haios-credits-dec2026 and its 5 labels
+#      (task, owner, purpose, cap_usd, off_date); fails if one is missing;
+#   2. every resource inside that group; fails if a resource lacks the labels;
+#   3. the $500 budget haios-credits-500: the cap and the spend so far.
+# It creates, changes and deletes nothing. It costs $0.
+#
+# When it runs: only when someone presses "Run workflow" (no timer, no push
+# trigger), and only after Night approves the run on the azure-credits
+# environment. The Azure login can only touch that one resource group.
+#
+# Setup (done Nov 27-29): Night ran the Cloud Shell setup that made the group,
+# the budget and the GitHub sign-in app; Night made the azure-credits
+# environment with a required reviewer and the 3 ID variables.
+# Off-date: delete this file with the group, by 2026-12-30.
+
+name: Azure credits check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write  # lets azure/login trade GitHub's identity for an Azure sign-in
+
+concurrency:
+  group: azure-credits
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: azure-credits
+    env:
+      RG: haios-credits-dec2026
+      BUDGET: haios-credits-500
+      SUB: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+    steps:
+      - name: Sign in to Azure (no stored key)
+        uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Check the group and its labels
+        run: |
+          set -euo pipefail
+          az group show -n "$RG" --query "{name:name, location:location, tags:tags}" -o json | tee group.json
+          missing=0
+          for t in task owner purpose cap_usd off_date; do
+            v=$(jq -r --arg t "$t" '(.tags // {}) | with_entries(.key |= ascii_downcase) | .[$t] // empty' group.json)
+            if [ -z "$v" ]; then echo "::error::group label missing: $t"; missing=1; fi
+          done
+          exit "$missing"
+
+      - name: List what is inside the group
+        run: |
+          set -euo pipefail
+          az resource list -g "$RG" --query "[].{name:name, type:type, tags:tags}" -o json > resources.json
+          echo "Resources in $RG: $(jq 'length' resources.json)"
+          jq -r '.[] | "- \(.name) (\(.type))"' resources.json
+          unlabeled=$(jq '[.[] | select(((.tags // {}) | with_entries(.key |= ascii_downcase)) as $g | ["task","owner","purpose","cap_usd","off_date"] | any(($g[.] // "") == "")) ] | length' resources.json)
+          if [ "$unlabeled" -gt 0 ]; then
+            echo "::error::$unlabeled resource(s) in $RG lack the 5 labels"
+            exit 1
+          fi
+
+      - name: Read the $500 budget and spend so far
+        run: |
+          set -euo pipefail
+          az rest --method get \
+            --url "https://management.azure.com/subscriptions/${SUB}/resourceGroups/${RG}/providers/Microsoft.Consumption/budgets/${BUDGET}?api-version=2023-05-01" \
+            --query "{cap:properties.amount, spent:properties.currentSpend.amount, currency:properties.currentSpend.unit}" -o json | tee budget.json
+
+      - name: Write the summary
+        if: always()
+        run: |
+          {
+            echo "## Azure credits check"
+            echo "- Group: \`$RG\`"
+            if [ -s resources.json ]; then echo "- Resources inside: $(jq 'length' resources.json)"; else echo "- Resources: not read (see log)"; fi
+            if [ -s budget.json ]; then echo "- Budget cap: $(jq -r '.cap' budget.json); spent so far: $(jq -r '.spent // 0' budget.json) $(jq -r '.currency // ""' budget.json)"; else echo "- Budget: not read (see log)"; fi
+            echo "- This run read only. It made, changed and deleted nothing."
+          } >> "$GITHUB_STEP_SUMMARY"
