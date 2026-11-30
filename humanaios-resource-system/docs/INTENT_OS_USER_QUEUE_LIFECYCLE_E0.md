@@ -56,5 +56,3 @@ The case plan is a checklist, not an execution engine. Browser field population,
 - Human-reported source checks are never called independent.
 - External Witness remains uncalled without a separate consented action.
 - The projection cannot submit, authorize, write to the portfolio or change a case's pursuit state.
-
-[executed on device: Carlys-MacBook-Air.local (d52c53f6-e605-49f3-a35f-793f0a709e9b)]
