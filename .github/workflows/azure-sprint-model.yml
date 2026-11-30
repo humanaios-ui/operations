@@ -100,7 +100,7 @@ jobs:
             echo "\$50 sprint alert already exists"
           else
             az rest --method put --url "$burl" --body "$body" -o none \
-              || echo "::warning::\$50 sprint alert not made; the group's \$500 alert still covers it"
+              || echo "::warning::\$50 sprint alert not made; the group's \$1,500 alert still covers it"
           fi
 
       - name: Test the model with one short prompt
