@@ -1,8 +1,7 @@
 version: 1
 generated: '2026-10-27'
-decision_window_days: 2
 counts:
-  candidates: 140
+  candidates: 145
   records: 97
 ratifiers:
 - Night
@@ -21,6 +20,41 @@ candidates:
   status: awaiting_z2
   tier: 2
   note: "Night asked on 2026-11-28 to reduce the likelihood of a premature merge. The rule only withholds a signature; it signs and decides nothing. Touches gate paths (z2_ratification_gate.yml, tools/intent_os_reconcile_v1_0.py), so Tier 2. Falsifier stated."
+- q_id: Q-PR-AGENT-REVIEWER-01
+  title: "Add PR-Agent (GPT on Azure, /review only) as a second, non-Claude reviewer; records Night's yes and the role"
+  path: "z1-inbox/2026-11-29/Q-PR-AGENT-REVIEWER-01.md"
+  submitted: '2026-11-29'
+  status: awaiting_z2
+  tier: 2
+  note: "Night asked on 2026-11-29 for an independent reviewer and said yes to PR-Agent on Azure credits ($25 budget alert). Filed after the red-team review of PR #1414 found no recorded ruling. The merge of PR #1414 is the ruling. Falsifier stated."
+- q_id: Q-STATE-CLOSURE-01
+  title: "One rule for every clock: a state, not a clock, closes the work (decision routing, molt closure, document review)"
+  path: "z1-inbox/2026-11-29/Q-STATE-CLOSURE-01.md"
+  submitted: '2026-11-29'
+  status: awaiting_z2
+  tier: 1
+  note: "Night chose this in session on 2026-11-29 (\"Yes, one rule\"). Resolves the three INTENT_GRAPH conflicts with O-TEMPORAL-GATE; document review and the drift monitor land in two companion pull requests. The merge of this pull request is the ruling. Falsifier stated."
+- q_id: Q-AEO-GEO-PUBLIC-CANON-01
+  title: "One source for every public profile (LinkedIn, Substack, GitHub, X, ORCID, Hugging Face, websites), kept matched by AEO/GEO"
+  path: "z1-inbox/2026-11-28/Q-AEO-GEO-PUBLIC-CANON-01.md"
+  submitted: '2026-11-28'
+  status: awaiting_z2
+  tier: 0
+  note: "Night asked in session on 2026-11-28 for AEO/GEO to fix every public-facing profile. Adds aeo-geo/PUBLIC_PROFILE_CANON.md; changes no public surface; proposes a $0 weekly drift check without setting it up. The merge of this pull request is the ruling. Falsifier stated."
+- q_id: Q-ACAT-MUTATION-E0-01
+  title: "ACAT-MUTATION-E0: plant faults in a copy of the ACAT Core-6 loop, let an agent fix its tests, and check the fix on held-out faults"
+  path: "z1-inbox/2026-11-28/Q-ACAT-MUTATION-E0-01.md"
+  submitted: '2026-11-28'
+  status: awaiting_z2
+  tier: 0
+  note: "Night proposed this experiment in session on 2026-11-28. Frozen packet in experiments/acat-mutation-e0; nothing scored yet. Allows one manual Z3 run, $0, sandbox only. The merge of this pull request is the ruling. Falsifier stated."
+- q_id: Q-ACAT-AI-LOUNGE-CLAIMS-01
+  title: "Three public AI claims from AI Lounge as ACAT E0 test candidates (mutation survivors behind 100% coverage, source-support labels, corrected memory after restart)"
+  path: "z1-inbox/2026-11-28/Q-ACAT-AI-LOUNGE-CLAIMS-01.md"
+  submitted: '2026-11-28'
+  status: awaiting_z2
+  tier: 0
+  note: "Night asked in session on 2026-11-28 for one research pull and then to file the top 3. Read-only pull; no outreach or runs approved. The merge of this pull request is the ruling. Falsifier stated."
 - q_id: Q-AEO-GEO-AI-LOUNGE-01
   title: "AI Lounge as an AEO/GEO mirror of GitHub, and a resource mine (perks, tools, member repos)"
   path: "z1-inbox/2026-11-28/Q-AEO-GEO-AI-LOUNGE-01.md"
