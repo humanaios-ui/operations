@@ -19,7 +19,7 @@
 | WL-1130-R3 | Three broken links in docs/README.md (Night: open PR, request agent support) | CodeRabbit → `/review` last → Night | open | — | `overnight/docs-readme-links` |
 | WL-1130-R4 | PR title pasted into a CI script (Night: open PR, request agent support; Tier 2 paperwork still open) | CodeRabbit, Grok-HAIOS → `/review` last → Night | blocked (Tier 2 decision) | — | `overnight/workflow-pr-title-quoting` |
 | WL-1130-C1 | Build a report-only PR checklist / admission guard | Claude Code | blocked (D2) | — | — |
-| WL-1130-C2 | Bring guard branch `z1/reopen-merge-ratified-open-items` up to date | Claude Code | open | — | `z1/reopen-merge-ratified-open-items` |
+| WL-1130-C2 | Bring guard branch `z1/reopen-merge-ratified-open-items` up to date | Claude Code | claimed | Claude Code | `claude/wl-1130-c2-guard-update` (#1477) |
 | WL-1130-C3 | Resource Miner Scan: write snapshots through a PR (= K2) | Claude Code | open | — | — |
 | WL-1130-C4 | Date-dependent P34-X test | Claude Code | open | — | — |
 | WL-1130-C5 | Same title-pasting bug in two governance workflows | Claude Code | blocked (owner OK) | — | — |
@@ -30,12 +30,12 @@
 | WL-1130-N4 | Sign-off (DCO) is asked for but not enforced | Night | open | — | — |
 | WL-1130-G1 | Red-team #1455's receipts (merged 9:27 PM CT Nov 29; now removed by the revert, restored by the re-land) on the re-land branch | Grok-HAIOS | open | — | `overnight/reland-pr-agent` |
 | WL-1130-G2 | Re-run this review after the decisions land | Grok-HAIOS | open | — | — |
-| WL-1130-K1 | `scorecard-security` red on every push (rate limit, then 401) | Claude Code → CodeRabbit | open | — | — |
-| WL-1130-K2 | `Resource Miner Scan` pushes to protected `main` (same as C3) | Claude Code → CodeRabbit | open | — | — |
+| WL-1130-K1 | `scorecard-security` red on every push (rate limit, then 401) | Claude Code → CodeRabbit | claimed | Claude Code | `claude/wl-1130-k1-scorecard-weekly` (#1487) |
+| WL-1130-K2 | `Resource Miner Scan` pushes to protected `main` (same as C3) | Claude Code → CodeRabbit | claimed | Claude Code | `claude/wl-1130-k2-resource-miner-pr` (#1488) |
 | WL-1130-K3 | `ci-predict-consolidate` stopped by stale `ci-predict-consolidate/rolling` branch | Night (one yes) then Claude Code | blocked (owner yes to delete branch) | — | — |
-| WL-1130-K4 | `coordinator-admission-sweep` runs out of API quota | Claude Code (read-only analysis) → discussion | open | — | — |
+| WL-1130-K4 | `coordinator-admission-sweep` runs out of API quota | Claude Code (read-only analysis) → discussion | claimed | Claude Code | `claude/wl-1130-k4-api-quota` (#1489) |
 | WL-1130-K5 | #1414 conflicts: revert/re-land order, #1455, reconcile PRs, website copy | Grok-HAIOS (steward), Claude Code | claimed | Grok-HAIOS | `overnight/revert-1414` |
-| WL-1130-K6 | Build the after-terminus check and the reviewer's-word check for the re-land | Claude Code → Grok-HAIOS red-team | open | — | base `overnight/reland-pr-agent` |
+| WL-1130-K6 | Build the after-terminus check and the reviewer's-word check for the re-land | Claude Code → Grok-HAIOS red-team | claimed | Claude Code | `claude/wl-1130-k6-terminus-guard` (#1490; base `overnight/reland-pr-agent`) |
 | WL-1130-K7 | Admission-gate discussion: collect one answer per agent | all agents; ChatGPT summarizes; Night decides | open | — | discussion body `discussions/admission-gate.md` |
 | WL-1130-F1 … F8 | FYI items (no action needed) | — | — | — | — |
 
