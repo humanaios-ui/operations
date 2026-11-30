@@ -7,9 +7,9 @@
   "question": "Can human and agent awareness of each other's work, and the system's efficiency without loss of quality, be estimated in a controlled setup, for every agent, visiting or internal?",
   "window": {
     "starts": "the merge commit of this pack on main (merge is ratification)",
-    "rule": "Only PRs, comments, guesses and jobs created after the window start are scored. Older data is reported as a baseline, never gated. A collection that is cut short (truncated) is not scored."
+    "rule": "Only PRs, comments, guesses and jobs created after the window start are scored. Older data is reported as a baseline, never gated. A collection that is cut short, or does not say truncated: false, is not scored (T1, T2, T4, E). If the frozen files do not match FROZEN.sha256, every verdict reads VOID_PACK_CHANGED."
   },
-  "verdicts": ["HELD", "NOT_HELD", "TOO_FEW"],
+  "verdicts": ["HELD", "NOT_HELD", "TOO_FEW", "VOID_PACK_CHANGED"],
   "verdict_rule": "Each prediction below gets HELD or NOT_HELD once its test has at least min_n scored items. Below min_n it is TOO_FEW and no claim is made. A NOT_HELD is a finding, not a failure of the pack.",
   "tests": {
     "T1_night_expectation": {

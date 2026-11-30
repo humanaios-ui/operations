@@ -4,6 +4,8 @@ Empty on purpose. Nothing is collected until the pack merges and Night says yes 
 
 ## `cost_rows.jsonl` (T4 and E), one JSON object per line
 
+The T4 input file is `{"window_start": "<merge time>", "truncated": false, "rows": [<rows>]}`. `truncated` must be `false`, which says every row for the window is in; otherwise the scorer refuses the file.
+
 | Field | Meaning |
 |---|---|
 | `agent` | who did the job: `claude`, `grok`, `chatgpt`, `gpt-pr-agent`, `azure-acat-runner:<model>`, or a visiting agent's name |

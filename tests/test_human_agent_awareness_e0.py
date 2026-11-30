@@ -230,8 +230,8 @@ class Efficiency(unittest.TestCase):
         out = []
         for i in range(n):
             t = START + timedelta(days=offset_days, hours=i)
-            out.append({"pr": f"{offset_days}-{i}", "builder_is_agent": True, "merged": True, "merged_at": iso(t),
-                        "created_at": iso(t - timedelta(hours=1)),
+            out.append({"pr": (offset_days + 100) * 1000 + i, "builder_is_agent": True, "merged": True,
+                        "merged_at": iso(t), "closed_at": iso(t), "created_at": iso(t - timedelta(hours=1)),
                         "held": i % held_every != 0, "outcome_ok": 1, "findings": findings})
         return out
 
@@ -327,9 +327,10 @@ class CodeRabbitFixes(unittest.TestCase):
             doc = {"window_start": iso(START), "items": [], "truncated": flag}
             if flag is None:
                 del doc["truncated"]
-            for test in ("T1", "T2"):
-                with self.assertRaises(S.InputError):
-                    S.score(test, doc)
+            docs = {"T1": doc, "T2": doc, "T4": {**doc, "rows": []}, "E": {**doc, "prs": [], "cost_rows": []}}
+            for test, d in docs.items():
+                with self.assertRaises(S.InputError, msg=test):
+                    S.score(test, d)
         self.assertEqual(S.score("T1", {"window_start": iso(START), "items": [], "truncated": False})["test"], "T1")
 
     def test_other_repo_reference_is_ignored(self):
@@ -365,6 +366,32 @@ class CodeRabbitFixes(unittest.TestCase):
         self.assertEqual(r["baseline"]["usd_coverage"], 1.0)
         self.assertEqual(r["windows"][0]["usd_coverage"], 0.05)
         self.assertEqual(r["windows"][0]["verdict"], "UNKNOWN_COST")
+
+    def test_half_usd_coverage_passes_the_gate(self):
+        base, cur = Efficiency().prs(-10, 20), Efficiency().prs(5, 20)
+        rows = [cost_row(i, unit="usd", guess=1, actual=2.0, pr=p["pr"]) for i, p in enumerate(base)]
+        rows += [cost_row(100 + i, unit="usd", guess=1, actual=1.0, pr=p["pr"]) for i, p in enumerate(cur[:10])]
+        r = S.score_e({"window_start": iso(START), "prs": base + cur, "cost_rows": rows}, PREREG)
+        self.assertEqual(r["windows"][0]["usd_coverage"], 0.5)
+        self.assertEqual(r["windows"][0]["verdict"], "EFFICIENT_HELD")
+
+    def test_changed_pack_voids_verdicts(self):
+        import tempfile, shutil
+        with tempfile.TemporaryDirectory() as tmp:
+            for f in S.FROZEN_FILES + ("FROZEN.sha256",):
+                shutil.copy(PACK / f, Path(tmp) / f)
+            with open(Path(tmp) / "PREREG.json", "a", encoding="utf-8") as fh:
+                fh.write("\n")
+            items = [t1_item(i) for i in range(20)]
+            r = S.score("T1", {"window_start": iso(START), "items": items, "truncated": False}, Path(tmp))
+            self.assertFalse(r["freeze_ok"])
+            self.assertTrue(r["freeze_problems"])
+            self.assertEqual({v["verdict"] for v in r["predictions"].values()}, {"VOID_PACK_CHANGED"})
+
+    def test_collector_refuses_short_baseline(self):
+        with self.assertRaises(SystemExit):
+            C.main(["--repo", "o/r", "--since", iso(START - timedelta(days=10)),
+                    "--window-start", iso(START), "--out-dir", "/tmp/haa-test-unused"])
 
     def test_pr_opened_before_window_is_not_in_window(self):
         prs = Efficiency().prs(5, 20)
@@ -465,7 +492,11 @@ class Collect(unittest.TestCase):
         self.assertEqual(S.score_t1(t1, PREREG)["metrics"]["n"], 1)
         self.assertEqual(S.score_t2(t2, PREREG)["metrics"]["n"], 1)
         self.assertEqual(e["prs"][0]["findings"], 1)
-        S.score_e(e, PREREG)
+        self.assertIs(e["truncated"], False)
+        r = S.score_e(e, PREREG)
+        self.assertEqual(r["windows"][0]["window"], 1)
+        self.assertEqual(r["windows"][0]["merged_prs"], 1)
+        self.assertEqual(r["windows"][0]["verdict"], "TOO_FEW")
 
 
 if __name__ == "__main__":

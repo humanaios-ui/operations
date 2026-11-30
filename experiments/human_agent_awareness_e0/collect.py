@@ -30,6 +30,7 @@ from pathlib import Path
 
 NIGHT_LOGIN = "humanaios-ui"
 HOLD_DAYS = 14
+BASELINE_DAYS = 28  # same as score.WINDOW_DAYS
 MAX_PRS = 400
 AGENT_WORDS = ("claude", "grok", "chatgpt", "gpt", "codex", "copilot", "gemini", "cursor", "devin")
 BUILDER_RE = re.compile(r"\*\*Builder:\*\*\s*(?P<who>[^·\n]+)", re.I)
@@ -118,7 +119,7 @@ def findings(pr: dict, review_comments: list[dict]) -> int:
 
 
 def build(prs: list[dict], extra: dict, window_start: str, now: datetime,
-          truncated: bool = False, repo: str = "") -> tuple[dict, dict, dict]:
+          truncated: bool = False, repo: str = "", since: str | None = None) -> tuple[dict, dict, dict]:
     t1, t2, e = [], [], []
     merged = [p for p in prs if p.get("merged_at")]
     for pr in prs:
@@ -136,7 +137,7 @@ def build(prs: list[dict], extra: dict, window_start: str, now: datetime,
                   "created_at": pr.get("created_at"),
                   "merged_at": pr.get("merged_at"), "closed_at": pr.get("closed_at"), "held": h,
                   "outcome_ok": ok, "findings": findings(pr, info.get("review_comments", []))})
-    meta = {"window_start": window_start, "collected_at": now.isoformat(), "truncated": truncated}
+    meta = {"window_start": window_start, "collected_at": now.isoformat(), "truncated": truncated, "since": since}
     return ({**meta, "items": t1}, {**meta, "items": t2}, {**meta, "prs": e, "cost_rows": []})
 
 
@@ -166,8 +167,8 @@ def fetch(repo: str, since: datetime) -> tuple[list[dict], dict, bool]:
             if parse_time(p.get("closed_at")) and parse_time(p["closed_at"]) >= since:
                 prs.append(p)
         last = parse_time(batch[-1].get("updated_at"))
-        if last is None or last < since:
-            break
+        if last is None or last < since or len(prs) > MAX_PRS:
+            break  # one past the cap is enough to know the pull was cut short
         page += 1
     truncated = len(prs) > MAX_PRS  # only when qualifying PRs really were left out
     prs = prs[:MAX_PRS]
@@ -188,12 +189,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out-dir", required=True)
     args = ap.parse_args(argv)
     since = parse_time(args.since)
-    if since is None or parse_time(args.window_start) is None:
+    start = parse_time(args.window_start)
+    if since is None or start is None:
         ap.error("bad date")
+    if since > start - timedelta(days=BASELINE_DAYS):
+        ap.error(f"--since must be on or before {BASELINE_DAYS} days before --window-start, so the baseline is complete")
     prs, extra, truncated = fetch(args.repo, since)
     if truncated:
         print(f"warning: stopped at {MAX_PRS} PRs; the oldest are missing. Use a later --since.", file=sys.stderr)
-    t1, t2, e = build(prs, extra, args.window_start, datetime.now(timezone.utc), truncated, args.repo)
+    t1, t2, e = build(prs, extra, args.window_start, datetime.now(timezone.utc), truncated, args.repo, since.isoformat())
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
     for name, doc in (("t1.json", t1), ("t2.json", t2), ("e.json", e)):

@@ -456,7 +456,7 @@ def score_e(doc: dict, prereg: dict) -> dict:
 
 def score(test: str, doc: dict, pack: Path = PACK) -> dict:
     prereg = load_prereg(pack)
-    if test in ("T1", "T2", "E") and isinstance(doc, dict) and doc.get("truncated") is not False:
+    if test in ("T1", "T2", "T4", "E") and isinstance(doc, dict) and doc.get("truncated") is not False:
         raise InputError("collection is truncated or does not say it is complete (truncated must be false)")
     if test == "T1":
         body = score_t1(doc, prereg)
@@ -471,8 +471,25 @@ def score(test: str, doc: dict, pack: Path = PACK) -> dict:
         body = score_e(doc, prereg)
     else:
         raise ValueError(f"unknown test {test}")
-    return {"schema": REPORT_SCHEMA, "test": test, "authority_effect": "NONE",
-            "freeze_ok": not verify_freeze(pack), **body}
+    problems = verify_freeze(pack)
+    report = {"schema": REPORT_SCHEMA, "test": test, "authority_effect": "NONE",
+              "freeze_ok": not problems, "freeze_problems": problems, **body}
+    if problems:
+        # A changed pack is not the pre-registered pack: keep the numbers, void the verdicts.
+        _void_verdicts(report)
+    return report
+
+
+def _void_verdicts(node: object) -> None:
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if k == "verdict":
+                node[k] = "VOID_PACK_CHANGED"
+            else:
+                _void_verdicts(v)
+    elif isinstance(node, list):
+        for v in node:
+            _void_verdicts(v)
 
 
 def main(argv: list[str] | None = None) -> int:
