@@ -26,7 +26,7 @@ Built on `overnight/revert-1414`. Against that branch it changes 12 files:
   - A header marks the file as a re-land proposal.
   - Checked: actionlint shows only a style note that is already on `main`. The workflow path validator passes. `tests/test_pr_agent_review_receipt.py` passes 37 of 37.
 - **Restores** #1455's `tools/pr_agent_review_receipt.py`, its tests, and its manifest and baseline entries, unchanged.
-- **Restores** `infra/pr-agent-reviewer-setup.sh` unchanged.
+- **Restores** `infra/pr-agent-reviewer-setup.sh` with the same content. Its executable bit was lost, because the push tool cannot set file modes. Before merge, a builder with git should run `git update-index --chmod=+x infra/pr-agent-reviewer-setup.sh`, or run it with `bash`.
 - **Restores** `.github/WORKFLOWS.md` (113 workflows).
 - **Updates** the `docs/RUNNING.md` row (receipts line kept) to "RE-LAND, proposed; runs only once Night merges the re-land".
 - **Adds** candidate `z1-inbox/2026-11-29/Q-PR-AGENT-RELAND-01.md`, with six items:
