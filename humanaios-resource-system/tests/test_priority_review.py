@@ -120,5 +120,3 @@ class PriorityReviewTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
-[executed on device: Carlys-MacBook-Air.local (d52c53f6-e605-49f3-a35f-793f0a709e9b)]
