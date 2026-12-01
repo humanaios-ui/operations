@@ -5,16 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>INTENT-OS · Find Resources</title>
 <style>
-:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#eaf2fc;background:#0b1423;color-scheme:dark}
-*{box-sizing:border-box}body{margin:0;background:#0b1423}main{max-width:780px;margin:auto;padding:36px 18px 80px}
-header{margin-bottom:28px}small,.muted{color:#a6b5cb}.brand{font-size:.77rem;letter-spacing:.16em;color:#81c5e9;font-weight:750}
+:root{
+ font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+ --canvas:#0b1220;--panel:#152235;--field:#1c2b42;--ink:#f6f8fc;--muted:#a7b9cb;
+ --accent:#4dd8c0;--caution:#f3bd72;
+ color:var(--ink);background:var(--canvas);color-scheme:dark
+}
+*{box-sizing:border-box}body{margin:0}main{max-width:1050px;margin:auto;padding:30px 22px 80px}
+header{margin-bottom:20px}small,.muted{color:var(--muted)}.brand{font-size:.77rem;letter-spacing:.12em;color:var(--accent);font-weight:750}
 h1{font-size:clamp(1.8rem,5vw,2.7rem);line-height:1.18;margin:10px 0}h2{font-size:1.12rem;margin:0 0 14px}
-p{line-height:1.55}.panel{background:#13243a;border:1px solid #314764;border-radius:16px;padding:22px;margin-bottom:20px}
-label{display:block;font-weight:650;margin-bottom:9px}textarea,select{display:block;width:100%;background:#081829;color:#fff;border:1px solid #60728c;border-radius:9px;padding:13px;font:inherit}
+p{line-height:1.55}.panel{background:var(--panel);border-radius:12px;padding:22px;margin-bottom:20px;min-width:0}
+label{display:block;font-weight:650;margin-bottom:9px}textarea,select{display:block;width:100%;background:var(--field);color:var(--ink);border:1px solid #60728c;border-radius:9px;padding:13px;font:inherit}
 textarea{resize:vertical;min-height:108px}textarea:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid #8dd3ee;outline-offset:3px}
+#objective::placeholder{color:var(--muted)}
 .row{display:flex;align-items:end;gap:15px;flex-wrap:wrap;margin-top:17px}.field{flex:1;min-width:190px}
 button{font:inherit;cursor:pointer;border-radius:9px;padding:13px 18px;border:1px solid #7cb1d0;background:#326a91;color:#fff;font-weight:700}
 button:hover{background:#4683af}button:disabled{opacity:.6;cursor:wait}
+#go{background:var(--accent);color:var(--canvas);border-color:transparent}
+#go:hover{background:#79e2d0}
+.review-layout{display:grid;column-gap:18px;align-items:start}
+.review-label{color:var(--accent);font-size:.72rem;font-weight:750;text-transform:uppercase}
+.review-state{color:var(--caution)}
+#review p:last-child{margin-bottom:0}
+#receipt{overflow-wrap:anywhere}
 .examples{display:flex;flex-wrap:wrap;gap:9px;margin:15px 0 0}.examples button{font-size:.8rem;padding:7px 11px;background:transparent;border-color:#577189}
 #feedback{padding:12px 0;min-height:24px;color:#c6d5ec}#feedback.error{color:#ffb9b0}
 .item{border-top:1px solid #38526e;padding:18px 0}.item:first-of-type{border-top:0}
@@ -34,7 +47,8 @@ a{color:#87d6fa;overflow-wrap:anywhere}a:hover{text-decoration-thickness:2px}
 #results[hidden]{display:none}footer{font-size:.84rem;line-height:1.6;color:#a3b3c6;margin-top:26px}
 
 @media(max-width:719px){
-main{padding:20px 14px calc(116px + env(safe-area-inset-bottom,0px))}
+main{padding:calc(22px + env(safe-area-inset-top,0px)) max(22px,env(safe-area-inset-right,0px)) calc(116px + env(safe-area-inset-bottom,0px)) max(22px,env(safe-area-inset-left,0px))}
+.panel{padding:18px}.field,#go{width:100%;min-width:0}
 button,select,input[type=file]{min-height:44px}
 .examples button,.source-review button{min-height:44px}
 .mobile-tabs{position:fixed;bottom:0;left:0;right:0;display:flex;z-index:50;background:#091625;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));gap:8px;border-top:1px solid #6b94b7}
@@ -43,25 +57,28 @@ button,select,input[type=file]{min-height:44px}
 .mobile-tabs span{color:#bac9d9}
 }
 @media(min-width:720px){.mobile-tabs{display:none}}
+@media(min-width:900px){
+.review-layout:has(#results:not([hidden])){grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+}
 </style>
-<meta name="theme-color" content="#0b1423"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="INTENT-OS"><link rel="manifest" href="/app.webmanifest">
+<meta name="theme-color" content="#0b1220"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="INTENT-OS"><link rel="manifest" href="/app.webmanifest">
 </head>
 <body>
 <main>
-<header><div class="brand">HUMANAIOS / INTENT-OS</div><h1>What resource would help you?</h1>
+<header><div class="brand">HUMANAIOS / INTENT-OS</div><h1>Your goals. Your decisions.</h1>
 <p class="muted">Describe a goal. INTENT-OS will match it to observations from the existing Resource Miner. You decide what to pursue.</p>
 <p><a href="/on-track">What work actually moves us toward a usable INTENT-OS? →</a></p>
 <p id="observatoryLink" hidden><a href="/project-observatory">Project Observatory · local read-only preview</a> <small>(public GitHub activity only; not an approval board or verified outcomes; unavailable on hosted/public instances)</small></p>
 <p id="myOpportunitiesLink" hidden><a href="/my-opportunities">My Opportunities →</a></p></header>
 <section class="panel" aria-label="Resource search">
 <form id="form">
-<label for="objective">What are you trying to accomplish?</label>
+<label for="objective">What do you want to accomplish?</label>
 <textarea id="objective" name="objective" maxlength="500" required placeholder="Example: Find compute credits or grants to support AI evaluation research"></textarea>
 <div class="row">
 <div class="field"><label for="mode">Where to look</label>
 <select id="mode"><option value="live">Public discovery + curated funding (refresh now)</option>
 <option value="snapshot">Last stored funding snapshot (offline)</option></select></div>
-<button type="submit" id="go">Find resources</button>
+<button type="submit" id="go">Explore resources</button>
 </div>
 </form>
 <div class="examples" aria-label="Example goals">
@@ -73,7 +90,9 @@ button,select,input[type=file]{min-height:44px}
 </section>
 
 <div id="feedback" role="status" aria-live="polite"></div>
+<div class="review-layout">
 <section class="panel" id="results" hidden aria-labelledby="resTitle">
+<p class="review-label">Resource Miner</p>
 <h2 id="resTitle">Resources to review</h2>
 <p id="summary"></p>
 <div id="warning" class="notice" hidden></div>
@@ -84,6 +103,13 @@ button,select,input[type=file]{min-height:44px}
 <button id="showMore" type="button" hidden>Show more</button>
 <p class="muted" id="receipt"></p>
 </section>
+<section class="panel" id="review" aria-labelledby="reviewTitle">
+<p class="review-label">Witness &amp; decisions</p>
+<h2 id="reviewTitle">Human review</h2>
+<p class="review-state">Eligibility is unassessed. Execution is disabled.</p>
+<p class="muted">Check the source before you act. Matching produces an unsigned digest. Independent review is a separate step.</p>
+</section>
+</div>
 <section class="panel" id="verificationQueue" aria-label="Resource verification queue">
 <h2>My source verification reports</h2>
 <p class="muted">If a result link fails or an opportunity is already in use, report it on the candidate card. Reports are saved only in this browser—not submitted to a shared database or GitHub. Export a redacted review packet for an independently authorized reviewer. Raw notes and sensitive URL parameters remain private in this browser.</p>
@@ -121,6 +147,7 @@ const reviewStates=[
 let sourceReviews=[];
 const dispositionKey="humanaios.intent_os_local_dispositions.v0.1";
 let latestCandidates=[], visibleLimit=10;
+let searchCoverage={};
 const teachingKey="humanaios.intent_os_teaching.v0.1";
 function loadLessons(){
  try{
@@ -174,8 +201,13 @@ function renderCandidates(){
  visible.slice(0,visibleLimit).forEach(row=>items.append(addCard(row)));
  const more=document.getElementById("showMore");more.hidden=visibleLimit>=visible.length;
  text(more,"Show more ("+Math.max(0,visible.length-visibleLimit)+" remaining)");
- text(summary,"Found "+latestCandidates.length+" possible match(es); showing "+Math.min(visibleLimit,visible.length)+
-  ". These are leads to verify, not eligibility decisions.");
+ const matched=searchCoverage.matched_count??latestCandidates.length;
+ const incomplete=searchCoverage.unexamined_count>0;
+ text(summary,matched?
+  "Found "+matched+" possible match(es); showing "+Math.min(visibleLimit,visible.length)+
+   ". Review the sources. Eligibility is unassessed."+(incomplete?" Search is incomplete.":""):
+  (incomplete?"No matches in the examined records. Search is incomplete.":"No supported matches in these sources.")+
+   " Try another goal or the other source mode.");
  text(feedback,Math.min(visibleLimit,visible.length)+" resource candidate(s) displayed.");
  text(document.getElementById("localFilter"), hidden.length?
   hidden.length+" candidate(s) hidden in this browser by your Witness decisions. "+
@@ -518,11 +550,7 @@ form.addEventListener("submit",async event=>{
    if(!response.ok)throw new Error(result?.error||"Service returned HTTP "+response.status+".");
    if(!result||typeof result!=="object"||!Array.isArray(result.candidates))
      throw new Error("Service returned an invalid response.");
-   text(summary,result.shown_count?
-     "Found "+result.matched_count+" possible match(es); showing "+result.shown_count+
-     ". These are leads to verify, not eligibility decisions.":
-     (result.unexamined_count?"No matches in the examined records. Search is incomplete.":
-     "No supported matches in these sources.")+" Try another goal or the other source mode.");
+   searchCoverage={matched_count:result.matched_count,unexamined_count:result.unexamined_count};
    warning.hidden=!result.source_warning;
    text(warning,result.source_warning);
    latestCandidates=result.candidates||[];visibleLimit=10;
