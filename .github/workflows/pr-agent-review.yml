@@ -57,7 +57,7 @@ jobs:
       contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association) &&
       contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.issue.author_association)
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     permissions:
       actions: read
       contents: read
@@ -96,11 +96,33 @@ jobs:
           # total_count is exact even when most runs are skipped comment events.
           # Counts runs in this repo and in the other copy: one shared cap.
           # Any failed lookup stops the step before a model call (fail closed).
+          # This repo's workflows share one GitHub API allowance per hour. When
+          # it is used up, wait for the reset (up to 10 minutes) and try once
+          # more; GitHub's own error is printed either way.
           count() {
-            local n
-            n="$(gh api "repos/$1/actions/workflows/pr-agent-review.yml/runs?created=%3E%3D${since}&status=$2&per_page=1" --jq '.total_count' 2>/dev/null)" || true
-            [[ "$n" =~ ^[0-9]+$ ]] || { echo "Run count lookup failed for $1 ($2). Not calling the model." >&2; return 1; }
-            echo "$n"
+            local n err path attempt reset wait
+            path="repos/$1/actions/workflows/pr-agent-review.yml/runs?created=%3E%3D${since}&status=$2&per_page=1"
+            for attempt in 1 2; do
+              err="$(mktemp)"
+              n="$(gh api "$path" --jq '.total_count' 2>"$err")" || true
+              if [[ "$n" =~ ^[0-9]+$ ]]; then rm -f "$err"; echo "$n"; return 0; fi
+              echo "Run count lookup failed for $1 ($2), try ${attempt}: $(head -c 300 "$err" | tr '\n' ' ')" >&2
+              rm -f "$err"
+              [[ "$attempt" == 2 ]] && break
+              # The rate_limit endpoint does not use up the allowance.
+              reset="$(gh api rate_limit --jq '.resources.core.reset' 2>/dev/null)" || reset=""
+              [[ "$reset" =~ ^[0-9]+$ ]] || break
+              wait=$(( reset - $(date -u +%s) + 5 ))
+              (( wait < 5 )) && wait=5
+              if (( wait > 600 )); then
+                echo "GitHub's API allowance resets at $(date -u -d "@${reset}" +%H:%M) UTC, too far to wait." >&2
+                break
+              fi
+              echo "Waiting ${wait}s for GitHub's API allowance to reset, then trying once more." >&2
+              sleep "$wait"
+            done
+            echo "Run count lookup failed for $1 ($2). Not calling the model. Comment /review again later." >&2
+            return 1
           }
           a="$(count "$REPO" success)"; b="$(count "$REPO" failure)"
           c="$(count "$SHARED_REPO" success)"; d="$(count "$SHARED_REPO" failure)"
