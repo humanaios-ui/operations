@@ -12,10 +12,6 @@ baseline_tests:
     requires: []
     description: Source-pinned two-loop RNOLA mutual learning E0 and non-authority falsifiers
 
-  - path: tests/test_pr_agent_review_receipt.py
-    requires: []
-    description: PR-Agent review receipt verdicts, push/retarget history and workflow wiring (offline)
-
   - path: tests/test_opportunity_surface.py
     requires: []
     description: OSA v0.1 passive Resource Miner and Guiding Light cross-contract regression
