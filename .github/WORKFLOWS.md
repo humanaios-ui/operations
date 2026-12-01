@@ -67,7 +67,7 @@ Trigger counts are file counts, not mutually exclusive.
 | --- | ---: |
 | `workflow_dispatch` | 96 |
 | `pull_request` | 69 |
-| `push` | 40 |
+| `push` | 39 |
 | `schedule` | 19 |
 | `issue_comment` | 3 |
 | `pull_request_target` | 3 |
@@ -170,7 +170,7 @@ Trigger counts are file counts, not mutually exclusive.
 | `rmo-verification-opportunities.yml` | RMO Verification Opportunity Offline Tests | events | `pull_request`, `workflow_dispatch` | — |
 | `rnola-governance-validation.yml` | rnola-governance-validation | events | `pull_request`, `push`, `workflow_dispatch` | — |
 | `scheduled-audit.yml` | scheduled-audit | timer | `schedule`, `workflow_dispatch` | `0 9 * * 1` |
-| `scorecard.yml` | scorecard-security | timer | `branch_protection_rule`, `schedule`, `push`, `workflow_dispatch` | `0 8 * * 1` |
+| `scorecard.yml` | scorecard-security | timer | `branch_protection_rule`, `schedule`, `workflow_dispatch` | `0 8 * * 1` |
 | `scvc-milestone-witness.yml` | scvc-milestone-witness | timer | `workflow_run`, `schedule`, `workflow_dispatch`, `push` | `17 9 * * *` |
 | `security-gates.yml` | security-gates | events | `pull_request`, `push`, `workflow_dispatch` | — |
 | `seed-satellite-ci.yml` | Seed Satellite CI | manual only | `workflow_dispatch` | — |
