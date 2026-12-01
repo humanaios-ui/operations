@@ -31,13 +31,49 @@ test('all 18 results can be reached, with ten initially and accurate counts',()=
  assert.equal(b.dom.get('showMore').hidden,true);
  assert.match(b.dom.get('summary').textContent,/showing 18/);
 });
-test('display count preserves the Miner total and incomplete search state',()=>{
- const b=boot();b.context.row=row;
- vm.runInContext('searchCoverage={matched_count:0,unexamined_count:1};renderCandidates()',b.context);
- assert.match(b.dom.get('summary').textContent,/No matches in the examined records\. Search is incomplete\./);
- vm.runInContext('searchCoverage={matched_count:24,unexamined_count:1};latestCandidates=[row];renderCandidates()',b.context);
- assert.match(b.dom.get('summary').textContent,/Found 24 possible match\(es\); showing 1\./);
- assert.match(b.dom.get('summary').textContent,/Search is incomplete\./);
+test('submit displays Miner counts and incomplete search state',async()=>{
+ const b=boot();
+ b.fetchCalls.length=0; // Ignore the page's startup requests.
+ const candidates=Array.from({length:18},(_,i)=>({...row,resource_id:'r'+i,source_url:row.source_url+i}));
+ const results=[
+  {status:'PARTIAL_SEARCH_NO_MATCH',candidates:[],matched_count:0,shown_count:0,unexamined_count:1},
+  {status:'PARTIAL_CANDIDATES_FOR_HUMAN_REVIEW',candidates,matched_count:18,shown_count:18,unexamined_count:1},
+  {status:'CANDIDATES_FOR_HUMAN_REVIEW',candidates,matched_count:18,shown_count:18,unexamined_count:0},
+ ];
+ b.context.fetch=async(...args)=>{
+  b.fetchCalls.push(args);
+  const result=results.shift();
+  return {ok:true,json:async()=>({...result,source_status:'CURATED_SNAPSHOT_NOT_LIVE',
+   source_warning:result.unexamined_count?'Search incomplete: 1 source row(s) were not examined.':'',
+   verification_cases:[],receipt_sha256:'a'.repeat(64)})};
+ };
+ b.dom.get('objective').value='Find research grants';
+ b.dom.get('mode').value='snapshot';
+ async function submit(){
+  let prevented=false;
+  await b.dom.get('form').listeners.submit({preventDefault(){prevented=true}});
+  assert.equal(prevented,true);
+ }
+ await submit();
+ assert.equal(b.dom.get('summary').textContent,
+  'No matches in the examined records. Search is incomplete. Try another goal or the other source mode.');
+ assert.equal(vm.runInContext('searchCoverage.matched_count',b.context),0);
+ assert.equal(vm.runInContext('searchCoverage.unexamined_count',b.context),1);
+ await submit();
+ assert.equal(b.dom.get('summary').textContent,
+  'Found 18 possible match(es); showing 10. Review the sources. Eligibility is unassessed. Search is incomplete.');
+ assert.equal(vm.runInContext('searchCoverage.matched_count',b.context),18);
+ assert.equal(vm.runInContext('searchCoverage.unexamined_count',b.context),1);
+ await submit();
+ assert.equal(b.dom.get('summary').textContent,
+  'Found 18 possible match(es); showing 10. Review the sources. Eligibility is unassessed.');
+ assert.equal(vm.runInContext('searchCoverage.unexamined_count',b.context),0);
+ assert.equal(b.fetchCalls.length,3);
+ for(const [url,options] of b.fetchCalls){
+  assert.equal(url,'/api/intent');
+  assert.equal(options.method,'POST');
+  assert.deepEqual(JSON.parse(options.body),{objective:'Find research grants',source_mode:'snapshot'});
+ }
 });
 test('PDF and unknown file types save only fingerprints; legacy packets load',async()=>{
  const b=boot();b.context.row=row;
