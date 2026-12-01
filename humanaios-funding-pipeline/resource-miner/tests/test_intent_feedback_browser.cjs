@@ -31,6 +31,14 @@ test('all 18 results can be reached, with ten initially and accurate counts',()=
  assert.equal(b.dom.get('showMore').hidden,true);
  assert.match(b.dom.get('summary').textContent,/showing 18/);
 });
+test('display count preserves the Miner total and incomplete search state',()=>{
+ const b=boot();b.context.row=row;
+ vm.runInContext('searchCoverage={matched_count:0,unexamined_count:1};renderCandidates()',b.context);
+ assert.match(b.dom.get('summary').textContent,/No matches in the examined records\. Search is incomplete\./);
+ vm.runInContext('searchCoverage={matched_count:24,unexamined_count:1};latestCandidates=[row];renderCandidates()',b.context);
+ assert.match(b.dom.get('summary').textContent,/Found 24 possible match\(es\); showing 1\./);
+ assert.match(b.dom.get('summary').textContent,/Search is incomplete\./);
+});
 test('PDF and unknown file types save only fingerprints; legacy packets load',async()=>{
  const b=boot();b.context.row=row;
  for(const mime of ['application/pdf','text/plain','']){
