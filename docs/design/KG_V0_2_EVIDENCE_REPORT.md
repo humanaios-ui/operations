@@ -78,7 +78,7 @@ Edge 77 says C01 `resulted_in` `registry:H-RCO-01`, `recorded`. H-RCO-01 is a re
 
 ## 7. External references
 
-- 18 recorded edges cite commits in repositories this session may not read: `empirica-outreach`, `empirica-autonomy`, `empirica-foundation-evaluator`, `empirica-analytics`, `acat-x`, and `LastingLightAI/lastinglightai`. Edge ids: 22, 23, 35, 39, 41, 42, 43, 45, 49, 50, 51, 52, 53, 54, 55, 58, 59, 63.
+- 18 recorded edges cite commits in repositories this session may not read. Their names are withheld here. Edge ids: 22, 23, 35, 39, 41, 42, 43, 45, 49, 50, 51, 52, 53, 54, 55, 58, 59, 63.
 - They are reported `UNVERIFIABLE_OUT_OF_SCOPE`. They are **not** counted as verified. They are left `recorded` in the proposal.
 - 38 verified here: every cited commit resolves in this clone. Registry ids and file paths resolve too. Where a note names a file, the commit touches that file (checked for the six commits whose note names a file).
 - Candidate edge 67 cites F-54. F-54 exists only as a heading with no structured fields. The checker accepts it as existing. It is not a pass for support.

@@ -123,6 +123,11 @@ def is_hypothesis(rid):
     return bool(rid) and (rid.startswith("H-") or rid.startswith("H_"))
 
 
+def withheld_repo(repo):
+    """Report only this repository's name. Other repositories may be private, so their names are not written out."""
+    return repo if repo in (None, LOCAL_REPO) else "withheld (external repository)"
+
+
 def edge_local(edge):
     b = edge.get("basis", {})
     return b.get("repo") in (None, LOCAL_REPO)
@@ -192,7 +197,7 @@ def validate(proposal, ctx):
             if HEX.match(tail) and not ctx.git_ok(tail):
                 add(eid, "E_REF_BROKEN", "error", "evidence commit does not resolve: " + tail)
         if b.get("type") in ("commit", "file") and not edge_local(e):
-            add(eid, "U_OUT_OF_SCOPE", "info", "repository outside session scope: " + str(b.get("repo")))
+            add(eid, "U_OUT_OF_SCOPE", "info", "repository outside session scope (name withheld)")
 
         # false causal link: a registered hypothesis is not a result
         if e.get("relation") == "resulted_in" and rec:
@@ -269,7 +274,7 @@ def audit_recorded(proposal, ctx):
         else:
             src = "BROKEN"
         row = {"edge": e["id"], "source": e["source"], "relation": rel, "target": e["target"],
-               "basis_type": b.get("type"), "basis_ref": b.get("ref"), "basis_repo": b.get("repo"),
+               "basis_type": b.get("type"), "basis_ref": b.get("ref"), "basis_repo": withheld_repo(b.get("repo")),
                "source_existence": src,
                "intended_dependency": "NOT_APPLICABLE", "approval_evidence": "NOT_APPLICABLE",
                "observed_outcome": "NOT_APPLICABLE", "authenticated": False, "independently_observed": False,
