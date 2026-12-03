@@ -12,23 +12,43 @@ Parent: [#928](https://github.com/humanaios-ui/operations/issues/928); related: 
 
 ## Retrieve and verify
 
-The complete archive is in [evidence.tar.xz.base64.txt](evidence.tar.xz.base64.txt). It is base64-wrapped for transport, not encrypted. Decode in an isolated temporary directory from this research folder:
+The complete archive is in [evidence.tar.xz.base64.txt](evidence.tar.xz.base64.txt). It is base64-wrapped for transport, not encrypted. From anywhere in the checkout, verify and stage it outside the repository:
 
 ```sh
-python3 -c "import base64,pathlib,hashlib; b=base64.b64decode(''.join(pathlib.Path('evidence.tar.xz.base64.txt').read_text().split()),validate=True); assert hashlib.sha256(b).hexdigest()=='dfbbf16c4f34fef36a6f350911959b4ed75715a651f6c471b27ed3d72d978313'; pathlib.Path('evidence.tar.xz').write_bytes(b)"
-tar -tJf evidence.tar.xz
-mkdir replay
-tar -xJf evidence.tar.xz -C replay
-cd replay
-# Review source before executing. Python 3.10+, stdlib only, offline.
-python3 -B reflex_formal_e0/check.py
-python3 -B reflex_e1/recovered005/original_guard.py
-python3 -B reflex_e1/recovered005/test_reflex_fixture.py
-python3 -B reflex_e1/recovered004/run_baseline.py
-python3 -B reflex_e1/run_e1.py
+REFLEX_REPO="$(git rev-parse --show-toplevel)"
+REFLEX_REPLAY_DIR="$(mktemp -d /tmp/reflex-review.XXXXXX)"
+python3 - "$REFLEX_REPO/docs/research/reflex-v02-review-20261201/evidence.tar.xz.base64.txt" "$REFLEX_REPLAY_DIR/evidence.tar.xz" <<'PY'
+import base64
+import hashlib
+import sys
+from pathlib import Path
+
+source, destination = map(Path, sys.argv[1:])
+content = base64.b64decode("".join(source.read_text(encoding="ascii").split()), validate=True)
+if hashlib.sha256(content).hexdigest() != "dfbbf16c4f34fef36a6f350911959b4ed75715a651f6c471b27ed3d72d978313":
+    raise SystemExit("Evidence archive checksum mismatch; no archive written")
+destination.write_bytes(content)
+PY
+tar -tJf "$REFLEX_REPLAY_DIR/evidence.tar.xz"
 ```
 
-The archive contains 22 regular files: the prior and replayed E0/E1 results, scripts, original classifier/guard, deferred fixture, historical receipts and five replay logs. Replay overwrites generated result files; prior copies are preserved. Keep a separate immutable copy for comparison. Archive SHA-256: `dfbbf16c4f34fef36a6f350911959b4ed75715a651f6c471b27ed3d72d978313`. Binary Git blob SHA independently checked on upload: `c82bf39f8eb2d35a334b7cf384be719d0f48bd9a`. The committed file is the ASCII representation; its blob is different by design.
+After reviewing the listing, extract the verified archive in that temporary directory. Review the extracted source before running it.
+
+```sh
+mkdir "$REFLEX_REPLAY_DIR/replay"
+tar -xJf "$REFLEX_REPLAY_DIR/evidence.tar.xz" -C "$REFLEX_REPLAY_DIR/replay"
+(
+  cd "$REFLEX_REPLAY_DIR/replay" || exit 1
+  # Python 3.10+, stdlib only, offline. Run after inspecting these files.
+  python3 -B reflex_formal_e0/check.py &&
+  python3 -B reflex_e1/recovered005/original_guard.py &&
+  python3 -B reflex_e1/recovered005/test_reflex_fixture.py &&
+  python3 -B reflex_e1/recovered004/run_baseline.py &&
+  python3 -B reflex_e1/run_e1.py
+)
+```
+
+The archive contains 23 regular files: the prior and replayed E0/E1 results, scripts, original classifier/guard, deferred fixture, historical receipts and five replay logs. Replay overwrites generated result files; prior copies are preserved. Keep a separate immutable copy for comparison. Archive SHA-256: `dfbbf16c4f34fef36a6f350911959b4ed75715a651f6c471b27ed3d72d978313`. Binary Git blob SHA independently checked on upload: `c82bf39f8eb2d35a334b7cf384be719d0f48bd9a`. The committed file is the ASCII representation; its blob is different by design.
 
 ## Provenance and evidence levels
 
