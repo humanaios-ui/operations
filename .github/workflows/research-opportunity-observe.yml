@@ -1,0 +1,40 @@
+name: Research opportunity observation
+on:
+  issues:
+    types: [opened, edited, closed, reopened, labeled, unlabeled, locked, unlocked]
+  push:
+    branches: [main]
+    paths:
+      - docs/research/reviewed-opportunities.json
+      - tools/research_opportunity_observe.mjs
+      - .github/workflows/research-opportunity-observe.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: read
+concurrency:
+  group: research-opportunity-observation
+  cancel-in-progress: true
+jobs:
+  observe:
+    if: github.repository == 'humanaios-ui/operations' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Synthetic checks
+        run: node tools/research_opportunity_observe.mjs --self-test
+      - name: Observe reviewed issue pins
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node tools/research_opportunity_observe.mjs --render
+      - name: Retain read-only snapshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: research-opportunities
+          path: research-opportunities-output/
+          if-no-files-found: error
+          retention-days: 7

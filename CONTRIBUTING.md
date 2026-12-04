@@ -101,3 +101,7 @@ principle that we address behavior, not persons.
 ---
 
 <sub>◐ The Witness · thank you for helping the system stay honest. · <a href="https://humanaios.ai">humanaios.ai</a></sub>
+
+## Independent research contribution
+
+[Research work packages and evidence submission](docs/research/INDEPENDENT_CONTRIBUTORS.md) describes optional reproducer, challenger, methods reviewer and outcome verifier roles. Candidate issues are discovery only. Passive visitors need not report or be scored. Respect blind packet release, existing admission, privacy and human authority. No new permissions.
