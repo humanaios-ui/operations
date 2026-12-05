@@ -6,7 +6,7 @@ const fields = {
  existing_work:["REVIEWED","UNKNOWN"], reciprocal_value:["PROPOSED","ABSENT","UNKNOWN"],
  constraints:["REVIEWED","UNKNOWN"], intake:["DISCUSSION","PR","WORKFLOW_EXAMPLE","PRIVATE_SECURITY","UNKNOWN"],
  existing_thread:["NONE","OPEN","CLOSED","UNKNOWN"], kind:["IDEA","PATCH","EXAMPLE","SECURITY"],
- runtime:["VERIFIED","UNKNOWN"], disclosure:["PUBLIC_SAFE","PRIVATE","UNKNOWN"]
+ runtime:["VERIFIED","UNKNOWN"], execution_receipt:["VERIFIED","NOT_RUN","UNVERIFIED"], disclosure:["PUBLIC_SAFE","PRIVATE","UNKNOWN"]
 };
 function review(x) {
  const out=(route,fork_candidate=false)=>({route,fork_candidate,authority_effect:"NONE",execution_capability:"NONE"});
@@ -29,7 +29,7 @@ function review(x) {
  if(x.existing_thread==="OPEN")return out("PROPOSE_EXISTING_THREAD_REUSE");
  if(x.kind==="EXAMPLE"){
    if(x.intake!=="WORKFLOW_EXAMPLE")return out("HOLD_INVALID");
-   return out(x.runtime==="VERIFIED"?"PROPOSE_WORKFLOW_EXAMPLE":"HOLD_EXAMPLE_NOT_RUN");
+   return out(x.runtime==="VERIFIED"&&x.execution_receipt==="VERIFIED"?"PROPOSE_WORKFLOW_EXAMPLE":"HOLD_EXAMPLE_NOT_RUN");
  }
  return out(x.intake==="DISCUSSION"?"PROPOSE_DISCUSSION_REUSE":"HOLD_INVALID");
 }

@@ -14,7 +14,7 @@ Source pins and summarized observations are in cases.json. Historical sequence: 
 node experiments/contrib_review_e0/review.js
 ```
 
-No network, credentials, external commands, code installation, production changes or publication. The functions consume preclassified synthetic evidence; do not claim automated source extraction, verified license compatibility, security assurance, or authenticated reviewer identity. PINNED/REVIEWED are fixture inputs, not live claims. A proposal is not a warrant, acceptance or authority. PROPOSE_PRIVATE_REVIEW_ONLY is not a disclosure instruction. The example case treats a verified runtime as a simplified synthetic proxy for an executed workflow; a real workflow report requires actual execution receipts, not merely runtime availability.
+No network, credentials, external commands, code installation, production changes or publication. The functions consume preclassified synthetic evidence; do not claim automated source extraction, verified license compatibility, security assurance, or authenticated reviewer identity. PINNED/REVIEWED are fixture inputs, not live claims. A proposal is not a warrant, acceptance or authority. PROPOSE_PRIVATE_REVIEW_ONLY is not a disclosure instruction. Runtime availability and verified execution receipt are separate preclassified inputs. A workflow example requires both. Receipt authentication is outside this fixture and must be independently established.
 
 ## Evidence and independent review
 

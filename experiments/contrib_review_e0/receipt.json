@@ -2,8 +2,8 @@
   "schema": "contribution-review-e0-receipt/v1",
   "authority_effect": "NONE",
   "environment": "V8 evaluation of the exact proposed JS functions with in-memory fixture; Node CLI not run",
-  "total": 22,
-  "passed": 22,
+  "total": 25,
+  "passed": 25,
   "results": [
     {
       "id": "concord_before_contact",
@@ -351,6 +351,54 @@
       },
       "actual": {
         "route": "HOLD_EVIDENCE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "runtime_ready_but_example_not_run",
+      "expected": {
+        "route": "HOLD_EXAMPLE_NOT_RUN",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "HOLD_EXAMPLE_NOT_RUN",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "claimed_execution_unverified",
+      "expected": {
+        "route": "HOLD_EXAMPLE_NOT_RUN",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "HOLD_EXAMPLE_NOT_RUN",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "verified_receipt_without_runtime_evidence",
+      "expected": {
+        "route": "HOLD_EXAMPLE_NOT_RUN",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "HOLD_EXAMPLE_NOT_RUN",
         "fork_candidate": false,
         "authority_effect": "NONE",
         "execution_capability": "NONE"

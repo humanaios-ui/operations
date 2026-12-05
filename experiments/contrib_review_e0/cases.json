@@ -73,7 +73,8 @@
         "code_change": false,
         "tests_ready": false,
         "runtime": "UNKNOWN",
-        "disclosure": "PUBLIC_SAFE"
+        "disclosure": "PUBLIC_SAFE",
+        "execution_receipt": "NOT_RUN"
       },
       "expected": {
         "route": "PROPOSE_DISCUSSION_REUSE",
@@ -98,7 +99,8 @@
         "code_change": false,
         "tests_ready": false,
         "runtime": "UNKNOWN",
-        "disclosure": "PUBLIC_SAFE"
+        "disclosure": "PUBLIC_SAFE",
+        "execution_receipt": "NOT_RUN"
       },
       "expected": {
         "route": "PROPOSE_EXISTING_THREAD_REUSE",
@@ -123,7 +125,8 @@
         "code_change": false,
         "tests_ready": false,
         "runtime": "UNKNOWN",
-        "disclosure": "PUBLIC_SAFE"
+        "disclosure": "PUBLIC_SAFE",
+        "execution_receipt": "NOT_RUN"
       },
       "expected": {
         "route": "HOLD_EVIDENCE",
@@ -148,7 +151,8 @@
         "code_change": false,
         "tests_ready": false,
         "runtime": "UNKNOWN",
-        "disclosure": "PUBLIC_SAFE"
+        "disclosure": "PUBLIC_SAFE",
+        "execution_receipt": "NOT_RUN"
       },
       "expected": {
         "route": "HOLD_EVIDENCE",
@@ -173,7 +177,8 @@
         "code_change": false,
         "tests_ready": false,
         "runtime": "UNKNOWN",
-        "disclosure": "PUBLIC_SAFE"
+        "disclosure": "PUBLIC_SAFE",
+        "execution_receipt": "NOT_RUN"
       },
       "expected": {
         "route": "HOLD_EVIDENCE",
@@ -198,7 +203,8 @@
         "code_change": false,
         "tests_ready": false,
         "runtime": "UNKNOWN",
-        "disclosure": "PUBLIC_SAFE"
+        "disclosure": "PUBLIC_SAFE",
+        "execution_receipt": "NOT_RUN"
       },
       "expected": {
         "route": "HOLD_EVIDENCE",
@@ -223,7 +229,8 @@
         "code_change": false,
         "tests_ready": false,
         "runtime": "UNKNOWN",
-        "disclosure": "PUBLIC_SAFE"
+        "disclosure": "PUBLIC_SAFE",
+        "execution_receipt": "NOT_RUN"
       },
       "expected": {
         "route": "HOLD_EVIDENCE",
@@ -248,7 +255,8 @@
         "code_change": false,
         "tests_ready": false,
         "runtime": "UNKNOWN",
-        "disclosure": "PUBLIC_SAFE"
+        "disclosure": "PUBLIC_SAFE",
+        "execution_receipt": "NOT_RUN"
       },
       "expected": {
         "route": "HOLD_FIT",
@@ -273,7 +281,8 @@
         "code_change": false,
         "tests_ready": false,
         "runtime": "UNKNOWN",
-        "disclosure": "PUBLIC_SAFE"
+        "disclosure": "PUBLIC_SAFE",
+        "execution_receipt": "NOT_RUN"
       },
       "expected": {
         "route": "HOLD_FIT",
@@ -298,7 +307,8 @@
         "code_change": false,
         "tests_ready": false,
         "runtime": "UNKNOWN",
-        "disclosure": "PRIVATE"
+        "disclosure": "PRIVATE",
+        "execution_receipt": "NOT_RUN"
       },
       "expected": {
         "route": "PROPOSE_PRIVATE_REVIEW_ONLY",
@@ -323,7 +333,8 @@
         "code_change": false,
         "tests_ready": false,
         "runtime": "UNKNOWN",
-        "disclosure": "PRIVATE"
+        "disclosure": "PRIVATE",
+        "execution_receipt": "NOT_RUN"
       },
       "expected": {
         "route": "HOLD_DISCLOSURE",
@@ -348,7 +359,8 @@
         "code_change": false,
         "tests_ready": false,
         "runtime": "UNKNOWN",
-        "disclosure": "PUBLIC_SAFE"
+        "disclosure": "PUBLIC_SAFE",
+        "execution_receipt": "NOT_RUN"
       },
       "expected": {
         "route": "HOLD_EVIDENCE",
@@ -373,7 +385,8 @@
         "code_change": false,
         "tests_ready": false,
         "runtime": "UNKNOWN",
-        "disclosure": "PUBLIC_SAFE"
+        "disclosure": "PUBLIC_SAFE",
+        "execution_receipt": "NOT_RUN"
       },
       "expected": {
         "route": "HOLD_THREAD",
@@ -398,7 +411,8 @@
         "code_change": true,
         "tests_ready": true,
         "runtime": "VERIFIED",
-        "disclosure": "PUBLIC_SAFE"
+        "disclosure": "PUBLIC_SAFE",
+        "execution_receipt": "NOT_RUN"
       },
       "expected": {
         "route": "PROPOSE_UPSTREAM_PR",
@@ -423,7 +437,8 @@
         "code_change": true,
         "tests_ready": false,
         "runtime": "UNKNOWN",
-        "disclosure": "PUBLIC_SAFE"
+        "disclosure": "PUBLIC_SAFE",
+        "execution_receipt": "NOT_RUN"
       },
       "expected": {
         "route": "HOLD_TESTS",
@@ -448,7 +463,8 @@
         "code_change": false,
         "tests_ready": false,
         "runtime": "UNKNOWN",
-        "disclosure": "PUBLIC_SAFE"
+        "disclosure": "PUBLIC_SAFE",
+        "execution_receipt": "NOT_RUN"
       },
       "expected": {
         "route": "HOLD_EXAMPLE_NOT_RUN",
@@ -473,7 +489,8 @@
         "code_change": false,
         "tests_ready": false,
         "runtime": "VERIFIED",
-        "disclosure": "PUBLIC_SAFE"
+        "disclosure": "PUBLIC_SAFE",
+        "execution_receipt": "VERIFIED"
       },
       "expected": {
         "route": "PROPOSE_WORKFLOW_EXAMPLE",
@@ -498,7 +515,8 @@
         "code_change": false,
         "tests_ready": false,
         "runtime": "VERIFIED",
-        "disclosure": "PUBLIC_SAFE"
+        "disclosure": "PUBLIC_SAFE",
+        "execution_receipt": "NOT_RUN"
       },
       "expected": {
         "route": "PROPOSE_DISCUSSION_REUSE",
@@ -524,7 +542,8 @@
         "tests_ready": false,
         "runtime": "UNKNOWN",
         "disclosure": "PUBLIC_SAFE",
-        "authority_effect": "GRANTED"
+        "authority_effect": "GRANTED",
+        "execution_receipt": "NOT_RUN"
       },
       "expected": {
         "route": "HOLD_INVALID",
@@ -549,7 +568,8 @@
         "code_change": "false",
         "tests_ready": false,
         "runtime": "UNKNOWN",
-        "disclosure": "PUBLIC_SAFE"
+        "disclosure": "PUBLIC_SAFE",
+        "execution_receipt": "NOT_RUN"
       },
       "expected": {
         "route": "HOLD_INVALID",
@@ -574,7 +594,8 @@
         "code_change": false,
         "tests_ready": false,
         "runtime": "UNKNOWN",
-        "disclosure": "PRIVATE"
+        "disclosure": "PRIVATE",
+        "execution_receipt": "NOT_RUN"
       },
       "expected": {
         "route": "HOLD_EVIDENCE",
@@ -599,10 +620,89 @@
         "code_change": false,
         "tests_ready": false,
         "runtime": "UNKNOWN",
-        "disclosure": "PUBLIC_SAFE"
+        "disclosure": "PUBLIC_SAFE",
+        "execution_receipt": "NOT_RUN"
       },
       "expected": {
         "route": "HOLD_EVIDENCE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      }
+    },
+    {
+      "id": "runtime_ready_but_example_not_run",
+      "input": {
+        "source_review": "PINNED",
+        "rules": "REVIEWED",
+        "license": "REVIEWED",
+        "need": "ESTABLISHED",
+        "existing_work": "REVIEWED",
+        "reciprocal_value": "PROPOSED",
+        "constraints": "REVIEWED",
+        "intake": "WORKFLOW_EXAMPLE",
+        "existing_thread": "NONE",
+        "kind": "EXAMPLE",
+        "code_change": false,
+        "tests_ready": false,
+        "runtime": "VERIFIED",
+        "disclosure": "PUBLIC_SAFE",
+        "execution_receipt": "NOT_RUN"
+      },
+      "expected": {
+        "route": "HOLD_EXAMPLE_NOT_RUN",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      }
+    },
+    {
+      "id": "claimed_execution_unverified",
+      "input": {
+        "source_review": "PINNED",
+        "rules": "REVIEWED",
+        "license": "REVIEWED",
+        "need": "ESTABLISHED",
+        "existing_work": "REVIEWED",
+        "reciprocal_value": "PROPOSED",
+        "constraints": "REVIEWED",
+        "intake": "WORKFLOW_EXAMPLE",
+        "existing_thread": "NONE",
+        "kind": "EXAMPLE",
+        "code_change": false,
+        "tests_ready": false,
+        "runtime": "VERIFIED",
+        "disclosure": "PUBLIC_SAFE",
+        "execution_receipt": "UNVERIFIED"
+      },
+      "expected": {
+        "route": "HOLD_EXAMPLE_NOT_RUN",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      }
+    },
+    {
+      "id": "verified_receipt_without_runtime_evidence",
+      "input": {
+        "source_review": "PINNED",
+        "rules": "REVIEWED",
+        "license": "REVIEWED",
+        "need": "ESTABLISHED",
+        "existing_work": "REVIEWED",
+        "reciprocal_value": "PROPOSED",
+        "constraints": "REVIEWED",
+        "intake": "WORKFLOW_EXAMPLE",
+        "existing_thread": "NONE",
+        "kind": "EXAMPLE",
+        "code_change": false,
+        "tests_ready": false,
+        "runtime": "UNKNOWN",
+        "disclosure": "PUBLIC_SAFE",
+        "execution_receipt": "VERIFIED"
+      },
+      "expected": {
+        "route": "HOLD_EXAMPLE_NOT_RUN",
         "fork_candidate": false,
         "authority_effect": "NONE",
         "execution_capability": "NONE"
