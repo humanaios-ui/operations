@@ -1,0 +1,8 @@
+# ACAT-MUTATION-E0 freeze. Made 2026-11-28 before any mutant was scored. Paths are from the repo root.
+2b7f62e0a1c3695283278c1b750a1756d020741ef599122e5356695bdaa869f1  agent_coordination/acat_loop.py
+4540ee60be606666ccb46dc1c83b84e6f2db806c4e1b38e59a16fd8eefffce11  agent_coordination/reflex.py
+806b3d4e759296a3cdfdbd2e1a80630697f0171c20cea5035c72027081838e84  tests/test_agent_coordination_acat_loop.py
+8f07eed8ef6040105e8af1635f720cc94061e47e75f14256be58fd108ba18869  experiments/acat-mutation-e0/mutate.py
+d2c1028916b8a08023e35b70355b4674db25448d37faa00cdf404c2afb56c302  experiments/acat-mutation-e0/README.md
+874efcfae3ef025242ea7c3ed059e73018146693a96183de43c7797a43e07551  experiments/acat-mutation-e0/frozen/mutants_T.jsonl
+6e2363d40451883a1e9626f21fa3c993f09a2a171845488c2074fbac9da01522  experiments/acat-mutation-e0/frozen/mutants_H.jsonl

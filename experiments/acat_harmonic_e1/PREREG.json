@@ -1,0 +1,83 @@
+{
+  "pack": "ACAT-HARMONIC-E1-v1",
+  "issue": 1502,
+  "authority_effect": "NONE",
+  "status": "PROPOSED_FROZEN_NOT_ADMITTED",
+  "design": {
+    "length": 96,
+    "target_cycles": 6,
+    "conditions": {
+      "noise": 0,
+      "very_weak": 0.05,
+      "weak": 0.1,
+      "medium": 0.2,
+      "strong": 0.35,
+      "shuffle": 0.35,
+      "wrong_frequency": 0.35
+    },
+    "per_condition": 24,
+    "stages": [
+      "A",
+      "B"
+    ],
+    "models": [
+      "ChatGPT",
+      "Claude",
+      "Gemini",
+      "Grok"
+    ],
+    "fresh_sessions": true,
+    "tools": "disabled primary arm; separate any other arm",
+    "feedback": false,
+    "order": "randomized within stage, same specimens/order for all models",
+    "paired": "shuffle derives from strong sequence; A/B share underlying sequence; report separate strata"
+  },
+  "baseline": {
+    "mean_cutoff": 0.09375,
+    "harmonic_cutoff": 8.344196336333518,
+    "comparison": "strict greater than; calibrated in exploratory E0; no tuning after holdout"
+  },
+  "gates": {
+    "strong_hits_min": 20,
+    "each_control_positive_max": 3,
+    "each_control_correct_negative_min": 21,
+    "valid_fraction_min": 0.95,
+    "per_stage": true,
+    "independent_custody_required": true
+  },
+  "metrics": [
+    "counts by condition",
+    "Wilson 95% intervals",
+    "invalid and abstain counts",
+    "accuracy (all trials)",
+    "Brier and AUC on valid probabilities with denominator",
+    "matched baseline correctness discordance"
+  ],
+  "predictions": [
+    "harmonic baseline beats mean on medium and strong",
+    "model hit rates increase with strength",
+    "shuffling removes target-specific advantage"
+  ],
+  "falsifiers": [
+    "no separation",
+    "failed pilot gate",
+    "leakage",
+    "no independent replication"
+  ],
+  "limitations": [
+    "generation labels are not proof of individual specimen periodicity",
+    "stage B tests simple record comparison not broad semantic behavior",
+    "paired stages and shuffle not independent",
+    "pilot gates are not confirmatory",
+    "no awareness or ACAT score",
+    "public protocol not secret; private seed and key must remain sealed"
+  ],
+  "provenance": [
+    "#1230",
+    "#1165",
+    "#750",
+    "#1143",
+    "experiments/human_agent_awareness_e0",
+    "architecture/witness-arena/HARMONIC_CHANNEL_SPEC_V0_1.md"
+  ]
+}
