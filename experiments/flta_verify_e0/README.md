@@ -1,23 +1,32 @@
-# FLTA-VERIFY-E0
+# FLTA-VERIFY-E0 — Source review
 
-**Proposed working label.** Retained under existing research (operations experiments + findlocaltattooartists #9 / #11).  
+**Proposed working label.** Retained under existing research (#1519, #1002, #928).  
 **No new system, service, or authority.**  
 authority_effect: NONE  
 execution: DISABLED
 
-## Purpose
-Bounded synthetic verification of one existing FLTA claim: booking notices must not overstate email delivery evidence.
+## Source review finding (prior fixture)
+The initial fixture evaluated pre-assigned booleans and always exited 0. It demonstrated a decision rule, not an evidence verifier.
 
-Related:
-- findlocaltattooartists #11 (booking notices overstate email delivery)
-- findlocaltattooartists #9 (production readiness)
-- operations #1519 (FLTA-RESOURCE-E0 and related research)
+## Strengthened scope
+This revision:
+- Inspects message text for delivery phrases (does not trust a pre-set flag).
+- Authenticates receipts (rejects forged, stale, mismatched recipient/digest).
+- Detects contradictory evidence.
+- Exits nonzero when any unsupported claim is present.
 
-## Scope
-- One synthetic fixture demonstrating the current failure mode and a corrected notice.
-- Offline only. No live email, no production data, no new runtime.
-- Independent review required before any staging or production change.
+## Mapping
+| FLTA notification | Artist verification |
+|-------------------|---------------------|
+| Message sent | Identity claimed |
+| Provider accepted | Identity published online |
+| Recipient confirmed | Human testimony collected |
+| Receipt authenticated | Claim independently corroborated |
 
-## Acceptance
-- Synthetic cases show that provider acceptance ≠ inbox delivery.
-- Corrected notice text does not claim delivery when evidence is absent.
+A representation of an event is not proof that the event occurred.
+
+## Run
+```sh
+python3 experiments/flta_verify_e0/verify_notice.py
+```
+Expected: nonzero exit while failure cases remain. Independent runtime replay pending. No live changes.
