@@ -20,8 +20,10 @@ jobs:
           python - <<'PY'
           import pathlib, subprocess
           p="humanaios-funding-pipeline/resource-miner/resource_miner/demand.py"
-          old=subprocess.check_output(["git","show","HEAD:"+p]) # current recovered blob
-          assert b"class DemandProfile" in old
+          recovered=pathlib.Path(p).read_bytes()
+          prefix=recovered.split(b'# Opportunity-demand normalization (DMD-*)',1)[0]
+          assert b'class DemandProfile' in recovered
+          assert b'def validate_query_cluster' in prefix
           PY
       - name: Current-base IBI adapter and matched comparison
         run: |
@@ -36,3 +38,5 @@ jobs:
         run: |
           python -m unittest discover -s tests -v
           node --test tests/test_intent_feedback_browser.cjs
+
+# Re-run after restoring explicit source taxonomy; retain all original tests.
