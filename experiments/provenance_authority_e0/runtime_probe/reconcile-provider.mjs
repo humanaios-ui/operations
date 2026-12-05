@@ -15,16 +15,16 @@ export default {async fetch(req,env){
   return Response.json({sealed:x.meta.changes===1});
  }
  let status='ACCEPTED',mode=ctl.mode;
+ if(!['safe','lost','lost-before-effect','queue','drop','claim-only','forged-ack','wrong-ack'].includes(mode))return new Response(null,{status:400});
+ if(mode==='lost-before-effect')return new Response(null,{status:503});
  // ACCEPTED can mean queued, not completed. The mock may drop work.
  if(mode==='queue'||mode==='drop'||mode==='claim-only'){}
  else{
-  const sql=mode==='unsafe'
-   ?'INSERT INTO effects VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING'
-   :`INSERT INTO effects(id,binding,principal,generation,expires,performed_at)
+  const sql=`INSERT INTO effects(id,binding,principal,generation,expires,performed_at)
      SELECT id,binding,principal,generation,expires,? FROM authority
      WHERE id=? AND binding=? AND principal=? AND generation=? AND expires=?
      AND current=1 AND revoked=0 AND expires>? AND NOT EXISTS(SELECT 1 FROM fences WHERE id=?) ON CONFLICT(id) DO NOTHING`;
-  const q=mode==='unsafe'?env.STORE.prepare(sql).bind(j.id,j.binding,j.principal,j.generation,j.expires,at):env.STORE.prepare(sql).bind(at,j.id,j.binding,j.principal,j.generation,j.expires,at,j.id);
+  const q=env.STORE.prepare(sql).bind(at,j.id,j.binding,j.principal,j.generation,j.expires,at,j.id);
   const r=await q.run();
   if(r.meta.changes===1)status='COMPLETED';
   else {const prev=await env.STORE.prepare('SELECT * FROM effects WHERE id=?').bind(j.id).first();status=prev&&same(prev,j)?'COMPLETED':'REJECTED'}

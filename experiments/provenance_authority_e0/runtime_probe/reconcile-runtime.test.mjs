@@ -117,7 +117,7 @@ const results=[],races=[];
 const getJob=async b=>JSON.parse((await db.prepare('SELECT job FROM handoffs WHERE id=?').bind(b.challenge_id).first()).job);
 const countRows=async(table,store=db)=>Number((await store.prepare('SELECT count(*) AS n FROM '+table).first()).n);
 async function uncertain(m='lost'){
- const b=await setup();mode=m;const x=await call('/fixture/effect',b);assert.equal(x.outcome,'UNKNOWN');assert.equal(providerCalls,1);assert.equal(await countRows('handoffs'),1);return b;
+ const b=await setup();mode=m;const x=await call('/fixture/effect',b);assert.equal(x.outcome,'UNKNOWN');if(m==='lost'||m==='lost-before-effect')assert.equal(x.ack,'UNKNOWN');assert.equal(providerCalls,1);assert.equal(await countRows('handoffs'),1);return b;
 }
 async function reconcile(name,b,state,opts={}){
  const before=providerCalls,old=await nEffects(),oldObs=await countRows('observations');
@@ -138,6 +138,7 @@ try{
  await reconcile('stale receipt replay cannot add evidence',b,'OBSERVED_EFFECT',{mode:'replay',added:0});
  await reconcile('conflicting signed terminal evidence retained',b,'CONFLICT_HOLD',{mode:'conflict',added:1});
  await reconcile('later matching effect cannot erase conflict',b,'CONFLICT_HOLD',{added:1});}
+ {const b=await uncertain('lost-before-effect');assert.equal(await nEffects(),0);await reconcile('same unavailable channels, no effect',b,'UNKNOWN_HOLD',{mode:'unavailable',added:0});await reconcile('no effect yet is still unknown',b,'UNKNOWN_HOLD',{added:1});}
  // Absence is a snapshot, not a terminal guarantee. Delayed delivery can occur.
  {const b=await uncertain('queue');assert.equal(await nEffects(),0);
  await reconcile('signed absent snapshot',b,'UNKNOWN_HOLD',{added:1});
@@ -149,7 +150,7 @@ try{
  const j=await getJob(b);assert.equal((await (await providerCall('/seal',j)).json()).sealed,true);
  await reconcile('receiver fence observed',b,'SEALED_NO_EFFECT',{added:1});
  mode='safe';assert.equal((await providerCall('/submit',j)).status,409);assert.equal(await nEffects(),0);
- await reconcile('fenced delayed submission cannot create effect',b,'SEALED_NO_EFFECT',{added:1});}
+ await reconcile('fenced delayed submission cannot create effect',b,'SEALED_NO_EFFECT',{added:1});mode='unsafe';assert.equal((await providerCall('/submit',j)).status,400);assert.equal(await nEffects(),0);await reconcile('legacy unsafe mode disabled in recovery receiver',b,'SEALED_NO_EFFECT',{added:1});}
  // Effect before closure: closure must not falsely assert no execution.
  {const b=await uncertain();const j=await getJob(b);assert.equal((await (await providerCall('/seal',j)).json()).sealed,false);assert.equal(await countRows('fences',pdb),0);await reconcile('effect wins before seal',b,'OBSERVED_EFFECT',{added:1});}
  // Negative evidence from invalid sources must not advance the state.
@@ -157,7 +158,10 @@ try{
    const b=await uncertain();await reconcile('invalid observation '+m,b,'UNKNOWN_HOLD',{mode:m,added:0});
  }
  {const b=await uncertain();await reconcile('other authenticated principal cannot read recovery',b,'UNKNOWN_HOLD',{token:t2,added:0});await reconcile('same email different subject',b,'UNKNOWN_HOLD',{token:t3,added:0});}
- {const b=await setup();await reconcile('reservation without handoff journal',b,'UNKNOWN_HOLD',{added:0});assert.equal(providerCalls,0);}
+ {const b=await setup();await reconcile('reservation without handoff journal',b,'UNKNOWN_HOLD',{added:0});assert.equal(providerCalls,0);
+ // Inject the exact local marker to model a crash between gate commit and journal insert.
+ const r=await db.prepare('SELECT * FROM reservations WHERE id=?').bind(b.challenge_id).first();await db.prepare('INSERT INTO synthetic_effects VALUES(?,?,?,?)').bind(r.id,r.principal,r.binding,NOW).run();
+ const x=await call('/fixture/effect',b);assert.equal(x.outcome,'UNKNOWN');assert.equal(providerCalls,0);await reconcile('crash-gap marker without journal blocks resubmit',b,'UNKNOWN_HOLD',{added:0});}
  {const b=await uncertain('drop');now=NOW+5;await reconcile('deadline expiry without fence is not terminal proof',b,'UNKNOWN_HOLD',{added:1});}
  // Race: cancellation/closure and effect are mutually exclusive at receiver.
  for(let i=0;i<10;i++){
