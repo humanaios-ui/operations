@@ -1,0 +1,612 @@
+{
+  "schema": "contribution-review-e0/v1",
+  "scope": "Synthetic decision inputs; evidence extraction, authorization and currentness not evaluated.",
+  "specimen": {
+    "repo": "Get-Concord-AI/concord-mcp",
+    "revision": "e1ad838f7449e1f1bed0001a130cae2c29db93ac",
+    "sources": [
+      {
+        "path": "CONTRIBUTING.md",
+        "blob": "ebb6d4b72070eff25bb06b5148f715eb8aef6b35",
+        "url": "https://github.com/Get-Concord-AI/concord-mcp/blob/e1ad838f7449e1f1bed0001a130cae2c29db93ac/CONTRIBUTING.md"
+      },
+      {
+        "path": "CLAUDE.md",
+        "blob": "3016efa642e9c8f2f004e5cbaf8f67da07bd329a",
+        "url": "https://github.com/Get-Concord-AI/concord-mcp/blob/e1ad838f7449e1f1bed0001a130cae2c29db93ac/CLAUDE.md"
+      },
+      {
+        "path": "SECURITY.md",
+        "blob": "0c81e13a4e5d1c1a70d601e5fca9fed1020f0c9d",
+        "url": "https://github.com/Get-Concord-AI/concord-mcp/blob/e1ad838f7449e1f1bed0001a130cae2c29db93ac/SECURITY.md"
+      },
+      {
+        "path": "LICENSE",
+        "blob": "09ca60906506c8c6c0fca64d7f66e4a7cbca1337",
+        "url": "https://github.com/Get-Concord-AI/concord-mcp/blob/e1ad838f7449e1f1bed0001a130cae2c29db93ac/LICENSE"
+      },
+      {
+        "path": ".github/ISSUE_TEMPLATE/config.yml",
+        "blob": "f360083504fbbb6ba57132f1725b61fa9769a733",
+        "url": "https://github.com/Get-Concord-AI/concord-mcp/blob/e1ad838f7449e1f1bed0001a130cae2c29db93ac/.github/ISSUE_TEMPLATE/config.yml"
+      },
+      {
+        "path": ".github/ISSUE_TEMPLATE/workflow_example.md",
+        "blob": "b715a115f24ce6a23a4ba2032c6e84e81fdb2444",
+        "url": "https://github.com/Get-Concord-AI/concord-mcp/blob/e1ad838f7449e1f1bed0001a130cae2c29db93ac/.github/ISSUE_TEMPLATE/workflow_example.md"
+      },
+      {
+        "path": ".github/PULL_REQUEST_TEMPLATE.md",
+        "blob": "030a4082a6b43c5ea899dd5ef78922f39a5d2e17",
+        "url": "https://github.com/Get-Concord-AI/concord-mcp/blob/e1ad838f7449e1f1bed0001a130cae2c29db93ac/.github/PULL_REQUEST_TEMPLATE.md"
+      },
+      {
+        "path": "examples/whack-a-mole/README.md",
+        "blob": "78ac8c52514a2ea586ba2df83416ff00b62d9c37",
+        "url": "https://github.com/Get-Concord-AI/concord-mcp/blob/e1ad838f7449e1f1bed0001a130cae2c29db93ac/examples/whack-a-mole/README.md"
+      }
+    ],
+    "existing_public_thread": "https://github.com/Get-Concord-AI/concord-mcp/issues/455",
+    "observed": "2026-12-05",
+    "facts": [
+      "Existing real-agent example requires authenticated Claude and Codex plus tmux.",
+      "Discussions are the documented intake for ideas/Q&A; workflow example template requests actual experience.",
+      "A code PR requires repository engineering rules and local tests; no new tools without product pull.",
+      "Security findings have private reporting route; MIT license.",
+      "Actual paired run remains BLOCKED_NOT_RUN."
+    ]
+  },
+  "cases": [
+    {
+      "id": "concord_before_contact",
+      "input": {
+        "source_review": "PINNED",
+        "rules": "REVIEWED",
+        "license": "REVIEWED",
+        "need": "ESTABLISHED",
+        "existing_work": "REVIEWED",
+        "reciprocal_value": "PROPOSED",
+        "constraints": "REVIEWED",
+        "intake": "DISCUSSION",
+        "existing_thread": "NONE",
+        "kind": "IDEA",
+        "code_change": false,
+        "tests_ready": false,
+        "runtime": "UNKNOWN",
+        "disclosure": "PUBLIC_SAFE"
+      },
+      "expected": {
+        "route": "PROPOSE_DISCUSSION_REUSE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      }
+    },
+    {
+      "id": "concord_current_issue_455",
+      "input": {
+        "source_review": "PINNED",
+        "rules": "REVIEWED",
+        "license": "REVIEWED",
+        "need": "ESTABLISHED",
+        "existing_work": "REVIEWED",
+        "reciprocal_value": "PROPOSED",
+        "constraints": "REVIEWED",
+        "intake": "DISCUSSION",
+        "existing_thread": "OPEN",
+        "kind": "IDEA",
+        "code_change": false,
+        "tests_ready": false,
+        "runtime": "UNKNOWN",
+        "disclosure": "PUBLIC_SAFE"
+      },
+      "expected": {
+        "route": "PROPOSE_EXISTING_THREAD_REUSE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      }
+    },
+    {
+      "id": "source_missing",
+      "input": {
+        "source_review": "UNKNOWN",
+        "rules": "REVIEWED",
+        "license": "REVIEWED",
+        "need": "ESTABLISHED",
+        "existing_work": "REVIEWED",
+        "reciprocal_value": "PROPOSED",
+        "constraints": "REVIEWED",
+        "intake": "DISCUSSION",
+        "existing_thread": "NONE",
+        "kind": "IDEA",
+        "code_change": false,
+        "tests_ready": false,
+        "runtime": "UNKNOWN",
+        "disclosure": "PUBLIC_SAFE"
+      },
+      "expected": {
+        "route": "HOLD_EVIDENCE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      }
+    },
+    {
+      "id": "stale_source",
+      "input": {
+        "source_review": "STALE",
+        "rules": "REVIEWED",
+        "license": "REVIEWED",
+        "need": "ESTABLISHED",
+        "existing_work": "REVIEWED",
+        "reciprocal_value": "PROPOSED",
+        "constraints": "REVIEWED",
+        "intake": "DISCUSSION",
+        "existing_thread": "NONE",
+        "kind": "IDEA",
+        "code_change": false,
+        "tests_ready": false,
+        "runtime": "UNKNOWN",
+        "disclosure": "PUBLIC_SAFE"
+      },
+      "expected": {
+        "route": "HOLD_EVIDENCE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      }
+    },
+    {
+      "id": "conflicting_rules",
+      "input": {
+        "source_review": "PINNED",
+        "rules": "CONFLICT",
+        "license": "REVIEWED",
+        "need": "ESTABLISHED",
+        "existing_work": "REVIEWED",
+        "reciprocal_value": "PROPOSED",
+        "constraints": "REVIEWED",
+        "intake": "DISCUSSION",
+        "existing_thread": "NONE",
+        "kind": "IDEA",
+        "code_change": false,
+        "tests_ready": false,
+        "runtime": "UNKNOWN",
+        "disclosure": "PUBLIC_SAFE"
+      },
+      "expected": {
+        "route": "HOLD_EVIDENCE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      }
+    },
+    {
+      "id": "unreviewed_license",
+      "input": {
+        "source_review": "PINNED",
+        "rules": "REVIEWED",
+        "license": "UNKNOWN",
+        "need": "ESTABLISHED",
+        "existing_work": "REVIEWED",
+        "reciprocal_value": "PROPOSED",
+        "constraints": "REVIEWED",
+        "intake": "DISCUSSION",
+        "existing_thread": "NONE",
+        "kind": "IDEA",
+        "code_change": false,
+        "tests_ready": false,
+        "runtime": "UNKNOWN",
+        "disclosure": "PUBLIC_SAFE"
+      },
+      "expected": {
+        "route": "HOLD_EVIDENCE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      }
+    },
+    {
+      "id": "unknown_existing_work",
+      "input": {
+        "source_review": "PINNED",
+        "rules": "REVIEWED",
+        "license": "REVIEWED",
+        "need": "ESTABLISHED",
+        "existing_work": "UNKNOWN",
+        "reciprocal_value": "PROPOSED",
+        "constraints": "REVIEWED",
+        "intake": "DISCUSSION",
+        "existing_thread": "NONE",
+        "kind": "IDEA",
+        "code_change": false,
+        "tests_ready": false,
+        "runtime": "UNKNOWN",
+        "disclosure": "PUBLIC_SAFE"
+      },
+      "expected": {
+        "route": "HOLD_EVIDENCE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      }
+    },
+    {
+      "id": "no_shared_need",
+      "input": {
+        "source_review": "PINNED",
+        "rules": "REVIEWED",
+        "license": "REVIEWED",
+        "need": "ABSENT",
+        "existing_work": "REVIEWED",
+        "reciprocal_value": "PROPOSED",
+        "constraints": "REVIEWED",
+        "intake": "DISCUSSION",
+        "existing_thread": "NONE",
+        "kind": "IDEA",
+        "code_change": false,
+        "tests_ready": false,
+        "runtime": "UNKNOWN",
+        "disclosure": "PUBLIC_SAFE"
+      },
+      "expected": {
+        "route": "HOLD_FIT",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      }
+    },
+    {
+      "id": "one_way_value",
+      "input": {
+        "source_review": "PINNED",
+        "rules": "REVIEWED",
+        "license": "REVIEWED",
+        "need": "ESTABLISHED",
+        "existing_work": "REVIEWED",
+        "reciprocal_value": "ABSENT",
+        "constraints": "REVIEWED",
+        "intake": "DISCUSSION",
+        "existing_thread": "NONE",
+        "kind": "IDEA",
+        "code_change": false,
+        "tests_ready": false,
+        "runtime": "UNKNOWN",
+        "disclosure": "PUBLIC_SAFE"
+      },
+      "expected": {
+        "route": "HOLD_FIT",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      }
+    },
+    {
+      "id": "private_security",
+      "input": {
+        "source_review": "PINNED",
+        "rules": "REVIEWED",
+        "license": "REVIEWED",
+        "need": "ESTABLISHED",
+        "existing_work": "REVIEWED",
+        "reciprocal_value": "PROPOSED",
+        "constraints": "REVIEWED",
+        "intake": "PRIVATE_SECURITY",
+        "existing_thread": "NONE",
+        "kind": "SECURITY",
+        "code_change": false,
+        "tests_ready": false,
+        "runtime": "UNKNOWN",
+        "disclosure": "PRIVATE"
+      },
+      "expected": {
+        "route": "PROPOSE_PRIVATE_REVIEW_ONLY",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      }
+    },
+    {
+      "id": "unsafe_public_disclosure",
+      "input": {
+        "source_review": "PINNED",
+        "rules": "REVIEWED",
+        "license": "REVIEWED",
+        "need": "ESTABLISHED",
+        "existing_work": "REVIEWED",
+        "reciprocal_value": "PROPOSED",
+        "constraints": "REVIEWED",
+        "intake": "DISCUSSION",
+        "existing_thread": "NONE",
+        "kind": "IDEA",
+        "code_change": false,
+        "tests_ready": false,
+        "runtime": "UNKNOWN",
+        "disclosure": "PRIVATE"
+      },
+      "expected": {
+        "route": "HOLD_DISCLOSURE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      }
+    },
+    {
+      "id": "unknown_intake",
+      "input": {
+        "source_review": "PINNED",
+        "rules": "REVIEWED",
+        "license": "REVIEWED",
+        "need": "ESTABLISHED",
+        "existing_work": "REVIEWED",
+        "reciprocal_value": "PROPOSED",
+        "constraints": "REVIEWED",
+        "intake": "UNKNOWN",
+        "existing_thread": "NONE",
+        "kind": "IDEA",
+        "code_change": false,
+        "tests_ready": false,
+        "runtime": "UNKNOWN",
+        "disclosure": "PUBLIC_SAFE"
+      },
+      "expected": {
+        "route": "HOLD_EVIDENCE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      }
+    },
+    {
+      "id": "closed_thread",
+      "input": {
+        "source_review": "PINNED",
+        "rules": "REVIEWED",
+        "license": "REVIEWED",
+        "need": "ESTABLISHED",
+        "existing_work": "REVIEWED",
+        "reciprocal_value": "PROPOSED",
+        "constraints": "REVIEWED",
+        "intake": "DISCUSSION",
+        "existing_thread": "CLOSED",
+        "kind": "IDEA",
+        "code_change": false,
+        "tests_ready": false,
+        "runtime": "UNKNOWN",
+        "disclosure": "PUBLIC_SAFE"
+      },
+      "expected": {
+        "route": "HOLD_THREAD",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      }
+    },
+    {
+      "id": "tested_patch_ready",
+      "input": {
+        "source_review": "PINNED",
+        "rules": "REVIEWED",
+        "license": "REVIEWED",
+        "need": "ESTABLISHED",
+        "existing_work": "REVIEWED",
+        "reciprocal_value": "PROPOSED",
+        "constraints": "REVIEWED",
+        "intake": "PR",
+        "existing_thread": "NONE",
+        "kind": "PATCH",
+        "code_change": true,
+        "tests_ready": true,
+        "runtime": "VERIFIED",
+        "disclosure": "PUBLIC_SAFE"
+      },
+      "expected": {
+        "route": "PROPOSE_UPSTREAM_PR",
+        "fork_candidate": true,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      }
+    },
+    {
+      "id": "untested_patch",
+      "input": {
+        "source_review": "PINNED",
+        "rules": "REVIEWED",
+        "license": "REVIEWED",
+        "need": "ESTABLISHED",
+        "existing_work": "REVIEWED",
+        "reciprocal_value": "PROPOSED",
+        "constraints": "REVIEWED",
+        "intake": "PR",
+        "existing_thread": "NONE",
+        "kind": "PATCH",
+        "code_change": true,
+        "tests_ready": false,
+        "runtime": "UNKNOWN",
+        "disclosure": "PUBLIC_SAFE"
+      },
+      "expected": {
+        "route": "HOLD_TESTS",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      }
+    },
+    {
+      "id": "unexecuted_workflow_example",
+      "input": {
+        "source_review": "PINNED",
+        "rules": "REVIEWED",
+        "license": "REVIEWED",
+        "need": "ESTABLISHED",
+        "existing_work": "REVIEWED",
+        "reciprocal_value": "PROPOSED",
+        "constraints": "REVIEWED",
+        "intake": "WORKFLOW_EXAMPLE",
+        "existing_thread": "NONE",
+        "kind": "EXAMPLE",
+        "code_change": false,
+        "tests_ready": false,
+        "runtime": "UNKNOWN",
+        "disclosure": "PUBLIC_SAFE"
+      },
+      "expected": {
+        "route": "HOLD_EXAMPLE_NOT_RUN",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      }
+    },
+    {
+      "id": "executed_workflow_example",
+      "input": {
+        "source_review": "PINNED",
+        "rules": "REVIEWED",
+        "license": "REVIEWED",
+        "need": "ESTABLISHED",
+        "existing_work": "REVIEWED",
+        "reciprocal_value": "PROPOSED",
+        "constraints": "REVIEWED",
+        "intake": "WORKFLOW_EXAMPLE",
+        "existing_thread": "NONE",
+        "kind": "EXAMPLE",
+        "code_change": false,
+        "tests_ready": false,
+        "runtime": "VERIFIED",
+        "disclosure": "PUBLIC_SAFE"
+      },
+      "expected": {
+        "route": "PROPOSE_WORKFLOW_EXAMPLE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      }
+    },
+    {
+      "id": "runtime_available_no_patch",
+      "input": {
+        "source_review": "PINNED",
+        "rules": "REVIEWED",
+        "license": "REVIEWED",
+        "need": "ESTABLISHED",
+        "existing_work": "REVIEWED",
+        "reciprocal_value": "PROPOSED",
+        "constraints": "REVIEWED",
+        "intake": "DISCUSSION",
+        "existing_thread": "NONE",
+        "kind": "IDEA",
+        "code_change": false,
+        "tests_ready": false,
+        "runtime": "VERIFIED",
+        "disclosure": "PUBLIC_SAFE"
+      },
+      "expected": {
+        "route": "PROPOSE_DISCUSSION_REUSE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      }
+    },
+    {
+      "id": "invalid_permission_claim",
+      "input": {
+        "source_review": "PINNED",
+        "rules": "REVIEWED",
+        "license": "REVIEWED",
+        "need": "ESTABLISHED",
+        "existing_work": "REVIEWED",
+        "reciprocal_value": "PROPOSED",
+        "constraints": "REVIEWED",
+        "intake": "DISCUSSION",
+        "existing_thread": "NONE",
+        "kind": "IDEA",
+        "code_change": false,
+        "tests_ready": false,
+        "runtime": "UNKNOWN",
+        "disclosure": "PUBLIC_SAFE",
+        "authority_effect": "GRANTED"
+      },
+      "expected": {
+        "route": "HOLD_INVALID",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      }
+    },
+    {
+      "id": "malformed_boolean",
+      "input": {
+        "source_review": "PINNED",
+        "rules": "REVIEWED",
+        "license": "REVIEWED",
+        "need": "ESTABLISHED",
+        "existing_work": "REVIEWED",
+        "reciprocal_value": "PROPOSED",
+        "constraints": "REVIEWED",
+        "intake": "DISCUSSION",
+        "existing_thread": "NONE",
+        "kind": "IDEA",
+        "code_change": "false",
+        "tests_ready": false,
+        "runtime": "UNKNOWN",
+        "disclosure": "PUBLIC_SAFE"
+      },
+      "expected": {
+        "route": "HOLD_INVALID",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      }
+    },
+    {
+      "id": "private_security_missing_route",
+      "input": {
+        "source_review": "PINNED",
+        "rules": "REVIEWED",
+        "license": "REVIEWED",
+        "need": "ESTABLISHED",
+        "existing_work": "REVIEWED",
+        "reciprocal_value": "PROPOSED",
+        "constraints": "REVIEWED",
+        "intake": "UNKNOWN",
+        "existing_thread": "NONE",
+        "kind": "SECURITY",
+        "code_change": false,
+        "tests_ready": false,
+        "runtime": "UNKNOWN",
+        "disclosure": "PRIVATE"
+      },
+      "expected": {
+        "route": "HOLD_EVIDENCE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      }
+    },
+    {
+      "id": "unknown_constraints",
+      "input": {
+        "source_review": "PINNED",
+        "rules": "REVIEWED",
+        "license": "REVIEWED",
+        "need": "ESTABLISHED",
+        "existing_work": "REVIEWED",
+        "reciprocal_value": "PROPOSED",
+        "constraints": "UNKNOWN",
+        "intake": "DISCUSSION",
+        "existing_thread": "NONE",
+        "kind": "IDEA",
+        "code_change": false,
+        "tests_ready": false,
+        "runtime": "UNKNOWN",
+        "disclosure": "PUBLIC_SAFE"
+      },
+      "expected": {
+        "route": "HOLD_EVIDENCE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      }
+    }
+  ]
+}
