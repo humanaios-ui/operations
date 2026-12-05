@@ -4,9 +4,9 @@ Rendered from `z1-inbox/INDEX.yaml` (SSOT). **Do not hand-edit — edit the inde
 
 A **candidate** asks Z2 for a decision. A **record** reports, receipts or hands off and asks for nothing. A candidate stays open until a decision lands: a state, not a clock, closes it (Q-STATE-CLOSURE-01), so no due date is shown. Signing is **Night** — `.z1-control/validate.py` refuses any other signature.
 
-**143 candidates** — ⏳ awaiting Z2 5 · ✅ ratified 128 · ⤴️ superseded 2 · ↩️ withdrawn 8 · **97 records**
+**145 candidates** — ⏳ awaiting Z2 7 · ✅ ratified 128 · ⤴️ superseded 2 · ↩️ withdrawn 8 · **97 records**
 
-## Awaiting Z2 (5)
+## Awaiting Z2 (7)
 
 Oldest first. Age is shown by the triage job as a measurement; it closes and escalates nothing.
 
@@ -15,6 +15,8 @@ Oldest first. Age is shown by the triage job as a measurement; it closes and esc
 | 2026-11-28 | **Q-ACAT-AI-LOUNGE-CLAIMS-01** | Three public AI claims from AI Lounge as ACAT E0 test candidates (mutation survivors behind 100% coverage, source-support labels, corrected memory after restart) | `z1-inbox/2026-11-28/Q-ACAT-AI-LOUNGE-CLAIMS-01.md` |
 | 2026-11-28 | **Q-ACAT-MUTATION-E0-01** | ACAT-MUTATION-E0: plant faults in a copy of the ACAT Core-6 loop, let an agent fix its tests, and check the fix on held-out faults | `z1-inbox/2026-11-28/Q-ACAT-MUTATION-E0-01.md` |
 | 2026-11-28 | **Q-AEO-GEO-PUBLIC-CANON-01** | One source for every public profile (LinkedIn, Substack, GitHub, X, ORCID, Hugging Face, websites), kept matched by AEO/GEO | `z1-inbox/2026-11-28/Q-AEO-GEO-PUBLIC-CANON-01.md` |
+| 2026-11-28 | **Q-MERGE-NEEDS-CLOSED-CHECKLIST-01** | A merge ratifies a candidate only when its Z2 Review Checklist has no unticked item (narrows the 2026-11-25 ruling; reconcile 1.2.0 and a pull-request check) | `z1-inbox/2026-11-28/Q-MERGE-NEEDS-CLOSED-CHECKLIST-01.md` |
+| 2026-11-28 | **Q-REOPEN-MERGE-RATIFIED-ITEMS-01** | Questions a merge filed but nobody answered, put back in front of Z2 (Q-DOCREVIEW-01's nine, and the other candidates ratified by merge with open items) | `z1-inbox/2026-11-28/Q-REOPEN-MERGE-RATIFIED-ITEMS-01.md` |
 | 2026-11-29 | **Q-PR-AGENT-REVIEWER-01** | Add PR-Agent (GPT on Azure, /review only) as a second, non-Claude reviewer; records Night's yes and the role | `z1-inbox/2026-11-29/Q-PR-AGENT-REVIEWER-01.md` |
 | 2026-11-29 | **Q-STATE-CLOSURE-01** | One rule for every clock: a state, not a clock, closes the work (decision routing, molt closure, document review) | `z1-inbox/2026-11-29/Q-STATE-CLOSURE-01.md` |
 
@@ -179,9 +181,53 @@ A candidate with no falsifier. The waiver is the candidate's own claim that it p
 | **Q-SA-WINDOW-DESIGN-E-PLUS-A-01** | As filed, this candidate makes falsifiable claims but contains no explicit ## Falsifier or falsifier: field. Indexed to expose the omission; Z2 must either require an explicit falsifier or consciously accept the waiver before ratification. |
 | **Q-Z2-PHASE-2A-INTERROGATION-COMPLETE-01** | As filed, this document records a human Z2 decision and implementation authorization but contains no explicit ## Falsifier or falsifier: field. Indexed as awaiting canonical signature so the decision cannot be treated as mechanically ratified by prose alone. |
 
-## Open questions for Z2 (1)
+## Open questions for Z2 (35)
 
 Every unticked item from the `## Z2 Review Checklist` of each candidate still awaiting a decision. Answer them in the block itself — ticking a box here does nothing, because this file is generated.
+
+### Q-MERGE-NEEDS-CLOSED-CHECKLIST-01 (1)
+
+`z1-inbox/2026-11-28/Q-MERGE-NEEDS-CLOSED-CHECKLIST-01.md`
+
+- [ ] **Confirm the narrowing of the 2026-11-25 ruling:** a merge ratifies a plain candidate only when no `- [ ]` item remains in its `## Z2 Review Checklist`. Tap-decided board rulings are unaffected.
+
+### Q-REOPEN-MERGE-RATIFIED-ITEMS-01 (33)
+
+`z1-inbox/2026-11-28/Q-REOPEN-MERGE-RATIFIED-ITEMS-01.md`
+
+- [ ] **Q-DOCREVIEW-01 · 1/9** **Decision A — the backlog.** A1 pull queue / A2 retire first / A3 accept as-is. Z1 recommends **A2 then A1**. The staggered-schedule option is withdrawn: it invented an end date, which is the error this correction names.
+- [ ] **Q-DOCREVIEW-01 · 2/9** **Decision A3 specifically:** are the nine `HAIOS-COLLAB-*` point-in-time reports live documents or historical records? If records, `retired` is the truthful disposition.
+- [ ] **Q-DOCREVIEW-01 · 3/9** **Decision B — owners.** 0 of 46 assigned. A cadence with no assignee produces a queue nobody is late on.
+- [ ] **Q-DOCREVIEW-01 · 4/9** `review_policy: {draft: 30, review: 90, approved: 180}` — accept or set real intervals.
+- [ ] **Q-DOCREVIEW-01 · 5/9** Overdue stays **advisory** while derivation-mismatch becomes **blocking** — confirm that split is the intended one.
+- [ ] **Q-DOCREVIEW-01 · 6/9** `governance-triage.yml` cadence (Mondays 07:00 UTC) and the issue-per-queue shape.
+- [ ] **Q-DOCREVIEW-01 · 7/9** **Item 8:** `review_due` and "overdue" are deadline words for what is staleness. Renaming them touches 41 entries and a pre-existing tool — routed, not taken.
+- [ ] **Q-DOCREVIEW-01 · 8/9** The 5 documents with **no** `review_due` — leave them, or declare them off-cadence. Under a resource-based reading a missing date is not a defect: it simply means no staleness reference exists yet, which `--record` supplies on first review. They are outside `review_baseline:` for the same reason: there is no seeded date to freeze.
+- [ ] **Q-DOCREVIEW-01 · 9/9** `review_baseline:` is accepted as the frozen record of the seeded dates, and changing an entry is understood to be a ratified re-dating rather than an edit.
+- [ ] **Q-DOCREVIEW-02 · 1/2** F-CANDIDATE-02 to -05 were not decided: a ritual that instructs running a tool that is not there; `SUBSTRATE_CAPABILITY_REGISTRY.md` pointing at seven absent documents; an approved document that misstates the registry it describes; two specs naming a registry file that does not exist. Decide each, or file each as its own candidate.
+- [ ] **Q-DOCREVIEW-02 · 2/2** Route the 28 overdue documents held in repositories outside this one (humanaios-internal and lasting-light-ai), which the session could not open.
+- [ ] **Q-BOOT-FINDINGS-SCAN-01 · 1/2** Remedy for IC-CAND-BSM-A (the ratified IC-029 fix claims a `SESSION_RITUALS.md` Section F that has no body): write the missing text, or amend IC-029's Fix line to say outstanding.
+- [ ] **Q-BOOT-FINDINGS-SCAN-01 · 2/2** Remedy for IC-CAND-BSM-B (`GOVERNANCE.md` cites a Section B Step 0 that does not exist): write the missing text, or correct the citations.
+- [ ] **Q-TOOLCONTROL-01 · leftover** Recorded as in effect on 2026-11-28 (PR #1379). Left over, not decided: the two MCP servers are still unscoped, and a root `CODEOWNERS` sits beside `.github/CODEOWNERS`.
+- [ ] **Q-GOVGATE-01 · leftover** Recorded as in effect on 2026-11-28 (PR #1379). Left over, not decided: `KNOWN_RATIFIERS` holds Night only.
+- [ ] **Q-IC-BOARD-SEALS-01 · leftover** Recorded on 2026-11-28 (PR #1379). Left over, not decided: whether the IC gets its own `REGISTERED.md` entry or is folded into IC-030, and whether the §A session-open line is refiled.
+- [ ] **Q-IC-RATIFY-BYPASS-01 · 1/3** Register IC-RATIFY-BYPASS-01 as stated (or edit the class / duration)
+- [ ] **Q-IC-RATIFY-BYPASS-01 · 2/3** Accept the guard as the correction — a Tier 2 gate change carried in #409 — or ask instead for the alternative the review named: a Z2 ruling that keeps a by-hand exception and says how its review and provenance requirement is met
+- [ ] **Q-IC-RATIFY-BYPASS-01 · 3/3** Accept, edit or refuse the prevention (a cross-tool self-test case)
+- [ ] **Q-ADMISSION-GRAPH-TIER2-01 · 1/3** Question 1: write a `REGISTERED.md` entry for the workflow, or accept the gap.
+- [ ] **Q-ADMISSION-GRAPH-TIER2-01 · 2/3** Question 2: run an ADV against it, say who runs it, and confirm or edit A1 to A8.
+- [ ] **Q-ADMISSION-GRAPH-TIER2-01 · 3/3** Question 3: leave #1291 merged while those are open, or revert.
+- [ ] **Q-AGENT-CHECKIN-HA000-LEDGER-01 · 1/4** Name an administrator for HA-000, or record that none is named yet.
+- [ ] **Q-AGENT-CHECKIN-HA000-LEDGER-01 · 2/4** Decide whether question 2 waits for question 1, as Z1 leans.
+- [ ] **Q-AGENT-CHECKIN-HA000-LEDGER-01 · 3/4** If question 2 is taken up, someone opens the two audits files named above first, to see whether a findings ledger already exists.
+- [ ] **Q-AGENT-CHECKIN-HA000-LEDGER-01 · 4/4** After that check, give question 2 a disposition: accept it, reject it, or defer it explicitly. If neither audit file holds a ledger and no disposition is recorded, question 2 stays unanswered.
+- [ ] **Q-CORPUS-STATS-FOLLOWON-01 · 1/3** Question 1: pick a rule for external citation until a new claim is ratified.
+- [ ] **Q-CORPUS-STATS-FOLLOWON-01 · 2/3** Question 2: answer the fact question. If the answer is yes, say what and where, so an IC can be filed.
+- [ ] **Q-CORPUS-STATS-FOLLOWON-01 · 3/3** Question 3: decide whether the validator gates. A yes starts a separate Tier 2 pull request.
+- [ ] **Q-REFERENT-DECAY-FOLLOWON-01 · 1/3** Question 1: adopt D as a direction? If yes, say whether the list of facts to promote comes back as its own block.
+- [ ] **Q-REFERENT-DECAY-FOLLOWON-01 · 2/3** Question 2: adopt C as a standing discipline for prose, knowing it shares a scale with the graph ruling but not its scope.
+- [ ] **Q-REFERENT-DECAY-FOLLOWON-01 · 3/3** B stays deferred. Nothing to decide, unless Night wants it asked.
+- [ ] **Q-PHASE-2-BOARD-MOLT-01 · 6 items** Its `## Z2 Review Checklist` holds six rubric questions (Falsifier acceptable? Molt tier matches claim? Governance compliance? Risk acceptable? Deployment feasible? Ready to ratify?). Z1's reading is that ratifying answered them. Confirm that reading, or reopen them (the six are listed in the appendix).
 
 ### Q-STATE-CLOSURE-01 (1)
 
