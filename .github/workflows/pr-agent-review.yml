@@ -5,6 +5,18 @@ name: PR-Agent independent review (GPT on Azure)
 # Night said yes on 2026-11-29: $25 on Azure credits. The $25 is a budget
 # ALERT (email), not a hard stop; the guards below are what limit spend.
 # Role recorded in z1-inbox/2026-11-29/Q-PR-AGENT-REVIEWER-01.md.
+# RE-LAND PROPOSAL (Z2 PROPOSED, AUTHORITY_EFFECT: NONE until Night ratifies the
+# final head): z1-inbox/2026-11-29/Q-PR-AGENT-RELAND-01.md. Changes from #1414:
+#   - /review is the AGENT TERMINUS MARKER: the last agent post before the human
+#     reviews and merges. Every /review writes a terminus record (PR, head SHA,
+#     time, who, the PR's smag_p) to the job summary and an artifact, even when
+#     the model call is refused, so ACAT calibration can read it.
+#   - PR-Agent output is advisory only (Night, item 2: no). It never fills the
+#     reviewer's-word line or any admission requirement.
+#   - The job starts on "/review" or "/review <text>" (never "/reviewed") and
+#     always writes the terminus record; the model still runs only on a plain
+#     "/review" (gate step below, from #1455).
+#   - The run ceiling also counts timed_out and cancelled runs (fail closed).
 #
 # Cost guards (all must hold before any model call):
 #   1. Runs only on a PR comment that is exactly "/review" (no options).
@@ -52,7 +64,7 @@ jobs:
   pr_agent_review:
     if: >-
       github.event.issue.pull_request &&
-      startsWith(github.event.comment.body, '/review') &&
+      (github.event.comment.body == '/review' || startsWith(github.event.comment.body, '/review ')) &&
       github.event.sender.login != 'github-actions[bot]' &&
       contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association) &&
       contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.issue.author_association)
@@ -64,6 +76,55 @@ jobs:
       issues: write
       pull-requests: write
     steps:
+      - name: Agent terminus record (ACAT calibration)
+        # /review is the last agent post before the human review and merge.
+        # Recorded before any cost guard, so a refused model call still leaves
+        # a terminus record. No model call here. The PR body is read through
+        # the API as data, never pasted into the script.
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.issue.number }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+          COMMENT_AT: ${{ github.event.comment.created_at }}
+          COMMENT_BY: ${{ github.event.comment.user.login }}
+          COMMENT_ASSOC: ${{ github.event.comment.author_association }}
+        run: |
+          set -euo pipefail
+          gh api "repos/${REPO}/pulls/${PR_NUMBER}" > /tmp/pr.json
+          python3 - <<'PY'
+          import json, os, re
+          pr = json.load(open("/tmp/pr.json"))
+          body = pr.get("body") or ""
+          m = re.search(r"smag_p:\s*([01](?:\.\d+)?)", body)
+          rec = {
+              "record": "agent_terminus_v0",
+              "repo": os.environ["REPO"],
+              "pr": int(os.environ["PR_NUMBER"]),
+              "head_sha": pr["head"]["sha"],
+              "base_sha": pr["base"]["sha"],
+              "terminus_comment_id": int(os.environ["COMMENT_ID"]),
+              "terminus_at": os.environ["COMMENT_AT"],
+              "terminus_by": os.environ["COMMENT_BY"],
+              "terminus_by_association": os.environ["COMMENT_ASSOC"],
+              "smag_p": float(m.group(1)) if m else None,
+              "pr_agent_counts_as_reviewers_word": False,
+          }
+          json.dump(rec, open("agent_terminus.json", "w"), indent=2)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+              f.write("### Agent terminus record\n\n")
+              f.write("`/review` is the last agent post before the human review and merge. ")
+              f.write("A commit after this point voids this terminus.\n\n")
+              f.write("```json\n" + json.dumps(rec, indent=2) + "\n```\n")
+          PY
+
+      - name: Upload terminus record
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: agent-terminus-pr${{ github.event.issue.number }}-${{ github.event.comment.id }}
+          path: agent_terminus.json
+          retention-days: 90
+
       - name: Off-date and monthly ceiling guard
         id: gate
         env:
@@ -92,7 +153,7 @@ jobs:
           fi
           since="$(date -u +%Y-%m-01)"
           # Runs of this workflow this month whose job got past the trigger
-          # filter (success or failure). Skipped runs never reached the model.
+          # filter. Skipped runs never reached the model.
           # total_count is exact even when most runs are skipped comment events.
           # Counts runs in this repo and in the other copy: one shared cap.
           # Any failed lookup stops the step before a model call (fail closed).
@@ -124,9 +185,15 @@ jobs:
             echo "Run count lookup failed for $1 ($2). Not calling the model. Comment /review again later." >&2
             return 1
           }
-          a="$(count "$REPO" success)"; b="$(count "$REPO" failure)"
-          c="$(count "$SHARED_REPO" success)"; d="$(count "$SHARED_REPO" failure)"
-          used=$(( a + b + c + d ))
+          # success and failure, plus timed_out and cancelled: a run can be
+          # stopped after its model call, so those count too (fail closed).
+          used=0
+          for r in "$REPO" "$SHARED_REPO"; do
+            for st in success failure timed_out cancelled; do
+              n="$(count "$r" "$st")"
+              used=$(( used + n ))
+            done
+          done
           echo "Model runs this month before this one: ${used} of ${MONTHLY_CEILING}"
           if (( used >= MONTHLY_CEILING )); then
             echo "Monthly ceiling reached. Not calling the model."
