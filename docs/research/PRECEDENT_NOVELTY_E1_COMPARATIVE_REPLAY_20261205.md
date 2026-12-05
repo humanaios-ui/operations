@@ -81,3 +81,14 @@ Extract functional relationships and perform controlled comparisons against exte
 - Executable comparative replay: NOT RUN.
 
 Synthetic comparative replay only. No live changes made.
+
+## Independent review application (2026-12-05)
+
+Recommendations from independent review performed:
+
+1. Performance and maturity claims corrected: all comparisons qualified as specification-level; comparative correctness, execution cost, and maintenance burden explicitly UNKNOWN; HAP maturity described as premature.
+2. Resource recovery: existing fork `humanaios-ui/in-toto` inspected. It is a standard in-toto implementation (layout/link metadata, functionary authorization, cryptographic verification tooling present). Reuse this fork; no new integration proposed.
+3. Contribution-review under #1530 required before any adoption, fork, or upstream contribution for OPA or HAP.
+4. Executable validation and finding registration remain HOLD. Analytical comparison retained.
+
+No superiority presumed. Implementation authority remains NONE.
