@@ -1,0 +1,50 @@
+name: Provenance E2 isolated Worker runtime
+on:
+  pull_request:
+    paths:
+      - 'experiments/provenance_authority_e0/runtime_probe/**'
+      - '.github/workflows/provenance-e2-runtime.yml'
+permissions:
+  contents: read
+jobs:
+  local-worker-runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      CI: 'true'
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/checkout@v4
+        with:
+          repository: humanaios-ui/findlocaltattooartists
+          ref: 0f51384672544825dd9c38abc539822fdbd709e6
+          path: runtime-deps
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Verify frozen E0 and runtime lock
+        run: |
+          (cd experiments/provenance_authority_e0 && sha256sum -c FROZEN.sha256)
+          test "$(git -C runtime-deps rev-parse HEAD)" = 0f51384672544825dd9c38abc539822fdbd709e6
+          test "$(git hash-object runtime-deps/package-lock.json)" = 01f7747388a041eb4a5673ff900cfffcb6d46eb5
+      - name: Restore existing FLTA locked dependencies (no deployment)
+        working-directory: runtime-deps
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: python -m pip install --only-binary=:all: cryptography==46.0.4
+      - name: Run actual local Worker and D1 binding probe
+        run: |
+          set -o pipefail
+          node experiments/provenance_authority_e0/runtime_probe/runtime.test.mjs runtime-deps | tee runtime-receipt.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: provenance-e2-runtime-receipt
+          path: runtime-receipt.json
+          if-no-files-found: error
