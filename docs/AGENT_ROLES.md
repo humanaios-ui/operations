@@ -45,3 +45,7 @@ Rules every agent follows:
 ## Follow-ups (not done here)
 
 - `CLAUDE.md` (27 KB) and `copilot-instructions.md` (17 KB) are long. Trim duplicated governance text in favour of links, through a Z2-reviewed PR.
+
+## Independent research contribution
+
+[Research work packages and evidence submission](research/INDEPENDENT_CONTRIBUTORS.md) describes optional reproducer, challenger, methods reviewer and outcome verifier roles. Candidate issues are discovery only. Passive visitors need not report or be scored. Respect blind packet release, existing admission, privacy and human authority. No new permissions.

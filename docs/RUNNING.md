@@ -91,3 +91,10 @@ Ended and deleted: Watch for Grok's PR on findlocaltattooartists (hourly, read-o
 - Anything on Night's own computer (local scripts, schedulers).
 
 Checked with no timers found: `research`, `acat-x`, `oracle-agent`, `acat-inspect` (timer in file, no runs this week), `empirica-autonomy`, `empirica-mesh-support`, `practices-snapshot`, `operations-audit-sandbox`, `heritage-miner`, `ACAT-Observatory`, `arena`, `neuromorphic-whitebox-agent`, `empirica-practice-mesh`.
+
+
+## Proposed event-driven research snapshot (not active in this draft)
+
+| What | Where | Started by / why | Cost a month | Stops |
+|---|---|---|---|---|
+| Read-only issue snapshot | Proposed `research-opportunity-observe.yml` in Operations | Operator-approved design, #1525; issue and issue-comment routing (reviewed pins only enter snapshot concurrency), reviewed manifest changes, manual dispatch; default-off after merge until operator sets RESEARCH_OPPORTUNITY_FEED_ENABLED=true | GitHub Actions minutes; actual cost UNKNOWN; no paid API calls | Remove activation variable or disable workflow; no persistent server |
