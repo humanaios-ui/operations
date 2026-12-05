@@ -1,0 +1,42 @@
+name: FLTA IBI current-base brokerage reconciliation replay
+on:
+  push:
+    branches: [research/flta-ibi-broker-e1e-20261205]
+    paths: ['.github/workflows/flta-ibi-broker-replay.yml']
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify recovery and current model preservation
+        run: |
+          test "$(git rev-parse HEAD:humanaios-funding-pipeline/resource-miner/resource_miner/broker.py)" = e1fec6b8b5a0c0010f17b9805e5465a31ccf94dc
+          test "$(git rev-parse HEAD:humanaios-funding-pipeline/resource-miner/resource_miner/models.py)" = 1181d3e17b728bf1acd3f9ef621be09c661832a1
+          python - <<'PY'
+          import pathlib, subprocess
+          p="humanaios-funding-pipeline/resource-miner/resource_miner/demand.py"
+          recovered=pathlib.Path(p).read_bytes()
+          prefix=recovered.split(b'# Opportunity-demand normalization (DMD-*)',1)[0]
+          assert b'class DemandProfile' in recovered
+          assert b'def validate_query_cluster' in prefix
+          PY
+      - name: Current-base IBI adapter and matched comparison
+        run: |
+          export PYTHONPATH="$GITHUB_WORKSPACE/humanaios-funding-pipeline/resource-miner"
+          python -m unittest discover -s experiments/flta_ibi_broker_e1e -p 'test_*.py' -v
+          python experiments/flta_ibi_broker_e1e/comparison.py
+      - name: Current-base Resource Miner regression
+        working-directory: humanaios-funding-pipeline/resource-miner
+        env:
+          HACKERONE_API_USERNAME: ''
+          HACKERONE_API_TOKEN: ''
+        run: |
+          python -m unittest discover -s tests -v
+          node --test tests/test_intent_feedback_browser.cjs
+
+# Re-run after restoring explicit source taxonomy; retain all original tests.
