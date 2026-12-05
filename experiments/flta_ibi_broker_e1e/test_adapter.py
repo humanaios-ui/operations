@@ -9,6 +9,23 @@ def fixture(state="CONFIRMED_SYNTHETIC", consent="SYNTHETIC_OPT_IN"):
                      {"code":"G03","state":"OBSERVED","mode":"PREFERRED"}]}
 
 class TestIBI(unittest.TestCase):
+    def test_recovered_types_do_not_imply_capability_or_license(self):
+        from resource_miner.normalize import normalize_generic
+        for category in ("open_source_tool", "external_service"):
+            resource = normalize_generic(
+                title="Synthetic software resource",
+                url="https://example.test/resource",
+                source_name="Synthetic",
+                discovery_method="synthetic-test",
+                source_category=category,
+                description="May help with training and funding opportunities",
+            )
+            self.assertEqual(resource.resource_types, [category])
+            self.assertEqual(resource.resource_affordances, [])
+            self.assertEqual(resource.eligibility_status, "UNASSESSED")
+            self.assertFalse(resource.eligibility_assessed)
+            self.assertEqual(resource.resource_state, "CANDIDATE")
+
     def test_chain(self):
         x=replay(fixture())
         self.assertEqual(len(x["chains"]),2)
