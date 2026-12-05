@@ -92,6 +92,12 @@ def _load_tool_types():
 
 TOOL_TYPES = _load_tool_types()
 
+
+class SpecLoadFailed(Exception):
+    """Raised when a spec is invalid. generate_tool() and main() use it; until
+    now it existed only inside TEMPLATE (the generated tool's copy), so an
+    invalid spec crashed with NameError instead of exiting with code 2."""
+
 # ── Template ──────────────────────────────────────────────────────────────────
 
 TEMPLATE = '''\
