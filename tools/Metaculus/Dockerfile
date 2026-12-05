@@ -17,7 +17,7 @@ COPY requirements.txt constraints.txt ./
 RUN pip install --no-cache-dir -c constraints.txt -r requirements.txt
 
 COPY main.py mode_gate.py ./
-COPY safety.py ./
+COPY safety.py calibration.py ./
 
 # Verified from this file's own code: SUPABASE_URL, SUPABASE_KEY (os.getenv calls in
 # main.py). NOT verified here — main.py imports GeneralLlm/MetaculusClient from the

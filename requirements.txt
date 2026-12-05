@@ -1,4 +1,4 @@
-fastapi>=0.140.7
+fastapi>=0.162.5
 uvicorn[standard]>=0.54.0
 jsonschema>=4.26.0
 PyYAML>=6.0.3
@@ -7,3 +7,4 @@ python-dotenv>=1.2.3
 certifi>=2026.7.22
 google-api-python-client>=2.202.0
 google-auth>=2.59.1
+sentry-sdk>=2.77.0,<3  # intent-os-relay error reports; off unless SENTRY_DSN is set (docs/RUNNING.md)

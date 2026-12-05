@@ -9,7 +9,7 @@ Molt cycle (from molt_cycle.py):
 2. PROPOSE: emit MOLT_CANDIDATE for each constant needing re-evaluation
 3. RATIFY: Z2 approves candidate (hash)
 4. APPLY: write constant with molt_id
-5. MEASURE: at window close, resolve prediction into NF
+5. MEASURE: when a measurement_gate closes_on predicate holds, resolve prediction into NF
 6. KEEP/REVERT: prediction held → KEEP; falsifier tripped → REVERT
 
 Brier tracking: score predictions and track per-constant learning curve.
@@ -45,7 +45,7 @@ class MoltOutcome(Enum):
     """Outcome of a molt."""
     KEEP = "KEEP"              # Prediction held; good
     REVERT = "REVERT"          # Falsifier tripped; bad
-    INCONCLUSIVE = "INCONCLUSIVE"  # Measurement window not closed
+    INCONCLUSIVE = "INCONCLUSIVE"  # Closure fired without enough evidence for a verdict
 
 
 @dataclass
@@ -84,12 +84,12 @@ class MoltApply:
     new_value: Any
     prior_molt_id: str         # Previous molt_id that set this
     applied_at: str
-    window_close_at: str       # When prediction is measured
+    closes_on: list            # State predicates that close the molt (MOLT_STATE.md § Measurement closure)
 
 
 @dataclass
 class MoltMeasurement:
-    """Measurement of molt prediction at window close."""
+    """Measurement of molt prediction at closure (a closes_on predicate held)."""
     molt_id: str
     constant: str
     metric_actual: float
@@ -242,14 +242,20 @@ class MoltLedger:
 
         event_id = f'EV-{datetime.now().isoformat()[:10]}-{len(self.entries):05d}'
 
-        window_close_at = (datetime.now() + datetime.timedelta(days=30)).isoformat()  # Stub: 30-day window
+        # Q-STATE-CLOSURE-01: a state, not a clock, closes the molt. The 30-day
+        # stub is gone; closure is the ratified measurement_gate predicate set.
+        closes_on = [
+            'resolved_observations >= min_resolved_observations',
+            'constant_superseded_by_later_ratified_molt',
+            'z2_explicit_close',
+        ]
 
         event_data = {
             'molt_id': molt_id,
             'constant': constant,
             'new_value': new_value,
             'prior_molt_id': prior_molt_id,
-            'window_close_at': window_close_at,
+            'closes_on': closes_on,
         }
 
         event_hash = hashlib.sha256(
@@ -270,7 +276,7 @@ class MoltLedger:
     def create_measurement_event(self, molt_id: str, constant: str, metric_actual: float,
                                  metric_predicted: float) -> MoltEvent:
         """
-        Create MEASURE event (prediction resolved at window close).
+        Create MEASURE event (prediction resolved at closure).
 
         Args:
             molt_id: ID of molt

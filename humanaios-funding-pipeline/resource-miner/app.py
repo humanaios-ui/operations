@@ -26,6 +26,7 @@ from resource_miner.sources import devto, funding_pipeline, github, rss
 from resource_miner.store import write_jsonl
 from resource_miner.snapshot_status import reconcile_snapshot_source_holds
 from resource_miner.witness_bridge import ask_resource, enabled as witness_enabled, WitnessBridgeUnavailable
+from resource_miner import sentry_watch
 
 ROOT = Path(__file__).resolve().parent
 # Reuse the existing read-only GitHub Observatory. May be absent from a lean container;
@@ -362,6 +363,7 @@ class Handler(BaseHTTPRequestHandler):
                 })
             return self._send_json({"error": "Not found"}, HTTPStatus.NOT_FOUND)
         except Exception as exc:
+            sentry_watch.report(exc)
             return self._send_json(
                 {"error": f"Internal error: {type(exc).__name__}: {exc}"},
                 HTTPStatus.INTERNAL_SERVER_ERROR,
@@ -403,7 +405,8 @@ class Handler(BaseHTTPRequestHandler):
             except WitnessBridgeUnavailable:
                 return self._send_json({"error": "Witness MCP not available; no model response recorded."},
                                        HTTPStatus.SERVICE_UNAVAILABLE)
-            except Exception:
+            except Exception as exc:
+                sentry_watch.report(exc)
                 return self._send_json({"error": "Local Witness bridge failed."},
                                        HTTPStatus.SERVICE_UNAVAILABLE)
         if urlparse(self.path).path == "/api/my-opportunities/project":
@@ -427,7 +430,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send_json({"error": "Request deadline exceeded."}, HTTPStatus.REQUEST_TIMEOUT)
             except (ValueError, UnicodeDecodeError, json.JSONDecodeError):
                 return self._send_json({"error": "Invalid or unauthorized journey data."}, HTTPStatus.BAD_REQUEST)
-            except Exception:
+            except Exception as exc:
+                sentry_watch.report(exc)
                 return self._send_json({"error": "Journey projection unavailable."}, HTTPStatus.SERVICE_UNAVAILABLE)
         if urlparse(self.path).path == "/api/intent/verified":
             # Z1 shadow endpoint. Snapshot-only; never scans, persists, or acts.
@@ -456,7 +460,8 @@ class Handler(BaseHTTPRequestHandler):
                                        HTTPStatus.REQUEST_TIMEOUT)
             except (ValueError, UnicodeDecodeError, json.JSONDecodeError) as exc:
                 return self._send_json({"error": str(exc)}, HTTPStatus.BAD_REQUEST)
-            except Exception:
+            except Exception as exc:
+                sentry_watch.report(exc)
                 return self._send_json({"error": "Verified-intent shadow route unavailable"},
                                        HTTPStatus.SERVICE_UNAVAILABLE)
         if urlparse(self.path).path == "/api/intent":
@@ -508,7 +513,8 @@ class Handler(BaseHTTPRequestHandler):
                                        HTTPStatus.REQUEST_TIMEOUT)
             except (ValueError, UnicodeDecodeError, json.JSONDecodeError) as exc:
                 return self._send_json({"error": str(exc)}, HTTPStatus.BAD_REQUEST)
-            except Exception:
+            except Exception as exc:
+                sentry_watch.report(exc)
                 return self._send_json({"error": "Source or service unavailable. Try the stored snapshot."},
                                        HTTPStatus.SERVICE_UNAVAILABLE)
         if urlparse(self.path).path != "/api/scan":
@@ -534,10 +540,19 @@ class Handler(BaseHTTPRequestHandler):
         except ValueError as exc:
             return self._send_json({"error": str(exc)}, HTTPStatus.BAD_REQUEST)
         except Exception as exc:
+            sentry_watch.report(exc)
             return self._send_json(
                 {"error": f"Internal error: {type(exc).__name__}"},
                 HTTPStatus.INTERNAL_SERVER_ERROR,
             )
+
+
+class _WatchedServer(ThreadingHTTPServer):
+    """Same server; a fault that escapes a handler is also sent to Sentry when it is on."""
+
+    def handle_error(self, request, client_address) -> None:
+        sentry_watch.report()
+        super().handle_error(request, client_address)
 
 
 def main() -> None:
@@ -545,8 +560,10 @@ def main() -> None:
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8766)
     args = parser.parse_args()
-    httpd = ThreadingHTTPServer((args.host, args.port), Handler)
+    httpd = _WatchedServer((args.host, args.port), Handler)
     print(f"Resource Miner running at http://{args.host}:{args.port}")
+    if sentry_watch.init("resource-miner"):
+        print("Sentry error reporting: on (SENTRY_DSN set).")
     print("Z0/Z1 read-only discovery: no applicant eligibility is asserted by this service.")
     try:
         httpd.serve_forever()
