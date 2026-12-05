@@ -1,0 +1,50 @@
+name: FLTA PROTECT E0 bounded replay
+on:
+  push:
+    branches: [research/flta-protect-e0-replay-20261205]
+    paths: ['.github/workflows/flta-protect-e0-replay.yml']
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [detection, provenance, evidence]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Recover exact public source into disposable runner storage
+        shell: bash
+        run: |
+          set -eu
+          mkdir "$RUNNER_TEMP/flta-source"
+          git -C "$RUNNER_TEMP/flta-source" init -q
+          git -C "$RUNNER_TEMP/flta-source" fetch --depth=1 https://github.com/humanaios-ui/findlocaltattooartists.git 001f4d71de418e8a46114f5526b07cfd3b5dba77
+          git -C "$RUNNER_TEMP/flta-source" show FETCH_HEAD:launch/assets/flta-world-gorilla.webp > "$RUNNER_TEMP/drip.webp"
+          printf '%s  %s\n' 31135c9f243ef1a40be33edc0877dc2d34755d2d5248427603423e8c3db60a6e "$RUNNER_TEMP/drip.webp" | sha256sum -c -
+      - name: Install research dependencies only
+        shell: bash
+        env:
+          MODE: ${{ matrix.mode }}
+        run: |
+          set -eu
+          python3 -m venv "$RUNNER_TEMP/protect-venv"
+          PIP="$RUNNER_TEMP/protect-venv/bin/pip"
+          case "$MODE" in
+            detection) "$PIP" install --disable-pip-version-check 'numpy==2.2.6' 'Pillow==11.3.0' 'ImageHash==4.3.2' 'pdqhash==0.2.9' 'opencv-python-headless==4.12.0.88';;
+            provenance) "$PIP" install --disable-pip-version-check 'Pillow==11.3.0' 'cryptography==45.0.7' 'c2pa-python==0.39.1';;
+            evidence) "$PIP" install --disable-pip-version-check 'in-toto @ git+https://github.com/humanaios-ui/in-toto.git@a8ce9ee2125ae5a4b041a4e37cc1cf10eed0da6b';;
+            *) exit 1;;
+          esac
+          "$PIP" freeze
+      - name: Offline replay — no image uploads or derivatives retained
+        shell: bash
+        env:
+          MODE: ${{ matrix.mode }}
+        run: |
+          set -eu
+          sudo unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- "$RUNNER_TEMP/protect-venv/bin/python" experiments/flta_protect_e0/replay.py "$MODE" "$RUNNER_TEMP/drip.webp"
