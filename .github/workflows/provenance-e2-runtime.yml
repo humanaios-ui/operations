@@ -1,4 +1,4 @@
-name: Provenance E2 isolated Worker runtime
+name: Provenance native Worker policy runtime
 on:
   pull_request:
     paths:
@@ -44,9 +44,9 @@ jobs:
       - name: Run actual local Worker and D1 binding probe
         run: |
           set -o pipefail
-          node experiments/provenance_authority_e0/runtime_probe/runtime.test.mjs runtime-deps | tee runtime-receipt.json
+          node experiments/provenance_authority_e0/runtime_probe/native-runtime.test.mjs runtime-deps | tee runtime-receipt.json
       - uses: actions/upload-artifact@v4
         with:
-          name: provenance-e2-runtime-receipt
+          name: provenance-native-policy-receipt
           path: runtime-receipt.json
           if-no-files-found: error
