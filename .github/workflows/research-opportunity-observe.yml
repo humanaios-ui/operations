@@ -1,12 +1,14 @@
 name: Research opportunity observation
 on:
   issues:
-    types: [opened, edited, closed, reopened, labeled, unlabeled, locked, unlocked]
+    types: [opened, edited, closed, reopened, labeled, unlabeled, locked, unlocked, deleted, transferred]
+  issue_comment:
+    types: [created, edited, deleted]
   push:
     branches: [main]
     paths:
       - docs/research/reviewed-opportunities.json
-      - tools/research_opportunity_observe.mjs
+      - tools/research_opportunity_observe.js
       - .github/workflows/research-opportunity-observe.yml
   workflow_dispatch:
 permissions:
@@ -17,7 +19,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   observe:
-    if: github.repository == 'humanaios-ui/operations' && github.ref == 'refs/heads/main'
+    if: github.repository == 'humanaios-ui/operations' && github.ref == 'refs/heads/main' && vars.RESEARCH_OPPORTUNITY_FEED_ENABLED == 'true' && (github.event_name != 'issue_comment' || !github.event.issue.pull_request)
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -25,11 +27,11 @@ jobs:
         with:
           persist-credentials: false
       - name: Synthetic checks
-        run: node tools/research_opportunity_observe.mjs --self-test
+        run: node tools/research_opportunity_observe.js --self-test
       - name: Observe reviewed issue pins
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: node tools/research_opportunity_observe.mjs --render
+        run: node tools/research_opportunity_observe.js --render
       - name: Retain read-only snapshot
         if: always()
         uses: actions/upload-artifact@v4

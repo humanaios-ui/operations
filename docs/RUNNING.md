@@ -97,4 +97,4 @@ Checked with no timers found: `research`, `acat-x`, `oracle-agent`, `acat-inspec
 
 | What | Where | Started by / why | Cost a month | Stops |
 |---|---|---|---|---|
-| Read-only issue snapshot | Proposed `research-opportunity-observe.yml` in Operations | Operator-approved design, #1525; issue events, reviewed manifest changes, manual dispatch only after review and merge | GitHub Actions minutes; actual cost UNKNOWN; no paid API calls | Disable workflow; no persistent server |
+| Read-only issue snapshot | Proposed `research-opportunity-observe.yml` in Operations | Operator-approved design, #1525; issue and issue-comment events, reviewed manifest changes, manual dispatch; default-off after merge until operator sets RESEARCH_OPPORTUNITY_FEED_ENABLED=true | GitHub Actions minutes; actual cost UNKNOWN; no paid API calls | Remove activation variable or disable workflow; no persistent server |
