@@ -1,0 +1,65 @@
+name: Research opportunity observation
+on:
+  issues:
+    types: [opened, edited, closed, reopened, labeled, unlabeled, locked, unlocked, deleted, transferred]
+  issue_comment:
+    types: [created, edited, deleted]
+  push:
+    branches: [main]
+    paths:
+      - docs/research/reviewed-opportunities.json
+      - tools/research_opportunity_observe.js
+      - .github/workflows/research-opportunity-observe.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: read
+jobs:
+  route:
+    if: github.repository == 'humanaios-ui/operations' && github.ref == 'refs/heads/main' && vars.RESEARCH_OPPORTUNITY_FEED_ENABLED == 'true' && (github.event_name != 'issue_comment' || !github.event.issue.pull_request)
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      observe: ${{ steps.route.outputs.observe }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Read reviewed manifest and route event
+        id: route
+        shell: bash
+        run: |
+          set -euo pipefail
+          route="$(node tools/research_opportunity_observe.js --route)"
+          case "$route" in
+            true|false) printf 'observe=%s\n' "$route" >> "$GITHUB_OUTPUT" ;;
+            *) exit 1 ;;
+          esac
+  observe:
+    needs: route
+    if: needs.route.result == 'success' && needs.route.outputs.observe == 'true' && vars.RESEARCH_OPPORTUNITY_FEED_ENABLED == 'true'
+    concurrency:
+      group: research-opportunity-observation
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Synthetic checks
+        run: |
+          node tools/research_opportunity_observe.js --self-test
+          node --test tools/tests/test_research_opportunity_observe.js
+      - name: Observe reviewed issue pins
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node tools/research_opportunity_observe.js --render
+      - name: Retain read-only snapshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: research-opportunities
+          path: research-opportunities-output/
+          if-no-files-found: error
+          retention-days: 7
