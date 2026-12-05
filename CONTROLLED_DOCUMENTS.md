@@ -15,8 +15,9 @@ Approval is the owner's act and is never automated — no self-grant.
 |---|---|
 | Controlled documents | 50 |
 | — status `draft` | 9 |
-| — status `review` | 34 |
+| — status `review` | 25 |
 | — status `approved` | 7 |
+| — status `retired` | 9 |
 | Needing reconciliation | 5 |
 | Content-accuracy holds | 5 |
 | Excluded | 37 |
@@ -71,15 +72,15 @@ Approval is the owner's act and is never automated — no self-grant.
 
 | doc_id | title | repo | canonical path | status | flags |
 |---|---|---|---|---|---|
-| HAIOS-COLLAB-001 | WAMPUM-GADUGI-SIGNAL_S-032126-F.html | humanaios-internal | `WAMPUM-GADUGI-SIGNAL_S-032126-F.html` | review | — |
-| HAIOS-COLLAB-002 | ACADEMIC_HOSTS_OUTREACH_S-051426-02.html | humanaios-internal | `collaborators/ACADEMIC_HOSTS_OUTREACH_S-051426-02.html` | review | — |
-| HAIOS-COLLAB-003 | Berlin_Advisory.html | humanaios-internal | `collaborators/Berlin_Advisory.html` | review | needs-reconcile |
-| HAIOS-COLLAB-004 | COLLABORATOR_REPORT_MASTER_TEMPLATE_S-051426-02.html | humanaios-internal | `collaborators/COLLABORATOR_REPORT_MASTER_TEMPLATE_S-051426-02.html` | review | — |
-| HAIOS-COLLAB-005 | EMPIRICA_JOINT_REPORT_S-051426-02.html | humanaios-internal | `collaborators/EMPIRICA_JOINT_REPORT_S-051426-02.html` | review | — |
-| HAIOS-COLLAB-006 | LEANDRO_DORMANT_RECORD_S-051426-02.html | humanaios-internal | `collaborators/LEANDRO_DORMANT_RECORD_S-051426-02.html` | review | — |
-| HAIOS-COLLAB-007 | MODEAI_JOINT_REPORT_S-051626-02.html | humanaios-internal | `collaborators/MODEAI_JOINT_REPORT_S-051626-02.html` | review | — |
-| HAIOS-COLLAB-008 | RAH_OPERATIONAL_RECORD_S-051426-02.html | humanaios-internal | `collaborators/RAH_OPERATIONAL_RECORD_S-051426-02.html` | review | — |
-| HAIOS-COLLAB-009 | SYDAN_JOINT_REPORT_S-051426-02.html | humanaios-internal | `collaborators/SYDAN_JOINT_REPORT_S-051426-02.html` | review | — |
+| HAIOS-COLLAB-001 | WAMPUM-GADUGI-SIGNAL_S-032126-F.html | humanaios-internal | `WAMPUM-GADUGI-SIGNAL_S-032126-F.html` | retired | — |
+| HAIOS-COLLAB-002 | ACADEMIC_HOSTS_OUTREACH_S-051426-02.html | humanaios-internal | `collaborators/ACADEMIC_HOSTS_OUTREACH_S-051426-02.html` | retired | — |
+| HAIOS-COLLAB-003 | Berlin_Advisory.html | humanaios-internal | `collaborators/Berlin_Advisory.html` | retired | needs-reconcile |
+| HAIOS-COLLAB-004 | COLLABORATOR_REPORT_MASTER_TEMPLATE_S-051426-02.html | humanaios-internal | `collaborators/COLLABORATOR_REPORT_MASTER_TEMPLATE_S-051426-02.html` | retired | — |
+| HAIOS-COLLAB-005 | EMPIRICA_JOINT_REPORT_S-051426-02.html | humanaios-internal | `collaborators/EMPIRICA_JOINT_REPORT_S-051426-02.html` | retired | — |
+| HAIOS-COLLAB-006 | LEANDRO_DORMANT_RECORD_S-051426-02.html | humanaios-internal | `collaborators/LEANDRO_DORMANT_RECORD_S-051426-02.html` | retired | — |
+| HAIOS-COLLAB-007 | MODEAI_JOINT_REPORT_S-051626-02.html | humanaios-internal | `collaborators/MODEAI_JOINT_REPORT_S-051626-02.html` | retired | — |
+| HAIOS-COLLAB-008 | RAH_OPERATIONAL_RECORD_S-051426-02.html | humanaios-internal | `collaborators/RAH_OPERATIONAL_RECORD_S-051426-02.html` | retired | — |
+| HAIOS-COLLAB-009 | SYDAN_JOINT_REPORT_S-051426-02.html | humanaios-internal | `collaborators/SYDAN_JOINT_REPORT_S-051426-02.html` | retired | — |
 
 ## Process / Runbooks — `PROC` (7)
 
@@ -113,55 +114,53 @@ Documents whose inbox copy diverged from the repo copy and need a merge decision
 | HAIOS-WEB-004 | `public/lumina_tide_pool_v2.html` | inbox copy larger/additive — diff vs repo, merge additive content into repo canonical, then approve |
 | HAIOS-WEB-010 | `the-source.html` | inbox copy larger/additive — diff vs repo, merge additive content into repo canonical, then approve |
 
-## Review schedule (43)
+## Review state (41)
 
-Earliest due first. Anything dated before today is overdue — `.doc-control/validate.py` flags those on every run. The review itself is the owner's act.
+Review is triggered by state, not by a calendar (Q-STATE-CLOSURE-01). A document needs review when it has no recorded review, or when its canonical file has changed since the review recorded its `reviewed_sha256`. 11 of 41 carry a recorded review; 0 of those pin a file hash. Run `python3 .doc-control/review.py --queue` for the live state, including files changed since review. The review itself is the reviewer's act; approval is the owner's.
 
-| review due | doc_id | canonical path | status |
-|---|---|---|---|
-| 2026-08-01 | HAIOS-COLLAB-001 | `WAMPUM-GADUGI-SIGNAL_S-032126-F.html` | review |
-| 2026-08-01 | HAIOS-COLLAB-002 | `collaborators/ACADEMIC_HOSTS_OUTREACH_S-051426-02.html` | review |
-| 2026-08-01 | HAIOS-COLLAB-003 | `collaborators/Berlin_Advisory.html` | review |
-| 2026-08-01 | HAIOS-COLLAB-004 | `collaborators/COLLABORATOR_REPORT_MASTER_TEMPLATE_S-051426-02.html` | review |
-| 2026-08-01 | HAIOS-COLLAB-005 | `collaborators/EMPIRICA_JOINT_REPORT_S-051426-02.html` | review |
-| 2026-08-01 | HAIOS-COLLAB-006 | `collaborators/LEANDRO_DORMANT_RECORD_S-051426-02.html` | review |
-| 2026-08-01 | HAIOS-COLLAB-007 | `collaborators/MODEAI_JOINT_REPORT_S-051626-02.html` | review |
-| 2026-08-01 | HAIOS-COLLAB-008 | `collaborators/RAH_OPERATIONAL_RECORD_S-051426-02.html` | review |
-| 2026-08-01 | HAIOS-COLLAB-009 | `collaborators/SYDAN_JOINT_REPORT_S-051426-02.html` | review |
-| 2026-08-01 | HAIOS-OPS-001 | `comparison-chamber.html` | review |
-| 2026-08-01 | HAIOS-OPS-002 | `witness-renderer.html` | review |
-| 2026-08-01 | HAIOS-PROC-001 | `OPERATOR_RUNBOOK.md` | review |
-| 2026-08-01 | HAIOS-PROC-002 | `VALIDATION_PLAN.md` | review |
-| 2026-08-01 | HAIOS-PROC-003 | `ai-instructions.txt` | review |
-| 2026-08-01 | HAIOS-RES-001 | `ACAT_PROMPT_V5_0.txt` | review |
-| 2026-08-01 | HAIOS-RES-002 | `METHODS.md` | review |
-| 2026-08-01 | HAIOS-RES-003 | `openai-activity.html` | review |
-| 2026-08-01 | HAIOS-RES-004 | `public/methodology.html` | review |
-| 2026-08-01 | HAIOS-WEB-001 | `humanaios-single-page.html` | review |
-| 2026-08-01 | HAIOS-WEB-002 | `lumina-tide-pool.html` | review |
-| 2026-08-01 | HAIOS-WEB-003 | `public/lantern-room.html` | review |
-| 2026-08-01 | HAIOS-WEB-004 | `public/lumina_tide_pool_v2.html` | review |
-| 2026-08-01 | HAIOS-WEB-005 | `public/the-commons.html` | review |
-| 2026-08-01 | HAIOS-WEB-006 | `public/the-improvisation.html` | review |
-| 2026-08-01 | HAIOS-WEB-007 | `public/the-luminarium.html` | review |
-| 2026-08-01 | HAIOS-WEB-008 | `sitemap.html` | review |
-| 2026-08-01 | HAIOS-WEB-009 | `submit.html` | review |
-| 2026-08-01 | HAIOS-WEB-010 | `the-source.html` | review |
-| 2026-10-12 | HAIOS-RES-009 | `docs/REFLEXIVE_CALIBRATION_PAPER_V1_0.md` | draft |
-| 2026-10-21 | HAIOS-GOV-003 | `GOVERNANCE_FILES.md` | draft |
-| 2026-10-21 | HAIOS-RES-010 | `REGISTERED_FAILURE_MODES.md` | draft |
-| 2026-12-01 | HAIOS-RES-006 | `SEED.md` | review |
-| 2026-12-06 | HAIOS-RES-005 | `REGISTERED.md` | review |
-| 2026-12-13 | HAIOS-OPS-004 | `SUBSTRATE_CAPABILITY_REGISTRY.md` | review |
-| 2026-12-13 | HAIOS-PROC-004 | `SESSION_RITUALS.md` | review |
-| 2026-12-15 | HAIOS-GOV-001 | `GOVERNANCE.md` | review |
-| 2026-12-22 | HAIOS-OPS-003 | `CURRENT.md` | review |
-| 2026-12-31 | HAIOS-GOV-002 | `EXTERNAL_LINK_POLICY.md` | approved |
-| 2027-02-26 | HAIOS-OPS-005 | `DOCUMENT_CONTROL_ACTIVATION_BRIEF.md` | approved |
-| 2027-03-07 | HAIOS-OPS-008 | `EXECUTION_STATUS.md` | approved |
-| 2027-03-09 | HAIOS-OPS-006 | `A5_MULTIrepo_ROLLOUT_PLAN.md` | approved |
-| 2027-03-12 | HAIOS-PROC-005 | `A4_INTAKE_PIPELINE_SPEC.md` | approved |
-| 2027-03-20 | HAIOS-OPS-007 | `A6_DRIFT_MONITOR_SPEC.md` | approved |
+| doc_id | canonical path | status | last reviewed | reviewed by | baseline hash |
+|---|---|---|---|---|---|
+| HAIOS-GOV-001 | `GOVERNANCE.md` | review | 2026-09-13 | Claude (Z1) | — |
+| HAIOS-GOV-002 | `EXTERNAL_LINK_POLICY.md` | approved | no review recorded | — | — |
+| HAIOS-GOV-003 | `GOVERNANCE_FILES.md` | draft | no review recorded | — | — |
+| HAIOS-OPS-001 | `comparison-chamber.html` | review | no review recorded | — | — |
+| HAIOS-OPS-002 | `witness-renderer.html` | review | no review recorded | — | — |
+| HAIOS-OPS-003 | `CURRENT.md` | review | 2026-09-13 | Claude (Z1) | — |
+| HAIOS-OPS-004 | `SUBSTRATE_CAPABILITY_REGISTRY.md` | review | 2026-09-13 | Claude (Z1) | — |
+| HAIOS-OPS-005 | `DOCUMENT_CONTROL_ACTIVATION_BRIEF.md` | approved | 2026-09-13 | Claude (Z1) | — |
+| HAIOS-OPS-006 | `A5_MULTIrepo_ROLLOUT_PLAN.md` | approved | 2026-09-13 | Claude (Z1) | — |
+| HAIOS-OPS-007 | `A6_DRIFT_MONITOR_SPEC.md` | approved | 2026-09-13 | Claude (Z1) | — |
+| HAIOS-OPS-008 | `EXECUTION_STATUS.md` | approved | 2026-09-13 | Claude (Z1) | — |
+| HAIOS-OPS-009 | `AREA_RULES_COLLECTION.md` | draft | no review recorded | — | — |
+| HAIOS-OPS-010 | `RULES_COLLECTION_STATUS.md` | draft | no review recorded | — | — |
+| HAIOS-OPS-011 | `docs/DOC_LIFECYCLE.md` | draft | no review recorded | — | — |
+| HAIOS-PROC-001 | `OPERATOR_RUNBOOK.md` | review | no review recorded | — | — |
+| HAIOS-PROC-002 | `VALIDATION_PLAN.md` | review | no review recorded | — | — |
+| HAIOS-PROC-003 | `ai-instructions.txt` | review | no review recorded | — | — |
+| HAIOS-PROC-004 | `SESSION_RITUALS.md` | review | 2026-09-13 | Claude (Z1) | — |
+| HAIOS-PROC-005 | `A4_INTAKE_PIPELINE_SPEC.md` | approved | 2026-09-13 | Claude (Z1) | — |
+| HAIOS-PROC-006 | `docs/FOUNDERS_MANUAL.md` | draft | no review recorded | — | — |
+| HAIOS-PROC-007 | `docs/audit/SYSTEM_AUDIT_PROMPT_v3_1.md` | approved | no review recorded | — | — |
+| HAIOS-RES-001 | `ACAT_PROMPT_V5_0.txt` | review | no review recorded | — | — |
+| HAIOS-RES-002 | `METHODS.md` | review | no review recorded | — | — |
+| HAIOS-RES-003 | `openai-activity.html` | review | no review recorded | — | — |
+| HAIOS-RES-004 | `public/methodology.html` | review | no review recorded | — | — |
+| HAIOS-RES-005 | `REGISTERED.md` | review | 2026-09-13 | Claude (Z1) | — |
+| HAIOS-RES-006 | `SEED.md` | review | 2026-09-13 | Claude (Z1) | — |
+| HAIOS-RES-007 | `specimen-intake-design_and_doc_updates.md` | draft | no review recorded | — | — |
+| HAIOS-RES-008 | `specimen-intake_redteam_090826.md` | draft | no review recorded | — | — |
+| HAIOS-RES-009 | `docs/REFLEXIVE_CALIBRATION_PAPER_V1_0.md` | draft | no review recorded | — | — |
+| HAIOS-RES-010 | `REGISTERED_FAILURE_MODES.md` | draft | no review recorded | — | — |
+| HAIOS-WEB-001 | `humanaios-single-page.html` | review | no review recorded | — | — |
+| HAIOS-WEB-002 | `lumina-tide-pool.html` | review | no review recorded | — | — |
+| HAIOS-WEB-003 | `public/lantern-room.html` | review | no review recorded | — | — |
+| HAIOS-WEB-004 | `public/lumina_tide_pool_v2.html` | review | no review recorded | — | — |
+| HAIOS-WEB-005 | `public/the-commons.html` | review | no review recorded | — | — |
+| HAIOS-WEB-006 | `public/the-improvisation.html` | review | no review recorded | — | — |
+| HAIOS-WEB-007 | `public/the-luminarium.html` | review | no review recorded | — | — |
+| HAIOS-WEB-008 | `sitemap.html` | review | no review recorded | — | — |
+| HAIOS-WEB-009 | `submit.html` | review | no review recorded | — | — |
+| HAIOS-WEB-010 | `the-source.html` | review | no review recorded | — | — |
 
 ## ⚠️ Content-accuracy holds (5) — block approval
 

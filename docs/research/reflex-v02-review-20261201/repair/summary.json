@@ -1,0 +1,60 @@
+{
+  "stage": "E2 repair / builder replay",
+  "independent": false,
+  "runtime": "HOLD",
+  "original_archive_sha256": "dfbbf16c4f34fef36a6f350911959b4ed75715a651f6c471b27ed3d72d978313",
+  "e2_archive_sha256": "a7f66d32741bc1392e14de7b2d9561c8200607c153d4c823f9cac3d23f1185b0",
+  "python": "3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]",
+  "historical": {
+    "original_guard_subcases": 12,
+    "deferred_methods": 13,
+    "lexical_outputs": 10,
+    "e0_model_states": 128,
+    "e1": {
+      "original": 12,
+      "base": {
+        "states": 128,
+        "violating_states": 0,
+        "first_counterexample": null,
+        "candidate_states": 4,
+        "execution_denied_states": 128
+      },
+      "mutants": {
+        "ignore_digest": 4,
+        "ignore_missing": 8,
+        "drop_conflict_record": 64,
+        "accept_changed_trust": 64,
+        "ai_authorizes": 64,
+        "weaken_trust_rule": 4
+      }
+    },
+    "e2_probes": {
+      "matched": 8,
+      "total": 12
+    },
+    "e2_mutations_detected": 6
+  },
+  "repaired": {
+    "tests_methods": 15,
+    "e2_probes_passed": 12,
+    "e2_probes_total": 12,
+    "four_failed_cases_fixed": 4,
+    "fixed_policy_states_passed": 128,
+    "mutations_detected": 4,
+    "mutations_total": 4
+  },
+  "scope": "fixed synthetic policy selected by trusted harness; no live issuer, signature, concurrent hostile mutation, or whole-runtime path verified",
+  "file_sha256": {
+    "deferred_replay.txt": "42564433d0a6e9f43987618a2a58576b640737c5a5cb7cd641fe660bdcdc7c70",
+    "e0_replay.txt": "f6d2f3a47ea137813a1af0cd4195a3a6a5ef138730c55f0abad889018da39a52",
+    "e1_replay.txt": "bbabb235164f6eff63fd3f81afe649414dec58963698c317a5b4689ca6432bbf",
+    "e2_replay.json": "4589fbd531da6ce07dd68d8f06cd398fecface7511d0602b8e5fd4f7ecb5bfca",
+    "lexical_replay.txt": "65233ec5c84d59601c9881cb4936e64b8164b894531340f40bedaf7d6d49d30b",
+    "mutation_replay.py": "ffbcb006fcf9cce3128332f0252c1abbadd011709be7abba3899d20e57eb2cf4",
+    "original_replay.txt": "74c1f36ceee81cd6c46cc972d9872808c755ee551943b73f66ad2642529f4726",
+    "repair_mutations.json": "427c8d779445d7048fef696f192a8a97527e8de257c5464f35e7b8257b35e0d4",
+    "repair_replay.txt": "11f62414e0d6f32b71265c1f0266a47a82ca15738ce6dd3f6bb1c6f8f76281dd",
+    "repaired_adapter.py": "28f02b36539d6bca3f9810c514785eed488dccb1cd03ca216535da292ffdc09f",
+    "test_repaired_adapter.py": "c2bc960d127f2ec7912bc279e88bd7c3b192dc0d7007bf455e6e4bc0e353b439"
+  }
+}
