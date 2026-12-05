@@ -65,3 +65,7 @@ Economic framing: cooperative, regenerative, and resource-based. Financial succe
 - Public surface: `https://humanaios.ai`
 - Public-site repository: `https://github.com/humanaios-ui/lasting-light-ai`
 - Operator dashboard repository: `https://github.com/LastingLightAI/HAIOSCC`
+
+## Independent research contribution
+
+[Research work packages and evidence submission](research/INDEPENDENT_CONTRIBUTORS.md) describes optional reproducer, challenger, methods reviewer and outcome verifier roles. Candidate issues are discovery only. Passive visitors need not report or be scored. Respect blind packet release, existing admission, privacy and human authority. No new permissions.

@@ -139,24 +139,34 @@ def render(registry: dict) -> str:
                 f"{_esc(d.get('reconcile_recommendation') or d.get('recommendation'))} |")
         add("")
 
-    # --- review schedule ---
-    # Deliberately date-INDEPENDENT: the rendered file must be reproducible, or
-    # CI's --check would start failing on the day a document tips overdue with
-    # nobody having changed anything. `validate.py` does the "is it overdue
-    # today" call, where a moving answer belongs.
-    scheduled = [d for d in docs
-                 if d.get("review_due") and d.get("status") not in ("superseded", "retired")]
-    if scheduled:
-        add(f"## Review schedule ({len(scheduled)})")
+    # --- review state ---
+    # Renders the recorded review facts only. Whether a reviewed file has
+    # changed since its review is computed live by `review.py --queue`, not
+    # rendered here: this file has to be reproducible from the registry alone,
+    # or --check would fail on any PR that edits a controlled document.
+    # Q-STATE-CLOSURE-01: no date here creates an obligation.
+    controlled = [d for d in docs if d.get("status") not in ("superseded", "retired")]
+    if controlled:
+        recorded = [d for d in controlled if d.get("last_reviewed")]
+        hashed = [d for d in recorded if d.get("reviewed_sha256")]
+        add(f"## Review state ({len(controlled)})")
         add("")
-        add("Earliest due first. Anything dated before today is overdue — `.doc-control/validate.py` "
-            "flags those on every run. The review itself is the owner's act.")
+        add("Review is triggered by state, not by a calendar (Q-STATE-CLOSURE-01). A document "
+            "needs review when it has no recorded review, or when its canonical file has "
+            "changed since the review recorded its `reviewed_sha256`. "
+            f"{len(recorded)} of {len(controlled)} carry a recorded review; "
+            f"{len(hashed)} of those pin a file hash. Run `python3 .doc-control/review.py "
+            "--queue` for the live state, including files changed since review. The review "
+            "itself is the reviewer's act; approval is the owner's.")
         add("")
-        add("| review due | doc_id | canonical path | status |")
-        add("|---|---|---|---|")
-        for d in sorted(scheduled, key=lambda x: (str(x.get("review_due")), str(x.get("doc_id")))):
-            add(f"| {_esc(d.get('review_due'))} | {_esc(d.get('doc_id'))} | "
-                f"`{_esc(d.get('canonical_path'))}` | {_esc(d.get('status'))} |")
+        add("| doc_id | canonical path | status | last reviewed | reviewed by | baseline hash |")
+        add("|---|---|---|---|---|---|")
+        for d in sorted(controlled, key=lambda x: str(x.get("doc_id"))):
+            sha = d.get("reviewed_sha256")
+            add(f"| {_esc(d.get('doc_id'))} | `{_esc(d.get('canonical_path'))}` | "
+                f"{_esc(d.get('status'))} | {_esc(d.get('last_reviewed')) or 'no review recorded'} | "
+                f"{_esc(d.get('reviewed_by')) or '—'} | "
+                f"{('`' + str(sha)[:12] + '`') if sha else '—'} |")
         add("")
 
     # --- accuracy holds ---
@@ -219,7 +229,14 @@ def run_smoke_test() -> int:
     assert "Reconciliation queue (1)" in out, out
     assert "A\\|B" in out, "pipe not escaped"
     assert "Content-accuracy holds (1)" in out, out
-    print("smoke-test OK — renders areas, reconciliation queue, holds; escapes cells.")
+    assert "Review state (2)" in out, out
+    assert "no review recorded" in out, out
+    assert "review due" not in out.lower(), "a calendar column is back"
+    sample["documents"][1].update(last_reviewed="2026-09-13", reviewed_by="Night",
+                                  reviewed_sha256="ab" * 32)
+    out = render(sample)
+    assert "| 2026-09-13 | Night | `abababababab` |" in out, out
+    print("smoke-test OK — renders areas, reconciliation queue, review state, holds; escapes cells.")
     return 0
 
 

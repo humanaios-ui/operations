@@ -105,7 +105,6 @@ def open_questions(path: str, read) -> list[str]:
 def render(index: dict, read=None) -> str:
     candidates = index.get("candidates") or []
     records = index.get("records") or []
-    window = index.get("decision_window_days") or 0
     ratifiers = index.get("ratifiers") or []
 
     lines: list[str] = []
@@ -117,8 +116,8 @@ def render(index: dict, read=None) -> str:
         "run `python3 .z1-control/render.py`. CI runs `--check`, so the two cannot disagree.")
     add("")
     add(f"A **candidate** asks Z2 for a decision. A **record** reports, receipts or hands off "
-        f"and asks for nothing. Z2's routine window is **{window} days** from submission "
-        f"(CLAUDE.md); `decision_due` is derived from that, not hand-set. Signing is "
+        f"and asks for nothing. A candidate stays open until a decision lands: a state, "
+        f"not a clock, closes it (Q-STATE-CLOSURE-01), so no due date is shown. Signing is "
         f"{', '.join(f'**{r}**' for r in ratifiers)} — `.z1-control/validate.py` refuses any "
         f"other signature.")
     add("")
@@ -132,24 +131,23 @@ def render(index: dict, read=None) -> str:
     add("")
 
     # --- awaiting a decision ------------------------------------------------
-    # Deliberately date-INDEPENDENT: no "overdue by N days" column, or --check
-    # would start failing on a day nobody changed anything. `validate.py` makes
-    # the is-it-late-today call, where a moving answer belongs.
+    # Deliberately date-INDEPENDENT: no age column, or --check would start
+    # failing on a day nobody changed anything. `validate.py --report` measures
+    # age, where a moving answer belongs.
     waiting = [c for c in candidates if c.get("status") == "awaiting_z2"]
     if waiting:
         add(f"## Awaiting Z2 ({len(waiting)})")
         add("")
-        add("Earliest due first. Anything dated before today is past the window — "
-            "`.z1-control/validate.py` flags those on every run, and CLAUDE.md routes a closed "
-            "window to Admiral re-read.")
+        add("Oldest first. Age is shown by the triage job as a measurement; it closes "
+            "and escalates nothing.")
         add("")
-        add("| decision due | candidate | what it asks | block |")
+        add("| submitted | candidate | what it asks | block |")
         add("|---|---|---|---|")
         for c in sorted(waiting, key=lambda x: (str(_date(x.get("submitted"))), str(x.get("q_id")))):
             sub = _date(c.get("submitted"))
-            due = (sub + datetime.timedelta(days=window)).isoformat() if sub and window else "—"
+            shown = sub.isoformat() if sub else "—"
             flag = " ⚠️ falsifier waived" if c.get("falsifier_waiver") else ""
-            add(f"| {due} | **{_esc(c.get('q_id'))}**{flag} | {_esc(c.get('title'))} | "
+            add(f"| {shown} | **{_esc(c.get('q_id'))}**{flag} | {_esc(c.get('title'))} | "
                 f"`{_esc(c.get('path'))}` |")
         add("")
 
@@ -270,7 +268,6 @@ def render(index: dict, read=None) -> str:
 
 def run_smoke_test() -> int:
     sample = {
-        "decision_window_days": 2,
         "ratifiers": ["Night"],
         "candidates": [
             {"q_id": "Q-OPEN-01", "title": "A|B", "path": "z1-inbox/x/a.md",
@@ -303,11 +300,12 @@ def run_smoke_test() -> int:
     assert "Falsifier waivers (1)" in out, out
     assert "Records (1)" in out, out
     assert "A\\|B" in out, "pipe not escaped"
-    # derived due date, not a stored one
-    assert "| 2026-09-12 | **Q-OPEN-01**" in out, out
+    # submission date shown; no due date derived (Q-STATE-CLOSURE-01)
+    assert "| 2026-09-10 | **Q-OPEN-01**" in out, out
+    assert "decision due" not in out.lower(), out
     # date-independence: rendering must not depend on today
     assert "overdue" not in out.lower(), "renderer leaked a moving value into a --check'd file"
-    print("smoke-test OK — renders queue, decisions, waivers and records; derives due dates; "
+    print("smoke-test OK — renders queue, decisions, waivers and records; shows no due dates; "
           "escapes cells; lifts unticked Z2 checklist items; stays date-independent.")
     return 0
 
