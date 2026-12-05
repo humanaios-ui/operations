@@ -1,0 +1,78 @@
+{
+  "run_id": 47553295546,
+  "head": "4da6a4fb882c879c4385c27b2312846e4fda46a2",
+  "job_id": 145777630125,
+  "observations": [
+    {
+      "authority_effect": "NONE",
+      "benefit": "UNKNOWN",
+      "bytes": 255950,
+      "mode": "provenance",
+      "permission": "operator bounded temporary research; no legal ownership proof",
+      "python": "3.12.3",
+      "source_commit": "001f4d71de418e8a46114f5526b07cfd3b5dba77",
+      "source_sha256": "31135c9f243ef1a40be33edc0877dc2d34755d2d5248427603423e8c3db60a6e"
+    },
+    {
+      "c2pa": "signed",
+      "codes": [
+        "signingCredential.ocsp.skipped",
+        "signingCredential.trusted",
+        "claimSignature.insideValidity",
+        "claimSignature.validated",
+        "assertion.hashedURI.match",
+        "assertion.hashedURI.match",
+        "assertion.hashedURI.match",
+        "assertion.hashedURI.match",
+        "assertion.dataHash.match"
+      ],
+      "sdk": "0.39.1",
+      "signed_sha256": "0387421f4f9772f263f088b41b067d4c6962e0d036eb65a9bb2ee93c58ac2649",
+      "source_binding_present": true,
+      "validation_state": "Trusted"
+    },
+    {
+      "c2pa": "tamper",
+      "codes": [
+        "assertion.dataHash.mismatch",
+        "signingCredential.ocsp.skipped",
+        "signingCredential.trusted",
+        "claimSignature.insideValidity",
+        "claimSignature.validated",
+        "assertion.hashedURI.match",
+        "assertion.hashedURI.match",
+        "assertion.hashedURI.match",
+        "assertion.hashedURI.match",
+        "assertion.dataHash.mismatch"
+      ],
+      "validation_state": "Invalid"
+    },
+    {
+      "c2pa": "untrusted_signer",
+      "codes": [
+        "signingCredential.untrusted",
+        "signingCredential.ocsp.skipped",
+        "claimSignature.insideValidity",
+        "claimSignature.validated",
+        "assertion.hashedURI.match",
+        "assertion.hashedURI.match",
+        "assertion.hashedURI.match",
+        "assertion.hashedURI.match",
+        "assertion.dataHash.match",
+        "signingCredential.untrusted"
+      ],
+      "validation_state": "Valid"
+    },
+    {
+      "c2pa": "stripped",
+      "error_type": "_C2paManifestNotFound",
+      "result": "reader rejected"
+    },
+    {
+      "c2pa": "PASS",
+      "scope": "test trust anchor only; no timestamp, identity or ownership proof"
+    }
+  ],
+  "authority_effect": "NONE",
+  "independent_review": "PENDING"
+}
