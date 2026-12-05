@@ -253,3 +253,7 @@ Open the **[SYSTEM_HEALTH dashboard](https://github.com/humanaios-ui/operations/
 
 <p align="center"><sub>◐ <b>The Witness</b> · one scrutiny, applied in both directions — to the AI substrate and to the humans and systems measuring it. · <a href="https://humanaios.ai">humanaios.ai</a></sub></p>
 <p align="center"><sub>This file is part of the document-control system. Structural changes are gated by CI; see <a href="https://github.com/humanaios-ui/operations/blob/main/CONTROLLED_DOCUMENTS.md">CONTROLLED_DOCUMENTS.md</a>.</sub></p>
+
+## Independent research contribution
+
+[Research work packages and evidence submission](docs/research/INDEPENDENT_CONTRIBUTORS.md) describes optional reproducer, challenger, methods reviewer and outcome verifier roles. Candidate issues are discovery only. Passive visitors need not report or be scored. Respect blind packet release, existing admission, privacy and human authority. No new permissions.

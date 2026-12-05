@@ -33,3 +33,7 @@ Full contract, CLI examples, original ACAT sources and falsifiers: `docs/AGENT_C
 ## Presenting decisions
 
 When you present the user with a decision, include an ROI for each option, with the recommended option first. For each option, give the cost, the benefit, and a rough ROI rating (for example high, moderate or low), and say briefly why. If there is no decision to present, skip the ROI.
+
+## Independent research contribution
+
+[Research work packages and evidence submission](docs/research/INDEPENDENT_CONTRIBUTORS.md) describes optional reproducer, challenger, methods reviewer and outcome verifier roles. Candidate issues are discovery only. Passive visitors need not report or be scored. Respect blind packet release, existing admission, privacy and human authority. No new permissions.

@@ -30,10 +30,10 @@ excluded_dirs:
 - skills
 - tests
 counts:
-  tools: 236
+  tools: 237
   mcp_servers: 2
   excluded: 4
-  builder_markers_present: 187
+  builder_markers_present: 188
   missing_from_tree: 0
   unclassified: 0
 categories:
@@ -2998,6 +2998,18 @@ tools:
   smoke_test: true
   builder_markers: true
   purpose: Receipts that prove which run wrote a PR-Agent (GPT on Azure) review.
+- tool_id: HAIOS-TOOL-250
+  name: research_opportunity_observe
+  path: tools/research_opportunity_observe.js
+  version: 1.0.2
+  category: reporting_tool
+  zone: 1
+  status: draft
+  interface: cli
+  lang: node
+  smoke_test: true
+  builder_markers: true
+  purpose: Read-only snapshot of current human-reviewed research issue pins.
 mcp_servers:
 - server_id: HAIOS-MCP-001
   server: rentahuman
