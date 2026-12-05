@@ -1,7 +1,7 @@
 // Host runner. Worker executes in workerd, storage in Miniflare's local D1.
 // No Cloudflare API/token, live route or real tester. Python only generates frozen inputs before workerd starts.
 import assert from 'node:assert/strict';
-import {readFileSync,writeFileSync,mkdirSync,copyFileSync} from 'node:fs';
+import {readFileSync,writeFileSync,mkdirSync,copyFileSync,readdirSync} from 'node:fs';
 import {createHash,randomBytes,createPrivateKey,sign} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {fileURLToPath,pathToFileURL} from 'node:url';
@@ -52,11 +52,11 @@ if(phase==='start'){
 const {jwk,t1,ackPublic,ackPrivate,obsPublic,obsPrivate}=fixture;
 const entry=files=>files.map(f=>({type:'ESModule',path:path.join(here,f)}));
 let now=NOW,mode='safe',beforeProvider=null,observerMode='normal',providerCalls=0,reconcileMode='normal',previous=null;
-const pm=new Miniflare(convertV4MiniflareOptions({modules:entry(['reconcile-provider.mjs','external-protocol.mjs']),modulesRoot:here,compatibilityDate:'2026-11-23',bindings:{FIXTURE_ONLY:'E34_PROVIDER',ACK_PRIVATE:ackPrivate},d1Databases:{STORE:'22222222-2222-4222-8222-222222222222'},d1Persist:path.join(root,'provider-db'),serviceBindings:{TEST_CONTROL:async req=>{
+const pm=new Miniflare(convertV4MiniflareOptions({modules:entry(['reconcile-provider.mjs','external-protocol.mjs']),modulesRoot:here,compatibilityDate:'2026-11-23',bindings:{FIXTURE_ONLY:'E34_PROVIDER',ACK_PRIVATE:ackPrivate},d1Databases:{STORE:'22222222-2222-4222-8222-222222222222'},resourcePersistencePath:path.join(root,'provider-db'),serviceBindings:{TEST_CONTROL:async req=>{
  assert.equal(await req.text(),'');if(beforeProvider)await beforeProvider();return Response.json({now,mode});
 }}}));
 let pdb,db;
-const mf=new Miniflare(convertV4MiniflareOptions({modules:entry(['reconcile-caller.mjs','reconcile-protocol.mjs','external-protocol.mjs','execution-adapter.mjs','execution-effect.mjs','clock-policy.mjs','frozen-e1/review/worker.mjs','frozen-e1/release-desk/guide-agent.mjs']),modulesRoot:here,compatibilityDate:'2026-11-23',bindings:{...cfg,FIXTURE_ONLY:'E34_CALLER',FIXTURE_JWK:JSON.stringify(jwk),ACK_PUBLIC:ackPublic,OBS_PUBLIC:obsPublic},d1Databases:{EVIDENCE:'11111111-1111-4111-8111-111111111111'},d1Persist:path.join(root,'caller-db'),serviceBindings:{
+const mf=new Miniflare(convertV4MiniflareOptions({modules:entry(['reconcile-caller.mjs','reconcile-protocol.mjs','external-protocol.mjs','execution-adapter.mjs','execution-effect.mjs','clock-policy.mjs','frozen-e1/review/worker.mjs','frozen-e1/release-desk/guide-agent.mjs']),modulesRoot:here,compatibilityDate:'2026-11-23',bindings:{...cfg,FIXTURE_ONLY:'E34_CALLER',FIXTURE_JWK:JSON.stringify(jwk),ACK_PUBLIC:ackPublic,OBS_PUBLIC:obsPublic},d1Databases:{EVIDENCE:'11111111-1111-4111-8111-111111111111'},resourcePersistencePath:path.join(root,'caller-db'),serviceBindings:{
  TEST_SYNC:async req=>{assert.equal(await req.text(),'');return Response.json({next_now:now})},
  PROVIDER:async req=>{
   providerCalls++;const body=await req.text();
@@ -137,6 +137,11 @@ async function snapshot(){
 }
 async function checkpoint(label){
  const s=await snapshot();
+ for(const name of ['provider-db','caller-db']){
+  const dir=path.join(root,name,'d1');
+  const files=readdirSync(dir,{recursive:true});
+  assert.ok(files.some(f=>String(f).endsWith('.sqlite')),name+' missing on-disk D1 sqlite database');
+ }
  process.send({kind:'checkpoint',label,pid:process.pid,snapshot:s,providerCalls});
  // Parent sends SIGKILL to the entire detached process group. No disposal,
  // graceful shutdown, checkpoint command or database copy follows this point.
