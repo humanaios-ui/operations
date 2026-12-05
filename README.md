@@ -6,6 +6,14 @@ Canonical governance and research infrastructure repository for HumanAIOS.
 
 This repository is the canonical source for governance state, execution protocol, and research infrastructure documents used across HumanAIOS surfaces.
 
+## Independent research opportunities
+
+[![Independent research observatory — browse candidate issues](assets/research-opportunities.svg)](https://github.com/humanaios-ui/operations/issues?q=is%3Aissue+is%3Aopen+label%3Aexperiment+label%3A%22help+wanted%22)
+
+[Contributor work packages and evidence submission](docs/research/INDEPENDENT_CONTRIBUTORS.md) · [Live candidate issues](https://github.com/humanaios-ui/operations/issues?q=is%3Aissue+is%3Aopen+label%3Aexperiment+label%3A%22help+wanted%22) · [Reviewed snapshot runs](https://github.com/humanaios-ui/operations/actions/workflows/research-opportunity-observe.yml)
+
+Open research questions, reproducible tests and counterexamples are useful contributions. No coding is required for a methods review. The graphic is a navigation entry; the read-only snapshot job stays off until explicit activation. Candidate issue search is live, not verified eligibility.
+
 ## Read this first
 
 **Identity and principles anchors (read on substrate onboarding; not required every session):**

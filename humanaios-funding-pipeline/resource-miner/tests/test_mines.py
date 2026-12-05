@@ -26,6 +26,17 @@ class PersistentMineTests(unittest.TestCase):
         self.assertIn("EVIDENCE_SOURCE", by_name["humanaios-ui/operations"].roles)
         self.assertIn("GOVERNED_SYSTEM", by_name["humanaios-ui/operations"].roles)
 
+    def test_ai_lounge_mine_is_bounded_public_mirror(self):
+        mines = load_mines(ROOT / "data" / "mines.seed.json")
+        lounge = {mine.name: mine for mine in mines}["AI Lounge"]
+        self.assertEqual(lounge.resolver, "configured_mine")
+        self.assertIn("OPPORTUNITY_SOURCE", lounge.roles)
+        self.assertNotIn("GOVERNED_SYSTEM", lounge.roles)
+        self.assertEqual(lounge.config.get("authority_effect"), "NONE")
+        urls = [row["url"] for row in lounge.config["opportunities"]]
+        self.assertEqual(len(urls), 3)
+        self.assertTrue(all(u.startswith("https://ai.lounge.ai/") for u in urls))
+
     def test_mine_id_is_stable_across_tracking_noise(self):
         a = stable_mine_id("https://example.com/mine?utm_source=x")
         b = stable_mine_id("https://example.com/mine")

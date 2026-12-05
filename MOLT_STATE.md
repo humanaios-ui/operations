@@ -6,18 +6,16 @@
 **Authority:** Z2 (Night) — ratifies molt state transitions  
 **Enforcement:** CI gate validates state consistency, anti-cascade rules
 
-> **Open candidate: Q-MOLT-TEMPORAL-PURITY-01 — molt closure is not a clock.**
-> The measurement semantics in this file resolve a molt at `window_end`, which
-> Q-TEMPORAL-DISSOLUTION-01 classifies as `INVALID_INTERNAL_DEADLINE`, and which
-> `BOOT_PROCESS_MAP.md` already published as removed ("Molt `window_end` at
-> timestamp" → "Molt completes when measurement criteria met") without this file
-> being migrated to match. Both readings are currently live in the tree.
->
-> The successor semantics are specified below under **Measurement closure**. They
-> are **PROPOSED** and take effect on a Z2 ratification hash, not on merge. Until
-> that hash exists, the v1 window fields remain the ratified shape and are read
-> as `OBSERVATIONAL` provenance — see `z1-inbox/2026-09-21/Q-MOLT-TEMPORAL-PURITY-01.md`
-> and the `O-MOLT-CYCLE ↔ O-TEMPORAL-GATE` row in `INTENT_GRAPH.yaml`.
+> **In force: a molt closes on a state, not a clock.**
+> **Measurement closure** below is the closing rule. It was ratified as
+> Q-MOLT-TEMPORAL-PURITY-01 (Night, 2026-09-21, hash `ba3072e0…`, recorded in
+> `z1-inbox/2026-09-21/Z2_RULINGS_2026-09-21.md`) and is applied in this file
+> under Q-STATE-CLOSURE-01 (one rule for every clock: a state, not a clock,
+> closes the work). The v1 fields `window_days`, `window_start` and
+> `window_end` are `HISTORICAL_RECORD` where a signed record carries them; they
+> close nothing. The one molt still measuring, the pilot below, closes on Z2's
+> answer to the question written beside it. This resolves the `O-MOLT-CYCLE → O-TEMPORAL-GATE` row in
+> `INTENT_GRAPH.yaml`.
 
 ---
 
@@ -45,7 +43,7 @@
        │   └─→ RATIFIED ← entry created in NF_LEDGER with outcome="MEASURING"
        │       │ (code applies constant change)
        │       └─→ APPLIED (constant updated, molt_id tracked)
-       │           │ (window_end timestamp reached)
+       │           │ (a closes_on predicate holds)
        │           └─→ MEASURED (falsifier tested, brier_actual computed)
        │               │ (outcome resolved)
        │               ├─→ KEPT      (prediction held, outcome="KEEP" written)
@@ -71,11 +69,11 @@
 | **ACCEPTED** | Z2 | Z2 approved; molt_id assigned, ratification hash computed | RATIFIED |
 | **RATIFIED** | Z2 | Z2 signature on molt complete; code can apply | APPLIED |
 | **APPLIED** | Code | Constant changed to proposed_value; molt_id tracked on constant | MEASURED |
-| **MEASURED** | Code | Falsifier tested at closure; brier_actual computed over the pinned observation set. *(v1: at `window_end`. See **Measurement closure** — Q-MOLT-TEMPORAL-PURITY-01.)* | KEPT, REVERTED |
+| **MEASURED** | Code | Falsifier tested at closure; brier_actual computed over the pinned observation set. See **Measurement closure**. | KEPT, REVERTED |
 | **KEPT** | Code | Prediction held; constant change permanent | (terminal) |
 | **REVERTED** | Code | Falsifier tripped; constant rolled back to prior_value | (terminal, but may trigger new molt) |
-| **INCONCLUSIVE** | Code | Closure fired without enough evidence to judge the falsifier — administrative close, supersession, or an `invalidated_by` trigger. `brier_actual` stays null. Does **not** count toward the anti-cascade freeze. *(PROPOSED — Q-MOLT-TEMPORAL-PURITY-01.)* | (terminal, but may trigger new molt) |
-| **CONTESTED** | Z1 | Z1 contests Z2 decision; re-read requested within 48h | ACCEPTED, REJECTED (with contest_response) |
+| **INCONCLUSIVE** | Code | Closure fired without enough evidence to judge the falsifier — administrative close, supersession, or an `invalidated_by` trigger. `brier_actual` stays null. Does **not** count toward the anti-cascade freeze. | (terminal, but may trigger new molt) |
+| **CONTESTED** | Z1 | Z1 contests Z2 decision; re-read requested | ACCEPTED, REJECTED (with contest_response) |
 
 ---
 
@@ -92,14 +90,17 @@ Each MOLT_STATE entry corresponds to an NF_LEDGER row. Progression is encoded in
   "prediction": {
     "metric": "Brier",
     "target": 0.15,
-    "window_days": 7,
-    "falsifier": "Brier score >= 0.20 at window close"
+    "falsifier": "Brier score >= 0.20 over the pinned observation set at closure"
+  },
+  "measurement_gate": {
+    "min_resolved_observations": "<Z2-set at ratification>",
+    "observation_set_ref": "NF_LEDGER rows 120..",
+    "closes_on": ["resolved_observations >= min_resolved_observations",
+                  "constant_superseded_by_later_ratified_molt",
+                  "z2_explicit_close"]
   },
   "z2_ratified_at": "2026-09-16T10:00:00Z",
   "ratification_hash": "sha256(...)",
-  "window_start": "2026-09-16T10:00:00Z",   ← v1; temporal_class: OBSERVATIONAL
-  "window_end": "2026-09-23T00:00:00Z",     ← v1; retired as control under
-                                            ←   Q-MOLT-TEMPORAL-PURITY-01
   "outcome": "MEASURING",           ← State marker
   "brier_actual": null,            ← Set at MEASURED
   "timestamp": "2026-09-16T10:00:00Z",
@@ -109,11 +110,11 @@ Each MOLT_STATE entry corresponds to an NF_LEDGER row. Progression is encoded in
 ```
 
 **State indicators in NF_LEDGER:**
-- `outcome="MEASURING"` ← APPLIED state (waiting for window_end)
+- `outcome="MEASURING"` ← APPLIED state (waiting for a `closes_on` predicate)
 - `outcome="KEEP"` + `brier_actual` ← KEPT state
 - `outcome="REVERT"` + `prior_value` restoration ← REVERTED state
 - `outcome="INCONCLUSIVE"` + `brier_actual: null` + `closure_reason` ← INCONCLUSIVE state
-  *(PROPOSED — Q-MOLT-TEMPORAL-PURITY-01. A consumer reading `outcome` must treat
+  *(A consumer reading `outcome` must treat
   an unrecognized value as "not a verdict" rather than coercing it to REVERT;
   `closure_reason` names which `closes_on` or `invalidated_by` predicate fired.)*
 - `outcome="HISTORICAL"` ← Backfilled from v0.1, not part of molt cycle
@@ -122,7 +123,7 @@ Each MOLT_STATE entry corresponds to an NF_LEDGER row. Progression is encoded in
 
 ## Measurement closure
 
-**Status: PROPOSED — Q-MOLT-TEMPORAL-PURITY-01. Not in force until a Z2 hash.**
+**Status: IN FORCE — ratified as Q-MOLT-TEMPORAL-PURITY-01 (2026-09-21); applied under Q-STATE-CLOSURE-01.**
 
 ### What is wrong with the v1 shape
 
@@ -310,7 +311,7 @@ say.
    
 2. Z2 rejects (REJECTED state)
    
-3. Z1 contests within 48h: "IC-disputed, Z2 decision contested"
+3. Z1 contests: "IC-disputed, Z2 decision contested"
    State: CONTESTED
    
 4. Z2 re-reads + context; issues new ratification with contest_response
@@ -331,7 +332,7 @@ filepaths a diff touches, by `tools/molting_protocol_diff_v1_0.py`:
 | Tier | Rule | Obligation |
 |:-----|:-----|:-----------|
 | **0** | Touches no CONSTANTS path and no GATE path | Not a molt; consumes no slot against K=3 |
-| **1** | Touches ≥1 CONSTANTS path | Needs `molt_id`, prediction, measurement window |
+| **1** | Touches ≥1 CONSTANTS path | Needs `molt_id`, prediction, `measurement_gate` |
 | **2** | Touches ≥1 GATE path | Needs registry entry + ADV run before KEEP |
 
 The tier is the **maximum** over every path in the diff. The two path lists are
@@ -428,12 +429,12 @@ START
   │                             │ (terminal)             (→ freeze check)
   │                             │                             (terminal)
   │                             │
-  │                             └─→ INCONCLUSIVE   [PROPOSED]
+  │                             └─→ INCONCLUSIVE
   │                                 closure below threshold, supersession,
   │                                 or invalidated_by. brier_actual null.
   │                                 NO freeze increment. (terminal)
   │
-  └─ PROPOSED ──(Z1 contests, <48h)──→ CONTESTED
+  └─ PROPOSED ──(Z1 contests)──────→ CONTESTED
                                            │
                                    (Z2 re-reads)
                                            │
@@ -456,11 +457,11 @@ END
 | PROPOSED → REJECTED | Z2 reads + decides no | (no NF_LEDGER entry) |
 | ACCEPTED → RATIFIED | Code invoked at session open | NF_LEDGER entry created, outcome=MEASURING |
 | RATIFIED → APPLIED | Code executes constant assignment | constant updated with molt_id tracking |
-| APPLIED → MEASURED | a `closes_on` predicate holds, falsifier tested *(v1: `window_end` reached)* | outcome updated (KEEP or REVERT), brier_actual set |
+| APPLIED → MEASURED | a `closes_on` predicate holds, falsifier tested | outcome updated (KEEP or REVERT), brier_actual set |
 | MEASURED → KEPT | Falsifier passed over the pinned observation set | Constant change permanent; next molt can propose |
 | MEASURED → REVERTED | Falsifier failed over the pinned observation set | Constant reverted; F/IC candidate filed; freeze check |
-| APPLIED → INCONCLUSIVE | Closure fired below `min_resolved_observations` (`z2_explicit_close`, supersession) or an `invalidated_by` trigger fired *(PROPOSED)* | `outcome=INCONCLUSIVE`, `brier_actual` null, `closure_reason` set; constant rolled back unless superseded or Z2 rules otherwise; **no freeze increment**; slot released |
-| PROPOSED → CONTESTED | Z1 contest request, <48h of Z2 decision | MOLT_STATE marked contested; Z2 re-reads |
+| APPLIED → INCONCLUSIVE | Closure fired below `min_resolved_observations` (`z2_explicit_close`, supersession) or an `invalidated_by` trigger fired | `outcome=INCONCLUSIVE`, `brier_actual` null, `closure_reason` set; constant rolled back unless superseded or Z2 rules otherwise; **no freeze increment**; slot released |
+| PROPOSED → CONTESTED | Z1 contest request on a Z2 decision | MOLT_STATE marked contested; Z2 re-reads |
 | CONTESTED → ACCEPTED | Z2 re-reads, approves with context | New ratification hash; → RATIFIED |
 | CONTESTED → REJECTED | Z2 re-reads, declines | Rejected state, with contest_response in NF_LEDGER |
 
@@ -547,9 +548,14 @@ clears an 0.80 falsifier on noise alone. Under **Measurement closure** the same
 molt would pin its observation set and close on `min_resolved_observations`, and
 the 7-day figure would survive as the reporting normalization it actually is.
 
-Z2 decision needed: re-ratify this molt under v2 with a new hash, or let it run
-to closure under v1 as the last molt of the old shape. Z1 recommends the latter —
-re-ratifying mid-measurement changes the instrument while it is reading.
+Z2 decision needed. Its v1 `window_end` (2026-09-28) has passed with no
+measurement recorded; the ledger still reads `MEASURING`. Under Q-STATE-CLOSURE-01
+the date closes nothing, so "run to closure under v1" is no longer an option.
+The two that remain: re-ratify it under measurement closure with a new hash and
+a `min_resolved_observations`, or close it with `z2_explicit_close`, which
+resolves to `INCONCLUSIVE` (no Brier or Sharpe verdict, no freeze increment).
+`molt-window-close-trigger.yml` lists it every run until Z2 answers; it
+changes nothing itself.
 
 ---
 

@@ -1,0 +1,46 @@
+name: Human-agent awareness E0 (offline)
+on:
+  pull_request:
+    paths:
+      - 'experiments/human_agent_awareness_e0/**'
+      - 'tests/test_human_agent_awareness_e0.py'
+      - '.github/workflows/human-agent-awareness-e0.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  frozen-pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Frozen files match the base branch where they already exist
+        # Independent of score.py: once the pack is on the base branch, a PR may
+        # not change a frozen file or its hash. Changes need a new version (E0.1).
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch --no-tags --depth=1 origin "refs/heads/${BASE_REF}"
+          status=0
+          for f in PREREG.json blind_author_prompts.json score.py collect.py FROZEN.sha256; do
+            p="experiments/human_agent_awareness_e0/$f"
+            if git cat-file -e "FETCH_HEAD:$p" 2>/dev/null; then
+              if ! git diff --quiet FETCH_HEAD -- "$p"; then
+                echo "::error file=$p::$p is frozen on ${BASE_REF}; make a new version (E0.1) instead of editing it"
+                status=1
+              fi
+            fi
+          done
+          exit $status
+      - name: Check freeze hashes
+        run: python3 experiments/human_agent_awareness_e0/score.py verify
+      - name: Offline scorer and collector tests (hand-made inputs only, no real run)
+        run: python3 -m unittest discover -s tests -p 'test_human_agent_awareness_e0.py' -v

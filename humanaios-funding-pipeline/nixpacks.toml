@@ -2,7 +2,9 @@
 nixPkgs = ["python311"]
 
 [phases.install]
-cmds = []
+# Only the Sentry SDK: error reports, off unless SENTRY_DSN is set (docs/RUNNING.md).
+# The app itself uses the standard library only. /opt/venv/bin is first on PATH in Nixpacks images.
+cmds = ["python3 -m venv --copies /opt/venv && /opt/venv/bin/pip install --no-cache-dir 'sentry-sdk>=2.77.0,<3'"]
 
 [start]
 cmd = "cd resource-miner && python3 app.py --host 0.0.0.0 --port $PORT"

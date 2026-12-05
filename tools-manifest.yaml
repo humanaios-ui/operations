@@ -30,10 +30,10 @@ excluded_dirs:
 - skills
 - tests
 counts:
-  tools: 233
+  tools: 237
   mcp_servers: 2
   excluded: 4
-  builder_markers_present: 184
+  builder_markers_present: 188
   missing_from_tree: 0
   unclassified: 0
 categories:
@@ -1761,7 +1761,8 @@ tools:
   lang: python
   smoke_test: false
   builder_markers: false
-  purpose: 'Enforces the mechanical controlled-document rules from DOCUMENT_CONTROL_PLAN.md:'
+  purpose: Enforces the mechanical controlled-document rules, written out in its own header (there is
+    no separate plan document).
 - tool_id: HAIOS-TOOL-147
   name: tool_manifest_renderer
   path: .tool-control/render.py
@@ -2515,7 +2516,7 @@ tools:
 - tool_id: HAIOS-TOOL-211
   name: repository_coordinator_state_v1_1
   path: tools/repository_coordinator_state_v1_1.py
-  version: 1.1.0
+  version: 1.2.0
   category: governance_tool
   zone: 1
   status: draft
@@ -2960,6 +2961,55 @@ tools:
   purpose: z2_authorized_machine_identities_api_v0.py — optional read-only local /api/z2-authorized-machine-identities
     mirror.
   session: S-112026-intent-os-machine-identity-api
+- tool_id: HAIOS-TOOL-247
+  name: render_workflow_inventory
+  path: tools/render_workflow_inventory.py
+  version: 1.1.0
+  category: reporting_tool
+  zone: 1
+  status: draft
+  interface: cli
+  lang: python
+  smoke_test: true
+  builder_markers: true
+  purpose: Regenerate the workflow inventory inside .github/WORKFLOWS.md.
+  session: S-112826-01
+- tool_id: HAIOS-TOOL-248
+  name: metaculus_calibration
+  path: tools/Metaculus/calibration.py
+  version: 0.1.0
+  category: calibration_tool
+  zone: 1
+  status: draft
+  interface: module
+  lang: python
+  smoke_test: true
+  builder_markers: true
+  purpose: Pairs what the model said about itself before forecasting (ACAT_PRE self-scores)
+- tool_id: HAIOS-TOOL-249
+  name: pr_agent_review_receipt
+  path: tools/pr_agent_review_receipt.py
+  version: 1.3.1
+  category: validation_tool
+  zone: 1
+  status: draft
+  interface: cli
+  lang: python
+  smoke_test: true
+  builder_markers: true
+  purpose: Receipts that prove which run wrote a PR-Agent (GPT on Azure) review.
+- tool_id: HAIOS-TOOL-250
+  name: research_opportunity_observe
+  path: tools/research_opportunity_observe.js
+  version: 1.0.2
+  category: reporting_tool
+  zone: 1
+  status: draft
+  interface: cli
+  lang: node
+  smoke_test: true
+  builder_markers: true
+  purpose: Read-only snapshot of current human-reviewed research issue pins.
 mcp_servers:
 - server_id: HAIOS-MCP-001
   server: rentahuman
