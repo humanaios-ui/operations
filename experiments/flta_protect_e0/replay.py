@@ -90,8 +90,10 @@ def provenance(raw):
     manifest={"title":"FLTA E0 TEST research derivative, no authorship claim","format":"image/jpeg","claim_generator_info":[{"name":"FLTA-PROTECT-E0","version":"0.2"}],"assertions":[{"label":"c2pa.actions","data":{"actions":[{"action":"c2pa.created","digitalSourceType":"http://cv.iptc.org/newscodes/digitalsourcetype/digitalCreation"}]}},{"label":"org.humanaios.research","data":{"source_sha256":EXPECTED,"scope":"temporary test only; ownership unverified"}}]}
     image=Image.open(io.BytesIO(raw)).convert("RGB")
     src=io.BytesIO(enc(image,"JPEG",quality=92));dst=io.BytesIO()
+    settings.pop("signer")
     with c2pa.Context.from_dict(settings) as ctx:
-        with c2pa.Builder(manifest,context=ctx) as builder:builder.sign("image/jpeg",src,dst)
+        with c2pa.Signer.from_callback(lambda data:leafkey.sign(data,ec.ECDSA(hashes.SHA256())),c2pa.C2paSigningAlg.ES256,(leaf+root).decode(),tsa_url=None) as signer:
+            with c2pa.Builder(manifest,context=ctx) as builder:builder.sign(signer,"image/jpeg",src,dst)
     signed=dst.getvalue()
     def read(data,trust=True):
         cfg={"verify":{"remote_manifest_fetch":False}}
