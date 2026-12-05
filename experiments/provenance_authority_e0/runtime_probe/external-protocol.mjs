@@ -16,3 +16,6 @@ export async function signEnvelope(body,key){
  const k=await crypto.subtle.importKey('jwk',JSON.parse(key),{name:'Ed25519'},false,['sign']);
  return {body,signature:hex(await crypto.subtle.sign('Ed25519',k,bytes(body)))};
 }
+
+export const schema=`CREATE TABLE authority (id TEXT PRIMARY KEY,binding TEXT NOT NULL,principal TEXT NOT NULL,generation INTEGER NOT NULL,expires INTEGER NOT NULL,current INTEGER NOT NULL,revoked INTEGER NOT NULL);
+CREATE TABLE effects (id TEXT PRIMARY KEY,binding TEXT NOT NULL,principal TEXT NOT NULL,generation INTEGER NOT NULL,expires INTEGER NOT NULL,performed_at INTEGER NOT NULL);`;

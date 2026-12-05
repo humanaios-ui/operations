@@ -38,7 +38,7 @@ const claims={iss:cfg.ACCESS_ISSUER,aud:[cfg.ACCESS_AUD],exp:NOW+3600,sub:'synth
 async function token(c=claims){const s=Buffer.from(JSON.stringify({alg:'RS256',kid:'test'})).toString('base64url')+'.'+Buffer.from(JSON.stringify(c)).toString('base64url');return s+'.'+Buffer.from(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',key.privateKey,new TextEncoder().encode(s))).toString('base64url')}
 const t1=await token(),t2=await token({...claims,email:'two@example.invalid',sub:'synthetic-two'}),t3=await token({...claims,sub:'replacement-subject'}),short=await token({...claims,exp:NOW+1}),role=await token({...claims,role:'artist',authority_effect:'GRANT'});
 // Two separate workerd instances, distinct D1 stores, no deployed route.
-const {schema:providerSchema}=await import('./external-provider.mjs');
+const {schema:providerSchema}=await import('./external-protocol.mjs');
 const {signEnvelope}=await import('./external-protocol.mjs');
 const ack=await crypto.subtle.generateKey('Ed25519',true,['sign','verify']);
 const obs=await crypto.subtle.generateKey('Ed25519',true,['sign','verify']);

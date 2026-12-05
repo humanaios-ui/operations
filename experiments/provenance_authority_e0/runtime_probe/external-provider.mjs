@@ -1,7 +1,5 @@
 // Separate local workerd instance and D1 ledger. Test-only.
 import {jobOK,same,validTime,signEnvelope} from './external-protocol.mjs';
-export const schema=`CREATE TABLE authority (id TEXT PRIMARY KEY,binding TEXT NOT NULL,principal TEXT NOT NULL,generation INTEGER NOT NULL,expires INTEGER NOT NULL,current INTEGER NOT NULL,revoked INTEGER NOT NULL);
-CREATE TABLE effects (id TEXT PRIMARY KEY,binding TEXT NOT NULL,principal TEXT NOT NULL,generation INTEGER NOT NULL,expires INTEGER NOT NULL,performed_at INTEGER NOT NULL);`;
 export default {async fetch(req,env){
  try{
  if(env.FIXTURE_ONLY!=='E33_PROVIDER'||req.method!=='POST'||new URL(req.url).pathname!=='/submit')return new Response(null,{status:403});
