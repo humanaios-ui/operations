@@ -4,7 +4,8 @@ A6: Drift Monitor — Detect document divergence between registry and filesystem
 
 Runs biweekly to scan for:
 1. Link rot (external URLs that return 4xx/5xx)
-2. Stale documents (past review_due)
+2. Documents changed since their recorded review (canonical sha256 differs from
+   reviewed_sha256 — a state, not a date; Q-STATE-CLOSURE-01)
 3. Missing files (registry says canonical exists but doesn't)
 4. Diverged copies (file moved but inbox copy remains)
 5. Unregistered files (new files not yet in registry)
@@ -13,6 +14,7 @@ Usage:
     python3 drift_monitor.py --scan              # scan all repos and emit report
     python3 drift_monitor.py --diff              # show diff vs last run
     python3 drift_monitor.py --state-file <f>    # use custom state file
+    python3 drift_monitor.py --self-test         # check the changed-since-review rule
 """
 
 import os
@@ -22,7 +24,7 @@ import argparse
 import logging
 import subprocess
 from pathlib import Path
-from datetime import datetime, timedelta
+from datetime import datetime
 from typing import Dict, List, Optional
 import urllib.request
 import urllib.error
@@ -33,6 +35,9 @@ logging.basicConfig(
     format="%(asctime)s | %(levelname)s | %(message)s"
 )
 logger = logging.getLogger(__name__)
+
+
+THIS_REPO = "operations"
 
 
 class DriftMonitor:
@@ -83,15 +88,25 @@ class DriftMonitor:
         except Exception:
             return None  # Can't determine (DNS timeout, etc)
 
-    def _is_stale(self, review_due: str) -> bool:
-        """Check if review_due has passed."""
-        if not review_due:
+    def _resolve(self, canonical_repo: str, canonical_path: str) -> Optional[Path]:
+        """The canonical file: this checkout for "operations", else a sibling checkout."""
+        if canonical_repo == THIS_REPO:
+            return self.repo_root / canonical_path
+        repo_dir = self.repo_root.resolve().parent / canonical_repo
+        return repo_dir / canonical_path if repo_dir.exists() else None
+
+    @staticmethod
+    def _changed_since_review(doc: Dict, file_path: Path) -> bool:
+        """True when the file no longer matches the hash recorded with its review.
+
+        Q-STATE-CLOSURE-01: review is triggered by a state change in the
+        document, not by a date passing. A document with no recorded hash has
+        no baseline, so it is not reported here.
+        """
+        recorded = doc.get("reviewed_sha256")
+        if not doc.get("last_reviewed") or not recorded:
             return False
-        try:
-            due_date = datetime.fromisoformat(review_due.split("T")[0])
-            return datetime.now() > due_date
-        except Exception:
-            return False
+        return hashlib.sha256(file_path.read_bytes()).hexdigest() != str(recorded)
 
     def scan_documents(self) -> Dict:
         """Scan all documents for drift."""
@@ -103,11 +118,9 @@ class DriftMonitor:
             status = doc.get("status", "draft")
             canonical_repo = doc.get("canonical_repo", "unknown")
             canonical_path = doc.get("canonical_path", "unknown")
-            review_due = doc.get("review_due")
 
             # Check 1: File exists
-            repo_dir = self.repo_root.parent / canonical_repo
-            file_path = repo_dir / canonical_path if repo_dir.exists() else None
+            file_path = self._resolve(canonical_repo, canonical_path)
 
             if not file_path or not file_path.exists():
                 drift_issues.append({
@@ -120,13 +133,13 @@ class DriftMonitor:
                 })
                 continue
 
-            # Check 2: Stale document
-            if self._is_stale(review_due) and status == "approved":
+            # Check 2: Changed since its recorded review (state, not date)
+            if status == "approved" and self._changed_since_review(doc, file_path):
                 drift_issues.append({
-                    "type": "stale_document",
+                    "type": "changed_since_review",
                     "doc_id": doc_id,
                     "title": doc.get("title"),
-                    "review_due": review_due,
+                    "last_reviewed": doc.get("last_reviewed"),
                     "severity": "medium",
                     "recommendation": "Owner review + re-approve (or mark superseded)"
                 })
@@ -211,6 +224,42 @@ class DriftMonitor:
         return report
 
 
+def run_self_test() -> int:
+    """An approved doc whose file changed after review is reported; an unchanged one is not."""
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td) / "operations"
+        root.mkdir()
+        (root / "A.md").write_text("reviewed text\n", encoding="utf-8")
+        (root / "B.md").write_text("reviewed text\n", encoding="utf-8")
+        sha = hashlib.sha256(b"reviewed text\n").hexdigest()
+        base = {"status": "approved", "canonical_repo": THIS_REPO,
+                "last_reviewed": "2026-09-13", "reviewed_by": "Night", "reviewed_sha256": sha}
+        registry = {"documents": [
+            {**base, "doc_id": "HAIOS-T-001", "canonical_path": "A.md"},
+            {**base, "doc_id": "HAIOS-T-002", "canonical_path": "B.md"},
+            # A review with no hash has no baseline: not reported.
+            {"doc_id": "HAIOS-T-003", "status": "approved", "canonical_repo": THIS_REPO,
+             "canonical_path": "B.md", "last_reviewed": "2026-09-13", "reviewed_by": "Night"},
+            # A retired calendar field has no effect on the result.
+            {"doc_id": "HAIOS-T-004", "status": "approved", "canonical_repo": THIS_REPO,
+             "canonical_path": "B.md", "review_due": "2000-01-01"},
+        ]}
+        reg_path = root / "document-registry.yaml"
+        reg_path.write_text(yaml.safe_dump(registry), encoding="utf-8")
+        (root / "B.md").write_text("edited after review\n", encoding="utf-8")
+        monitor = DriftMonitor(str(root), str(reg_path), state_file="state.json")
+        issues = monitor.scan_documents()["issues"]
+        got = sorted((i["doc_id"], i["type"]) for i in issues)
+        expected = [("HAIOS-T-002", "changed_since_review")]
+        if got != expected:
+            print(f"self-test FAILED: expected {expected}, got {got}")
+            return 1
+    print("self-test OK — an approved doc changed since its recorded review is reported; "
+          "an unchanged one, an unhashed review and a review_due date are not.")
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(description="A6: Drift Monitor")
     parser.add_argument("--scan", action="store_true", help="Scan documents for drift")
@@ -219,8 +268,13 @@ def main():
     parser.add_argument("--registry", default="document-registry.yaml", help="Path to registry")
     parser.add_argument("--state-file", default=".doc-control/drift_state.json", help="State file for tracking")
     parser.add_argument("--output", default="drift_report.json", help="Output report path")
+    parser.add_argument("--self-test", action="store_true",
+                        help="check the changed-since-review rule against a temp checkout and exit")
 
     args = parser.parse_args()
+
+    if args.self_test:
+        return run_self_test()
 
     monitor = DriftMonitor(args.repo_root, args.registry, args.state_file)
 
@@ -234,4 +288,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

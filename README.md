@@ -6,6 +6,14 @@ Canonical governance and research infrastructure repository for HumanAIOS.
 
 This repository is the canonical source for governance state, execution protocol, and research infrastructure documents used across HumanAIOS surfaces.
 
+## Independent research opportunities
+
+[![Independent research observatory — browse candidate issues](assets/research-opportunities.svg)](https://github.com/humanaios-ui/operations/issues?q=is%3Aissue+is%3Aopen+label%3Aexperiment+label%3A%22help+wanted%22)
+
+[Contributor work packages and evidence submission](docs/research/INDEPENDENT_CONTRIBUTORS.md) · [Live candidate issues](https://github.com/humanaios-ui/operations/issues?q=is%3Aissue+is%3Aopen+label%3Aexperiment+label%3A%22help+wanted%22) · [Reviewed snapshot runs](https://github.com/humanaios-ui/operations/actions/workflows/research-opportunity-observe.yml)
+
+Open research questions, reproducible tests and counterexamples are useful contributions. No coding is required for a methods review. The graphic is a navigation entry; the read-only snapshot job stays off until explicit activation. Candidate issue search is live, not verified eligibility.
+
 ## Read this first
 
 **Identity and principles anchors (read on substrate onboarding; not required every session):**
@@ -20,6 +28,10 @@ This repository is the canonical source for governance state, execution protocol
 - **[SESSION_RITUALS.md](./SESSION_RITUALS.md)** — Substrate-agnostic open/close protocols, parser tags, halt conditions.
 - **Session orchestration surfaces** — governed via the active session protocol documents (`CURRENT.md`, `SESSION_RITUALS.md`, `GOVERNANCE.md`, and `OPERATOR_RUNBOOK.md`); no standalone `ACAT_SESSION_PROMPT.md` is checked in.
 
+
+## Contributing and admission
+
+A pull request is admitted separately, on its exact head commit, and a push after an admit voids it. See [How a pull request is admitted](./CONTRIBUTING.md#how-a-pull-request-is-admitted) before asking for review.
 
 ## Canonical documents and authority
 

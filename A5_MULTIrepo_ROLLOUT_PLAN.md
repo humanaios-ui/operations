@@ -6,7 +6,6 @@ status: approved
 owner: "@humanaios-ui/operations"
 approved_by: carly
 approved_date: 2026-07-29
-review_due: 2026-08-15
 retention: permanent
 ---
 
@@ -115,7 +114,7 @@ Before day 1 rollout, mesh-support runs a canary test on a shadow repo:
 
 Once A5 is complete, the drift monitor (A6) can safely run across all 5 repos:
 - Biweekly scans for link rot (now catching cross-repo links)
-- Staleness detection (documents past `review_due`)
+- Change-since-review detection (a document's file no longer matches the hash recorded at its review)
 - Registry divergence (mismatches between registry + filesystem)
 
 ---
