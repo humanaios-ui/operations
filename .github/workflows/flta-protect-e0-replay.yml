@@ -1,7 +1,7 @@
-name: FLTA PROTECT E0 bounded replay
+name: FLTA PROTECT E1 bounded replay
 on:
   push:
-    branches: [research/flta-protect-e0-replay-20261205]
+    branches: [research/flta-protect-e1-20261205]
     paths: ['.github/workflows/flta-protect-e0-replay.yml']
 permissions:
   contents: read
@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [provenance]
+        mode: [detection]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -47,4 +47,4 @@ jobs:
           MODE: ${{ matrix.mode }}
         run: |
           set -eu
-          sudo unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- "$RUNNER_TEMP/protect-venv/bin/python" experiments/flta_protect_e0/replay.py "$MODE" "$RUNNER_TEMP/drip.webp"
+          sudo unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- "$RUNNER_TEMP/protect-venv/bin/python" experiments/flta_protect_e0/replay_e1.py "$RUNNER_TEMP/drip.webp"
