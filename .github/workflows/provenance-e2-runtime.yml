@@ -1,4 +1,4 @@
-name: Provenance E3.3 external effect receipts
+name: Provenance E3.4 ambiguous outcome reconciliation
 on:
   pull_request:
     paths:
@@ -47,11 +47,13 @@ jobs:
           node experiments/provenance_authority_e0/runtime_probe/clock-runtime.test.mjs runtime-deps | tee clock-regression.json
           node experiments/provenance_authority_e0/runtime_probe/execution-runtime.test.mjs runtime-deps | tee execution-receipt.json
           node experiments/provenance_authority_e0/runtime_probe/external-runtime.test.mjs runtime-deps | tee external-receipt.json
+          node experiments/provenance_authority_e0/runtime_probe/reconcile-runtime.test.mjs runtime-deps | tee reconciliation-receipt.json
       - uses: actions/upload-artifact@v4
         with:
-          name: provenance-external-effect-receipts
+          name: provenance-reconciliation-receipts
           path: |
             clock-regression.json
             execution-receipt.json
             external-receipt.json
+            reconciliation-receipt.json
           if-no-files-found: error
