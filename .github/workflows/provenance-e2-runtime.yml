@@ -1,4 +1,4 @@
-name: Provenance E3.4 ambiguous outcome reconciliation
+name: Provenance E3.4-R1 durable restart
 on:
   pull_request:
     paths:
@@ -48,12 +48,14 @@ jobs:
           node experiments/provenance_authority_e0/runtime_probe/execution-runtime.test.mjs runtime-deps | tee execution-receipt.json
           node experiments/provenance_authority_e0/runtime_probe/external-runtime.test.mjs runtime-deps | tee external-receipt.json
           node experiments/provenance_authority_e0/runtime_probe/reconcile-runtime.test.mjs runtime-deps | tee reconciliation-receipt.json
+          node experiments/provenance_authority_e0/runtime_probe/restart-runtime.test.mjs runtime-deps | tee restart-receipt.json
       - uses: actions/upload-artifact@v4
         with:
-          name: provenance-reconciliation-receipts
+          name: provenance-durable-restart-receipts
           path: |
             clock-regression.json
             execution-receipt.json
             external-receipt.json
             reconciliation-receipt.json
+            restart-receipt.json
           if-no-files-found: error
