@@ -1,0 +1,2285 @@
+{
+  "run_id": 47553992375,
+  "job_id": 145779874194,
+  "head": "032985167ca30624c93c15df6a88e3315a568607",
+  "observations": [
+    {
+      "false_matches": [],
+      "fn": 10,
+      "fp": 0,
+      "mean_ms": 4.474,
+      "method": "pHash",
+      "missed": [
+        "bend_mild",
+        "mirror",
+        "combined_crop_jpeg",
+        "rotate25",
+        "bend_strong",
+        "crop",
+        "embed",
+        "perspective",
+        "rotate90",
+        "occlusion"
+      ],
+      "tn": 25,
+      "tp": 6
+    },
+    {
+      "false_matches": [],
+      "fn": 7,
+      "fp": 0,
+      "mean_ms": 144.689,
+      "method": "cropHash",
+      "missed": [
+        "combined_crop_jpeg",
+        "rotate25",
+        "bend_strong",
+        "crop",
+        "perspective",
+        "rotate90",
+        "occlusion"
+      ],
+      "tn": 25,
+      "tp": 9
+    },
+    {
+      "false_matches": [],
+      "fn": 10,
+      "fp": 0,
+      "mean_ms": 18.022,
+      "method": "PDQ",
+      "missed": [
+        "bend_mild",
+        "mirror",
+        "combined_crop_jpeg",
+        "rotate25",
+        "bend_strong",
+        "crop",
+        "embed",
+        "perspective",
+        "rotate90",
+        "occlusion"
+      ],
+      "tn": 25,
+      "tp": 6
+    },
+    {
+      "false_matches": [],
+      "fn": 8,
+      "fp": 0,
+      "mean_ms": 18.09,
+      "method": "PDQ8",
+      "missed": [
+        "bend_mild",
+        "combined_crop_jpeg",
+        "rotate25",
+        "bend_strong",
+        "crop",
+        "embed",
+        "perspective",
+        "occlusion"
+      ],
+      "tn": 25,
+      "tp": 8
+    },
+    {
+      "false_matches": [],
+      "fn": 2,
+      "fp": 0,
+      "mean_ms": 249.825,
+      "method": "SIFT",
+      "missed": [
+        "bend_mild",
+        "bend_strong"
+      ],
+      "tn": 25,
+      "tp": 14
+    },
+    {
+      "false_matches": [],
+      "fn": 1,
+      "fp": 0,
+      "mean_ms": 33.528,
+      "method": "ORB",
+      "missed": [
+        "mirror"
+      ],
+      "tn": 25,
+      "tp": 15
+    },
+    {
+      "false_matches": [],
+      "fn": 8,
+      "fp": 0,
+      "mean_ms": 90.266,
+      "method": "strict_hash_then_SIFT",
+      "missed": [
+        "bend_mild",
+        "combined_crop_jpeg",
+        "rotate25",
+        "bend_strong",
+        "crop",
+        "embed",
+        "perspective",
+        "occlusion"
+      ],
+      "tn": 25,
+      "tp": 8
+    },
+    {
+      "false_matches": [],
+      "fn": 7,
+      "fp": 0,
+      "mean_ms": 260.613,
+      "method": "hash_or_crop_then_SIFT",
+      "missed": [
+        "bend_mild",
+        "combined_crop_jpeg",
+        "rotate25",
+        "bend_strong",
+        "crop",
+        "perspective",
+        "occlusion"
+      ],
+      "tn": 25,
+      "tp": 9
+    },
+    {
+      "false_matches": [],
+      "fn": 0,
+      "fp": 0,
+      "mean_ms": 148.029,
+      "method": "ORB_then_SIFT_fallback",
+      "missed": [],
+      "tn": 25,
+      "tp": 16
+    },
+    {
+      "false_matches": [],
+      "fn": 2,
+      "fp": 0,
+      "mean_ms": 204.686,
+      "method": "hash_candidate_else_SIFT",
+      "missed": [
+        "bend_mild",
+        "bend_strong"
+      ],
+      "tn": 25,
+      "tp": 14
+    },
+    {
+      "authority_effect": "NONE",
+      "benefit": "UNKNOWN",
+      "blind": false,
+      "fixture_count": 41,
+      "negative": 25,
+      "positive": 16,
+      "rows": [
+        {
+          "case": "independent_gorilla_02",
+          "fixture_sha256": "8256a62870209bed7a51fe05858798e06617712ed2886a152a1c9889ae02e5ba",
+          "pdq8_dist": 112,
+          "pdq_dist": 138,
+          "pdq_quality": 100,
+          "phash_dist": 38,
+          "results": {
+            "ORB": [
+              false,
+              32.75148400000205
+            ],
+            "ORB_then_SIFT_fallback": [
+              false,
+              230.28761999999858
+            ],
+            "PDQ": [
+              false,
+              8.571882000012465
+            ],
+            "PDQ8": [
+              false,
+              8.643120000002114
+            ],
+            "SIFT": [
+              false,
+              197.53613599999653
+            ],
+            "cropHash": [
+              false,
+              138.77898799999855
+            ],
+            "hash_candidate_else_SIFT": [
+              false,
+              209.19873800001199
+            ],
+            "hash_or_crop_then_SIFT": [
+              false,
+              150.441590000014
+            ],
+            "pHash": [
+              false,
+              3.0194820000133404
+            ],
+            "strict_hash_then_SIFT": [
+              false,
+              11.662602000015454
+            ]
+          },
+          "source_derived": 0
+        },
+        {
+          "case": "independent_gorilla_04",
+          "fixture_sha256": "b6ba6fb5b224a34d68cd5ea0551279851943f08fdb0de46488a49c91403ab4e6",
+          "pdq8_dist": 110,
+          "pdq_dist": 130,
+          "pdq_quality": 100,
+          "phash_dist": 34,
+          "results": {
+            "ORB": [
+              false,
+              32.5781199999966
+            ],
+            "ORB_then_SIFT_fallback": [
+              false,
+              239.2788579999916
+            ],
+            "PDQ": [
+              false,
+              8.360834000001205
+            ],
+            "PDQ8": [
+              false,
+              8.417381000001
+            ],
+            "SIFT": [
+              false,
+              206.700737999995
+            ],
+            "cropHash": [
+              false,
+              137.53533399999185
+            ],
+            "hash_candidate_else_SIFT": [
+              false,
+              218.13913799999796
+            ],
+            "hash_or_crop_then_SIFT": [
+              false,
+              148.9737339999948
+            ],
+            "pHash": [
+              false,
+              3.0210190000019566
+            ],
+            "strict_hash_then_SIFT": [
+              false,
+              11.438400000002957
+            ]
+          },
+          "source_derived": 0
+        },
+        {
+          "case": "bend_mild",
+          "fixture_sha256": "66bf5a9cac4102fdde25f950d84522618de993b531ed0ac871d6df1308610851",
+          "pdq8_dist": 100,
+          "pdq_dist": 108,
+          "pdq_quality": 100,
+          "phash_dist": 12,
+          "results": {
+            "ORB": [
+              true,
+              44.09706799999924
+            ],
+            "ORB_then_SIFT_fallback": [
+              true,
+              44.09706799999924
+            ],
+            "PDQ": [
+              false,
+              34.58044100000279
+            ],
+            "PDQ8": [
+              false,
+              34.65771599999812
+            ],
+            "SIFT": [
+              false,
+              397.8189860000043
+            ],
+            "cropHash": [
+              true,
+              149.0974869999917
+            ],
+            "hash_candidate_else_SIFT": [
+              false,
+              439.01165699999467
+            ],
+            "hash_or_crop_then_SIFT": [
+              false,
+              588.1091439999864
+            ],
+            "pHash": [
+              false,
+              6.534954999992237
+            ],
+            "strict_hash_then_SIFT": [
+              false,
+              41.192670999990355
+            ]
+          },
+          "source_derived": 1
+        },
+        {
+          "case": "mirror",
+          "fixture_sha256": "1879ba605fc729065d106bbf1656d8b66f25a05081d3cd54a327ea44f0f80b11",
+          "pdq8_dist": 4,
+          "pdq_dist": 122,
+          "pdq_quality": 100,
+          "phash_dist": 32,
+          "results": {
+            "ORB": [
+              false,
+              43.416164999996454
+            ],
+            "ORB_then_SIFT_fallback": [
+              true,
+              435.45658099999685
+            ],
+            "PDQ": [
+              false,
+              34.91600399999584
+            ],
+            "PDQ8": [
+              true,
+              35.010171999999784
+            ],
+            "SIFT": [
+              true,
+              392.0404160000004
+            ],
+            "cropHash": [
+              true,
+              149.2802259999877
+            ],
+            "hash_candidate_else_SIFT": [
+              true,
+              41.570417000002635
+            ],
+            "hash_or_crop_then_SIFT": [
+              true,
+              582.8910589999907
+            ],
+            "pHash": [
+              false,
+              6.560245000002851
+            ],
+            "strict_hash_then_SIFT": [
+              true,
+              433.610833000003
+            ]
+          },
+          "source_derived": 1
+        },
+        {
+          "case": "combined_crop_jpeg",
+          "fixture_sha256": "559154d899a2df50ee565c507a08e7c74c4c75fab2d485fad27e647bd1795ba5",
+          "pdq8_dist": 110,
+          "pdq_dist": 132,
+          "pdq_quality": 100,
+          "phash_dist": 26,
+          "results": {
+            "ORB": [
+              true,
+              29.323679999990304
+            ],
+            "ORB_then_SIFT_fallback": [
+              true,
+              29.323679999990304
+            ],
+            "PDQ": [
+              false,
+              2.2612180000010085
+            ],
+            "PDQ8": [
+              false,
+              2.323214000000462
+            ],
+            "SIFT": [
+              true,
+              125.54273199999955
+            ],
+            "cropHash": [
+              false,
+              138.42872600000078
+            ],
+            "hash_candidate_else_SIFT": [
+              true,
+              129.23138000000733
+            ],
+            "hash_or_crop_then_SIFT": [
+              false,
+              142.11737400000857
+            ],
+            "pHash": [
+              false,
+              1.3654340000073262
+            ],
+            "strict_hash_then_SIFT": [
+              false,
+              3.688648000007788
+            ]
+          },
+          "source_derived": 1
+        },
+        {
+          "case": "independent_gorilla_09",
+          "fixture_sha256": "6b24f5deb9e2e76499ead2d75c6d5717362c66c7c67f37f4857ec569a671d9fe",
+          "pdq8_dist": 108,
+          "pdq_dist": 136,
+          "pdq_quality": 100,
+          "phash_dist": 36,
+          "results": {
+            "ORB": [
+              false,
+              32.94325599999581
+            ],
+            "ORB_then_SIFT_fallback": [
+              false,
+              236.3586049999924
+            ],
+            "PDQ": [
+              false,
+              8.786196000002633
+            ],
+            "PDQ8": [
+              false,
+              8.845901000015033
+            ],
+            "SIFT": [
+              false,
+              203.41534899999658
+            ],
+            "cropHash": [
+              false,
+              140.15264500000058
+            ],
+            "hash_candidate_else_SIFT": [
+              false,
+              215.2211750000106
+            ],
+            "hash_or_crop_then_SIFT": [
+              false,
+              151.95847100001458
+            ],
+            "pHash": [
+              false,
+              2.959924999998975
+            ],
+            "strict_hash_then_SIFT": [
+              false,
+              11.805826000014008
+            ]
+          },
+          "source_derived": 0
+        },
+        {
+          "case": "rotate25",
+          "fixture_sha256": "07ba98c9840b7b5372d58e10caf629d2f1871262b6e9cf4a1a005f8660a0e5c4",
+          "pdq8_dist": 116,
+          "pdq_dist": 118,
+          "pdq_quality": 100,
+          "phash_dist": 32,
+          "results": {
+            "ORB": [
+              true,
+              53.26429499999108
+            ],
+            "ORB_then_SIFT_fallback": [
+              true,
+              53.26429499999108
+            ],
+            "PDQ": [
+              false,
+              51.31044600000223
+            ],
+            "PDQ8": [
+              false,
+              51.388423999995325
+            ],
+            "SIFT": [
+              true,
+              631.5414110000006
+            ],
+            "cropHash": [
+              false,
+              170.17611900000418
+            ],
+            "hash_candidate_else_SIFT": [
+              true,
+              695.1444429999896
+            ],
+            "hash_or_crop_then_SIFT": [
+              false,
+              233.77915099999313
+            ],
+            "pHash": [
+              false,
+              12.214607999993632
+            ],
+            "strict_hash_then_SIFT": [
+              false,
+              63.60303199998896
+            ]
+          },
+          "source_derived": 1
+        },
+        {
+          "case": "independent_shapes_06",
+          "fixture_sha256": "7a839a44ab7cd6b8ff47ee19d09596c3a3741fd3d753b2e7190161b45ca898c9",
+          "pdq8_dist": 122,
+          "pdq_dist": 130,
+          "pdq_quality": 100,
+          "phash_dist": 34,
+          "results": {
+            "ORB": [
+              false,
+              25.671162999998387
+            ],
+            "ORB_then_SIFT_fallback": [
+              false,
+              147.1474739999934
+            ],
+            "PDQ": [
+              false,
+              8.892895000002454
+            ],
+            "PDQ8": [
+              false,
+              8.950725000005377
+            ],
+            "SIFT": [
+              false,
+              121.47631099999501
+            ],
+            "cropHash": [
+              false,
+              141.6812599999986
+            ],
+            "hash_candidate_else_SIFT": [
+              false,
+              133.48040700000752
+            ],
+            "hash_or_crop_then_SIFT": [
+              false,
+              153.6853560000111
+            ],
+            "pHash": [
+              false,
+              3.0533710000071324
+            ],
+            "strict_hash_then_SIFT": [
+              false,
+              12.00409600001251
+            ]
+          },
+          "source_derived": 0
+        },
+        {
+          "case": "independent_gorilla_00",
+          "fixture_sha256": "69f1b7039ba30b75dfda09d160a964bd0ed31a3a10992cc738a7950d6e623470",
+          "pdq8_dist": 114,
+          "pdq_dist": 150,
+          "pdq_quality": 100,
+          "phash_dist": 32,
+          "results": {
+            "ORB": [
+              false,
+              32.41293799999312
+            ],
+            "ORB_then_SIFT_fallback": [
+              false,
+              238.1216799999919
+            ],
+            "PDQ": [
+              false,
+              8.415541999994502
+            ],
+            "PDQ8": [
+              false,
+              8.473594999998113
+            ],
+            "SIFT": [
+              false,
+              205.70874199999878
+            ],
+            "cropHash": [
+              false,
+              139.20219499999575
+            ],
+            "hash_candidate_else_SIFT": [
+              false,
+              217.21106799999745
+            ],
+            "hash_or_crop_then_SIFT": [
+              false,
+              150.70452099999443
+            ],
+            "pHash": [
+              false,
+              3.028731000000562
+            ],
+            "strict_hash_then_SIFT": [
+              false,
+              11.502325999998675
+            ]
+          },
+          "source_derived": 0
+        },
+        {
+          "case": "bend_strong",
+          "fixture_sha256": "1dd8fea8ee0a722a9b993d7d2dc77b6b4c8259758557405580d5851f1912210f",
+          "pdq8_dist": 122,
+          "pdq_dist": 140,
+          "pdq_quality": 100,
+          "phash_dist": 24,
+          "results": {
+            "ORB": [
+              true,
+              43.10638999999128
+            ],
+            "ORB_then_SIFT_fallback": [
+              true,
+              43.10638999999128
+            ],
+            "PDQ": [
+              false,
+              34.597528999995575
+            ],
+            "PDQ8": [
+              false,
+              34.67744699999287
+            ],
+            "SIFT": [
+              false,
+              390.6526499999927
+            ],
+            "cropHash": [
+              false,
+              148.99072299999716
+            ],
+            "hash_candidate_else_SIFT": [
+              false,
+              432.74719999999434
+            ],
+            "hash_or_crop_then_SIFT": [
+              false,
+              191.08527299999878
+            ],
+            "pHash": [
+              false,
+              7.417103000008751
+            ],
+            "strict_hash_then_SIFT": [
+              false,
+              42.09455000000162
+            ]
+          },
+          "source_derived": 1
+        },
+        {
+          "case": "independent_gorilla_11",
+          "fixture_sha256": "34710cd457dc81bb66f9c731c1d4fcae890440c7cdc19a54b61206aa9b096c7a",
+          "pdq8_dist": 106,
+          "pdq_dist": 120,
+          "pdq_quality": 100,
+          "phash_dist": 30,
+          "results": {
+            "ORB": [
+              false,
+              32.700327000000584
+            ],
+            "ORB_then_SIFT_fallback": [
+              false,
+              228.94549800000163
+            ],
+            "PDQ": [
+              false,
+              8.408318000007853
+            ],
+            "PDQ8": [
+              false,
+              8.464759000005984
+            ],
+            "SIFT": [
+              false,
+              196.24517100000105
+            ],
+            "cropHash": [
+              false,
+              139.64757099999758
+            ],
+            "hash_candidate_else_SIFT": [
+              false,
+              207.7049890000069
+            ],
+            "hash_or_crop_then_SIFT": [
+              false,
+              151.10738900000342
+            ],
+            "pHash": [
+              false,
+              2.9950589999998556
+            ],
+            "strict_hash_then_SIFT": [
+              false,
+              11.45981800000584
+            ]
+          },
+          "source_derived": 0
+        },
+        {
+          "case": "independent_gorilla_12",
+          "fixture_sha256": "88ad96de9b383aa7f79bdb9277827b1682641d984b8a20d8b4dd43374afe5418",
+          "pdq8_dist": 114,
+          "pdq_dist": 142,
+          "pdq_quality": 100,
+          "phash_dist": 36,
+          "results": {
+            "ORB": [
+              false,
+              32.862884000010695
+            ],
+            "ORB_then_SIFT_fallback": [
+              false,
+              236.70734300000618
+            ],
+            "PDQ": [
+              false,
+              8.513034000003472
+            ],
+            "PDQ8": [
+              false,
+              8.570286999997734
+            ],
+            "SIFT": [
+              false,
+              203.84445899999548
+            ],
+            "cropHash": [
+              false,
+              141.67000099999427
+            ],
+            "hash_candidate_else_SIFT": [
+              false,
+              215.36503000000096
+            ],
+            "hash_or_crop_then_SIFT": [
+              false,
+              153.19057199999975
+            ],
+            "pHash": [
+              false,
+              2.9502840000077413
+            ],
+            "strict_hash_then_SIFT": [
+              false,
+              11.520571000005475
+            ]
+          },
+          "source_derived": 0
+        },
+        {
+          "case": "independent_gorilla_05",
+          "fixture_sha256": "f539cc8863e241321facc4c666410f49df982a6606e9361c14f6c87517a26f3a",
+          "pdq8_dist": 112,
+          "pdq_dist": 144,
+          "pdq_quality": 100,
+          "phash_dist": 30,
+          "results": {
+            "ORB": [
+              false,
+              32.65602799999101
+            ],
+            "ORB_then_SIFT_fallback": [
+              false,
+              225.94549299999755
+            ],
+            "PDQ": [
+              false,
+              8.577930000001288
+            ],
+            "PDQ8": [
+              false,
+              8.635994000002256
+            ],
+            "SIFT": [
+              false,
+              193.28946500000654
+            ],
+            "cropHash": [
+              false,
+              138.8785299999995
+            ],
+            "hash_candidate_else_SIFT": [
+              false,
+              205.61599200000558
+            ],
+            "hash_or_crop_then_SIFT": [
+              false,
+              151.20505699999853
+            ],
+            "pHash": [
+              false,
+              3.690532999996776
+            ],
+            "strict_hash_then_SIFT": [
+              false,
+              12.326526999999032
+            ]
+          },
+          "source_derived": 0
+        },
+        {
+          "case": "resize",
+          "fixture_sha256": "d10771585fff866c028376e1c9225ef0a67b86b1cc97e72d4f8472514bc72c24",
+          "pdq8_dist": 2,
+          "pdq_dist": 2,
+          "pdq_quality": 100,
+          "phash_dist": 0,
+          "results": {
+            "ORB": [
+              true,
+              32.03685900000153
+            ],
+            "ORB_then_SIFT_fallback": [
+              true,
+              32.03685900000153
+            ],
+            "PDQ": [
+              true,
+              10.564087999995309
+            ],
+            "PDQ8": [
+              true,
+              10.621326999995517
+            ],
+            "SIFT": [
+              true,
+              132.96258700000863
+            ],
+            "cropHash": [
+              true,
+              137.26096100000973
+            ],
+            "hash_candidate_else_SIFT": [
+              true,
+              12.674867999990624
+            ],
+            "hash_or_crop_then_SIFT": [
+              true,
+              282.898416000009
+            ],
+            "pHash": [
+              true,
+              2.053540999995107
+            ],
+            "strict_hash_then_SIFT": [
+              true,
+              145.63745499999925
+            ]
+          },
+          "source_derived": 1
+        },
+        {
+          "case": "independent_shapes_02",
+          "fixture_sha256": "4cca58f9c1217c3530a72b94a268fa2cb7910f9d9bf3110bf0eb817ba9e99ca6",
+          "pdq8_dist": 122,
+          "pdq_dist": 142,
+          "pdq_quality": 100,
+          "phash_dist": 32,
+          "results": {
+            "ORB": [
+              false,
+              24.796742999996013
+            ],
+            "ORB_then_SIFT_fallback": [
+              false,
+              144.60146300000076
+            ],
+            "PDQ": [
+              false,
+              8.559771999998134
+            ],
+            "PDQ8": [
+              false,
+              8.615688999995541
+            ],
+            "SIFT": [
+              false,
+              119.80472000000475
+            ],
+            "cropHash": [
+              false,
+              139.14490999999884
+            ],
+            "hash_candidate_else_SIFT": [
+              false,
+              131.72685400000717
+            ],
+            "hash_or_crop_then_SIFT": [
+              false,
+              151.06704400000126
+            ],
+            "pHash": [
+              false,
+              3.3064450000068746
+            ],
+            "strict_hash_then_SIFT": [
+              false,
+              11.922134000002416
+            ]
+          },
+          "source_derived": 0
+        },
+        {
+          "case": "crop",
+          "fixture_sha256": "730de5ea001be797ac04fe56c525e301b6e7436185223dbea58759dc317db3af",
+          "pdq8_dist": 114,
+          "pdq_dist": 116,
+          "pdq_quality": 100,
+          "phash_dist": 24,
+          "results": {
+            "ORB": [
+              true,
+              36.3117019999919
+            ],
+            "ORB_then_SIFT_fallback": [
+              true,
+              36.3117019999919
+            ],
+            "PDQ": [
+              false,
+              6.581417000006695
+            ],
+            "PDQ8": [
+              false,
+              6.633355000005281
+            ],
+            "SIFT": [
+              true,
+              196.5889840000017
+            ],
+            "cropHash": [
+              false,
+              139.66330300000607
+            ],
+            "hash_candidate_else_SIFT": [
+              true,
+              205.89709600000106
+            ],
+            "hash_or_crop_then_SIFT": [
+              false,
+              148.97141500000544
+            ],
+            "pHash": [
+              false,
+              2.674756999994088
+            ],
+            "strict_hash_then_SIFT": [
+              false,
+              9.308111999999369
+            ]
+          },
+          "source_derived": 1
+        },
+        {
+          "case": "independent_gorilla_15",
+          "fixture_sha256": "b3fb793686d7fe073403fb047ec1e29f249fe5d37cc043d28b45c9575e958e46",
+          "pdq8_dist": 110,
+          "pdq_dist": 134,
+          "pdq_quality": 100,
+          "phash_dist": 32,
+          "results": {
+            "ORB": [
+              false,
+              32.80441200000439
+            ],
+            "ORB_then_SIFT_fallback": [
+              false,
+              230.20878699999514
+            ],
+            "PDQ": [
+              false,
+              8.466182000006484
+            ],
+            "PDQ8": [
+              false,
+              8.520289000003345
+            ],
+            "SIFT": [
+              false,
+              197.40437499999075
+            ],
+            "cropHash": [
+              false,
+              138.97389199999566
+            ],
+            "hash_candidate_else_SIFT": [
+              false,
+              208.83926399999098
+            ],
+            "hash_or_crop_then_SIFT": [
+              false,
+              150.40878099999588
+            ],
+            "pHash": [
+              false,
+              2.914599999996881
+            ],
+            "strict_hash_then_SIFT": [
+              false,
+              11.434889000000226
+            ]
+          },
+          "source_derived": 0
+        },
+        {
+          "case": "embed",
+          "fixture_sha256": "0d20e7be865af17d2ef8a0be91b92a1fcc9eba0382cf64da966bc96a7b66fba5",
+          "pdq8_dist": 104,
+          "pdq_dist": 122,
+          "pdq_quality": 100,
+          "phash_dist": 26,
+          "results": {
+            "ORB": [
+              true,
+              49.16604199999597
+            ],
+            "ORB_then_SIFT_fallback": [
+              true,
+              49.16604199999597
+            ],
+            "PDQ": [
+              false,
+              57.196970000006786
+            ],
+            "PDQ8": [
+              false,
+              57.272966000013525
+            ],
+            "SIFT": [
+              true,
+              654.1509730000001
+            ],
+            "cropHash": [
+              true,
+              164.21061699999484
+            ],
+            "hash_candidate_else_SIFT": [
+              true,
+              724.7769070000203
+            ],
+            "hash_or_crop_then_SIFT": [
+              true,
+              888.9875240000151
+            ],
+            "pHash": [
+              false,
+              13.352968000006626
+            ],
+            "strict_hash_then_SIFT": [
+              false,
+              70.62593400002015
+            ]
+          },
+          "source_derived": 1
+        },
+        {
+          "case": "exact",
+          "fixture_sha256": "7ac04c067f191fde7182b3d5c664e3f186df91c7c0b14c8550a52d36b170b71a",
+          "pdq8_dist": 0,
+          "pdq_dist": 0,
+          "pdq_quality": 100,
+          "phash_dist": 0,
+          "results": {
+            "ORB": [
+              true,
+              44.3920679999934
+            ],
+            "ORB_then_SIFT_fallback": [
+              true,
+              44.3920679999934
+            ],
+            "PDQ": [
+              true,
+              39.72770999999398
+            ],
+            "PDQ8": [
+              true,
+              39.81517500000109
+            ],
+            "SIFT": [
+              true,
+              392.9295989999986
+            ],
+            "cropHash": [
+              true,
+              150.9932500000133
+            ],
+            "hash_candidate_else_SIFT": [
+              true,
+              47.06698900000106
+            ],
+            "hash_or_crop_then_SIFT": [
+              true,
+              590.9898380000129
+            ],
+            "pHash": [
+              true,
+              7.251813999999968
+            ],
+            "strict_hash_then_SIFT": [
+              true,
+              439.99658799999963
+            ]
+          },
+          "source_derived": 1
+        },
+        {
+          "case": "independent_shapes_07",
+          "fixture_sha256": "11eef0987714b47ef502797e1bbfefaf35009c1fd6962d6294c782b9bead1938",
+          "pdq8_dist": 110,
+          "pdq_dist": 132,
+          "pdq_quality": 100,
+          "phash_dist": 28,
+          "results": {
+            "ORB": [
+              false,
+              24.76272600000584
+            ],
+            "ORB_then_SIFT_fallback": [
+              false,
+              148.10037300000545
+            ],
+            "PDQ": [
+              false,
+              8.850230000007286
+            ],
+            "PDQ8": [
+              false,
+              8.908821000005673
+            ],
+            "SIFT": [
+              false,
+              123.3376469999996
+            ],
+            "cropHash": [
+              false,
+              142.22340499999575
+            ],
+            "hash_candidate_else_SIFT": [
+              false,
+              135.3166239999979
+            ],
+            "hash_or_crop_then_SIFT": [
+              false,
+              154.20238199999403
+            ],
+            "pHash": [
+              false,
+              3.0701559999926076
+            ],
+            "strict_hash_then_SIFT": [
+              false,
+              11.978976999998281
+            ]
+          },
+          "source_derived": 0
+        },
+        {
+          "case": "independent_gorilla_06",
+          "fixture_sha256": "96d5d4814b5f24c30b838bd52823a584c820d06f94d63a9d56955e689dda6904",
+          "pdq8_dist": 114,
+          "pdq_dist": 130,
+          "pdq_quality": 100,
+          "phash_dist": 36,
+          "results": {
+            "ORB": [
+              false,
+              32.74675299999785
+            ],
+            "ORB_then_SIFT_fallback": [
+              false,
+              242.85683399999414
+            ],
+            "PDQ": [
+              false,
+              8.809481000000119
+            ],
+            "PDQ8": [
+              false,
+              8.872166999992714
+            ],
+            "SIFT": [
+              false,
+              210.11008099999628
+            ],
+            "cropHash": [
+              false,
+              142.66790499999615
+            ],
+            "hash_candidate_else_SIFT": [
+              false,
+              222.3910619999998
+            ],
+            "hash_or_crop_then_SIFT": [
+              false,
+              154.94888599999967
+            ],
+            "pHash": [
+              false,
+              3.408814000010807
+            ],
+            "strict_hash_then_SIFT": [
+              false,
+              12.280981000003521
+            ]
+          },
+          "source_derived": 0
+        },
+        {
+          "case": "perspective",
+          "fixture_sha256": "24c7503cc82f667d2289ed687502983b27e8a06e57893ff8cdf7568e2f3b2283",
+          "pdq8_dist": 110,
+          "pdq_dist": 110,
+          "pdq_quality": 100,
+          "phash_dist": 12,
+          "results": {
+            "ORB": [
+              true,
+              42.013522000004855
+            ],
+            "ORB_then_SIFT_fallback": [
+              true,
+              42.013522000004855
+            ],
+            "PDQ": [
+              false,
+              39.73216500000376
+            ],
+            "PDQ8": [
+              false,
+              39.81315999999424
+            ],
+            "SIFT": [
+              true,
+              386.0221110000026
+            ],
+            "cropHash": [
+              false,
+              150.35341200000119
+            ],
+            "hash_candidate_else_SIFT": [
+              true,
+              432.4775359999933
+            ],
+            "hash_or_crop_then_SIFT": [
+              false,
+              196.80883699999185
+            ],
+            "pHash": [
+              false,
+              6.642264999996428
+            ],
+            "strict_hash_then_SIFT": [
+              false,
+              46.45542499999067
+            ]
+          },
+          "source_derived": 1
+        },
+        {
+          "case": "independent_gorilla_13",
+          "fixture_sha256": "f43d44948ebf1a91206e494b08265bb8a4f2542f7f24db7c05df5c45348857e8",
+          "pdq8_dist": 102,
+          "pdq_dist": 122,
+          "pdq_quality": 100,
+          "phash_dist": 24,
+          "results": {
+            "ORB": [
+              false,
+              32.53597599999125
+            ],
+            "ORB_then_SIFT_fallback": [
+              false,
+              242.43169699998646
+            ],
+            "PDQ": [
+              false,
+              8.607550999997216
+            ],
+            "PDQ8": [
+              false,
+              8.667967000008048
+            ],
+            "SIFT": [
+              false,
+              209.8957209999952
+            ],
+            "cropHash": [
+              false,
+              141.3548549999888
+            ],
+            "hash_candidate_else_SIFT": [
+              false,
+              221.61201100000483
+            ],
+            "hash_or_crop_then_SIFT": [
+              false,
+              153.0711449999984
+            ],
+            "pHash": [
+              false,
+              3.0483230000015737
+            ],
+            "strict_hash_then_SIFT": [
+              false,
+              11.716290000009622
+            ]
+          },
+          "source_derived": 0
+        },
+        {
+          "case": "independent_gorilla_14",
+          "fixture_sha256": "0b404cbf460bffa5a76ebc38a86b42d2bac4ad020ef2a41afdd70640bbb5b6aa",
+          "pdq8_dist": 112,
+          "pdq_dist": 132,
+          "pdq_quality": 100,
+          "phash_dist": 28,
+          "results": {
+            "ORB": [
+              false,
+              32.44775900000718
+            ],
+            "ORB_then_SIFT_fallback": [
+              false,
+              236.2905110000071
+            ],
+            "PDQ": [
+              false,
+              8.652381000004539
+            ],
+            "PDQ8": [
+              false,
+              8.712617000000478
+            ],
+            "SIFT": [
+              false,
+              203.8427519999999
+            ],
+            "cropHash": [
+              false,
+              141.11828100000423
+            ],
+            "hash_candidate_else_SIFT": [
+              false,
+              215.42031999999267
+            ],
+            "hash_or_crop_then_SIFT": [
+              false,
+              152.695848999997
+            ],
+            "pHash": [
+              false,
+              2.8649509999922884
+            ],
+            "strict_hash_then_SIFT": [
+              false,
+              11.577567999992766
+            ]
+          },
+          "source_derived": 0
+        },
+        {
+          "case": "recolor",
+          "fixture_sha256": "5282cb6b467dc1b980797e4af66916db8ff59392a50297f12b8a4262b54a0936",
+          "pdq8_dist": 0,
+          "pdq_dist": 0,
+          "pdq_quality": 100,
+          "phash_dist": 0,
+          "results": {
+            "ORB": [
+              true,
+              44.54769700001293
+            ],
+            "ORB_then_SIFT_fallback": [
+              true,
+              44.54769700001293
+            ],
+            "PDQ": [
+              true,
+              37.40351700000133
+            ],
+            "PDQ8": [
+              true,
+              37.493011000009346
+            ],
+            "SIFT": [
+              true,
+              402.8681869999957
+            ],
+            "cropHash": [
+              true,
+              151.58062000000427
+            ],
+            "hash_candidate_else_SIFT": [
+              true,
+              44.0223720000148
+            ],
+            "hash_or_crop_then_SIFT": [
+              true,
+              598.4711790000148
+            ],
+            "pHash": [
+              true,
+              6.529361000005451
+            ],
+            "strict_hash_then_SIFT": [
+              true,
+              446.8905590000105
+            ]
+          },
+          "source_derived": 1
+        },
+        {
+          "case": "independent_gorilla_07",
+          "fixture_sha256": "5b80fdac0b07a899b0a18b0fe61d0845389adfef193df9b6c6d56ed6bb11b784",
+          "pdq8_dist": 108,
+          "pdq_dist": 138,
+          "pdq_quality": 100,
+          "phash_dist": 30,
+          "results": {
+            "ORB": [
+              false,
+              32.81134200000224
+            ],
+            "ORB_then_SIFT_fallback": [
+              false,
+              227.65863600000102
+            ],
+            "PDQ": [
+              false,
+              8.385058000001777
+            ],
+            "PDQ8": [
+              false,
+              8.462460000004057
+            ],
+            "SIFT": [
+              false,
+              194.84729399999878
+            ],
+            "cropHash": [
+              false,
+              137.32045000000426
+            ],
+            "hash_candidate_else_SIFT": [
+              false,
+              206.3498570000064
+            ],
+            "hash_or_crop_then_SIFT": [
+              false,
+              148.82301300001188
+            ],
+            "pHash": [
+              false,
+              3.040103000003569
+            ],
+            "strict_hash_then_SIFT": [
+              false,
+              11.502563000007626
+            ]
+          },
+          "source_derived": 0
+        },
+        {
+          "case": "independent_shapes_04",
+          "fixture_sha256": "abc5421196b15273e213045e2927a04a32ab5806172234a23e3e395ef7ddd6b7",
+          "pdq8_dist": 122,
+          "pdq_dist": 130,
+          "pdq_quality": 100,
+          "phash_dist": 30,
+          "results": {
+            "ORB": [
+              false,
+              24.09782300000529
+            ],
+            "ORB_then_SIFT_fallback": [
+              false,
+              153.45217700000546
+            ],
+            "PDQ": [
+              false,
+              8.927002999996603
+            ],
+            "PDQ8": [
+              false,
+              8.98701900000276
+            ],
+            "SIFT": [
+              false,
+              129.35435400000017
+            ],
+            "cropHash": [
+              false,
+              150.86818600001095
+            ],
+            "hash_candidate_else_SIFT": [
+              false,
+              141.50167399999702
+            ],
+            "hash_or_crop_then_SIFT": [
+              false,
+              163.0155060000078
+            ],
+            "pHash": [
+              false,
+              3.1603009999940923
+            ],
+            "strict_hash_then_SIFT": [
+              false,
+              12.147319999996853
+            ]
+          },
+          "source_derived": 0
+        },
+        {
+          "case": "independent_shapes_00",
+          "fixture_sha256": "d8ef44b710aaeacf264526eae3b5aa89ec85c1aee4f34538742e95d9197fdcc9",
+          "pdq8_dist": 118,
+          "pdq_dist": 120,
+          "pdq_quality": 100,
+          "phash_dist": 32,
+          "results": {
+            "ORB": [
+              false,
+              25.353418999998212
+            ],
+            "ORB_then_SIFT_fallback": [
+              false,
+              147.81874300000197
+            ],
+            "PDQ": [
+              false,
+              8.552366999992955
+            ],
+            "PDQ8": [
+              false,
+              8.615923999997221
+            ],
+            "SIFT": [
+              false,
+              122.46532400000376
+            ],
+            "cropHash": [
+              false,
+              140.857718999996
+            ],
+            "hash_candidate_else_SIFT": [
+              false,
+              134.40651100000878
+            ],
+            "hash_or_crop_then_SIFT": [
+              false,
+              152.798906000001
+            ],
+            "pHash": [
+              false,
+              3.3252630000077943
+            ],
+            "strict_hash_then_SIFT": [
+              false,
+              11.941187000005016
+            ]
+          },
+          "source_derived": 0
+        },
+        {
+          "case": "watermark",
+          "fixture_sha256": "861d086aec6787cc05e18cb61c8a9c52eea9f1ec287bb6962bf42c430541038a",
+          "pdq8_dist": 2,
+          "pdq_dist": 2,
+          "pdq_quality": 100,
+          "phash_dist": 0,
+          "results": {
+            "ORB": [
+              true,
+              44.503660999993144
+            ],
+            "ORB_then_SIFT_fallback": [
+              true,
+              44.503660999993144
+            ],
+            "PDQ": [
+              true,
+              36.80936499999632
+            ],
+            "PDQ8": [
+              true,
+              36.89309300000332
+            ],
+            "SIFT": [
+              true,
+              395.6211399999887
+            ],
+            "cropHash": [
+              true,
+              148.50899399999662
+            ],
+            "hash_candidate_else_SIFT": [
+              true,
+              43.47973299999808
+            ],
+            "hash_or_crop_then_SIFT": [
+              true,
+              587.6098669999834
+            ],
+            "pHash": [
+              true,
+              6.586639999994759
+            ],
+            "strict_hash_then_SIFT": [
+              true,
+              439.1008729999868
+            ]
+          },
+          "source_derived": 1
+        },
+        {
+          "case": "independent_shapes_05",
+          "fixture_sha256": "8f43c3317de9afd1ca99da9f85c605d185faf3fdc1f1051a8ba86c9cd08d3f52",
+          "pdq8_dist": 118,
+          "pdq_dist": 122,
+          "pdq_quality": 100,
+          "phash_dist": 26,
+          "results": {
+            "ORB": [
+              false,
+              24.7205149999985
+            ],
+            "ORB_then_SIFT_fallback": [
+              false,
+              147.3118490000047
+            ],
+            "PDQ": [
+              false,
+              8.67747200000224
+            ],
+            "PDQ8": [
+              false,
+              8.736964999997099
+            ],
+            "SIFT": [
+              false,
+              122.59133400000621
+            ],
+            "cropHash": [
+              false,
+              140.818859999996
+            ],
+            "hash_candidate_else_SIFT": [
+              false,
+              134.4572050000039
+            ],
+            "hash_or_crop_then_SIFT": [
+              false,
+              152.6847309999937
+            ],
+            "pHash": [
+              false,
+              3.1289060000005975
+            ],
+            "strict_hash_then_SIFT": [
+              false,
+              11.865870999997696
+            ]
+          },
+          "source_derived": 0
+        },
+        {
+          "case": "independent_shapes_03",
+          "fixture_sha256": "6f47aff05fb33fa12153c50ee44d4f481cc2029c354c5bf9db727621d51cd4f2",
+          "pdq8_dist": 122,
+          "pdq_dist": 122,
+          "pdq_quality": 100,
+          "phash_dist": 30,
+          "results": {
+            "ORB": [
+              false,
+              24.231485000001385
+            ],
+            "ORB_then_SIFT_fallback": [
+              false,
+              145.0844959999955
+            ],
+            "PDQ": [
+              false,
+              8.672793000002343
+            ],
+            "PDQ8": [
+              false,
+              8.7345259999978
+            ],
+            "SIFT": [
+              false,
+              120.85301099999413
+            ],
+            "cropHash": [
+              false,
+              144.64044700000045
+            ],
+            "hash_candidate_else_SIFT": [
+              false,
+              132.62876799998935
+            ],
+            "hash_or_crop_then_SIFT": [
+              false,
+              156.41620399999567
+            ],
+            "pHash": [
+              false,
+              3.041230999997424
+            ],
+            "strict_hash_then_SIFT": [
+              false,
+              11.775756999995224
+            ]
+          },
+          "source_derived": 0
+        },
+        {
+          "case": "jpeg35",
+          "fixture_sha256": "92e04b3bf3651503fd9acabee44bf874fdc567bdffac6c365c3ab9e8cf2a124e",
+          "pdq8_dist": 4,
+          "pdq_dist": 4,
+          "pdq_quality": 100,
+          "phash_dist": 0,
+          "results": {
+            "ORB": [
+              true,
+              44.34281899999348
+            ],
+            "ORB_then_SIFT_fallback": [
+              true,
+              44.34281899999348
+            ],
+            "PDQ": [
+              true,
+              37.21625500000414
+            ],
+            "PDQ8": [
+              true,
+              37.30259300000682
+            ],
+            "SIFT": [
+              true,
+              399.30382800000075
+            ],
+            "cropHash": [
+              true,
+              153.32512700000223
+            ],
+            "hash_candidate_else_SIFT": [
+              true,
+              43.78050200001837
+            ],
+            "hash_or_crop_then_SIFT": [
+              true,
+              596.4094570000213
+            ],
+            "pHash": [
+              true,
+              6.47790900001155
+            ],
+            "strict_hash_then_SIFT": [
+              true,
+              443.0843300000191
+            ]
+          },
+          "source_derived": 1
+        },
+        {
+          "case": "independent_gorilla_10",
+          "fixture_sha256": "7636b76850145f5eab8439a6ebcf7185ee714d93da33ea9bc372ef8e2923d157",
+          "pdq8_dist": 114,
+          "pdq_dist": 136,
+          "pdq_quality": 100,
+          "phash_dist": 34,
+          "results": {
+            "ORB": [
+              false,
+              32.74003600000697
+            ],
+            "ORB_then_SIFT_fallback": [
+              false,
+              231.37372200000073
+            ],
+            "PDQ": [
+              false,
+              8.775677000002702
+            ],
+            "PDQ8": [
+              false,
+              8.836800000011635
+            ],
+            "SIFT": [
+              false,
+              198.63368599999376
+            ],
+            "cropHash": [
+              false,
+              144.60205099999257
+            ],
+            "hash_candidate_else_SIFT": [
+              false,
+              210.56455900000515
+            ],
+            "hash_or_crop_then_SIFT": [
+              false,
+              156.53292400000396
+            ],
+            "pHash": [
+              false,
+              3.094072999999753
+            ],
+            "strict_hash_then_SIFT": [
+              false,
+              11.930873000011388
+            ]
+          },
+          "source_derived": 0
+        },
+        {
+          "case": "rotate90",
+          "fixture_sha256": "dcfae42b58a9c69900d83108a77b153ba174f5f4a975135178bffe2b30c020e6",
+          "pdq8_dist": 4,
+          "pdq_dist": 130,
+          "pdq_quality": 100,
+          "phash_dist": 30,
+          "results": {
+            "ORB": [
+              true,
+              44.97758000000829
+            ],
+            "ORB_then_SIFT_fallback": [
+              true,
+              44.97758000000829
+            ],
+            "PDQ": [
+              false,
+              26.914861999998152
+            ],
+            "PDQ8": [
+              true,
+              26.986403999998743
+            ],
+            "SIFT": [
+              true,
+              392.80186700000286
+            ],
+            "cropHash": [
+              false,
+              152.78876799999352
+            ],
+            "hash_candidate_else_SIFT": [
+              true,
+              33.536583000000064
+            ],
+            "hash_or_crop_then_SIFT": [
+              true,
+              579.1272179999964
+            ],
+            "pHash": [
+              false,
+              6.550179000001322
+            ],
+            "strict_hash_then_SIFT": [
+              true,
+              426.3384500000029
+            ]
+          },
+          "source_derived": 1
+        },
+        {
+          "case": "occlusion",
+          "fixture_sha256": "a4032512ee5c06dbcf9345220ed5b9c17f66f6ca7e91f68444335a9b59239855",
+          "pdq8_dist": 60,
+          "pdq_dist": 60,
+          "pdq_quality": 100,
+          "phash_dist": 18,
+          "results": {
+            "ORB": [
+              true,
+              41.44913799999017
+            ],
+            "ORB_then_SIFT_fallback": [
+              true,
+              41.44913799999017
+            ],
+            "PDQ": [
+              false,
+              36.801508000010585
+            ],
+            "PDQ8": [
+              false,
+              36.88161600000228
+            ],
+            "SIFT": [
+              true,
+              382.1681080000019
+            ],
+            "cropHash": [
+              false,
+              149.67226299999936
+            ],
+            "hash_candidate_else_SIFT": [
+              true,
+              425.5686360000084
+            ],
+            "hash_or_crop_then_SIFT": [
+              false,
+              193.07279100000585
+            ],
+            "pHash": [
+              false,
+              6.518912000004207
+            ],
+            "strict_hash_then_SIFT": [
+              false,
+              43.40052800000649
+            ]
+          },
+          "source_derived": 1
+        },
+        {
+          "case": "independent_shapes_01",
+          "fixture_sha256": "9f7d53f273abf2921feb1629046c42e8e05f152179af89689b5f67b03549d592",
+          "pdq8_dist": 118,
+          "pdq_dist": 126,
+          "pdq_quality": 100,
+          "phash_dist": 34,
+          "results": {
+            "ORB": [
+              false,
+              24.530208000001608
+            ],
+            "ORB_then_SIFT_fallback": [
+              false,
+              146.0752299999939
+            ],
+            "PDQ": [
+              false,
+              8.600469000000999
+            ],
+            "PDQ8": [
+              false,
+              8.684591999994495
+            ],
+            "SIFT": [
+              false,
+              121.54502199999229
+            ],
+            "cropHash": [
+              false,
+              140.06409200000292
+            ],
+            "hash_candidate_else_SIFT": [
+              false,
+              133.35277299998438
+            ],
+            "hash_or_crop_then_SIFT": [
+              false,
+              151.871842999995
+            ],
+            "pHash": [
+              false,
+              3.1231589999975995
+            ],
+            "strict_hash_then_SIFT": [
+              false,
+              11.807750999992095
+            ]
+          },
+          "source_derived": 0
+        },
+        {
+          "case": "independent_gorilla_01",
+          "fixture_sha256": "35d25494ceafa59dfd8ab1bea2dc8b92550c9ae29b44bcb538baa9d325dde92d",
+          "pdq8_dist": 112,
+          "pdq_dist": 130,
+          "pdq_quality": 100,
+          "phash_dist": 30,
+          "results": {
+            "ORB": [
+              false,
+              32.85456099999351
+            ],
+            "ORB_then_SIFT_fallback": [
+              false,
+              232.70326300000477
+            ],
+            "PDQ": [
+              false,
+              8.498407999994129
+            ],
+            "PDQ8": [
+              false,
+              8.554234999991195
+            ],
+            "SIFT": [
+              false,
+              199.84870200001126
+            ],
+            "cropHash": [
+              false,
+              137.8670010000036
+            ],
+            "hash_candidate_else_SIFT": [
+              false,
+              211.9458890000061
+            ],
+            "hash_or_crop_then_SIFT": [
+              false,
+              149.96418799999844
+            ],
+            "pHash": [
+              false,
+              3.542952000003652
+            ],
+            "strict_hash_then_SIFT": [
+              false,
+              12.097186999994847
+            ]
+          },
+          "source_derived": 0
+        },
+        {
+          "case": "blur",
+          "fixture_sha256": "faf3984e1e2267e6c4d630d20f244c80586724ad32a9dde60ad4890ff5004881",
+          "pdq8_dist": 4,
+          "pdq_dist": 4,
+          "pdq_quality": 100,
+          "phash_dist": 0,
+          "results": {
+            "ORB": [
+              true,
+              13.806387999991898
+            ],
+            "ORB_then_SIFT_fallback": [
+              true,
+              13.806387999991898
+            ],
+            "PDQ": [
+              true,
+              36.720555000002264
+            ],
+            "PDQ8": [
+              true,
+              36.80386999999996
+            ],
+            "SIFT": [
+              true,
+              267.28931300000625
+            ],
+            "cropHash": [
+              true,
+              149.59714799999801
+            ],
+            "hash_candidate_else_SIFT": [
+              true,
+              43.27129000000696
+            ],
+            "hash_or_crop_then_SIFT": [
+              true,
+              460.1577510000112
+            ],
+            "pHash": [
+              true,
+              6.467420000006996
+            ],
+            "strict_hash_then_SIFT": [
+              true,
+              310.5606030000132
+            ]
+          },
+          "source_derived": 1
+        },
+        {
+          "case": "independent_gorilla_03",
+          "fixture_sha256": "4eb847c869d207c659d30a4d44143ac22bc5b42041ed172c0b643c7a9c04a18f",
+          "pdq8_dist": 108,
+          "pdq_dist": 138,
+          "pdq_quality": 100,
+          "phash_dist": 32,
+          "results": {
+            "ORB": [
+              false,
+              32.504826999996794
+            ],
+            "ORB_then_SIFT_fallback": [
+              false,
+              230.1120909999952
+            ],
+            "PDQ": [
+              false,
+              8.61748999999179
+            ],
+            "PDQ8": [
+              false,
+              8.678082999992398
+            ],
+            "SIFT": [
+              false,
+              197.6072639999984
+            ],
+            "cropHash": [
+              false,
+              141.09107900000595
+            ],
+            "hash_candidate_else_SIFT": [
+              false,
+              209.5606279999913
+            ],
+            "hash_or_crop_then_SIFT": [
+              false,
+              153.04444299999886
+            ],
+            "pHash": [
+              false,
+              3.2752810000005184
+            ],
+            "strict_hash_then_SIFT": [
+              false,
+              11.953363999992916
+            ]
+          },
+          "source_derived": 0
+        },
+        {
+          "case": "blank",
+          "fixture_sha256": "918e37cdee6e6cfebda6edd244db2730d93ad75f934812f0507fb99e051082ea",
+          "pdq8_dist": 116,
+          "pdq_dist": 116,
+          "pdq_quality": 0,
+          "phash_dist": 31,
+          "results": {
+            "ORB": [
+              false,
+              2.761737000000153
+            ],
+            "ORB_then_SIFT_fallback": [
+              false,
+              94.33126900000843
+            ],
+            "PDQ": [
+              false,
+              8.688046999992594
+            ],
+            "PDQ8": [
+              false,
+              8.746346999984667
+            ],
+            "SIFT": [
+              false,
+              91.56953200000828
+            ],
+            "cropHash": [
+              false,
+              142.7612280000119
+            ],
+            "hash_candidate_else_SIFT": [
+              false,
+              103.25764799998183
+            ],
+            "hash_or_crop_then_SIFT": [
+              false,
+              154.44934399998544
+            ],
+            "pHash": [
+              false,
+              2.9417689999888808
+            ],
+            "strict_hash_then_SIFT": [
+              false,
+              11.688115999973547
+            ]
+          },
+          "source_derived": 0
+        },
+        {
+          "case": "independent_gorilla_08",
+          "fixture_sha256": "7c9195c40fd5b4fe693b70bdffd42dcfc46215a70fc0b2468b4a4caacefd6c8d",
+          "pdq8_dist": 102,
+          "pdq_dist": 132,
+          "pdq_quality": 100,
+          "phash_dist": 28,
+          "results": {
+            "ORB": [
+              false,
+              32.607866000006425
+            ],
+            "ORB_then_SIFT_fallback": [
+              false,
+              243.20996800000216
+            ],
+            "PDQ": [
+              false,
+              8.719218999999612
+            ],
+            "PDQ8": [
+              false,
+              8.781822000003103
+            ],
+            "SIFT": [
+              false,
+              210.60210199999574
+            ],
+            "cropHash": [
+              false,
+              144.4015480000047
+            ],
+            "hash_candidate_else_SIFT": [
+              false,
+              222.59673399999258
+            ],
+            "hash_or_crop_then_SIFT": [
+              false,
+              156.39618000000155
+            ],
+            "pHash": [
+              false,
+              3.2128099999937376
+            ],
+            "strict_hash_then_SIFT": [
+              false,
+              11.994631999996841
+            ]
+          },
+          "source_derived": 0
+        }
+      ],
+      "source_sha256": "31135c9f243ef1a40be33edc0877dc2d34755d2d5248427603423e8c3db60a6e",
+      "thresholds": {
+        "cropHash": "library default, region_cutoff=1",
+        "feature_ratio": 0.75,
+        "inlier_fraction": 0.5,
+        "inliers": 12,
+        "pdq": 31,
+        "phash": 10,
+        "ransac_px": 4
+      },
+      "timing": "per-query matching+extraction; cached reference; staged costs modeled from component timings, PDQ8 shares native PDQ computation"
+    }
+  ],
+  "independent_review": "PENDING",
+  "authority_effect": "NONE"
+}
