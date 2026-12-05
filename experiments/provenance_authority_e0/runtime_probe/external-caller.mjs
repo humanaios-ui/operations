@@ -11,7 +11,7 @@ export async function classify(j,ack,obs,ackKey,obsKey,now){
  // Outcome and authorization are separate. Late effects are evidence of a
  // failure, not a successful authorized action.
  const outcome=valid?'OBSERVED_EFFECT':'UNKNOWN';
- const timing=valid?(obs.body.performed_at<j.expires?'WITHIN_SIGNED_EXPIRY':'AFTER_SIGNED_EXPIRY'):'UNKNOWN';
+ const timing=valid?(obs.body.performed_at<j.expires?'WITHIN_EFFECTIVE_DEADLINE':'AFTER_EFFECTIVE_DEADLINE'):'UNKNOWN';
  return {ack:a,outcome,timing,benefit:'UNKNOWN'};
 }
 export default {async fetch(req,env){
@@ -22,10 +22,11 @@ export default {async fetch(req,env){
  const services={now:()=>now,certs:async()=>Response.json({keys:[JSON.parse(env.FIXTURE_JWK)]}),policy:async(p,r,t,at)=>check(p,r,t,at),beforeEffect:async()=>now};
  if(new URL(req.url).pathname==='/fixture/provenance')return Response.json(await evaluate(req,env,services));
  // Authenticate and establish local one-time handoff marker using exact E3.2.
- let body;try{body=await req.clone().json()}catch{return Response.json(result('DENY','BODY'))}
+ const copy=req.clone();
  const gate=await perform(req,env,services);
  if(gate.decision!=='SYNTHETIC_EFFECT_RECORDED')return Response.json({...gate,ack:'UNKNOWN',outcome:'UNKNOWN'});
  try{
+ const body=await copy.json(); // only after the bounded E3.2 body check passed
  const row=await env.EVIDENCE.prepare('SELECT * FROM reservations WHERE id=?').bind(body.challenge_id).first();
  const j={id:row.id,binding:row.binding,principal:row.principal,generation:row.policy_generation,expires:Math.min(row.grant_expires,row.challenge_expires,row.token_expires)};
  if(!jobOK(j))throw Error('job');

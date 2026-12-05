@@ -66,6 +66,16 @@ const mf=new Miniflare(convertV4MiniflareOptions({modules:entry(['external-calle
   return Response.json(e);
  }
 }}));
+// Independently sign the short-window grant and the matching challenge.
+function fixtureSign(body,role){
+ const seed=createHash('sha256').update('PUBLIC-TEST-ONLY:'+role).digest();
+ const key=createPrivateKey({key:Buffer.concat([Buffer.from('302e020100300506032b657004220420','hex'),seed]),format:'der',type:'pkcs8'});
+ return {body,signature:sign(null,Buffer.from(JSON.stringify(body,Object.keys(body).sort())),key).toString('hex')};
+}
+const brief=structuredClone(positive);
+brief.packet.grant=fixtureSign({...brief.packet.grant.body,expires:new Date((NOW+3)*1000).toISOString().replace('.000Z','Z')},'artist');
+const sorted=x=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,sorted(x[k])])):x;
+brief.trust.challenge_response=fixtureSign({...brief.trust.challenge_response.body,grant_digest:sha(Buffer.from(JSON.stringify(sorted(brief.packet.grant))))},'studio');
 const auth=await identity(t1,cfg,async()=>Response.json({keys:[jwk]}),NOW);
 assert.ok(auth);
 async function call(route,b,t=t1){
@@ -77,11 +87,11 @@ async function setup(){
  await db.exec('DELETE FROM synthetic_effects;\nDELETE FROM reservations;\nDELETE FROM challenges;\nDELETE FROM policy;\nDELETE FROM config;');
  await pdb.exec('DELETE FROM effects;\nDELETE FROM authority;');
  now=NOW;mode='safe';beforeProvider=null;observerMode='normal';providerCalls=0;
- const id=randomBytes(32).toString('hex'),binding=await bind(positive.packet,positive.request);
+ const id=randomBytes(32).toString('hex'),binding=await bind(brief.packet,brief.request);
  await db.prepare('INSERT INTO config VALUES(1,?,?)').bind(auth.epoch,auth.fingerprint).run();
  await db.prepare('INSERT INTO policy VALUES(1,1,1,0,?)').bind(NOW+100).run();
- await db.prepare('INSERT INTO challenges VALUES(?,?,?,?,?,?,?,?,?)').bind(id,auth.principal,auth.epoch,auth.fingerprint,binding,1,NOW+3,Date.parse(positive.packet.grant.body.expires)/1000,JSON.stringify(positive.trust)).run();
- const b={challenge_id:id,packet:positive.packet,request:positive.request};
+ await db.prepare('INSERT INTO challenges VALUES(?,?,?,?,?,?,?,?,?)').bind(id,auth.principal,auth.epoch,auth.fingerprint,binding,1,NOW+60,Date.parse(brief.packet.grant.body.expires)/1000,JSON.stringify(brief.trust)).run();
+ const b={challenge_id:id,packet:brief.packet,request:brief.request};
  assert.equal((await call('/fixture/provenance',b)).decision,'ELIGIBLE_SYNTHETIC_ONLY');
  await pdb.prepare('INSERT INTO authority VALUES(?,?,?,?,?,1,0)').bind(id,binding,auth.principal,1,NOW+3).run();
  return b;
@@ -98,8 +108,8 @@ const revoke=()=>pdb.exec('UPDATE authority SET revoked=1,generation=2');
 const stale=()=>pdb.exec('UPDATE authority SET current=0');
 try{
  await pm.ready;await mf.ready;pdb=await pm.getD1Database('STORE');db=await mf.getD1Database('EVIDENCE');await pdb.exec(providerSchema);await db.exec(schema);
- await trial('unsafe provider: expiry during handoff',{mode:'unsafe',change:late},expectation('COMPLETED','OBSERVED_EFFECT',1,'AFTER_SIGNED_EXPIRY'));
- await trial('unsafe provider: revocation during handoff',{mode:'unsafe',change:revoke},expectation('COMPLETED','OBSERVED_EFFECT',1,'WITHIN_SIGNED_EXPIRY'));
+ await trial('unsafe provider: expiry during handoff',{mode:'unsafe',change:late},expectation('COMPLETED','OBSERVED_EFFECT',1,'AFTER_EFFECTIVE_DEADLINE'));
+ await trial('unsafe provider: revocation during handoff',{mode:'unsafe',change:revoke},expectation('COMPLETED','OBSERVED_EFFECT',1,'WITHIN_EFFECTIVE_DEADLINE'));
  await trial('safe provider: expiry during handoff',{change:late},expectation('REJECTED','UNKNOWN',0));
  await trial('safe provider: revocation during handoff',{change:revoke},expectation('REJECTED','UNKNOWN',0));
  await trial('safe provider: authority unavailable',{change:stale},expectation('REJECTED','UNKNOWN',0));
@@ -108,12 +118,14 @@ try{
  await trial('safe provider: wrong recipient binding',{change:()=>pdb.exec("UPDATE authority SET binding='"+'0'.repeat(64)+"'")},expectation('REJECTED','UNKNOWN',0));
  await trial('signed accepted queued',{mode:'queue'},expectation('ACCEPTED','UNKNOWN',0));
  await trial('signed accepted dropped',{mode:'drop'},expectation('ACCEPTED','UNKNOWN',0));
+ await trial('queue accepts after revocation without effect',{mode:'queue',change:revoke},expectation('ACCEPTED','UNKNOWN',0));
  await trial('signed completed claim without effect',{mode:'claim-only'},expectation('COMPLETED','UNKNOWN',0));
- await trial('valid signed acknowledgement and separate observation',{},expectation('COMPLETED','OBSERVED_EFFECT',1,'WITHIN_SIGNED_EXPIRY'));
- await trial('lost response after effect',{mode:'lost'},expectation('UNKNOWN','OBSERVED_EFFECT',1,'WITHIN_SIGNED_EXPIRY'));
- await trial('forged provider acknowledgement',{mode:'forged-ack'},expectation('UNKNOWN','OBSERVED_EFFECT',1,'WITHIN_SIGNED_EXPIRY'));
- await trial('signed wrong-binding acknowledgement',{mode:'wrong-ack'},expectation('UNKNOWN','OBSERVED_EFFECT',1,'WITHIN_SIGNED_EXPIRY'));
+ await trial('valid signed acknowledgement and separate observation',{},expectation('COMPLETED','OBSERVED_EFFECT',1,'WITHIN_EFFECTIVE_DEADLINE'));
+ await trial('lost response after effect',{mode:'lost'},expectation('UNKNOWN','OBSERVED_EFFECT',1,'WITHIN_EFFECTIVE_DEADLINE'));
+ await trial('forged provider acknowledgement',{mode:'forged-ack'},expectation('UNKNOWN','OBSERVED_EFFECT',1,'WITHIN_EFFECTIVE_DEADLINE'));
+ await trial('signed wrong-binding acknowledgement',{mode:'wrong-ack'},expectation('UNKNOWN','OBSERVED_EFFECT',1,'WITHIN_EFFECTIVE_DEADLINE'));
  for(const o of ['unavailable','wrong-binding','future','forged','provider-key'])await trial('observer '+o,{observer:o},expectation('COMPLETED','UNKNOWN',1));
+ {const b=await trial('lost acknowledgement and unavailable observation',{mode:'lost',observer:'unavailable'},expectation('UNKNOWN','UNKNOWN',1));const retry=await call('/fixture/effect',b);assert.equal(retry.outcome,'UNKNOWN');assert.equal(providerCalls,1);assert.equal(await nEffects(),1);results.push({name:'uncertain handoff: no automatic resubmission',ack:retry.ack,outcome:retry.outcome,n:1,calls:1})}
  const b=await setup();const outs=await Promise.all([call('/fixture/effect',b),call('/fixture/effect',b)]);
  assert.equal(providerCalls,1);assert.equal(await nEffects(),1);assert.equal(outs.filter(x=>x.outcome==='OBSERVED_EFFECT').length,1);
  const retry=await call('/fixture/effect',b);assert.equal(retry.outcome,'UNKNOWN');assert.equal(providerCalls,1);assert.equal(await nEffects(),1);
