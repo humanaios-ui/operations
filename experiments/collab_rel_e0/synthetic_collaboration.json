@@ -1,0 +1,40 @@
+{
+  "schema": "collab-rel/v0",
+  "id": "COLLAB-SYN-001",
+  "authority_effect": "NONE",
+  "execution": "DISABLED",
+  "private_workspace": true,
+  "activity_graph_links": {
+    "source": "synthetic-precedent-review",
+    "action": "propose-contribution",
+    "artifact": "draft-pr-synthetic",
+    "human_checkin": "pending-independent-review",
+    "outcome": "NOT_OBSERVED"
+  },
+  "parties": [
+    {
+      "role": "proposer",
+      "identity_claim": "synthetic:Lumen Vey",
+      "email_claim": "lumen@example.invalid",
+      "repo_claim": "github.com/synthetic/lumen-vey"
+    }
+  ],
+  "commitment": {
+    "project": "synthetic-upstream-mcp",
+    "type": "issue-comment-contribution",
+    "status": "PROPOSED",
+    "conflicting_with": null
+  },
+  "permissions": {
+    "write": false,
+    "revoked": false
+  },
+  "evidence": [
+    {
+      "claim": "synthetic contribution intent",
+      "claim_state": "UNVERIFIED",
+      "source_type": "HUMAN",
+      "locator": "fixture"
+    }
+  ]
+}
