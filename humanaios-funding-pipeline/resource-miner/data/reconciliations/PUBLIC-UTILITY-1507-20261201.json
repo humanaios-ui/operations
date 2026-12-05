@@ -1,0 +1,510 @@
+{
+  "reconciliation_id": "PUBLIC-UTILITY-1507-20261201",
+  "base_commit": "60872d3a72ae1d8bf627e286fb2b4310af8eefff",
+  "scope": "PUBLIC_REFERENCE_CANDIDATES_ONLY",
+  "authority_effect": "NONE",
+  "activation": false,
+  "workspace_import": false,
+  "inventory_counts": {
+    "mines": 8,
+    "snapshot": 51,
+    "seeds": 1
+  },
+  "entries": [
+    {
+      "candidate": {
+        "resource_id": "RES-PUBLIC-UTILITY-WORLD-MONITOR",
+        "title": "World Monitor",
+        "source_name": "World Monitor",
+        "source_url": "https://worldmonitor.app/",
+        "canonical_url": "https://worldmonitor.app/",
+        "discovery_method": "operator-approved-design-reference:1507",
+        "discovered_at": "2026-12-01",
+        "description": "Monitoring reference; trace upstream lineage.",
+        "resource_types": [],
+        "resource_affordances": [
+          "Observe"
+        ],
+        "tags": [
+          "public-utility",
+          "reference"
+        ],
+        "route": "WATCH",
+        "status": "UNKNOWN",
+        "resource_state": "CANDIDATE",
+        "next_operation": "VERIFY",
+        "eligibility_assessed": false,
+        "eligibility_status": "UNASSESSED",
+        "last_verified_at": null,
+        "source_verification_status": "RECHECK_REQUIRED"
+      },
+      "proposed_need_id": "research-collaboration",
+      "public_utility": "Observe",
+      "access_state": "UNVERIFIED",
+      "authority_effect": "NONE",
+      "outcome_status": "UNKNOWN"
+    },
+    {
+      "candidate": {
+        "resource_id": "RES-PUBLIC-UTILITY-IODA",
+        "title": "IODA",
+        "source_name": "IODA",
+        "source_url": "https://ioda.inetintel.cc.gatech.edu/",
+        "canonical_url": "https://ioda.inetintel.cc.gatech.edu/",
+        "discovery_method": "operator-approved-design-reference:1507",
+        "discovered_at": "2026-12-01",
+        "description": "Raw telemetry access held #1506.",
+        "resource_types": [],
+        "resource_affordances": [
+          "Observe"
+        ],
+        "tags": [
+          "public-utility",
+          "reference"
+        ],
+        "route": "WATCH",
+        "status": "UNKNOWN",
+        "resource_state": "CANDIDATE",
+        "next_operation": "VERIFY",
+        "eligibility_assessed": false,
+        "eligibility_status": "UNASSESSED",
+        "last_verified_at": null,
+        "source_verification_status": "RECHECK_REQUIRED"
+      },
+      "proposed_need_id": "research-collaboration",
+      "public_utility": "Observe",
+      "access_state": "HOLD_1506",
+      "authority_effect": "NONE",
+      "outcome_status": "UNKNOWN"
+    },
+    {
+      "candidate": {
+        "resource_id": "RES-PUBLIC-UTILITY-RIPE-ATLAS",
+        "title": "RIPE Atlas",
+        "source_name": "RIPE Atlas",
+        "source_url": "https://atlas.ripe.net/",
+        "canonical_url": "https://atlas.ripe.net/",
+        "discovery_method": "operator-approved-design-reference:1507",
+        "discovered_at": "2026-12-01",
+        "description": "Raw telemetry access held #1506.",
+        "resource_types": [],
+        "resource_affordances": [
+          "Observe"
+        ],
+        "tags": [
+          "public-utility",
+          "reference"
+        ],
+        "route": "WATCH",
+        "status": "UNKNOWN",
+        "resource_state": "CANDIDATE",
+        "next_operation": "VERIFY",
+        "eligibility_assessed": false,
+        "eligibility_status": "UNASSESSED",
+        "last_verified_at": null,
+        "source_verification_status": "RECHECK_REQUIRED"
+      },
+      "proposed_need_id": "research-collaboration",
+      "public_utility": "Observe",
+      "access_state": "HOLD_1506",
+      "authority_effect": "NONE",
+      "outcome_status": "UNKNOWN"
+    },
+    {
+      "candidate": {
+        "resource_id": "RES-PUBLIC-UTILITY-OWID",
+        "title": "Our World in Data",
+        "source_name": "Our World in Data",
+        "source_url": "https://ourworldindata.org/",
+        "canonical_url": "https://ourworldindata.org/",
+        "discovery_method": "operator-approved-design-reference:1507",
+        "discovered_at": "2026-12-01",
+        "description": "Data visualization reference.",
+        "resource_types": [],
+        "resource_affordances": [
+          "Observe / Understand"
+        ],
+        "tags": [
+          "public-utility",
+          "reference"
+        ],
+        "route": "WATCH",
+        "status": "UNKNOWN",
+        "resource_state": "CANDIDATE",
+        "next_operation": "VERIFY",
+        "eligibility_assessed": false,
+        "eligibility_status": "UNASSESSED",
+        "last_verified_at": null,
+        "source_verification_status": "RECHECK_REQUIRED"
+      },
+      "proposed_need_id": "research-collaboration",
+      "public_utility": "Observe / Understand",
+      "access_state": "UNVERIFIED",
+      "authority_effect": "NONE",
+      "outcome_status": "UNKNOWN"
+    },
+    {
+      "candidate": {
+        "resource_id": "RES-PUBLIC-UTILITY-USAGOV",
+        "title": "USAGov Benefit Finder",
+        "source_name": "USAGov Benefit Finder",
+        "source_url": "https://www.usa.gov/benefit-finder",
+        "canonical_url": "https://www.usa.gov/benefit-finder",
+        "discovery_method": "operator-approved-design-reference:1507",
+        "discovered_at": "2026-12-01",
+        "description": "Assistance referral; eligibility unassessed.",
+        "resource_types": [],
+        "resource_affordances": [
+          "Discover"
+        ],
+        "tags": [
+          "public-utility",
+          "reference"
+        ],
+        "route": "WATCH",
+        "status": "UNKNOWN",
+        "resource_state": "CANDIDATE",
+        "next_operation": "VERIFY",
+        "eligibility_assessed": false,
+        "eligibility_status": "UNASSESSED",
+        "last_verified_at": null,
+        "source_verification_status": "RECHECK_REQUIRED"
+      },
+      "proposed_need_id": "research-collaboration",
+      "public_utility": "Discover",
+      "access_state": "UNVERIFIED",
+      "authority_effect": "NONE",
+      "outcome_status": "UNKNOWN"
+    },
+    {
+      "candidate": {
+        "resource_id": "RES-PUBLIC-UTILITY-211",
+        "title": "211",
+        "source_name": "211",
+        "source_url": "https://www.211.org/",
+        "canonical_url": "https://www.211.org/",
+        "discovery_method": "operator-approved-design-reference:1507",
+        "discovered_at": "2026-12-01",
+        "description": "Assistance referral; coverage varies.",
+        "resource_types": [],
+        "resource_affordances": [
+          "Discover"
+        ],
+        "tags": [
+          "public-utility",
+          "reference"
+        ],
+        "route": "WATCH",
+        "status": "UNKNOWN",
+        "resource_state": "CANDIDATE",
+        "next_operation": "VERIFY",
+        "eligibility_assessed": false,
+        "eligibility_status": "UNASSESSED",
+        "last_verified_at": null,
+        "source_verification_status": "RECHECK_REQUIRED"
+      },
+      "proposed_need_id": "research-collaboration",
+      "public_utility": "Discover",
+      "access_state": "UNVERIFIED",
+      "authority_effect": "NONE",
+      "outcome_status": "UNKNOWN"
+    },
+    {
+      "candidate": {
+        "resource_id": "RES-PUBLIC-UTILITY-BELLINGCAT",
+        "title": "Bellingcat Investigation Toolkit",
+        "source_name": "Bellingcat Investigation Toolkit",
+        "source_url": "https://bellingcat.gitbook.io/toolkit",
+        "canonical_url": "https://bellingcat.gitbook.io/toolkit",
+        "discovery_method": "operator-approved-design-reference:1507",
+        "discovered_at": "2026-12-01",
+        "description": "Evidence investigation methods.",
+        "resource_types": [],
+        "resource_affordances": [
+          "Verify"
+        ],
+        "tags": [
+          "public-utility",
+          "reference"
+        ],
+        "route": "WATCH",
+        "status": "UNKNOWN",
+        "resource_state": "CANDIDATE",
+        "next_operation": "VERIFY",
+        "eligibility_assessed": false,
+        "eligibility_status": "UNASSESSED",
+        "last_verified_at": null,
+        "source_verification_status": "RECHECK_REQUIRED"
+      },
+      "proposed_need_id": "training-credentials",
+      "public_utility": "Verify",
+      "access_state": "UNVERIFIED",
+      "authority_effect": "NONE",
+      "outcome_status": "UNKNOWN"
+    },
+    {
+      "candidate": {
+        "resource_id": "RES-PUBLIC-UTILITY-HELM",
+        "title": "Stanford HELM",
+        "source_name": "Stanford HELM",
+        "source_url": "https://github.com/stanford-crfm/helm",
+        "canonical_url": "https://github.com/stanford-crfm/helm",
+        "discovery_method": "operator-approved-design-reference:1507",
+        "discovered_at": "2026-12-01",
+        "description": "Versioned benchmark reference.",
+        "resource_types": [],
+        "resource_affordances": [
+          "Understand"
+        ],
+        "tags": [
+          "public-utility",
+          "reference"
+        ],
+        "route": "WATCH",
+        "status": "UNKNOWN",
+        "resource_state": "CANDIDATE",
+        "next_operation": "VERIFY",
+        "eligibility_assessed": false,
+        "eligibility_status": "UNASSESSED",
+        "last_verified_at": null,
+        "source_verification_status": "RECHECK_REQUIRED"
+      },
+      "proposed_need_id": "external-validation",
+      "public_utility": "Understand",
+      "access_state": "UNVERIFIED",
+      "authority_effect": "NONE",
+      "outcome_status": "UNKNOWN"
+    },
+    {
+      "candidate": {
+        "resource_id": "RES-PUBLIC-UTILITY-ZOONIVERSE",
+        "title": "Zooniverse",
+        "source_name": "Zooniverse",
+        "source_url": "https://www.zooniverse.org/",
+        "canonical_url": "https://www.zooniverse.org/",
+        "discovery_method": "operator-approved-design-reference:1507",
+        "discovered_at": "2026-12-01",
+        "description": "Citizen science design; no enrollment.",
+        "resource_types": [],
+        "resource_affordances": [
+          "Participate"
+        ],
+        "tags": [
+          "public-utility",
+          "reference"
+        ],
+        "route": "WATCH",
+        "status": "UNKNOWN",
+        "resource_state": "CANDIDATE",
+        "next_operation": "VERIFY",
+        "eligibility_assessed": false,
+        "eligibility_status": "UNASSESSED",
+        "last_verified_at": null,
+        "source_verification_status": "RECHECK_REQUIRED"
+      },
+      "proposed_need_id": "research-collaboration",
+      "public_utility": "Participate",
+      "access_state": "UNVERIFIED",
+      "authority_effect": "NONE",
+      "outcome_status": "UNKNOWN"
+    },
+    {
+      "candidate": {
+        "resource_id": "RES-PUBLIC-UTILITY-USASPENDING",
+        "title": "USAspending",
+        "source_name": "USAspending",
+        "source_url": "https://www.usaspending.gov/",
+        "canonical_url": "https://www.usaspending.gov/",
+        "discovery_method": "operator-approved-design-reference:1507",
+        "discovered_at": "2026-12-01",
+        "description": "Public spending records, not proof of misconduct.",
+        "resource_types": [],
+        "resource_affordances": [
+          "Observe / Outcomes"
+        ],
+        "tags": [
+          "public-utility",
+          "reference"
+        ],
+        "route": "WATCH",
+        "status": "UNKNOWN",
+        "resource_state": "CANDIDATE",
+        "next_operation": "VERIFY",
+        "eligibility_assessed": false,
+        "eligibility_status": "UNASSESSED",
+        "last_verified_at": null,
+        "source_verification_status": "RECHECK_REQUIRED"
+      },
+      "proposed_need_id": "research-collaboration",
+      "public_utility": "Observe / Outcomes",
+      "access_state": "UNVERIFIED",
+      "authority_effect": "NONE",
+      "outcome_status": "UNKNOWN"
+    },
+    {
+      "candidate": {
+        "resource_id": "RES-PUBLIC-UTILITY-OPEN-COLLECTIVE",
+        "title": "Open Collective",
+        "source_name": "Open Collective",
+        "source_url": "https://opencollective.com/",
+        "canonical_url": "https://opencollective.com/",
+        "discovery_method": "operator-approved-design-reference:1507",
+        "discovered_at": "2026-12-01",
+        "description": "Transparent accounting design.",
+        "resource_types": [],
+        "resource_affordances": [
+          "Outcomes"
+        ],
+        "tags": [
+          "public-utility",
+          "reference"
+        ],
+        "route": "WATCH",
+        "status": "UNKNOWN",
+        "resource_state": "CANDIDATE",
+        "next_operation": "VERIFY",
+        "eligibility_assessed": false,
+        "eligibility_status": "UNASSESSED",
+        "last_verified_at": null,
+        "source_verification_status": "RECHECK_REQUIRED"
+      },
+      "proposed_need_id": "visibility-dissemination",
+      "public_utility": "Outcomes",
+      "access_state": "UNVERIFIED",
+      "authority_effect": "NONE",
+      "outcome_status": "UNKNOWN"
+    },
+    {
+      "candidate": {
+        "resource_id": "RES-PUBLIC-UTILITY-GOVUK-DESIGN",
+        "title": "GOV.UK Design",
+        "source_name": "GOV.UK Design",
+        "source_url": "https://www.gov.uk/guidance/government-design-principles",
+        "canonical_url": "https://www.gov.uk/guidance/government-design-principles",
+        "discovery_method": "operator-approved-design-reference:1507",
+        "discovered_at": "2026-12-01",
+        "description": "Service design reference.",
+        "resource_types": [],
+        "resource_affordances": [
+          "All"
+        ],
+        "tags": [
+          "public-utility",
+          "reference"
+        ],
+        "route": "WATCH",
+        "status": "UNKNOWN",
+        "resource_state": "CANDIDATE",
+        "next_operation": "VERIFY",
+        "eligibility_assessed": false,
+        "eligibility_status": "UNASSESSED",
+        "last_verified_at": null,
+        "source_verification_status": "RECHECK_REQUIRED"
+      },
+      "proposed_need_id": "training-credentials",
+      "public_utility": "All",
+      "access_state": "UNVERIFIED",
+      "authority_effect": "NONE",
+      "outcome_status": "UNKNOWN"
+    },
+    {
+      "candidate": {
+        "resource_id": "RES-PUBLIC-UTILITY-GOVUK-PERFORMANCE",
+        "title": "GOV.UK Performance",
+        "source_name": "GOV.UK Performance",
+        "source_url": "https://www.gov.uk/service-manual/measuring-success",
+        "canonical_url": "https://www.gov.uk/service-manual/measuring-success",
+        "discovery_method": "operator-approved-design-reference:1507",
+        "discovered_at": "2026-12-01",
+        "description": "Outcome measurement reference.",
+        "resource_types": [],
+        "resource_affordances": [
+          "Outcomes"
+        ],
+        "tags": [
+          "public-utility",
+          "reference"
+        ],
+        "route": "WATCH",
+        "status": "UNKNOWN",
+        "resource_state": "CANDIDATE",
+        "next_operation": "VERIFY",
+        "eligibility_assessed": false,
+        "eligibility_status": "UNASSESSED",
+        "last_verified_at": null,
+        "source_verification_status": "RECHECK_REQUIRED"
+      },
+      "proposed_need_id": "external-validation",
+      "public_utility": "Outcomes",
+      "access_state": "UNVERIFIED",
+      "authority_effect": "NONE",
+      "outcome_status": "UNKNOWN"
+    },
+    {
+      "candidate": {
+        "resource_id": "RES-PUBLIC-UTILITY-W3C-MEDIA",
+        "title": "W3C Media Accessibility",
+        "source_name": "W3C Media Accessibility",
+        "source_url": "https://www.w3.org/WAI/media/av/",
+        "canonical_url": "https://www.w3.org/WAI/media/av/",
+        "discovery_method": "operator-approved-design-reference:1507",
+        "discovered_at": "2026-12-01",
+        "description": "Media accessibility guidance.",
+        "resource_types": [],
+        "resource_affordances": [
+          "All"
+        ],
+        "tags": [
+          "public-utility",
+          "reference"
+        ],
+        "route": "WATCH",
+        "status": "UNKNOWN",
+        "resource_state": "CANDIDATE",
+        "next_operation": "VERIFY",
+        "eligibility_assessed": false,
+        "eligibility_status": "UNASSESSED",
+        "last_verified_at": null,
+        "source_verification_status": "RECHECK_REQUIRED"
+      },
+      "proposed_need_id": "training-credentials",
+      "public_utility": "All",
+      "access_state": "UNVERIFIED",
+      "authority_effect": "NONE",
+      "outcome_status": "UNKNOWN"
+    },
+    {
+      "candidate": {
+        "resource_id": "RES-PUBLIC-UTILITY-WEB-SPEECH",
+        "title": "Web Speech API",
+        "source_name": "Web Speech API",
+        "source_url": "https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesis",
+        "canonical_url": "https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesis",
+        "discovery_method": "operator-approved-design-reference:1507",
+        "discovered_at": "2026-12-01",
+        "description": "Narration candidate; verify local voice support.",
+        "resource_types": [],
+        "resource_affordances": [
+          "All"
+        ],
+        "tags": [
+          "public-utility",
+          "reference"
+        ],
+        "route": "WATCH",
+        "status": "UNKNOWN",
+        "resource_state": "CANDIDATE",
+        "next_operation": "VERIFY",
+        "eligibility_assessed": false,
+        "eligibility_status": "UNASSESSED",
+        "last_verified_at": null,
+        "source_verification_status": "RECHECK_REQUIRED"
+      },
+      "proposed_need_id": "compute-infrastructure",
+      "public_utility": "All",
+      "access_state": "UNVERIFIED",
+      "authority_effect": "NONE",
+      "outcome_status": "UNKNOWN"
+    }
+  ]
+}

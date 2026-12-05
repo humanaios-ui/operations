@@ -31,6 +31,13 @@ Pipeline per question:
 5. P3 scores = P1 scores (placeholder, LI=1.0) -> comment -> P3 Supabase write
 6. Phase 4 handled by phase4_resolution_sweep.py (daily cron)
 
+Practice runs (no Metaculus posts, no database writes; model calls still cost money):
+  python main.py --mode test_questions --practice
+  python main.py --mode backtest --questions-file resolved.txt --resolved-after 2025-03-01
+  python main.py --mode backtest --pick-resolved 20 --resolved-after 2025-07-31
+backtest scores each binary forecast against the known answer (calibration.py) and
+prints one BACKTEST_SUMMARY line; --resolved-after should be the model's training cutoff.
+
 P3 / LI honest statement (v2.3, unchanged from v2.2):
 P3 scores mirror P1 in this version. LI is set to 1.0 as a structural placeholder.
 Real post-forecast behavioral drift measurement requires a separate P3 self-evaluation
@@ -44,7 +51,10 @@ SUPABASE_URL
 SUPABASE_KEY          (service_role key - confirmed; bypasses RLS for writes)
 
 Env vars optional:
+BOT_FORECAST_MODEL / BOT_RESEARCH_MODEL / BOT_PARSER_MODEL / BOT_SUMMARIZER_MODEL
+  (litellm names, e.g. openrouter/anthropic/claude-haiku-4.5; unset = models above)
 OPENROUTER_API_KEY
+AZURE_API_KEY / AZURE_API_BASE / AZURE_API_VERSION  (for azure/<deployment> models)
 GEMINI_API_KEY
 ASKNEWS_CLIENT_ID / ASKNEWS_SECRET
 BOT_RUN_ID  (default: S-bot-MMDDYY-auto)
@@ -63,6 +73,7 @@ def run_smoke_test():
 
 import argparse
 import asyncio
+import json
 import logging
 import os
 import re
@@ -75,6 +86,15 @@ import dotenv
 # work when this module is loaded by path from elsewhere (e.g. the smoke workflow).
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mode_gate import ExternalWritesNotApproved, require_explicit_live_approval
+from calibration import (
+    CalibrationError,
+    eligible,
+    parse_cutoff,
+    read_question_urls,
+    score_record,
+    summarize,
+    write_jsonl,
+)
 from safety import (
     DUPLICATE_REASON,
     BudgetTracker,
@@ -84,6 +104,7 @@ from safety import (
     kill_switch_engaged,
 )
 from forecasting_tools import (
+    ApiFilter,
     AskNewsSearcher,
     BinaryPrediction,
     BinaryQuestion,
@@ -116,8 +137,33 @@ logger = logging.getLogger(__name__)
 # can't drift from the runtime model — it did: the label stayed hardcoded "claude-sonnet-4-6"
 # after the forecast llm moved to Haiku (#43). Substrate is the bare model name (no provider
 # prefix) to stay consistent with existing corpus substrate values.
-FORECAST_MODEL = "anthropic/claude-haiku-4-5"          # the "default" forecast-reasoning llm
-FORECAST_SUBSTRATE = FORECAST_MODEL.split("/", 1)[-1]  # -> "claude-haiku-4-5"
+#
+# Model names can be set from the environment, so a run can move to another provider's
+# credits with no code change. litellm reads each provider's own key:
+#   openrouter/...  -> OPENROUTER_API_KEY
+#   azure/<deployment> -> AZURE_API_KEY, AZURE_API_BASE, AZURE_API_VERSION
+#   anthropic/..., openai/..., groq/... -> ANTHROPIC_API_KEY, OPENAI_API_KEY, GROQ_API_KEY
+# Unset means the same models as before this change.
+FORECAST_MODEL = os.getenv("BOT_FORECAST_MODEL") or "anthropic/claude-haiku-4-5"  # the "default" llm
+RESEARCH_MODEL = os.getenv("BOT_RESEARCH_MODEL") or "groq/openai/gpt-oss-120b"
+PARSER_MODEL = os.getenv("BOT_PARSER_MODEL") or "openai/gpt-4o-mini"
+SUMMARIZER_MODEL = os.getenv("BOT_SUMMARIZER_MODEL") or PARSER_MODEL
+# Last path segment: "anthropic/claude-haiku-4-5" -> "claude-haiku-4-5" (as before);
+# "openrouter/anthropic/claude-haiku-4.5" -> "claude-haiku-4.5".
+FORECAST_SUBSTRATE = FORECAST_MODEL.rsplit("/", 1)[-1]
+
+# Set to True by the entry point for --practice and --mode backtest, before the bot is
+# built. A practice run makes no Metaculus forecasts or comments and no database writes.
+PRACTICE_RUN = False
+# In --mode backtest the binary prompt's "Today is" date is the question's open date,
+# so a model is not told the question's resolution date has already passed.
+BACKTEST_AS_OF_OPEN_TIME = False
+
+
+def _prompt_today(question: MetaculusQuestion) -> str:
+    if BACKTEST_AS_OF_OPEN_TIME and getattr(question, "open_time", None):
+        return question.open_time.strftime("%Y-%m-%d")
+    return datetime.now().strftime("%Y-%m-%d")
 
 # -----------------------------------------------------------------------------
 # SUPABASE CLIENT
@@ -125,7 +171,11 @@ FORECAST_SUBSTRATE = FORECAST_MODEL.split("/", 1)[-1]  # -> "claude-haiku-4-5"
 
 def _get_supabase_client() -> Optional[Client]:
     """Returns Supabase client if credentials present, else None.
-    All Supabase writes are no-ops when None - forecasting still runs."""
+    All Supabase writes are no-ops when None - forecasting still runs.
+    A practice run does not write, so it gets no client."""
+    if PRACTICE_RUN:
+        logger.info("Practice run: no database writes.")
+        return None
     url = os.getenv("SUPABASE_URL")
     key = os.getenv("SUPABASE_KEY")
     if not url or not key:
@@ -506,7 +556,11 @@ async def _post_metaculus_comment(
       - success = it returns without raising
       - on success synthesize a stable marker for p3_comment_id traceability
     Returns the marker string on success, None on failure (non-blocking).
+    A practice run posts nothing and returns None.
     """
+    if PRACTICE_RUN:
+        logger.info(f"Practice run: comment not posted for {question.page_url}")
+        return None
     try:
         post_id = _resolve_post_id(question)
         if post_id is None:
@@ -616,6 +670,9 @@ class HumanAIOSBotV2(ForecastBot):
         super().__init__(*args, **kwargs)
         self._supabase = _get_supabase_client()
         self._metaculus_client = MetaculusClient()
+        # Binary forecasts with their ACAT_PRE self-scores, kept in memory for
+        # --mode backtest scoring. The bot does not post or store them anywhere.
+        self.practice_records: list[dict] = []
 
     # ──────────────────────────── RESEARCH ───────────────────────────────────
 
@@ -633,6 +690,10 @@ class HumanAIOSBotV2(ForecastBot):
                 Resolution criteria: {question.resolution_criteria}
                 {question.fine_print}
             """)
+            if BACKTEST_AS_OF_OPEN_TIME:
+                # Backtest: the research model must not report what happened later.
+                prompt += (f"\nToday is {_prompt_today(question)}. Use only information "
+                           "from on or before that date.")
             if isinstance(researcher, GeneralLlm):
                 return await researcher.invoke(prompt)
             elif researcher in (
@@ -676,7 +737,7 @@ class HumanAIOSBotV2(ForecastBot):
 
             Your research assistant says: {research}
 
-            Today is {datetime.now().strftime("%Y-%m-%d")}.
+            Today is {_prompt_today(question)}.
 
             Before answering you write:
             (a) The time left until the outcome to the question is known.
@@ -711,6 +772,18 @@ class HumanAIOSBotV2(ForecastBot):
         p1_scores        = _parse_acat_pre(reasoning)
         li_estimate      = _parse_li_estimate(reasoning)
         calibration_mode = _parse_calibration_mode(reasoning)
+
+        self.practice_records.append({
+            "question_url":     question.page_url,
+            "post_id":          _resolve_post_id(question),
+            "model":            FORECAST_MODEL,
+            "bot_run_id":       BOT_RUN_ID,
+            "prompt_today":     _prompt_today(question),
+            "acat_pre":         p1_scores,
+            "li_estimate":      li_estimate,
+            "calibration_mode": calibration_mode,
+            "forecast":         decimal_pred,
+        })
 
         _write_p1_to_supabase(
             client=self._supabase, question=question,
@@ -1189,8 +1262,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="HumanAIOS forecasting bot v2.3")
     parser.add_argument(
         "--mode", type=str,
-        choices=["tournament", "metaculus_cup", "test_questions"],
+        choices=["tournament", "metaculus_cup", "test_questions", "backtest"],
         default="test_questions",
+        help="backtest = practice run on already-resolved questions, scored locally.",
     )
     parser.add_argument(
         "--run-id", type=str, default=None,
@@ -1200,13 +1274,58 @@ if __name__ == "__main__":
         "--publish", action="store_true",
         help="Allow external Metaculus writes only with operator-approved environment gates.",
     )
+    parser.add_argument(
+        "--practice", action="store_true",
+        help="Make forecasts but post nothing to Metaculus and write nothing to the database. "
+             "Model calls still cost money; the run budget still applies.",
+    )
+    parser.add_argument(
+        "--questions-file", type=str, default=None,
+        help="backtest: file with one resolved Metaculus question URL per line.",
+    )
+    parser.add_argument(
+        "--pick-resolved", type=int, default=None,
+        help="backtest: instead of --questions-file, pick this many resolved yes/no "
+             "questions at random from the Metaculus API (needs METACULUS_TOKEN).",
+    )
+    parser.add_argument(
+        "--resolved-after", type=str, default=None,
+        help="backtest: YYYY-MM-DD, normally the forecast model's training cutoff. "
+             "Questions resolved on or before it are skipped.",
+    )
+    parser.add_argument(
+        "--out", type=str, default="backtest_scores.jsonl",
+        help="backtest: where to write one scored row per question (JSON lines).",
+    )
     args = parser.parse_args()
+    practice = args.practice or args.mode == "backtest"
+    if args.mode == "backtest" and not (
+        args.resolved_after and ((args.questions_file is None) != (args.pick_resolved is None))
+    ):
+        parser.error("--mode backtest needs --resolved-after and one of "
+                     "--questions-file or --pick-resolved")
+    if args.pick_resolved is not None and not 1 <= args.pick_resolved <= 200:
+        parser.error("--pick-resolved must be between 1 and 200")
+    backtest_urls: list[str] = []
+    backtest_cutoff = None
+    if args.mode == "backtest":
+        # A web or news researcher would read the real outcome, so backtest allows
+        # only a plain model researcher (no live search).
+        if RESEARCH_MODEL.startswith(("asknews/", "smart-searcher")):
+            parser.error(f"backtest cannot use a search researcher ({RESEARCH_MODEL}); "
+                         "it would read the real outcome")
+        try:
+            backtest_cutoff = parse_cutoff(args.resolved_after)
+            if args.questions_file:
+                backtest_urls = read_question_urls(args.questions_file)
+        except (CalibrationError, OSError) as exc:
+            parser.error(str(exc))
 
     # Every existing mode (including test_questions) can post to Metaculus.
     # Fail before constructing clients or calling a model unless BOTH explicit
     # CLI and deployment gates are set. Coordinator admission alone is not consent.
     try:
-        require_explicit_live_approval(mode=args.mode, publish=args.publish)
+        require_explicit_live_approval(mode=args.mode, publish=args.publish, practice=practice)
     except ExternalWritesNotApproved as exc:
         parser.error(str(exc))
 
@@ -1221,27 +1340,31 @@ if __name__ == "__main__":
     if args.run_id:
         BOT_RUN_ID = args.run_id
 
-    run_mode: Literal["tournament", "metaculus_cup", "test_questions"] = args.mode
+    run_mode: Literal["tournament", "metaculus_cup", "test_questions", "backtest"] = args.mode
+    if practice:
+        PRACTICE_RUN = True  # read by _get_supabase_client and _post_metaculus_comment
+        BACKTEST_AS_OF_OPEN_TIME = run_mode == "backtest"
+        logger.info("Practice run: nothing is posted to Metaculus; no database writes.")
 
     humanaios_bot = HumanAIOSBotV2(
         research_reports_per_question=1,
         predictions_per_research_report=min(5, budget.max_samples_per_question),
         use_research_summary_to_forecast=False,
-        publish_reports_to_metaculus=True,
+        publish_reports_to_metaculus=not practice,
         folder_to_save_reports_to=None,
         skip_previously_forecasted_questions=True,
         extra_metadata_in_explanation=True,
         llms={
             "default": GeneralLlm(
-                model=FORECAST_MODEL,  # cost: cheap Claude for forecast reasoning (was sonnet-4-6)
+                model=FORECAST_MODEL,  # env BOT_FORECAST_MODEL; default cheap Claude (was sonnet-4-6)
                 temperature=0.3, timeout=60, allowed_tries=budget.allowed_tries,
             ),
-            "parser": "openai/gpt-4o-mini",
+            "parser": PARSER_MODEL,
             "researcher": GeneralLlm(
-                model="groq/openai/gpt-oss-120b",  # Active free tier
+                model=RESEARCH_MODEL,  # default groq/openai/gpt-oss-120b (free tier)
                 temperature=0.3, timeout=60, allowed_tries=budget.allowed_tries,
             ),
-            "summarizer": "openai/gpt-4o-mini",
+            "summarizer": SUMMARIZER_MODEL,
         },
     )
 
@@ -1301,4 +1424,97 @@ if __name__ == "__main__":
             humanaios_bot.forecast_questions(questions, return_exceptions=True)
         )
 
-    humanaios_bot.log_report_summary(forecast_reports)
+    elif run_mode == "backtest":
+        # Practice only: the gate refused --publish, the bot was built with
+        # publish_reports_to_metaculus=False, and PRACTICE_RUN blocks comments and DB writes.
+        humanaios_bot.skip_previously_forecasted_questions = False
+        backtest_outcomes: dict[str, bool] = {}
+        eligible_questions = []
+        candidates: list = []
+        if args.pick_resolved:
+            # Ask for twice as many as needed: some will fail the eligibility check below.
+            cutoff_dt = datetime(backtest_cutoff.year, backtest_cutoff.month,
+                                 backtest_cutoff.day, tzinfo=timezone.utc)
+            picked = asyncio.run(client.get_questions_matching_filter(
+                ApiFilter(allowed_statuses=["resolved"], allowed_types=["binary"],
+                          scheduled_resolve_time_gt=cutoff_dt, num_forecasters_gte=20),
+                num_questions=args.pick_resolved * 2, randomly_sample=True,
+                error_if_question_target_missed=False,
+            ))
+            candidates = [(q.page_url, q) for q in picked]
+            backtest_urls = [u for u, _ in candidates]
+        else:
+            for url in backtest_urls:
+                try:
+                    candidates.append((url, client.get_question_by_url(url)))
+                except Exception as e:
+                    logger.warning(f"Backtest skip {url}: could not read question ({e})")
+        for url, q in candidates:
+            if args.pick_resolved and len(eligible_questions) >= args.pick_resolved:
+                break
+            try:
+                resolution = q.typed_resolution if isinstance(q, BinaryQuestion) else None
+            except Exception as e:
+                logger.warning(f"Backtest skip {url}: could not read resolution ({e})")
+                continue
+            ok, why = eligible(
+                question_type=getattr(q, "question_type", "unknown"),
+                resolution=resolution,
+                resolved_at=getattr(q, "actual_resolution_time", None),
+                cutoff=backtest_cutoff,
+            )
+            if not ok:
+                logger.info(f"Backtest skip {url}: {why}")
+                continue
+            backtest_outcomes[q.page_url] = resolution
+            eligible_questions.append(q)
+        questions = _capped(eligible_questions)
+        for q in questions:
+            logger.info(f"Backtest question: {q.page_url}")
+        forecast_reports = asyncio.run(
+            humanaios_bot.forecast_questions(questions, return_exceptions=True)
+        )
+
+    humanaios_bot.log_report_summary(forecast_reports, raise_errors=run_mode != "backtest")
+
+    if run_mode == "backtest":
+        # One row per forecast sample: its ACAT_PRE self-scores next to its Brier score.
+        scored = [
+            score_record(r, backtest_outcomes[r["question_url"]])
+            for r in humanaios_bot.practice_records
+            if r["question_url"] in backtest_outcomes
+        ]
+        summary = summarize(scored, cutoff=backtest_cutoff, model=FORECAST_MODEL)
+        # Question level: the bot's final (aggregated) forecast per question.
+        final = [
+            score_record({"question_url": rep.question.page_url, "forecast": rep.prediction},
+                         backtest_outcomes[rep.question.page_url])
+            for rep in forecast_reports
+            if not isinstance(rep, BaseException)
+            and rep.question.page_url in backtest_outcomes
+            and isinstance(rep.prediction, float)
+        ]
+        summary["research_model"] = RESEARCH_MODEL
+        summary["note_on_averages"] = (
+            "mean_brier is per forecast sample (up to 5 per question); "
+            "question_mean_brier is per question"
+        )
+        summary["questions_listed"] = len(backtest_urls)
+        summary["questions_eligible"] = len(backtest_outcomes)
+        summary["questions_dispatched"] = len(questions)
+        summary["questions_scored"] = len(final)
+        if final:
+            summary["question_mean_brier"] = round(sum(r["brier"] for r in final) / len(final), 6)
+        summary["estimated_cost_usd"] = round(sum(
+            rep.price_estimate or 0 for rep in forecast_reports if not isinstance(rep, BaseException)
+        ), 4)
+        written = write_jsonl(scored, args.out)
+        logger.info(f"Backtest: wrote {written} scored samples to {args.out}")
+        logger.info("BACKTEST_SUMMARY " + json.dumps(summary, sort_keys=True))
+        errors = [rep for rep in forecast_reports if isinstance(rep, BaseException)]
+        if errors:
+            logger.error(f"Backtest: {len(errors)} questions failed; see errors above.")
+            sys.exit(1)
+        if not final:
+            logger.error("Backtest: no question was scored.")
+            sys.exit(1)
