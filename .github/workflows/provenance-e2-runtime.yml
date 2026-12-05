@@ -1,4 +1,4 @@
-name: Provenance E3.2 reservation to effect
+name: Provenance E3.3 external effect receipts
 on:
   pull_request:
     paths:
@@ -46,10 +46,12 @@ jobs:
           set -o pipefail
           node experiments/provenance_authority_e0/runtime_probe/clock-runtime.test.mjs runtime-deps | tee clock-regression.json
           node experiments/provenance_authority_e0/runtime_probe/execution-runtime.test.mjs runtime-deps | tee execution-receipt.json
+          node experiments/provenance_authority_e0/runtime_probe/external-runtime.test.mjs runtime-deps | tee external-receipt.json
       - uses: actions/upload-artifact@v4
         with:
-          name: provenance-reservation-effect-receipts
+          name: provenance-external-effect-receipts
           path: |
             clock-regression.json
             execution-receipt.json
+            external-receipt.json
           if-no-files-found: error
