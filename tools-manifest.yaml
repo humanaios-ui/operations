@@ -3001,7 +3001,7 @@ tools:
 - tool_id: HAIOS-TOOL-250
   name: research_opportunity_observe
   path: tools/research_opportunity_observe.js
-  version: 1.0.1
+  version: 1.0.2
   category: reporting_tool
   zone: 1
   status: draft

@@ -260,7 +260,7 @@ These tools declare Zone 2/3 (ratify / Night-executes) authority with no Z2 hash
 | HAIOS-TOOL-196 | map-to-mitigation | `scripts/map-to-mitigation.py` | unversioned | 1 | draft | no-builder-markers, no-smoke-test | Topic-to-Mitigation Mapper |
 | HAIOS-TOOL-229 | system_graph_render | `tools/system_graph_render_v1_0.py` | 1.0.0 | 1 | draft | — | Renders system_graph.json to Markdown with a provenance header (source sha256, source generated_at, rendering commit) so prose copies of the system graph, including the Google Drive mirror, point back at the file they came from; --check detects drift of a rendered copy. |
 | HAIOS-TOOL-247 | render_workflow_inventory | `tools/render_workflow_inventory.py` | 1.1.0 | 1 | draft | — | Regenerate the workflow inventory inside .github/WORKFLOWS.md. |
-| HAIOS-TOOL-250 | research_opportunity_observe | `tools/research_opportunity_observe.js` | 1.0.1 | 1 | draft | — | Read-only snapshot of current human-reviewed research issue pins. |
+| HAIOS-TOOL-250 | research_opportunity_observe | `tools/research_opportunity_observe.js` | 1.0.2 | 1 | draft | — | Read-only snapshot of current human-reviewed research issue pins. |
 
 ## Research — `research_tool` (10)
 

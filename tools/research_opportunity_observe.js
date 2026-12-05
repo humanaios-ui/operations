@@ -4,7 +4,7 @@ const {createHash} = require("node:crypto");
 const {readFileSync,mkdirSync,writeFileSync} = require("node:fs");
 let TOOL_NAME, TOOL_VERSION, TOOL_CATEGORY, TOOL_ZONE;
 TOOL_NAME = "research_opportunity_observe";
-TOOL_VERSION = "1.0.1";
+TOOL_VERSION = "1.0.2";
 TOOL_CATEGORY = "reporting_tool";
 TOOL_ZONE = 1;
 const repositoryURL = "https://api.github.com/repos/humanaios-ui/operations";
@@ -22,17 +22,31 @@ function normalize(issue) {
   return [issue.number,issue.title,issue.body,issue.state,issue.locked,labels,issue.id,issue.repository_url,issue.updated_at];
 }
 
+function validReviewRecord(r) {
+  return !(!r || !Number.isSafeInteger(r.number) || r.number<1 || typeof r.sha256!=="string" || !/^[a-f0-9]{64}$/.test(r.sha256) || typeof r.review_ref!=="string" || !/^https:\/\/github\.com\/humanaios-ui\/operations\/(?:issues|pull)\/[1-9]\d*#(?:issuecomment|pullrequestreview)-[1-9]\d*$/.test(r.review_ref)) &&
+    typeof r.reviewed_by==="string" && /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/.test(r.reviewed_by) && !r.reviewed_by.includes("--");
+}
 function validateManifest(doc) {
-  if(!doc || doc.schema!=="research-opportunities/v2" || !Array.isArray(doc.reviewed) || doc.reviewed.length>50) throw Error("invalid manifest");
+  if(!doc || doc.schema!=="research-opportunities/v3" || !Array.isArray(doc.reviewed) || doc.reviewed.length>50) throw Error("invalid manifest");
   const seen=new Set();
   for(const r of doc.reviewed) {
-    if(!r || !Number.isSafeInteger(r.number) || r.number<1 || seen.has(r.number) || typeof r.sha256!=="string" || !/^[a-f0-9]{64}$/.test(r.sha256) || typeof r.review_ref!=="string" || !/^https:\/\/github\.com\/humanaios-ui\/operations\/(?:issues|pull)\/[1-9]\d*#(?:issuecomment|pullrequestreview)-[1-9]\d*$/.test(r.review_ref)) throw Error("invalid review record");
+    if(!validReviewRecord(r) || seen.has(r.number)) throw Error("invalid review record");
     seen.add(r.number);
   }
   return doc.reviewed;
 }
+// Routing is not evidence of eligibility.
+function routeEvent(eventName,event,doc) {
+  const reviewed=validateManifest(doc);
+  if(eventName==="push" || eventName==="workflow_dispatch") return true;
+  if(eventName!=="issues" && eventName!=="issue_comment") return false;
+  const issue=event?.issue;
+  if(!issue || issue.pull_request || !Number.isSafeInteger(issue.number) || issue.number<1) return false;
+  return reviewed.some(r=>r.number===issue.number);
+}
 
 function eligible(issue,record,digest) {
+  if(!validReviewRecord(record)) return {number:record?.number??null,status:"HOLD",reason:"invalid review record"};
   let n;
   try { n=normalize(issue); } catch {return {number:record.number,status:"HOLD",reason:"invalid issue"};}
   const [number,title,body,state,locked,labels]=n;
@@ -52,7 +66,7 @@ function graphic(rows,status) {
 
 function selfTest(){
  const valid={number:7,id:123,repository_url:repositoryURL,updated_at:"2026-01-01T00:00:00Z",title:"Test & <tag>",body:"bounded test",state:"open",locked:false,labels:[{name:"help wanted"},{name:"experiment"}]};
- const sha="a".repeat(64), record={number:7,sha256:sha,review_ref:"https://github.com/humanaios-ui/operations/pull/10#pullrequestreview-20"};
+ const sha="a".repeat(64), record={number:7,sha256:sha,reviewed_by:"reviewer-example",review_ref:"https://github.com/humanaios-ui/operations/pull/10#pullrequestreview-20"};
  const digest=(s)=>s===JSON.stringify(normalize(valid))?sha:"b".repeat(64);
  const tests=[
  ["valid",()=>eligible(valid,record,digest).status==="ELIGIBLE"],
@@ -73,11 +87,27 @@ function selfTest(){
  ["pull request",()=>eligible({...valid,pull_request:{}},record,digest).status==="HOLD"],
  ["wrong number",()=>eligible({...valid,number:8},record,digest).status==="HOLD"],
  ["invalid body",()=>eligible({...valid,body:null},record,digest).status==="HOLD"],
- ["empty manifest",()=>validateManifest({schema:"research-opportunities/v2",reviewed:[]}).length===0],
- ["duplicate",()=>{try{validateManifest({schema:"research-opportunities/v2",reviewed:[record,record]});return false}catch{return true}}],
- ["invalid review reference",()=>{try{validateManifest({schema:"research-opportunities/v2",reviewed:[{...record,review_ref:"https://example.org/"}]});return false}catch{return true}}],
+ ["empty manifest",()=>validateManifest({schema:"research-opportunities/v3",reviewed:[]}).length===0],
+ ["duplicate",()=>{try{validateManifest({schema:"research-opportunities/v3",reviewed:[record,record]});return false}catch{return true}}],
+ ["invalid review reference",()=>{try{validateManifest({schema:"research-opportunities/v3",reviewed:[{...record,review_ref:"https://example.org/"}]});return false}catch{return true}}],
  ["XML escaping",()=>graphic([eligible(valid,record,digest)],"Snapshot").includes("Test &amp; &lt;tag&gt;")],
- ["label order stable",()=>eligible({...valid,labels:[...valid.labels].reverse()},record,digest).status==="ELIGIBLE"]
+ ["label order stable",()=>eligible({...valid,labels:[...valid.labels].reverse()},record,digest).status==="ELIGIBLE"],
+ ["changed title",()=>eligible({...valid,title:"changed"},record,digest).status==="HOLD"],
+ ["missing reviewer",()=>eligible(valid,{...record,reviewed_by:undefined},digest).status==="HOLD"],
+ ["missing review reference",()=>eligible(valid,{...record,review_ref:undefined},digest).status==="HOLD"],
+ ["missing hash",()=>eligible(valid,{...record,sha256:undefined},digest).status==="HOLD"],
+ ["manifest rejects missing reviewer",()=>{try{validateManifest({schema:"research-opportunities/v3",reviewed:[{...record,reviewed_by:undefined}]});return false}catch{return true}}],
+ ["manifest rejects missing review reference",()=>{try{validateManifest({schema:"research-opportunities/v3",reviewed:[{...record,review_ref:undefined}]});return false}catch{return true}}],
+ ["route reviewed issue",()=>routeEvent("issues",{issue:{number:7}},{schema:"research-opportunities/v3",reviewed:[record]})===true],
+ ["route reviewed issue comment",()=>routeEvent("issue_comment",{issue:{number:7}},{schema:"research-opportunities/v3",reviewed:[record]})===true],
+ ["exclude PR comment even if number pinned",()=>routeEvent("issue_comment",{issue:{number:7,pull_request:{}}},{schema:"research-opportunities/v3",reviewed:[record]})===false],
+ ["exclude unpinned issue",()=>routeEvent("issues",{issue:{number:8}},{schema:"research-opportunities/v3",reviewed:[record]})===false],
+ ["exclude unpinned issue comment",()=>routeEvent("issue_comment",{issue:{number:8}},{schema:"research-opportunities/v3",reviewed:[record]})===false],
+ ["exclude issue churn with empty manifest",()=>routeEvent("issues",{issue:{number:7}},{schema:"research-opportunities/v3",reviewed:[]})===false],
+ ["manual refresh",()=>routeEvent("workflow_dispatch",{},{schema:"research-opportunities/v3",reviewed:[]})===true],
+ ["manifest push refresh",()=>routeEvent("push",{},{schema:"research-opportunities/v3",reviewed:[]})===true],
+ ["invalid event",()=>routeEvent("issues",{issue:{number:"7"}},{schema:"research-opportunities/v3",reviewed:[record]})===false],
+ ["unknown event",()=>routeEvent("pull_request",{issue:{number:7}},{schema:"research-opportunities/v3",reviewed:[record]})===false]
  ];
  return tests.map(([name,fn])=>({name,pass:fn()}));
 }
@@ -97,12 +127,18 @@ async function __main__(){
   if(args.length===1 && ["--self-test","--smoke-test"].includes(args[0])){
     const results=selfTest(); console.log(JSON.stringify(results,null,2)); if(results.some(r=>!r.pass))process.exitCode=1; return;
   }
+  if(args.length===1 && args[0]==="--route"){
+    const eventName=process.env.GITHUB_EVENT_NAME;
+    const event=JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH,"utf8"));
+    const doc=JSON.parse(readFileSync("docs/research/reviewed-opportunities.json","utf8"));
+    console.log(routeEvent(eventName,event,doc)?"true":"false"); return;
+  }
   if(args.length===2 && args[0]==="--pin" && /^[1-9][0-9]*$/.test(args[1])){
     const {issue,observedAt}=await fetchIssue(Number(args[1]));
     if(!settled(issue,observedAt)) throw Error("revision too recent or server time unavailable");
     console.log(digest(JSON.stringify(normalize(issue)))); return;
   }
-  if(args.length!==1 || args[0]!=="--render")throw Error("use --self-test, --pin NUMBER, or --render");
+  if(args.length!==1 || args[0]!=="--render")throw Error("use --self-test, --route, --pin NUMBER, or --render");
   let rows=[],state="OBSERVED",error=null;
   try{
     const reviewed=validateManifest(JSON.parse(readFileSync("docs/research/reviewed-opportunities.json","utf8")));
@@ -122,4 +158,4 @@ async function __main__(){
   console.log(summary);
 }
 if(require.main===module) __main__().catch(()=>{console.error("Research opportunity observer failed");process.exitCode=1;});
-module.exports={normalize,validateManifest,eligible,settled,graphic,selfTest};
+module.exports={normalize,validateManifest,eligible,settled,graphic,selfTest,routeEvent,validReviewRecord};
