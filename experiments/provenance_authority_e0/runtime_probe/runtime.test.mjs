@@ -18,7 +18,7 @@ for(const [f,h] of [['review/worker.mjs','94ed4b6e0d9b0158dbfa975070235786ee5cb0
  const dest=path.join(here,'frozen-e1',f);mkdirSync(path.dirname(dest),{recursive:true});copyFileSync(path.join(deps,f),dest);
 }
 const require=createRequire(path.join(deps,'package.json'));
-const {Miniflare}=await import(pathToFileURL(require.resolve('miniflare')).href);
+const {Miniflare,convertV4MiniflareOptions}=await import(pathToFileURL(require.resolve('miniflare')).href);
 const lock=JSON.parse(readFileSync(path.join(deps,'package-lock.json')));
 const miniflare=JSON.parse(readFileSync(path.join(deps,'node_modules/miniflare/package.json'))).version;
 const workerd=JSON.parse(readFileSync(path.join(deps,'node_modules/workerd/package.json'))).version;
@@ -38,14 +38,15 @@ async function token(c=claims){const s=Buffer.from(JSON.stringify({alg:'RS256',k
 const t1=await token(),t2=await token({...claims,email:'two@example.invalid',sub:'synthetic-two'}),t3=await token({...claims,sub:'replacement-subject'}),short=await token({...claims,exp:NOW+1}),role=await token({...claims,role:'artist',authority_effect:'GRANT'});
 let db,afterProof=null,nextNow=NOW;
 const entries=['worker.mjs','adapter.mjs','frozen-e1/review/worker.mjs','frozen-e1/release-desk/guide-agent.mjs'].map(f=>({type:'ESModule',path:path.join(here,f)}));
-const mf=new Miniflare({modules:entries,modulesRoot:here,compatibilityDate:'2026-11-23',bindings:{...cfg,FIXTURE_ONLY:'E2_RUNTIME_PROBE',FIXED_NOW:NOW,FIXTURE_JWK:JSON.stringify(jwk)},d1Databases:{EVIDENCE:'11111111-1111-4111-8111-111111111111'},d1Persist:false,
+assert.equal(typeof convertV4MiniflareOptions,'function');
+const mf=new Miniflare(convertV4MiniflareOptions({modules:entries,modulesRoot:here,compatibilityDate:'2026-11-23',bindings:{...cfg,FIXTURE_ONLY:'E2_RUNTIME_PROBE',FIXED_NOW:NOW,FIXTURE_JWK:JSON.stringify(jwk)},d1Databases:{EVIDENCE:'11111111-1111-4111-8111-111111111111'},d1Persist:false,
  serviceBindings:{POLICY:async req=>{
    if(req.method!=='POST'||new URL(req.url).pathname!=='/verify')return new Response(null,{status:400});
    const input=await req.text();if(input.length>32768)return new Response(null,{status:400});
    const verdict=JSON.parse(python(['check'],input));
    if(afterProof)await afterProof();
    return Response.json({verdict,next_now:nextNow});
- }}});
+ }}}));
 const results=[],races=[];
 try {
  await mf.ready;
