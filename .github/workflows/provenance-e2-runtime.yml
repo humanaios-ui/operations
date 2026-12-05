@@ -38,7 +38,9 @@ jobs:
       - name: Restore existing FLTA locked dependencies (no deployment)
         working-directory: runtime-deps
         run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: python -m pip install --only-binary=:all: cryptography==46.0.4
+      - name: Restore pinned synthetic Python oracle dependency
+        run: |
+          python -m pip install --only-binary=:all: cryptography==46.0.4
       - name: Run actual local Worker and D1 binding probe
         run: |
           set -o pipefail
