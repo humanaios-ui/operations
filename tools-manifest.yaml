@@ -30,7 +30,7 @@ excluded_dirs:
 - skills
 - tests
 counts:
-  tools: 237
+  tools: 239
   mcp_servers: 2
   excluded: 4
   builder_markers_present: 188
@@ -3010,6 +3010,32 @@ tools:
   smoke_test: true
   builder_markers: true
   purpose: Read-only snapshot of current human-reviewed research issue pins.
+- tool_id: HAIOS-TOOL-251
+  name: observatory_dashboard
+  path: tools/observatory_dashboard_v1_0.py
+  version: 1.0.0
+  category: reporting_tool
+  zone: 1
+  status: draft
+  interface: cli
+  lang: python
+  smoke_test: false
+  builder_markers: false
+  purpose: observatory_dashboard_v1_0.py - deterministic Repository Systems Observatory (E0).
+  session: observatory-e0
+- tool_id: HAIOS-TOOL-252
+  name: observatory_status
+  path: tools/observatory_status_v1_0.py
+  version: 1.0.0
+  category: reporting_tool
+  zone: 1
+  status: draft
+  interface: cli
+  lang: python
+  smoke_test: false
+  builder_markers: false
+  purpose: observatory_status_v1_0.py - independent freshness indicator for the Observatory snapshot.
+  session: observatory-e0
 mcp_servers:
 - server_id: HAIOS-MCP-001
   server: rentahuman

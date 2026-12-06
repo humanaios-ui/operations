@@ -1,0 +1,149 @@
+# Observatory update workflow - prepared for INDEPENDENT REVIEW. INACTIVE BY DEFAULT.
+#
+# Authority effect: NONE. Read-only token, dry-run artifact only, no commit-back, no deployment.
+#
+# Why inactive: every job is gated on the repository VARIABLE OBSERVATORY_ENABLED == 'true'.
+# The variable is unset by default, so merging this file runs nothing but a skipped job.
+# Enabling (a human step, not performed by this change): see
+# docs/observatory/OBSERVATORY_REPORT.md section "Authorization steps".
+#
+# Not here on purpose:
+#   * schedule (periodic reconciliation) - commented out below; REQUIRES EXPLICIT AUTHORIZATION
+#     and an entry in docs/RUNNING.md in the same PR that enables it.
+#   * publish / commit-back - there is no write permission and no push step anywhere in this file.
+#     Publishing the snapshot to docs/observatory/ is a separate, human-reviewed PR from the artifact.
+#   * GitHub Actions has no review-thread trigger; resolved/unresolved thread changes are caught by
+#     pull_request_review events and by the (disabled) periodic reconciliation.
+name: observatory-update
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/observatory/**'
+      - 'build/observatory/**'
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review, converted_to_draft]
+    paths-ignore:
+      - 'docs/observatory/**'
+      - 'build/observatory/**'
+  workflow_run:
+    workflows: [repository-admission-gate, security-gates, quality-baseline]
+    types: [completed]
+  issues:
+    types: [opened, closed, reopened, edited]
+  pull_request_review:
+    types: [submitted, dismissed]
+  workflow_dispatch: {}
+  # schedule:            # REQUIRES EXPLICIT AUTHORIZATION - do not uncomment without a human decision
+  #   - cron: '17 */6 * * *'
+
+permissions:
+  contents: read
+  actions: read
+  checks: read
+  statuses: read
+  issues: read
+  pull-requests: read
+
+concurrency:
+  # One refresh at a time. A newer observation supersedes an older one: output is derived from current
+  # state, so cancelling the older run loses nothing. Idempotency key (source SHA + input hash) is also
+  # checked inside the pipeline, so a duplicate event is a no-op.
+  group: observatory-update
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    # Inactive unless the variable is explicitly 'true'. Own bot output never retriggers a refresh.
+    if: ${{ vars.OBSERVATORY_ENABLED == 'true' && github.repository == 'humanaios-ui/operations' && github.actor != 'github-actions[bot]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      head_sha: ${{ steps.head.outputs.sha }}
+    steps:
+      # Always the trusted default branch, even for pull_request events: PR code is never executed here.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+
+      - name: Record default-branch head
+        id: head
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Collect read-only observation
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/observatory_dashboard_v1_0.py collect --repo "$GITHUB_REPOSITORY" --out build/observation_input.json
+
+      - name: Write event descriptor (values passed via env, never interpolated into the script)
+        env:
+          EV_NAME: ${{ github.event_name }}
+          EV_ACTOR: ${{ github.actor }}
+          EV_MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          ev = {"name": os.environ["EV_NAME"], "actor": os.environ["EV_ACTOR"],
+                "message": os.environ.get("EV_MESSAGE") or None}
+          json.dump(ev, open("build/event.json", "w"))
+          PY
+
+      # Dry run only: --publish is never passed. Output goes to build/observatory and is uploaded as an artifact.
+      - name: Run pipeline (dry run)
+        run: |
+          python3 tools/observatory_dashboard_v1_0.py run \
+            --input build/observation_input.json --event build/event.json \
+            --snapshot-dir docs/observatory --out-dir build/observatory | tee build/pipeline_result.json
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: observatory-dry-run
+          path: |
+            build/observatory/
+            build/pipeline_result.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+  status:
+    # Separate job: runs even if `refresh` failed, and does not import the generator.
+    needs: refresh
+    if: ${{ always() && vars.OBSERVATORY_ENABLED == 'true' && github.repository == 'humanaios-ui/operations' && github.actor != 'github-actions[bot]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+
+      - name: Write status indicator (dry run, artifact only)
+        env:
+          REFRESH_RESULT: ${{ needs.refresh.result }}
+          HEAD_SHA: ${{ needs.refresh.outputs.head_sha }}
+        run: |
+          case "$REFRESH_RESULT" in
+            success) cls=NONE ;;
+            failure) cls=GENERATOR ;;
+            *) cls=UNKNOWN ;;
+          esac
+          python3 tools/observatory_status_v1_0.py --snapshot-dir docs/observatory --out-dir build/status \
+            --head-sha "$HEAD_SHA" --failure-class "$cls"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: observatory-status
+          path: build/status/
+          retention-days: 14
+
+  # publish: intentionally absent. A publish job needs `contents: write`; adding one is a permissions
+  # expansion that must be a separate, explicitly authorized, independently reviewed change.
