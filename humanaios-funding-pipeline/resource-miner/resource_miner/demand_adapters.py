@@ -53,6 +53,11 @@ def _profile_bundle(
     evidence: list[EvidenceRef],
     **profile_kwargs: Any,
 ) -> tuple[BrokerOpportunity, DemandProfile]:
+    # Identity belongs in the opportunity hash, including shared API endpoints.
+    if not source_identity.strip():
+        raise ValueError("source identity required")
+    evidence = [*evidence, *_ev(source_url, evidence[0].observed_at,
+                                  f"Record source identity: {source_identity}")]
     opportunity = build_opportunity(
         title=title,
         source_kind=source_kind,
@@ -149,9 +154,9 @@ def adapt_github_issue(
 
     closing_refs = sorted(
         {
-            match.group(1)
+            f"{match.group(1)}#{match.group(2)}" if match.group(1) else match.group(2)
             for match in re.finditer(
-                r"(?i)\b(?:fixes|closes|resolves)\s+(?:[\w.-]+/[\w.-]+)?#(\d+)\b",
+                r"(?i)\b(?:fixes|closes|resolves)\s+([\w.-]+/[\w.-]+)?#(\d+)\b",
                 body,
             )
         }
@@ -185,7 +190,14 @@ def adapt_grants_gov(
     observed_at: str,
     source_url: str = "https://api.grants.gov/v1/api/fetchOpportunity",
 ) -> tuple[BrokerOpportunity, DemandProfile]:
-    data = payload.get("data") if isinstance(payload.get("data"), dict) else payload
+    data = payload.get("data", payload)
+    if not isinstance(data, dict):
+        raise ValueError("Grants.gov opportunity record missing")
+    identifiers = [data.get("id"), data.get("opportunityNumber")]
+    if any(value is not None and (type(value) not in (str, int) or not str(value).strip()) for value in identifiers):
+        raise ValueError("invalid Grants.gov opportunity identity")
+    if not any(value is not None for value in identifiers):
+        raise ValueError("Grants.gov opportunity record missing identity")
     synopsis = data.get("synopsis") or {}
     opportunity_number = str(data.get("opportunityNumber") or data.get("id") or "").strip()
     title = str(data.get("opportunityTitle") or "Grants.gov opportunity").strip()
@@ -195,7 +207,9 @@ def adapt_grants_gov(
         or data.get("owningAgencyCode")
         or "Federal agency"
     ).strip()
-    identity = opportunity_number or str(data.get("id") or title)
+    identity = opportunity_number or str(data.get("id"))
+    if data.get("id") is not None and data.get("opportunityNumber") is not None:
+        identity = f"{opportunity_number}|id:{data['id']}"
     evidence = _ev(
         source_url,
         observed_at,
@@ -642,6 +656,8 @@ def adapt_compliance_demand(
             raise ValueError(f"unsupported compliance normative operator: {operator}")
         weight = item.get("weight")
         if weight is not None:
+            if mode in {"PROHIBITED", "CONDITIONAL"}:
+                raise ValueError("weight cannot override a prohibition or condition")
             mode = "SCORED"
         statement = str(item.get("statement") or "").strip()
         if not statement:
