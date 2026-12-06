@@ -302,3 +302,7 @@ baseline_tests:
   - path: tools/tests/test_admission_ruling_graph_workflow.py
     requires: []
     description: Structural pin of the admission-ruling-graph workflow (event-driven, main only, no loop on its own merge, draft PR, two standard actions)
+
+  - path: tools/tests/test_agent_terminus_guard.py
+    requires: []
+    description: Report-only agent terminus guard finds the latest trusted /review, voids it on a later commit or agent comment, ignores repository automation, and flags a reviewer's word naming PR-Agent (Q-PR-AGENT-RELAND-01 items 3 and 4)
