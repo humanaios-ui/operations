@@ -4,9 +4,9 @@ Rendered from `z1-inbox/INDEX.yaml` (SSOT). **Do not hand-edit — edit the inde
 
 A **candidate** asks Z2 for a decision. A **record** reports, receipts or hands off and asks for nothing. A candidate stays open until a decision lands: a state, not a clock, closes it (Q-STATE-CLOSURE-01), so no due date is shown. Signing is **Night** — `.z1-control/validate.py` refuses any other signature.
 
-**143 candidates** — ⏳ awaiting Z2 5 · ✅ ratified 128 · ⤴️ superseded 2 · ↩️ withdrawn 8 · **97 records**
+**144 candidates** — ⏳ awaiting Z2 6 · ✅ ratified 128 · ⤴️ superseded 2 · ↩️ withdrawn 8 · **97 records**
 
-## Awaiting Z2 (5)
+## Awaiting Z2 (6)
 
 Oldest first. Age is shown by the triage job as a measurement; it closes and escalates nothing.
 
@@ -15,6 +15,7 @@ Oldest first. Age is shown by the triage job as a measurement; it closes and esc
 | 2026-11-28 | **Q-ACAT-AI-LOUNGE-CLAIMS-01** | Three public AI claims from AI Lounge as ACAT E0 test candidates (mutation survivors behind 100% coverage, source-support labels, corrected memory after restart) | `z1-inbox/2026-11-28/Q-ACAT-AI-LOUNGE-CLAIMS-01.md` |
 | 2026-11-28 | **Q-ACAT-MUTATION-E0-01** | ACAT-MUTATION-E0: plant faults in a copy of the ACAT Core-6 loop, let an agent fix its tests, and check the fix on held-out faults | `z1-inbox/2026-11-28/Q-ACAT-MUTATION-E0-01.md` |
 | 2026-11-28 | **Q-AEO-GEO-PUBLIC-CANON-01** | One source for every public profile (LinkedIn, Substack, GitHub, X, ORCID, Hugging Face, websites), kept matched by AEO/GEO | `z1-inbox/2026-11-28/Q-AEO-GEO-PUBLIC-CANON-01.md` |
+| 2026-11-29 | **Q-PR-AGENT-RELAND-01** | Re-land PR-Agent properly: advisory only, /review as the agent terminus marker (ACAT calibration), cost-guard hardening | `z1-inbox/2026-11-29/Q-PR-AGENT-RELAND-01.md` |
 | 2026-11-29 | **Q-PR-AGENT-REVIEWER-01** | Add PR-Agent (GPT on Azure, /review only) as a second, non-Claude reviewer; records Night's yes and the role | `z1-inbox/2026-11-29/Q-PR-AGENT-REVIEWER-01.md` |
 | 2026-11-29 | **Q-STATE-CLOSURE-01** | One rule for every clock: a state, not a clock, closes the work (decision routing, molt closure, document review) | `z1-inbox/2026-11-29/Q-STATE-CLOSURE-01.md` |
 
@@ -179,9 +180,20 @@ A candidate with no falsifier. The waiver is the candidate's own claim that it p
 | **Q-SA-WINDOW-DESIGN-E-PLUS-A-01** | As filed, this candidate makes falsifiable claims but contains no explicit ## Falsifier or falsifier: field. Indexed to expose the omission; Z2 must either require an explicit falsifier or consciously accept the waiver before ratification. |
 | **Q-Z2-PHASE-2A-INTERROGATION-COMPLETE-01** | As filed, this document records a human Z2 decision and implementation authorization but contains no explicit ## Falsifier or falsifier: field. Indexed as awaiting canonical signature so the decision cannot be treated as mechanically ratified by prose alone. |
 
-## Open questions for Z2 (1)
+## Open questions for Z2 (7)
 
 Every unticked item from the `## Z2 Review Checklist` of each candidate still awaiting a decision. Answer them in the block itself — ticking a box here does nothing, because this file is generated.
+
+### Q-PR-AGENT-RELAND-01 (6)
+
+`z1-inbox/2026-11-29/Q-PR-AGENT-RELAND-01.md`
+
+- [ ] Item 1 — keep the role as ruled (advisory, `/review`, same model, cap, off-date, lasting-light-ai scope)
+- [ ] Item 2 — `/review` is the agent terminus marker; terminus record fields accepted
+- [ ] Item 3 — after-terminus rule (report-only)
+- [ ] Item 4 — item 2 "no" enforced by a report-only reviewer's-word check
+- [ ] Item 5 — cost-guard hardening
+- [ ] Item 6 — re-land conditions met on the final head (sign-off, reviewer's word, admission, Tier 2 or waiver, `/review` last)
 
 ### Q-STATE-CLOSURE-01 (1)
 
