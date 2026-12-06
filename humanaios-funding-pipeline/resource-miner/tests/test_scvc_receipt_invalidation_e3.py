@@ -26,6 +26,9 @@ OLD = "340af10379fdc663931ea410c2187f86a8efb59d"
 NEW = "186df30eb888cfaae09a5097965b80988c050891"
 OLD_BLOB = "3e431eafb7d438ff9ca74ab6005a9250651630a0"
 NEW_BLOB = "b9e66cf91bbd8603ddbdde9b7b83b651ec4a213e"
+# Public source snapshots: inert strings; never execute workflow content.
+OLD_CONTENT = "name: IBI review candidate replay\non:\n  push:\n    branches: [research/ibi-persistence-e0-20261205]\n    paths: ['.github/workflows/ibi-review-replay.yml', 'research/ibi/**', 'review/worker.mjs', 'review/worker.test.mjs']\npermissions:\n  contents: read\njobs:\n  replay:\n    runs-on: ubuntu-24.04\n    timeout-minutes: 5\n    steps:\n      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n        with:\n          persist-credentials: false\n      - uses: actions/setup-node@v4\n        with:\n          node-version: '22.23.5'\n      - run: node --test review/worker.test.mjs research/ibi/desk.test.mjs research/ibi/gap-map.test.mjs research/ibi/resource-market.test.mjs\n\n# Replay the expanded field-desk and linked-report route tests.\n\n# Final source and resource precedent reconciliation replay.\n\n# E1 aggregate evidence and route replay.\n\n# Public resource and Path B replay.\n"
+NEW_CONTENT = "name: IBI review candidate replay\non:\n  push:\n    branches: [research/ibi-persistence-e0-20261205]\n    paths: ['.github/workflows/ibi-review-replay.yml', 'research/ibi/**', 'review/worker.mjs', 'review/worker.test.mjs']\npermissions:\n  contents: read\njobs:\n  replay:\n    runs-on: ubuntu-24.04\n    timeout-minutes: 5\n    steps:\n      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n        with:\n          persist-credentials: false\n      - uses: actions/setup-node@v4\n        with:\n          node-version: '22.23.5'\n      - name: Replay existing IBI tests and record machine effort\n        shell: bash\n        run: |\n          # Preserve the exact test set, exit status and read-only permissions.\n          # Only fixed numeric TAP counters enter the receipt; no raw diagnostics.\n          set -euo pipefail\n          tap=$(mktemp)\n          trap 'rm -f \"$tap\"' EXIT\n          status=0\n          node --test review/worker.test.mjs research/ibi/desk.test.mjs research/ibi/gap-map.test.mjs research/ibi/resource-market.test.mjs | tee \"$tap\" || status=$?\n          metric() {\n            awk -v key=\"$1\" -v kind=\"$2\" '\n              $1 == \"#\" && $2 == key && NF == 3 {\n                if ((kind == \"integer\" && $3 ~ /^[0-9]+$/) ||\n                    (kind == \"decimal\" && $3 ~ /^[0-9]+([.][0-9]+)?$/)) {\n                  value=$3; n++\n                }\n              }\n              END { if (n == 1) print value; else print \"UNKNOWN\" }\n            ' \"$tap\"\n          }\n          {\n            printf '## IBI replay — development burden observation\\n\\n'\n            printf '| Measure | Value |\\n|---|---|\\n'\n            printf '| Exact workflow head | %s |\\n' \"$GITHUB_SHA\"\n            printf '| Node runtime | %s |\\n' \"$(node --version)\"\n            printf '| Test process exit | %s |\\n' \"$status\"\n            printf '| Tests | %s |\\n' \"$(metric tests integer)\"\n            printf '| Passed | %s |\\n' \"$(metric pass integer)\"\n            printf '| Failed | %s |\\n' \"$(metric fail integer)\"\n            printf '| Skipped | %s |\\n' \"$(metric skipped integer)\"\n            printf '| Test harness duration (ms; machine only) | %s |\\n' \"$(metric duration_ms decimal)\"\n            printf '| Operator/reviewer/support active effort | UNKNOWN |\\n'\n            printf '| Maintenance and rework effort | UNKNOWN |\\n'\n            printf '| Net burden reduction / human benefit | UNKNOWN |\\n'\n            printf '\\nObservation only. No authority effect, automatic dispatch, or release acceptance. Compare the same test scope; machine duration is not human time.\\n'\n          } >> \"$GITHUB_STEP_SUMMARY\"\n          exit \"$status\"\n\n# Replay the expanded field-desk and linked-report route tests.\n\n# Final source and resource precedent reconciliation replay.\n\n# E1 aggregate evidence and route replay.\n\n# Public resource and Path B replay.\n"
 SYN = {"child": "a"*40, "root": "b"*40, "alt": "c"*40, "other": "d"*40}
 BOUND = {"SOURCE_BINDING_NOT_PROOF", "INDEPENDENT_RECONSTRUCTION_NOT_EXECUTED"}
 DEPS = {
@@ -44,7 +47,7 @@ def load_scvc():
     return runpy.run_path(str(SCVC_PATH))["assess_hlks_session"]
 
 
-def binding(name, pin, current=None, revoked=False, correction=False):
+def binding(name, pin, current=None, revoked=False, correction=False, contested=False):
     """Minimal synthetic VLR-shaped input, not full VLR schema validation.
     Real file commit pins only for workflow_source. Issue pins synthetic.
     """
@@ -68,7 +71,7 @@ def binding(name, pin, current=None, revoked=False, correction=False):
         "graph_id": "humanaios-cross-chat-longitudinal-evidence-graph",
         "status": "DERIVED_NON_CANONICAL",
         "sources": [{"id": source, "authority_effect": "NONE"}],
-        "entities": [{"id": entity, "source_refs": [source], "hydration_state": "SOURCE_OBSERVED"}],
+        "entities": [{"id": entity, "source_refs": [source], "hydration_state": "CONTESTED" if contested else "SOURCE_OBSERVED"}],
         "assertions": [],
         "events": [{"id": event, "entity_ref": entity, "source_ref": source,
                     "type": "hydration_observation", "authority_effect": "NONE"}],
@@ -117,6 +120,7 @@ class Replay:
         self.source[name] = (
             "BOUND_CANDIDATE" if report["status"] == "NOT_ESTABLISHED" and reasons == BOUND
             else "REVOKED" if report["status"] == "RECONSTRUCTION_DENIED"
+            else "CONFLICT" if "UNRESOLVED_OR_CHAT_DERIVED_CLAIMS" in reasons
             else "REVIEW"
         )
         return report
@@ -130,7 +134,7 @@ class Replay:
             values = [[self.source.get(dep, self.claim.get(dep, "MISSING"))
                        for dep in group] for group in groups]
             flat = [v for group in values for v in group]
-            self.claim[name] = ("HOLD" if "REVOKED" in flat else
+            self.claim[name] = ("HOLD" if {"REVOKED", "CONFLICT"}.intersection(flat) else
                                 "CANDIDATE" if any(all(v in ("BOUND_CANDIDATE", "CANDIDATE")
                                                        for v in group) for group in values)
                                 else "HOLD")
@@ -158,7 +162,11 @@ class ScvcReceiptE3Tests(unittest.TestCase):
     def test_actual_workflow_revision_invalidates_only_affected(self):
         # Connector observed different immutable Git file blobs at OLD and NEW.
         # No claim that commit pin alone proves content change in general.
+        for content, expected in ((OLD_CONTENT, OLD_BLOB), (NEW_CONTENT, NEW_BLOB)):
+            data = content.encode("utf-8")
+            self.assertEqual(hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest(), expected)
         self.assertNotEqual(OLD_BLOB, NEW_BLOB)
+        self.assertNotEqual(OLD_CONTENT, NEW_CONTENT)
         r = Replay(self.assess)
         old = deepcopy(r.history["workflow_source"][0])
         before = dict(r.claim)
@@ -202,6 +210,16 @@ class ScvcReceiptE3Tests(unittest.TestCase):
         self.assertEqual(r.claim["relation"], "HOLD")
         self.assertEqual(r.claim["relation_review"], "HOLD")
         self.assertEqual(r.source["alt"], "BOUND_CANDIDATE")
+
+    def test_contested_source_holds_even_with_independent_support(self):
+        r = Replay(self.assess, alternative=True)
+        alt = deepcopy(r.history["alt"])
+        report = r.change("child", SYN["child"], contested=True)
+        self.assertIn("UNRESOLVED_OR_CHAT_DERIVED_CLAIMS", report["reason_codes"])
+        self.assertEqual(r.claim["relation"], "HOLD")
+        self.assertEqual(r.claim["relation_review"], "HOLD")
+        self.assertEqual(r.history["alt"], alt)
+        self.assertEqual(r.calls, ["relation", "relation_review"])
 
     def test_correction_requires_review_not_historical_erasure(self):
         r = Replay(self.assess)
