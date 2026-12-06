@@ -148,7 +148,7 @@
             "type": "array",
             "minItems": 1,
             "items": {
-              "type": "object"
+              "$ref": "#/$defs/evidenceRef"
             }
           },
           "authority_effect": {
@@ -160,7 +160,10 @@
             "if": {
               "properties": {
                 "semantic_class": {
-                  "const": "ELIGIBILITY"
+                  "enum": [
+                    "ELIGIBILITY",
+                    "PROHIBITION"
+                  ]
                 }
               }
             },
@@ -201,6 +204,22 @@
                 "score_weight": {
                   "type": "number",
                   "minimum": 0
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "brokerable": {
+                  "const": true
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "required_affordances": {
+                  "minItems": 1
                 }
               }
             }
@@ -254,11 +273,36 @@
       "type": "array",
       "minItems": 1,
       "items": {
-        "type": "object"
+        "$ref": "#/$defs/evidenceRef"
       }
     },
     "authority_effect": {
       "const": "NONE"
+    }
+  },
+  "$defs": {
+    "evidenceRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "url",
+        "kind",
+        "observed_at"
+      ],
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "observed_at": {
+          "type": "string"
+        },
+        "claim": {
+          "type": "string"
+        }
+      }
     }
   }
 }
