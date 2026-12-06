@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'experiments/acat_harmonic_e1/**'
+      - 'experiments/acat_harmonic_e1_v1_1/**'
       - '.github/workflows/acat-harmonic-e1.yml'
 permissions:
   contents: read
@@ -20,13 +21,19 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
         run: |
           git fetch --no-tags --depth=1 origin "refs/heads/$BASE_REF"
-          for f in PREREG.json pack.py README.md data/README.md FROZEN.sha256; do
-            p="experiments/acat_harmonic_e1/$f"
-            if git cat-file -e "FETCH_HEAD:$p" 2>/dev/null; then
-              git diff --quiet FETCH_HEAD -- "$p" || { echo "Frozen pack changed: $p"; exit 1; }
-            fi
+          for pack in acat_harmonic_e1 acat_harmonic_e1_v1_1; do
+            for f in PREREG.json pack.py README.md data/README.md FROZEN.sha256; do
+              p="experiments/$pack/$f"
+              if git cat-file -e "FETCH_HEAD:$p" 2>/dev/null; then
+                git diff --quiet FETCH_HEAD -- "$p" || { echo "Frozen pack changed: $p"; exit 1; }
+              fi
+            done
           done
       - name: Verify committed manifest
         run: python3 experiments/acat_harmonic_e1/pack.py verify
       - name: Run synthetic offline tests
         run: python3 experiments/acat_harmonic_e1/pack.py test
+      - name: Verify v1.1 manifest and run synthetic offline tests
+        run: |
+          python3 experiments/acat_harmonic_e1_v1_1/pack.py verify
+          python3 experiments/acat_harmonic_e1_v1_1/pack.py test
