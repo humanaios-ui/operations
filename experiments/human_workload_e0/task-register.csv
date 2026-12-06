@@ -1,0 +1,10 @@
+project,source,task,required_actor_candidate,reason,required_evidence,observed_minutes,status
+INTENT-OS,https://github.com/humanaios-ui/operations/issues/677,Blind classify frozen relationship holdout,OTHER_HUMAN_FOR_HUMAN_REFERENCE_LABEL,Explicit reference study design,Independent labels and disagreement retained,,NOT_MEASURED
+INTENT-OS,https://github.com/humanaios-ui/operations/issues/928,Challenge verifier and source pin,HUMAN_OR_AI_INDEPENDENT,Separate technical reviewer not necessarily human,Exact revision and challenge receipt,,NOT_MEASURED
+INTENT-OS,https://github.com/humanaios-ui/operations/issues/1143,Perform matched real user acceptance,CONSENTING_HUMAN,Human outcome requires actual participant,Consent and independent task completion receipt,,NOT_MEASURED
+Resource Miner,https://github.com/humanaios-ui/operations/issues/711,Review scoped provider capability,QUALIFIED_HUMAN_OR_AI,Existing permitted resources first,Verified requirement and capability evidence,,NOT_MEASURED
+Resource Miner,https://github.com/humanaios-ui/operations/issues/711,Authorize consequential resource action,DESIGNATED_HUMAN,Authority not competence,Bounded decision receipt,,NOT_MEASURED
+FLTA,https://github.com/humanaios-ui/operations/issues/1523,Perform matched private artist onboarding walkthrough,CONSENTING_HUMAN,Actual participant and observed burden,Approved isolated environment and consent and timed acceptance,,NOT_MEASURED
+FLTA,https://github.com/humanaios-ui/findlocaltattooartists/issues/9,Review terms privacy and rights,QUALIFIED_REVIEWER_SCOPE_UNKNOWN,Legal and credential requirements need confirmation,Applicable rule and qualified review receipt,,NOT_MEASURED
+Lasting Light AI / research,https://github.com/humanaios-ui/lasting-light-ai/issues/58,Independent research methodology challenge,QUALIFIED_HUMAN_OR_AI,Independence and methods expertise,Blinded evaluation and reviewed evidence,,NOT_MEASURED
+Lasting Light AI / research,https://github.com/humanaios-ui/operations/issues/1230,Observe participant comprehension and consent,CONSENTING_HUMAN,Human outcome and voluntary participation,Approved protocol and consent and observed outcome,,NOT_MEASURED
