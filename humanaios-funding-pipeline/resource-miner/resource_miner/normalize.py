@@ -26,6 +26,8 @@ SOURCE_CATEGORY_TYPE_ALIASES: dict[str, str] = {
     "publishing": "dissemination_access",
     "fellowship": "fellowship",
     "privacy_tool": "privacy_tool",
+    "open_source_tool": "open_source_tool",
+    "external_service": "external_service",
 }
 
 TYPE_AFFORDANCES: dict[str, tuple[str, ...]] = {
@@ -48,6 +50,9 @@ TYPE_AFFORDANCES: dict[str, tuple[str, ...]] = {
     # Privacy-tool capabilities must be supported by candidate evidence below;
     # the broad type alone cannot establish a specific control.
     "privacy_tool": (),
+    # Resource type is not proof of a license, capability, or permission.
+    "open_source_tool": (),
+    "external_service": (),
 }
 
 PRIVACY_AFFORDANCE_RULES: dict[str, tuple[str, ...]] = {
