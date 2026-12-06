@@ -1,7 +1,7 @@
 version: 1
 generated: '2026-10-27'
 counts:
-  candidates: 143
+  candidates: 145
   records: 97
 ratifiers:
 - Night
@@ -1497,6 +1497,20 @@ candidates:
   ratified_at: "2026-11-20"
   z2_ruling: "z1-inbox/2026-11-20/Z2_RULINGS_2026-11-20.md"
   z2_hash: "9fb2af9c602b1cacf34adc5080c5f0c51edfe421554c26de7a7e537b4972221a"
+- q_id: Q-WITNESS-FORM-01
+  title: 'Witness form: a mask with six lights and an ask-and-receipt answering rule, non-authoritative and not a mind'
+  path: z1-inbox/2026-11-22/Q-WITNESS-FORM-01.md
+  submitted: '2026-11-22'
+  status: awaiting_z2
+  tier: 2
+  note: 'Presentation and answering rules only; synthetic demo in experiments/witness-voice-texture. No likeness on the mask, no internal-framework mapping on public surfaces, no live data, no account or posting. Falsifier stated. Not ratified.'
+- q_id: Q-WITNESS-X-ACCOUNT-01
+  title: 'Witness X account: a 14-day, Z2-pre-read experiment testing whether visible receipts earn trust'
+  path: z1-inbox/2026-11-22/Q-WITNESS-X-ACCOUNT-01.md
+  submitted: '2026-11-22'
+  status: awaiting_z2
+  tier: 2
+  note: 'Depends on Q-WITNESS-FORM-01. No account, post, credential or automation authorized. Z2 approves every post text before it goes out; sha256 logged; a person posts. Platform rules not checked by Z1; Z3 must check. Falsifier stated. Not ratified.'
 - q_id: Q-CATCH-BIG-TALK-RULES-01
   title: 'Catch the Big Talk game rules v0.1 inside Wardens - GTA 6 packet as practice round, cross-machine audit round, board, tiers, Gateway known-answer checks'
   path: z1-inbox/2026-11-24/Q-CATCH-BIG-TALK-RULES-01.md
