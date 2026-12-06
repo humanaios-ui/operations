@@ -128,6 +128,43 @@ class PostMerge1534Tests(unittest.TestCase):
         self.assertEqual(len(compile_broker_requirements(profile=p,opportunity=self.opp)),1)
         self.assertEqual(p.requirements[1].condition,"risk=HIGH")
 
+    def test_mutated_requirement_cannot_reuse_assessment(self):
+        assessment = self.assess(self.screen())
+        auth = self.authorize(assessment)
+        self.assertEqual(auth.decision, "AUTHORIZED_BOUNDED")
+        self.req.required_affordances.append("additional capability")
+        for action in ("EXECUTE_EXTERNAL_TOOL", "INSTALL_LOCAL_RESOURCE",
+                       "SUBMIT_FINDING", "REVIEW_RESOURCE_METADATA"):
+            self.assertEqual(self.authorize(assessment, action).decision, "DENY")
+        with self.assertRaisesRegex(ValueError, "requirement content digest"):
+            self.assess(self.screen())
+        with self.assertRaisesRegex(ValueError, "requirement content digest"):
+            record_broker_outcome(opportunity=self.opp, requirement=self.req,
+                assessment=assessment, authorization=auth, outcome_state="EXECUTION_NOT_ATTEMPTED",
+                observation="synthetic", evidence=EV)
+        rebuilt = build_requirement(opportunity=self.opp, label="Fixture", objective="Review",
+            required_affordances=["review", "evidence", "additional capability"],
+            allowed_resource_types=["open_source_tool"], method_permission_state="PERMITTED",
+            target_scope_state="IN_SCOPE", external_state_change_allowed=False, evidence=EV)
+        self.req = rebuilt
+        self.assertEqual(self.assess(self.screen()).suitability_state, "PARTIAL")
+        self.assertEqual(self.authorize(assessment).decision, "DENY")
+
+    def test_malformed_evidence_fields_rejected(self):
+        for evidence in (EvidenceRef(url=None, kind=42, observed_at=[]),
+                         EvidenceRef(url=URL, kind="synthetic", observed_at=AT, claim=False),
+                         EvidenceRef(url="", kind="synthetic", observed_at=AT)):
+            with self.subTest(evidence=evidence):
+                with self.assertRaises(ValueError):
+                    self.row(evidence=[evidence])
+                with self.assertRaises(ValueError):
+                    build_demand_profile(opportunity=self.opp, source_kind="SECURITY_PROGRAM",
+                        source_identity="fixture", source_url=URL, objective="Review",
+                        requirements=[self.row()], evidence=[evidence])
+                with self.assertRaises(ValueError):
+                    build_opportunity(title="Fixture", source_kind="SECURITY_PROGRAM",
+                        source_url=URL, sponsor="Synthetic", evidence=[evidence])
+
     def test_string_false_rejected(self):
         p=self.profile([self.row()],source_metadata={"external_state_change_allowed":"false"})
         with self.assertRaises(ValueError):
