@@ -255,7 +255,10 @@ class DemandAdapterValidationTests(unittest.TestCase):
         self.assertTrue(profile.source_metadata["control_match_is_not_compliance_verified"])
 
         broker = compile_broker_requirements(profile=profile, opportunity=opportunity)
-        self.assertEqual(len(broker), 5)
+        # The conditional rule remains in the source profile, not active broker work.
+        self.assertEqual(len(broker), 4)
+        self.assertTrue(any(r.condition == "risk_tier=HIGH" for r in profile.requirements))
+        self.assertTrue(all(r.demand_mode != "CONDITIONAL" for r in broker))
         self.assertTrue(
             all("silently rewrite provenance" not in row.objective.lower() for row in broker)
         )

@@ -64,8 +64,25 @@ def _stable_id(prefix: str, payload: Any) -> str:
     return f"{prefix}-" + _canonical_sha256(payload)[:16].upper()
 
 
+def _validated_evidence_ref(row: dict[str, Any]) -> EvidenceRef:
+    # Dataclass annotations do not validate runtime types.
+    required = {"url", "kind", "observed_at"}
+    if (not isinstance(row, dict) or not required <= row.keys()
+            or not row.keys() <= required | {"claim"}
+            or any(type(value) is not str for value in row.values())):
+        raise ValueError("invalid evidence reference fields")
+    if any(not row[key].strip() for key in required):
+        raise ValueError("required evidence reference fields cannot be blank")
+    return EvidenceRef(**row)
+
+
 def _evidence_to_dict(rows: Iterable[EvidenceRef]) -> list[dict[str, Any]]:
-    return [asdict(row) for row in rows]
+    result = []
+    for row in rows:
+        if not isinstance(row, EvidenceRef):
+            raise ValueError("expected EvidenceRef")
+        result.append(asdict(_validated_evidence_ref(asdict(row))))
+    return result
 
 
 @dataclass(frozen=True)
@@ -103,6 +120,13 @@ class BrokerRequirement:
         return asdict(self)
 
 
+def _requirement_identity_matches(requirement: BrokerRequirement) -> bool:
+    payload = asdict(requirement)
+    identity = {k: v for k, v in payload.items() if k not in {"requirement_id", "authority_effect"}}
+    return (requirement.authority_effect == "NONE"
+            and _stable_id("BRQ", identity) == requirement.requirement_id)
+
+
 @dataclass(frozen=True)
 class ResourceScreen:
     screen_id: str
@@ -118,6 +142,7 @@ class ResourceScreen:
     state: str
     findings: list[str]
     authority_effect: str = "NONE"
+    resource_sha256: str = ""  # Legacy screens must be re-created before use.
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -233,6 +258,8 @@ def build_requirement(
         raise ValueError("broker requirement requires at least one affordance")
     if not rows:
         raise ValueError("broker requirement requires evidence")
+    if type(external_state_change_allowed) is not bool:
+        raise ValueError("external_state_change_allowed must be boolean")
     permission = method_permission_state.strip().upper()
     scope = target_scope_state.strip().upper()
     if permission not in {"PERMITTED", "PROHIBITED", "UNKNOWN"}:
@@ -303,6 +330,14 @@ def screen_resource(
         "credential_requirement": normalized_credential_requirement,
         "auditability": auditability.strip().upper(),
     }
+    if values["permissions_state"] not in {"MINIMAL", "ELEVATED", "UNKNOWN"}:
+        raise ValueError("unsupported permissions_state")
+    if values["auditability"] not in {"ADEQUATE", "PARTIAL", "UNKNOWN"}:
+        raise ValueError("unsupported auditability")
+    if external_state_change is not None and type(external_state_change) is not bool:
+        raise ValueError("external_state_change must be boolean or None")
+    if least_privilege_compatible is not None and type(least_privilege_compatible) is not bool:
+        raise ValueError("least_privilege_compatible must be boolean or None")
     findings: list[str] = []
 
     hard_fail = (
@@ -365,6 +400,7 @@ def screen_resource(
 
     payload = {
         "resource_id": resource.resource_id,
+        "resource_sha256": _canonical_sha256(resource.to_dict()),
         **values,
         "external_state_change": external_state_change,
         "least_privilege_compatible": least_privilege_compatible,
@@ -384,6 +420,7 @@ def screen_resource(
         least_privilege_compatible=least_privilege_compatible,
         state=state,
         findings=sorted(findings),
+        resource_sha256=payload["resource_sha256"],
     )
 
 
@@ -397,11 +434,14 @@ def assess_suitability(
 ) -> SuitabilityAssessment:
     if requirement.opportunity_id != opportunity.opportunity_id:
         raise ValueError("requirement is not bound to supplied opportunity")
+    if not _requirement_identity_matches(requirement):
+        raise ValueError("requirement content digest mismatch")
     provider = provider_class.strip().upper()
     if provider not in PROVIDER_CLASSES:
         raise ValueError("unsupported provider_class")
-    if screen.resource_id != resource.resource_id:
-        raise ValueError("screen is not bound to supplied resource")
+    if (screen.resource_id != resource.resource_id
+            or screen.resource_sha256 != _canonical_sha256(resource.to_dict())):
+        raise ValueError("screen is not bound to supplied resource revision")
     if not resource.evidence:
         raise ValueError("resource requires provenance-bearing evidence")
 
@@ -426,7 +466,10 @@ def assess_suitability(
         state = "ADEQUATE"
         rationale.append("resource covers the required affordance set")
 
-    if screen.state == "FAIL":
+    if screen.external_state_change is True and not requirement.external_state_change_allowed:
+        state = "INADEQUATE"
+        rationale.append("resource changes external state outside requirement permission")
+    elif screen.state == "FAIL":
         state = "INADEQUATE"
         rationale.append("constitutional/resource screen failed")
     elif screen.state == "UNKNOWN" and state == "ADEQUATE":
@@ -477,6 +520,8 @@ def authorize_broker_action(
     requested_action: str,
     human_authorized: bool = False,
 ) -> BrokerAuthorization:
+    if type(human_authorized) is not bool:
+        raise ValueError("human_authorized must be boolean")
     action = requested_action.strip().upper()
     reasons: list[str] = []
     decision = "DENY"
@@ -485,12 +530,15 @@ def authorize_broker_action(
     lineage_ok = (
         assessment.opportunity_id == opportunity.opportunity_id
         and assessment.requirement_id == requirement.requirement_id
+        and requirement.opportunity_id == opportunity.opportunity_id
     )
     if not lineage_ok:
         reasons.append("suitability lineage does not match opportunity/requirement")
+    elif not _requirement_identity_matches(requirement):
+        reasons.append("requirement content digest mismatch; rebuild and reassess")
     elif action not in ACTIONS:
         reasons.append("requested action is outside broker policy")
-    elif assessment.suitability_state in {"INADEQUATE", "UNKNOWN"}:
+    elif assessment.suitability_state not in {"ADEQUATE", "PARTIAL"}:
         reasons.append(f"suitability_state={assessment.suitability_state} fails closed")
     elif assessment.screen_state not in {"PASS", "PASS_WITH_CONDITIONS"}:
         reasons.append(f"screen_state={assessment.screen_state} fails closed")
@@ -498,6 +546,10 @@ def authorize_broker_action(
         decision = "AUTHORIZED_BOUNDED"
         ceiling = "BROKER_REVIEW_ONLY"
         reasons.append("bounded broker review/composition requires no target execution")
+    elif assessment.suitability_state != "ADEQUATE" or assessment.screen_state != "PASS":
+        reasons.append("consequential action requires adequate suitability and a clean screen")
+    elif action == "SUBMIT_FINDING" and not requirement.external_state_change_allowed:
+        reasons.append("submission changes external state outside requirement permission")
     elif action == "INSTALL_LOCAL_RESOURCE":
         if not human_authorized:
             decision = "REQUIRE_HUMAN"
@@ -562,9 +614,13 @@ def record_broker_outcome(
     evidence: Iterable[EvidenceRef],
     execution_claimed: bool = False,
 ) -> BrokerOutcome:
+    if type(execution_claimed) is not bool:
+        raise ValueError("execution_claimed must be boolean")
     state = outcome_state.strip().upper()
     if state not in OUTCOME_STATES:
         raise ValueError("unsupported broker outcome state")
+    if not _requirement_identity_matches(requirement):
+        raise ValueError("requirement content digest mismatch")
     if authorization.opportunity_id != opportunity.opportunity_id:
         raise ValueError("authorization/opportunity lineage mismatch")
     if authorization.requirement_id != requirement.requirement_id:
@@ -579,8 +635,8 @@ def record_broker_outcome(
             raise PermissionError("cannot record executed outcome without bounded authorization")
         if authorization.requested_action not in {"EXECUTE_EXTERNAL_TOOL", "SUBMIT_FINDING", "INSTALL_LOCAL_RESOURCE"}:
             raise PermissionError("requested action does not support execution_claimed")
-    if state == "EXECUTION_REPORTED" and not execution_claimed:
-        raise ValueError("EXECUTION_REPORTED requires execution_claimed=true")
+    if (state == "EXECUTION_REPORTED") != execution_claimed:
+        raise ValueError("execution claim requires EXECUTION_REPORTED and vice versa")
 
     base = {
         "opportunity_id": opportunity.opportunity_id,
