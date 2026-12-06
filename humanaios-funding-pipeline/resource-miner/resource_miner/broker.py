@@ -64,8 +64,25 @@ def _stable_id(prefix: str, payload: Any) -> str:
     return f"{prefix}-" + _canonical_sha256(payload)[:16].upper()
 
 
+def _validated_evidence_ref(row: dict[str, Any]) -> EvidenceRef:
+    # Dataclass annotations do not validate runtime types.
+    required = {"url", "kind", "observed_at"}
+    if (not isinstance(row, dict) or not required <= row.keys()
+            or not row.keys() <= required | {"claim"}
+            or any(type(value) is not str for value in row.values())):
+        raise ValueError("invalid evidence reference fields")
+    if any(not row[key].strip() for key in required):
+        raise ValueError("required evidence reference fields cannot be blank")
+    return EvidenceRef(**row)
+
+
 def _evidence_to_dict(rows: Iterable[EvidenceRef]) -> list[dict[str, Any]]:
-    return [asdict(row) for row in rows]
+    result = []
+    for row in rows:
+        if not isinstance(row, EvidenceRef):
+            raise ValueError("expected EvidenceRef")
+        result.append(asdict(_validated_evidence_ref(asdict(row))))
+    return result
 
 
 @dataclass(frozen=True)
@@ -101,6 +118,13 @@ class BrokerRequirement:
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
+
+
+def _requirement_identity_matches(requirement: BrokerRequirement) -> bool:
+    payload = asdict(requirement)
+    identity = {k: v for k, v in payload.items() if k not in {"requirement_id", "authority_effect"}}
+    return (requirement.authority_effect == "NONE"
+            and _stable_id("BRQ", identity) == requirement.requirement_id)
 
 
 @dataclass(frozen=True)
@@ -410,6 +434,8 @@ def assess_suitability(
 ) -> SuitabilityAssessment:
     if requirement.opportunity_id != opportunity.opportunity_id:
         raise ValueError("requirement is not bound to supplied opportunity")
+    if not _requirement_identity_matches(requirement):
+        raise ValueError("requirement content digest mismatch")
     provider = provider_class.strip().upper()
     if provider not in PROVIDER_CLASSES:
         raise ValueError("unsupported provider_class")
@@ -504,9 +530,12 @@ def authorize_broker_action(
     lineage_ok = (
         assessment.opportunity_id == opportunity.opportunity_id
         and assessment.requirement_id == requirement.requirement_id
+        and requirement.opportunity_id == opportunity.opportunity_id
     )
     if not lineage_ok:
         reasons.append("suitability lineage does not match opportunity/requirement")
+    elif not _requirement_identity_matches(requirement):
+        reasons.append("requirement content digest mismatch; rebuild and reassess")
     elif action not in ACTIONS:
         reasons.append("requested action is outside broker policy")
     elif assessment.suitability_state not in {"ADEQUATE", "PARTIAL"}:
@@ -590,6 +619,8 @@ def record_broker_outcome(
     state = outcome_state.strip().upper()
     if state not in OUTCOME_STATES:
         raise ValueError("unsupported broker outcome state")
+    if not _requirement_identity_matches(requirement):
+        raise ValueError("requirement content digest mismatch")
     if authorization.opportunity_id != opportunity.opportunity_id:
         raise ValueError("authorization/opportunity lineage mismatch")
     if authorization.requirement_id != requirement.requirement_id:
