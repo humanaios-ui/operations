@@ -273,7 +273,7 @@ from dataclasses import asdict, dataclass
 from copy import deepcopy
 from typing import Any, Iterable
 
-from .broker import BrokerOpportunity, BrokerRequirement, build_requirement
+from .broker import BrokerOpportunity, BrokerRequirement, build_requirement, _validated_evidence_ref
 from .models import EvidenceRef
 
 REQUIREMENT_MODES = {
@@ -311,11 +311,16 @@ def _demand_stable_id(prefix: str, payload: Any) -> str:
 
 
 def _evidence_to_dict(rows: Iterable[EvidenceRef]) -> list[dict[str, Any]]:
-    return [asdict(row) for row in rows]
+    result = []
+    for row in rows:
+        if not isinstance(row, EvidenceRef):
+            raise ValueError("expected EvidenceRef")
+        result.append(asdict(_validated_evidence_ref(asdict(row))))
+    return result
 
 
 def _evidence_from_dict(rows: Iterable[dict[str, Any]]) -> list[EvidenceRef]:
-    return [EvidenceRef(**row) for row in rows]
+    return [_validated_evidence_ref(row) for row in rows]
 
 
 @dataclass(frozen=True)
@@ -553,6 +558,9 @@ def validate_demand_profile(profile: DemandProfile) -> None:
     if not profile.requirements:
         raise ValueError("demand profile requires requirements")
     profile.to_dict()  # Recheck hashed content at the consumer boundary.
+    if not profile.evidence:
+        raise ValueError("demand profile requires evidence")
+    _evidence_from_dict(profile.evidence)
     requirement_ids = [row.demand_requirement_id for row in profile.requirements]
     if len(requirement_ids) != len(set(requirement_ids)):
         raise ValueError("demand requirement IDs must be unique")
@@ -567,8 +575,9 @@ def validate_demand_profile(profile: DemandProfile) -> None:
             raise ValueError("prohibited requirements cannot be brokered as capabilities")
         if row.brokerable and not row.required_affordances:
             raise ValueError("brokerable demand requires affordances")
-        for evidence in row.evidence:
-            _evidence_from_dict([evidence])
+        if not row.evidence:
+            raise ValueError("demand requirement requires evidence")
+        _evidence_from_dict(row.evidence)
 
 
 def compile_broker_requirements(
