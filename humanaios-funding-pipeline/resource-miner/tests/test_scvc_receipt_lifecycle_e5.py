@@ -120,7 +120,12 @@ def receipt(key, snapshot, code, output):
     return signed(key, {"key": cache_key(snapshot, code), "output": output})
 
 
-def reuse(key, value, snapshot, code, **kwargs):
+def reuse(key, value, snapshot, code, *, now=NOW, **kwargs):
+    # Current time is an explicit input. Matching a stale key is insufficient.
+    if (type(now) is not int or type(snapshot.get("valid_from")) is not int
+            or type(snapshot.get("valid_until")) is not int
+            or not snapshot["valid_from"] <= now < snapshot["valid_until"]):
+        raise ValueError("snapshot expired or not yet valid")
     body = check(key, value)
     if set(body) != {"key", "output"} or body["key"] != cache_key(snapshot, code, **kwargs):
         raise ValueError("cache dependency mismatch")
@@ -252,10 +257,13 @@ time.sleep(30)
     def test_cache_version_dependency_binding_and_forgery(self):
         code = manifest()
         snapshot = {"report": report(OLD, NEW), "revision": NEW_COMMIT,
-                    "checkpoint": [1, digest(self.e)], "valid_until": NOW+MAX_AGE}
+                    "checkpoint": [1, digest(self.e)], "valid_from": NOW, "valid_until": NOW+MAX_AGE}
         output = hook(OLD, NEW)
         cached = receipt(self.key, snapshot, code, output)
         self.assertEqual(reuse(self.key, cached, snapshot, code), output)
+        for when in (NOW-1, NOW+MAX_AGE):
+            with self.assertRaises(ValueError):
+                reuse(self.key, cached, snapshot, code, now=when)
         for field, value in (("revision", OLD_COMMIT), ("checkpoint", [0, None]),
                              ("valid_until", NOW)):
             changed = dict(snapshot, **{field: value})
@@ -282,37 +290,58 @@ time.sleep(30)
         # dependency manifest, and return every result. Cache arm pays build,
         # signed receipt persistence/readback, invalidation and cleanup.
         # No actual remote acquisition, checkpoint service or human effort.
-        snapshots = [{"report": report(OLD, OLD), "revision": OLD_COMMIT},
-                     {"report": report(OLD, NEW), "revision": NEW_COMMIT}]
-        source_paths = [self.root / ("source"+str(i)+".json") for i in range(2)]
-        for p, snapshot in zip(source_paths, snapshots):
-            atomic(p, signed(self.witness_key, snapshot))
-        sequence = [0]*12 + [1]*12 + [0]*12
+        first = self.e
+        second = event(2, NEW, OLD, digest(first))
+        snapshots = [{"report": report(OLD, OLD), "revision": OLD_COMMIT, "checkpoint": [0, None]},
+                     {"report": report(OLD, NEW), "revision": NEW_COMMIT, "checkpoint": [1, digest(first)]},
+                     {"report": report(OLD, OLD), "revision": OLD_COMMIT, "checkpoint": [2, digest(second)]}]
+        for snapshot in snapshots:
+            snapshot.update(valid_from=NOW, valid_until=NOW+MAX_AGE)
+        sequence = [0]*12 + [1]*12 + [2]*12
         expected = [dsr.project_report(snapshots[i]["report"]) for i in sequence]
         def arm(caching):
             cache = self.root / "cache.json"
             outputs = []
             hits = misses = 0
             start = perf_counter_ns()
-            for i in sequence:
-                source = check(self.witness_key, read(source_paths[i]))
-                code = manifest()
-                value = None
-                if caching and cache.exists():
-                    try:
-                        value = reuse(self.key, read(cache), source, code)
-                        hits += 1
-                    except ValueError:
-                        pass
-                if value is None:
-                    value = dsr.project_report(source["report"])
-                    misses += 1
-                    if caching:
-                        atomic(cache, receipt(self.key, source, code, value))
-                        value = reuse(self.key, read(cache), source, code)
-                outputs.append(value)
-            if cache.exists():
-                cache.unlink()
+            journal = Journal(self.root / "benchmark.db")
+            source_path = self.root / "source.json"
+            anchor_path = self.root / "anchor.json"
+            try:
+                for i in range(3):
+                    # One authenticated fixture publication and checkpoint per revision.
+                    if i:
+                        ev = (first, second)[i-1]
+                        accept(journal, self.key, delivery(self.key, ev), NOW)
+                    atomic(source_path, signed(self.witness_key, snapshots[i]))
+                    atomic(anchor_path, checkpoint(self.witness_key, journal))
+                    for _ in range(12):
+                        source = check(self.witness_key, read(source_path))
+                        state = anchored_replay(self.witness_key, journal, read(anchor_path))
+                        if list(state["checkpoint"]) != source["checkpoint"]:
+                            raise ValueError("checkpoint not bound")
+                        if not source["valid_from"] <= NOW < source["valid_until"]:
+                            raise ValueError("expired source")
+                        code = manifest()
+                        value = None
+                        if caching and cache.exists():
+                            try:
+                                value = reuse(self.key, read(cache), source, code)
+                                hits += 1
+                            except ValueError:
+                                pass
+                        if value is None:
+                            value = dsr.project_report(source["report"])
+                            misses += 1
+                            if caching:
+                                atomic(cache, receipt(self.key, source, code, value))
+                                value = reuse(self.key, read(cache), source, code)
+                        outputs.append(value)
+            finally:
+                journal.close()
+                for temporary in (cache, source_path, anchor_path, self.root / "benchmark.db"):
+                    if temporary.exists():
+                        temporary.unlink()
             elapsed = perf_counter_ns() - start
             self.assertEqual(outputs, expected)
             return {"ns": elapsed, "hits": hits, "recomputes": misses}
@@ -325,5 +354,5 @@ time.sleep(30)
         self.assertTrue(all(row["cache"]["hits"] == 33 and row["cache"]["recomputes"] == 3
                             and row["full"]["recomputes"] == 36 for row in samples))
         print("E5_COST", json.dumps({"requests_per_arm": 36, "samples": samples,
-              "scope": "local signed input read, manifest, output, cache persistence and cleanup",
+              "scope": "local publication, journal, checkpoint, signed read, manifest, output, cache persistence and cleanup",
               "remote_source_and_custody_cost": "UNKNOWN", "human_effort": "UNKNOWN"}, sort_keys=True))
