@@ -39,6 +39,7 @@ Times are CT in standard time. GitHub timers run on UTC, so add one hour during 
 | daily-deadline-alerts | 2 AM daily | |
 | haios-standing-audit | 3 AM daily | |
 | ura-hmbm-daily-regression | 7:17 AM daily | |
+| internet-checkin | 5:17 AM daily | Drafts `checkin/LATEST.md` and opens a PR for Night to ratify. Never publishes. Also runs on pushes to `SEED.md`/`REGISTERED.md` and on the `checkin-request` label |
 | ci-predict-consolidate | 10:37 PM daily | failed all 6 runs this week |
 | drift-monitor | Sun 8 PM | |
 | intake-pipeline | Sun 9 PM | |
