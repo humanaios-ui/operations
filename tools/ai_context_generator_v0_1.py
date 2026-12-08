@@ -249,7 +249,7 @@ class AIContextGenerator:
         self._context_head = self._get_head_sha()
 
     def _gap(self, resource, target, reason, action):
-        key = (resource, target, reason)
+        key = (resource, target, reason, action)
         self._gaps[key] = {
             "repository": TOOL_ZONE, "kind": self._subject[0],
             "number": self._subject[1], "context_head": self._context_head,
@@ -324,8 +324,9 @@ class AIContextGenerator:
         return self._reads[key]
 
     def _finish_evidence(self, context, kind, number):
-        # Optional caller-supplied coverage receipts are data, never authorization.
+        # Optional caller-supplied coverage receipts are non-authorizing data.
         # Do not let a claimed success erase an observed access gap.
+        reported = {}
         for receipt in self._external_receipts:
             fields = {"subject_repository", "kind", "number", "context_head",
                       "target_repository", "resource", "branch", "outcome",
@@ -348,6 +349,8 @@ class AIContextGenerator:
                           "VERIFY_RECEIPT_SCOPE")
                 continue
             outcome = receipt["outcome"]
+            target = receipt["target_repository"]
+            reported.setdefault(target, set()).add((outcome, receipt["human_attempted"], receipt["admin_route"]))
             action = "VERIFY_CALLER_RECEIPT"
             if outcome == "DENIED":
                 if receipt["admin_route"] == "AVAILABLE_CLAIM":
@@ -358,6 +361,13 @@ class AIContextGenerator:
                     action = "CHECK_EXISTING_ADMIN_READ_RESOURCE"
             self._gap("github_rule_suites", receipt["target_repository"],
                       "CALLER_REPORTED_" + outcome, action)
+        for target, variants in reported.items():
+            if len(variants) > 1:
+                for gap in self._gaps.values():
+                    if gap["resource"] == "github_rule_suites" and gap["target_repository"] == target:
+                        gap["next_permitted_action"] = "VERIFY_CONFLICTING_RECEIPTS"
+                self._gap("github_rule_suites", target, "CONFLICTING_CALLER_RECEIPTS",
+                          "VERIFY_CONFLICTING_RECEIPTS")
         context["unknown"] = [f'{g["resource"]}: {g["reason"]} ({g["target_repository"]})'
                               for g in self._gaps.values()]
         context["evidence"]["access_gaps"] = list(self._gaps.values())
