@@ -32,6 +32,7 @@ function review(x) {
  if((x.authorship==="HUMAN")!==(x.assistance!=="CONTENT_GENERATION"))return out("HOLD_INVALID");
  if(x.kind==="SECURITY"){
    if(x.code_change||x.intake!=="PRIVATE_SECURITY"||x.disclosure!=="PRIVATE")return out("HOLD_DISCLOSURE");
+   if(x.need!=="ESTABLISHED"||x.reciprocal_value!=="PROPOSED")return out("HOLD_FIT");
    return out("PROPOSE_PRIVATE_REVIEW_ONLY");
  }
  if(x.intake==="PRIVATE_SECURITY")return out("HOLD_INVALID");
