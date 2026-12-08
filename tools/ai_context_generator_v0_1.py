@@ -43,7 +43,7 @@ class SpecLoadFailed(Exception):
 class AIContextGenerator:
     """Generate AI context from canonical repository sources."""
 
-    def __init__(self, repo_root: Optional[Path] = None):
+    def __init__(self, repo_root: Optional[Path] = None, evidence_receipts=None):
         if repo_root is None:
             repo_root = self._find_repo_root()
         self.repo_root = repo_root
@@ -55,6 +55,11 @@ class AIContextGenerator:
         self._registered_cache = None
         self._claude_cache = None
         self._graph_cache = None
+        if evidence_receipts is not None and (not isinstance(evidence_receipts, list) or len(evidence_receipts) > 50):
+            raise ValueError("Expected at most 50 explicit evidence receipts")
+        self._external_receipts = evidence_receipts or []
+        self._reads = {}
+        self._gaps = {}
 
     @staticmethod
     def _find_repo_root() -> Path:
@@ -81,12 +86,13 @@ class AIContextGenerator:
 
     def context_for_issue(self, issue_number: int) -> Dict[str, Any]:
         """Generate context for a GitHub issue."""
+        self._start_evidence("issue", issue_number)
         issue_meta = self._fetch_github_issue(issue_number)
 
         context = {
             "schema": "humanaios.ai-context.v1",
             "repository": "humanaios-ui/operations",
-            "head_sha": self._get_head_sha(),
+            "head_sha": self._context_head,
             "timestamp": datetime.utcnow().isoformat() + "Z",
             "object": {
                 "type": "issue",
@@ -112,16 +118,17 @@ class AIContextGenerator:
             "unknown": self._unknowns_for_issue(issue_number),
         }
 
-        return context
+        return self._finish_evidence(context, "issue", issue_number)
 
     def context_for_pr(self, pr_number: int) -> Dict[str, Any]:
         """Generate context for a GitHub PR."""
+        self._start_evidence("pr", pr_number)
         pr_meta = self._fetch_github_pr(pr_number)
 
         context = {
             "schema": "humanaios.ai-context.v1",
             "repository": "humanaios-ui/operations",
-            "head_sha": self._get_head_sha(),
+            "head_sha": self._context_head,
             "timestamp": datetime.utcnow().isoformat() + "Z",
             "object": {
                 "type": "pull_request",
@@ -147,7 +154,7 @@ class AIContextGenerator:
             "unknown": self._unknowns_for_pr(pr_number),
         }
 
-        return context
+        return self._finish_evidence(context, "pr", pr_number)
 
     def context_for_file(self, file_path: str) -> Dict[str, Any]:
         """Generate context for a file in the repository."""
@@ -235,48 +242,142 @@ class AIContextGenerator:
             pass
         raise SpecLoadFailed("Cannot determine HEAD SHA; git rev-parse failed")
 
-    def _fetch_github_issue(self, issue_number: int) -> Dict[str, Any]:
-        """Fetch issue metadata from GitHub. Falls back gracefully when unavailable."""
-        try:
-            result = subprocess.run(
-                ["gh", "issue", "view", str(issue_number), "--json", "title,state,body,author"],
-                cwd=self.repo_root,
-                capture_output=True,
-                text=True,
-                timeout=10,
-            )
-            if result.returncode == 0 and result.stdout.strip():
-                return json.loads(result.stdout)
-        except Exception:
-            pass
-        return {
-            "title": f"Issue #{issue_number}",
-            "state": "unknown",
-            "body": "",
-            "author": {"login": "unknown"},
+    def _start_evidence(self, kind, number):
+        self._reads = {}
+        self._gaps = {}
+        self._subject = (kind, number)
+        self._context_head = self._get_head_sha()
+
+    def _gap(self, resource, target, reason, action):
+        key = (resource, target, reason)
+        self._gaps[key] = {
+            "repository": TOOL_ZONE, "kind": self._subject[0],
+            "number": self._subject[1], "context_head": self._context_head,
+            "target_repository": target, "resource": resource,
+            "reason": reason, "evidence_state": "UNKNOWN",
+            "next_permitted_action": action, "authority_effect": "NONE",
+            "execution": "DISABLED", "human_action_requested": False,
         }
 
-    def _fetch_github_pr(self, pr_number: int) -> Dict[str, Any]:
-        """Fetch PR metadata from GitHub. Falls back gracefully when unavailable."""
+    def _read_view(self, kind, number):
+        # Cache only within one context generation, not across revisions.
+        key = (kind, number)
+        if key in self._reads:
+            return self._reads[key]
+        fields = "number,url,title,state,body,author"
+        if kind == "pr":
+            fields += ",mergedAt,headRefOid,statusCheckRollup,reviews,files"
+        resource = "github_" + kind + "_view"
+        failure = None
         try:
             result = subprocess.run(
-                ["gh", "pr", "view", str(pr_number), "--json", "title,state,body,author,merged"],
-                cwd=self.repo_root,
-                capture_output=True,
-                text=True,
-                timeout=10,
+                ["gh", kind, "view", str(number), "--repo", TOOL_ZONE,
+                 "--json", fields], cwd=self.repo_root, capture_output=True,
+                text=True, timeout=10,
             )
-            if result.returncode == 0 and result.stdout.strip():
-                return json.loads(result.stdout)
-        except Exception:
-            pass
-        return {
-            "title": f"PR #{pr_number}",
-            "state": "unknown",
-            "body": "",
-            "author": {"login": "unknown"},
-            "merged": False,
-        }
+            if result.returncode != 0:
+                failure = "READ_FAILED"
+            else:
+                data = json.loads(result.stdout)
+                path = "issues" if kind == "issue" else "pull"
+                expected = f"https://github.com/{TOOL_ZONE}/{path}/{number}"
+                if (not isinstance(data, dict) or type(data.get("number")) is not int
+                        or data["number"] != number or data.get("url") != expected):
+                    failure = "SOURCE_IDENTITY_MISMATCH"
+                elif (not isinstance(data.get("title"), str)
+                      or not isinstance(data.get("body"), str)
+                      or not isinstance(data.get("state"), str)
+                      or data["state"].lower() not in
+                      ({"open", "closed"} if kind == "issue" else {"open", "closed", "merged"})
+                      or not isinstance(data.get("author"), dict)):
+                    failure = "INCOMPLETE_METADATA"
+                elif kind == "pr" and (
+                    not isinstance(data.get("headRefOid"), str)
+                    or not re.fullmatch(r"[a-f0-9]{40}", data["headRefOid"])
+                    or any(not isinstance(data.get(f), list) for f in
+                           ("statusCheckRollup", "reviews", "files"))
+                    or any(not isinstance(item, dict) for f in
+                           ("statusCheckRollup", "reviews", "files") for item in data[f])
+                ):
+                    failure = "INCOMPLETE_PR_EVIDENCE"
+                else:
+                    data["state"] = data["state"].lower()
+                    data["merged"] = kind == "pr" and data["state"] == "merged"
+                    self._reads[key] = data
+                    if kind == "pr":
+                        # gh view is a bounded snapshot; array presence is not proof of
+                        # complete pagination or exact-head review/check provenance.
+                        self._gap("github_pr_coverage", TOOL_ZONE,
+                                  "COVERAGE_UNVERIFIED", "VERIFY_SCOPED_PR_EVIDENCE")
+                    return data
+        except subprocess.TimeoutExpired:
+            failure = "READ_TIMEOUT"
+        except OSError:
+            failure = "CLI_UNAVAILABLE"
+        except (ValueError, TypeError):
+            failure = "INVALID_RESPONSE"
+        # Do not expose stderr, credential hints, or untrusted raw error text.
+        self._gap(resource, TOOL_ZONE, failure or "READ_FAILED",
+                  "CHECK_EXISTING_READ_RESOURCE")
+        self._reads[key] = {"title": "", "state": "unknown", "body": "",
+                            "author": {"login": "unknown"}, "merged": False}
+        return self._reads[key]
+
+    def _finish_evidence(self, context, kind, number):
+        # Optional caller-supplied coverage receipts are data, never authorization.
+        # Do not let a claimed success erase an observed access gap.
+        for receipt in self._external_receipts:
+            fields = {"subject_repository", "kind", "number", "context_head",
+                      "target_repository", "resource", "branch", "outcome",
+                      "human_attempted", "admin_route"}
+            if (not isinstance(receipt, dict) or set(receipt) != fields
+                    or receipt.get("subject_repository") != TOOL_ZONE
+                    or receipt.get("kind") != kind
+                    or type(receipt.get("number")) is not int
+                    or receipt.get("number") != number
+                    or receipt.get("context_head") != self._context_head
+                    or receipt.get("target_repository") not in
+                    (TOOL_ZONE, "humanaios-ui/lasting-light-ai")
+                    or receipt.get("resource") != "github_rule_suites"
+                    or receipt.get("branch") != "refs/heads/main"
+                    or receipt.get("outcome") not in
+                    ("DENIED", "PARTIAL", "COMPLETE_CLAIM", "MISSING", "FAILED")
+                    or type(receipt.get("human_attempted")) is not bool
+                    or receipt.get("admin_route") not in ("UNKNOWN", "OFFLINE", "AVAILABLE_CLAIM")):
+                self._gap("external_receipt", TOOL_ZONE, "IDENTITY_OR_SCHEMA_MISMATCH",
+                          "VERIFY_RECEIPT_SCOPE")
+                continue
+            outcome = receipt["outcome"]
+            action = "VERIFY_CALLER_RECEIPT"
+            if outcome == "DENIED":
+                if receipt["admin_route"] == "AVAILABLE_CLAIM":
+                    action = "VERIFY_EXISTING_ADMIN_READ_RESOURCE"
+                elif receipt["human_attempted"]:
+                    action = "HOLD_ACCESS_GAP_STOP_REPEAT"
+                else:
+                    action = "CHECK_EXISTING_ADMIN_READ_RESOURCE"
+            self._gap("github_rule_suites", receipt["target_repository"],
+                      "CALLER_REPORTED_" + outcome, action)
+        context["unknown"] = [f'{g["resource"]}: {g["reason"]} ({g["target_repository"]})'
+                              for g in self._gaps.values()]
+        context["evidence"]["access_gaps"] = list(self._gaps.values())
+        context["evidence"]["coverage"] = "PARTIAL" if self._gaps else "SCOPED_CLI_FIELDS_ONLY"
+        context["authority_effect"] = "NONE"
+        # A failed read cannot create a human decision or imply readiness.
+        # Preserve the pre-existing heuristic as a labeled advisory hint.
+        if self._gaps:
+            obj = context["object"]
+            obj["unverified_route_hint"] = obj.get("attention_route")
+            obj["attention_route"] = "WAITING"
+            if obj.get("state") == "unknown":
+                obj.pop("state", None)
+        return context
+
+    def _fetch_github_issue(self, issue_number: int) -> Dict[str, Any]:
+        return self._read_view("issue", issue_number)
+
+    def _fetch_github_pr(self, pr_number: int) -> Dict[str, Any]:
+        return self._read_view("pr", pr_number)
 
     def _infer_lane(self, meta: Dict[str, Any]) -> str:
         """Infer repository coordinator lane from object metadata."""
@@ -358,58 +459,20 @@ class AIContextGenerator:
         return blockers
 
     def _extract_blockers_for_pr(self, pr_number: int) -> List[Dict[str, Any]]:
-        """Extract blocking conditions from PR."""
-        blockers = []
-        try:
-            result = subprocess.run(
-                ["gh", "pr", "view", str(pr_number), "--json", "statusCheckRollup"],
-                cwd=self.repo_root,
-                capture_output=True,
-                text=True,
-                timeout=10,
-            )
-            if result.returncode == 0:
-                data = json.loads(result.stdout)
-                for check in data.get("statusCheckRollup", []):
-                    if check.get("conclusion") == "FAILURE":
-                        blockers.append({
-                            "type": "CI_FAILURE",
-                            "description": f"Check failed: {check.get('name', 'Unknown')}",
-                            "required_actor": "AGENT",
-                            "status": "OPEN",
-                        })
-        except Exception:
-            pass
-
-        return blockers
+        return [{"type": "CI_FAILURE", "description": "Reported check failure",
+                 "required_actor": "AGENT", "status": "OPEN"}
+                for check in self._fetch_github_pr(pr_number).get("statusCheckRollup", [])
+                if check.get("conclusion") == "FAILURE"]
 
     def _extract_challenges_for_issue(self, issue_number: int) -> List[Dict[str, Any]]:
         """Extract open challenges from issue."""
         return []
 
     def _extract_challenges_for_pr(self, pr_number: int) -> List[Dict[str, Any]]:
-        """Extract open review challenges from PR."""
-        challenges = []
-        try:
-            result = subprocess.run(
-                ["gh", "pr", "view", str(pr_number), "--json", "reviews"],
-                cwd=self.repo_root,
-                capture_output=True,
-                text=True,
-                timeout=10,
-            )
-            if result.returncode == 0:
-                data = json.loads(result.stdout)
-                for review in data.get("reviews", []):
-                    if review.get("state") == "CHANGES_REQUESTED":
-                        challenges.append({
-                            "description": f"Review requested changes from {review.get('author', {}).get('login')}",
-                            "raised_by": review.get("author", {}).get("login"),
-                        })
-        except Exception:
-            pass
-
-        return challenges
+        return [{"description": "Reported changes requested; current scope unverified",
+                 "raised_by": "unknown"}
+                for review in self._fetch_github_pr(pr_number).get("reviews", [])
+                if review.get("state") == "CHANGES_REQUESTED"]
 
     def _extract_contradictions_for_issue(self, issue_number: int) -> List[str]:
         """Extract known contradictions for issue."""
@@ -446,26 +509,9 @@ class AIContextGenerator:
         return files
 
     def _relevant_files_for_pr(self, pr_number: int) -> List[Dict[str, Any]]:
-        """Find files relevant to a PR."""
-        files = []
-        try:
-            result = subprocess.run(
-                ["gh", "pr", "view", str(pr_number), "--json", "files"],
-                cwd=self.repo_root,
-                capture_output=True,
-                text=True,
-                timeout=10,
-            )
-            if result.returncode == 0:
-                data = json.loads(result.stdout)
-                for file in data.get("files", [])[:5]:
-                    files.append({
-                        "path": file.get("path"),
-                        "type": self._classify_file(file.get("path")),
-                    })
-        except Exception:
-            pass
-        return files
+        return [{"path": f["path"], "type": self._classify_file(f["path"])}
+                for f in self._fetch_github_pr(pr_number).get("files", [])[:5]
+                if isinstance(f.get("path"), str)]
 
     def _graph_nodes_for_issue(self, issue_number: int) -> List[str]:
         """Find relevant graph nodes for issue."""
@@ -552,12 +598,12 @@ class AIContextGenerator:
         ]
 
     def _unknowns_for_issue(self, issue_number: int) -> List[str]:
-        """Extract unknowns/uncertainties for issue."""
-        return []
+        return [g["reason"] for g in self._gaps.values()
+                if g["kind"] == "issue" and g["number"] == issue_number]
 
     def _unknowns_for_pr(self, pr_number: int) -> List[str]:
-        """Extract unknowns for PR."""
-        return []
+        return [g["reason"] for g in self._gaps.values()
+                if g["kind"] == "pr" and g["number"] == pr_number]
 
     def _get_agent_permissions(self) -> Dict[str, Any]:
         """Get AI agent permissions from CLAUDE.md."""
@@ -655,6 +701,7 @@ def main():
     parser.add_argument("--process", type=str, help="Process ID from system_graph.json")
     parser.add_argument("--smoke-test", action="store_true", help="Run smoke tests")
     parser.add_argument("--input", type=str, help="Input (compatibility)")
+    parser.add_argument("--evidence-receipts", type=Path, help="Optional local public-safe JSON coverage receipts")
 
     args = parser.parse_args()
 
@@ -666,7 +713,14 @@ def main():
         return 1
 
     try:
-        generator = AIContextGenerator()
+        receipts = None
+        if args.evidence_receipts:
+            with args.evidence_receipts.open("rb") as handle:
+                data = handle.read(65537)
+            if len(data) > 65536:
+                raise ValueError("Evidence receipt input exceeds bound")
+            receipts = json.loads(data)
+        generator = AIContextGenerator(evidence_receipts=receipts)
 
         if args.issue:
             context = generator.context_for_issue(int(args.issue))
