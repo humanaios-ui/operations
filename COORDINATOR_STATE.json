@@ -78,13 +78,6 @@
       "command_ref": "RCC-GITHUB-COMMENT-7482762841",
       "event_id": "RCSEVT-36BC57AF1DB4E0E8",
       "objective_issue_number": null
-    },
-    "PULL_REQUEST#1552": {
-      "admission_scope": "subject:PULL_REQUEST#1552",
-      "admitted_head_sha": "505104fc9d0949ad9cfe1aa2aba284ae9d83b944",
-      "command_ref": "RCC-GITHUB-COMMENT-7530517948",
-      "event_id": "RCSEVT-5035C8616B38A946",
-      "objective_issue_number": null
     }
   },
   "active_event_ids": {
@@ -99,8 +92,7 @@
     "PULL_REQUEST#1417": "RCSEVT-CF88333CF1118F3D",
     "PULL_REQUEST#1535": "RCSEVT-C06F96153225721F",
     "PULL_REQUEST#1546": "RCSEVT-D3578CA9F96280CA",
-    "PULL_REQUEST#1547": "RCSEVT-36BC57AF1DB4E0E8",
-    "PULL_REQUEST#1552": "RCSEVT-5035C8616B38A946"
+    "PULL_REQUEST#1547": "RCSEVT-36BC57AF1DB4E0E8"
   },
   "admitted_issue_numbers": [
     378,
@@ -116,8 +108,7 @@
     1417,
     1535,
     1546,
-    1547,
-    1552
+    1547
   ],
   "authority_effect": "ADMISSION_ROUTING_ONLY",
   "consumed_command_refs": [
@@ -652,14 +643,15 @@
     "RCC-GITHUB-RECONCILE-46568705164-PR-1492-MERGED",
     "RCC-GITHUB-RECONCILE-46570043528-PR-1499-CLOSED",
     "RCC-GITHUB-RECONCILE-47120717522-PR-1503-MERGED",
+    "RCC-GITHUB-RECONCILE-48237182050-PR-1552-HEAD-MOVED-b3b08e91e70c8011661fe2b97b0d712d775e624e",
     "RCC-Z2-INSTRUCTION-2026-10-15",
     "RCC-Z2-INSTRUCTION-2026-10-15-PR843"
   ],
-  "last_event_hash": "5035c8616b38a946d9afff9bd976c8e7d9381d7250df2d7da58aa54944b4952a",
-  "last_event_id": "RCSEVT-5035C8616B38A946",
-  "last_sequence": 558,
-  "ledger_event_count": 558,
-  "ledger_sha256": "97640f131800d3930d6651de8e0f70b3a4542edc1a898ff6c635f1b2dc65d322",
+  "last_event_hash": "694b8272932ee8c6d01612d2b034007f0192fae64c31a52eba10d1f57ee26d73",
+  "last_event_id": "RCSEVT-694B8272932EE8C6",
+  "last_sequence": 559,
+  "ledger_event_count": 559,
+  "ledger_sha256": "244185216dd63ae5860278ddc95c6ec02f1655dd55a0bc4c00e64145dd356bc8",
   "merge_authority": false,
   "schema": "humanaios.repository-coordinator-state.v1.1",
   "source_ledger": "ADMISSION_LEDGER.jsonl",
