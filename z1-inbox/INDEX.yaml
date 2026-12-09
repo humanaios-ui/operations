@@ -2,7 +2,7 @@ version: 1
 generated: '2026-10-27'
 counts:
   candidates: 143
-  records: 97
+  records: 98
 ratifiers:
 - Night
 candidates:
@@ -1529,6 +1529,9 @@ candidates:
   z2_ruling: "z1-inbox/2026-11-26/Z2_RULINGS_2026-11-26.md"
   z2_hash: "c3ad71ad4a60226a26a2208d19f27422b5da1ffe9e9a3abc17672fa2dadcee17"
 records:
+- path: "z1-inbox/2026-12-08/UNIT-ZERO-SPRINT-EVIDENCE.md"
+  title: "Unit Zero sprint evidence handoff"
+  note: "Sanitized evidence and open checks for #1549 and #1523. Scope is a sprint record with no authority effect."
 - path: "z1-inbox/2026-11-28/Z2_RULINGS_2026-11-28.md"
   title: "Z2 rulings 2026-11-28 — signatures issued by .z1-control/ratify.py and tools/intent_os_reconcile_v1_0.py"
   note: "Z2 output. Cited as z2_ruling by the candidates it signs; the reconcile job records each merge of a decided candidate here."
