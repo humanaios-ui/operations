@@ -1,47 +1,28 @@
 name: agent-api-monitor
 
-# Ran daily at 09:00 UTC until the pause below.
+# Manual, offline-only by default. No live API calls and no Supabase writes.
+# Revisit any live schedule only through separate Z2/Z3 review.
 on:
-  # Schedule paused by Q-AGENT-WORKFLOWS-01 W2 (2026-11-26): Supabase legacy API keys were disabled 2026-09-10.
-  # Re-enable the daily cron when SUPABASE_KEY is rotated to a current key, and METACULUS_TOKEN and
-  # SLACK_WEBHOOK_URL are set (on 2026-11-25 the Metaculus check got HTTP 403 and no alert was sent).
-  # A green run does not prove Metaculus is healthy: the script exits 0 even when a check fails.
-  # Manual runs still work.
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  monitor-apis:
-    name: Check API health (daily)
+  monitor-offline:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.x"
-
-      - name: Install dependencies
-        run: |
-          pip install requests anthropic supabase
-
-      - name: Run API Monitoring Bot
-        env:
-          METACULUS_TOKEN: ${{ secrets.METACULUS_TOKEN }}
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
-          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
-        run: |
-          set -euo pipefail
-          python3 tools/agents/api_monitoring_bot_v1.py --check-all
-
-      - name: Upload results
+          python-version: "3.11"
+      - name: Validate offline monitor contract
+        run: python3 -m unittest discover -s tools/agents/tests -p 'test_api_monitoring_bot_v1.py' -v
+      - name: Generate offline receipt
+        run: python3 tools/agents/api_monitoring_bot_v1.py --out api-monitor-receipt.json
+      - name: Upload offline receipt
         uses: actions/upload-artifact@v7
-        if: always()
         with:
-          name: api-monitor-results-${{ github.run_id }}
-          path: /tmp/api-monitor-*
+          name: api-monitor-offline-${{ github.run_id }}
+          path: api-monitor-receipt.json
           retention-days: 30
