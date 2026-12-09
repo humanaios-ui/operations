@@ -70,7 +70,7 @@ Ended and deleted: Watch for Grok's PR on findlocaltattooartists (hourly, read-o
 
 ## 4. Stopped, idle or free (listed so nobody wonders)
 
-| API monitoring bot (`agent-api-monitor.yml`) | GitHub `operations`; manual offline receipt only | Existing Q-AGENT-WORKFLOWS-01 pause preserved. Candidate fix in review: no cron, provider calls, database writes, or Slack on manual default; separate --live and --record flags are not used by the workflow. | $0 expected for offline invocation; GitHub Actions usage still applies | Until separately authorized for live activation |
+| API monitoring bot (`agent-api-monitor.yml`) | GitHub `operations`; manual or scoped PR offline receipt only | Existing Q-AGENT-WORKFLOWS-01 pause preserved. Candidate fix in review: no cron, provider calls, database writes, or Slack on offline CI path; separate --live and --record flags are not used by the workflow. | $0 expected for offline invocation; GitHub Actions usage still applies | Until separately authorized for live activation |
 
 
 | What | Where | State |
