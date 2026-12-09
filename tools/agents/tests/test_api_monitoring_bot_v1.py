@@ -35,6 +35,13 @@ class APIMonitorTests(unittest.TestCase):
                 with redirect_stdout(io.StringIO()):
                     self.assertEqual(monitor.main(["--live"]), 1)
 
+    def test_incomplete_live_checks_exit_nonzero(self):
+        good = {"status": "PASS", "reason": "fixture"}
+        with patch.object(monitor, "probe_metaculus", return_value=good):
+            with patch.object(monitor, "probe_supabase", return_value=good):
+                with redirect_stdout(io.StringIO()):
+                    self.assertEqual(monitor.main(["--live"]), 2)
+
     def test_offline_writes_only_when_out_given(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "receipt.json"
