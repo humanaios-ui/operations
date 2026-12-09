@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """API monitoring E0: explicit offline checks and opt-in live probes.
+Builder v1.7 compliant · monitoring_tool
+HumanAIOS
 
 No provider is queried in the default mode. Live probes require --live,
 and recording requires a separate --record flag. A configured client,
-mock heartbeat or absent secret is never reported as a successful probe.
+mock heartbeat or absent secret is classified as unverified.
 """
 import argparse
 import json
@@ -11,6 +13,10 @@ import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
+
+TOOL_NAME = "api_monitoring_bot_v1"
+TOOL_VERSION = "1.0.0"
+TOOL_CATEGORY = "monitoring_tool"
 
 try:
     import requests
@@ -82,7 +88,8 @@ def main(argv=None):
     if args.out:
         Path(args.out).write_text(payload + "\n", encoding="utf-8")
     if args.record:
-        from tools.agents._shared.supabase_client import write_to_pipeline_health
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from _shared.supabase_client import write_to_pipeline_health
         failures = []
         for name, observation in results.items():
             if observation["status"] not in ("PASS", "FAIL"):
@@ -97,6 +104,8 @@ def main(argv=None):
             return 2
     if any(item["status"] == "FAIL" for item in results.values()):
         return 1
+    if args.live and any(item["status"] != "PASS" for item in results.values()):
+        return 2
     return 0
 
 
