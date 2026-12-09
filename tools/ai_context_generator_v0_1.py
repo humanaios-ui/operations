@@ -469,20 +469,33 @@ class AIContextGenerator:
         return blockers
 
     def _extract_blockers_for_pr(self, pr_number: int) -> List[Dict[str, Any]]:
-        return [{"type": "CI_FAILURE", "description": "Reported check failure",
-                 "required_actor": "AGENT", "status": "OPEN"}
-                for check in self._fetch_github_pr(pr_number).get("statusCheckRollup", [])
-                if check.get("conclusion") == "FAILURE"]
+        blockers = []
+        for check in self._fetch_github_pr(pr_number).get("statusCheckRollup", []):
+            if check.get("conclusion") != "FAILURE":
+                continue
+            name = check.get("name") or check.get("context")
+            label = "".join(c for c in name[:120] if c.isprintable()).strip() if isinstance(name, str) else ""
+            description = f"Reported check failure: {label}" if label else "Reported check failure"
+            blockers.append({"type": "CI_FAILURE", "description": description,
+                             "required_actor": "AGENT", "status": "OPEN"})
+        return blockers
 
     def _extract_challenges_for_issue(self, issue_number: int) -> List[Dict[str, Any]]:
         """Extract open challenges from issue."""
         return []
 
     def _extract_challenges_for_pr(self, pr_number: int) -> List[Dict[str, Any]]:
-        return [{"description": "Reported changes requested; current scope unverified",
-                 "raised_by": "unknown"}
-                for review in self._fetch_github_pr(pr_number).get("reviews", [])
-                if review.get("state") == "CHANGES_REQUESTED"]
+        challenges = []
+        for review in self._fetch_github_pr(pr_number).get("reviews", []):
+            if review.get("state") != "CHANGES_REQUESTED":
+                continue
+            author = review.get("author")
+            login = author.get("login") if isinstance(author, dict) else None
+            if not isinstance(login, str) or not re.fullmatch(r"[A-Za-z0-9-]{1,39}(?:\[bot\])?", login):
+                login = "unknown"
+            challenges.append({"description": "Reported changes requested; current scope unverified",
+                               "raised_by": login})
+        return challenges
 
     def _extract_contradictions_for_issue(self, issue_number: int) -> List[str]:
         """Extract known contradictions for issue."""

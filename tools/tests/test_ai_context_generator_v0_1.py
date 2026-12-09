@@ -249,6 +249,29 @@ class EvidenceGapTests(unittest.TestCase):
     def test_pr_failure(self):
         self.assert_held(self.run_context(error=True, kind="pr", number=1535), "READ_FAILED")
 
+    def test_pr_blockers_and_reviewers_are_distinct_reported_labels(self):
+        data = self.meta("pr", 1535)
+        data["statusCheckRollup"] = [
+            {"conclusion": "FAILURE", "name": "build"},
+            {"conclusion": "FAILURE", "context": "lint"},
+            {"conclusion": "FAILURE"},
+        ]
+        data["reviews"] = [
+            {"state": "CHANGES_REQUESTED", "author": {"login": "reviewer-one"}},
+            {"state": "CHANGES_REQUESTED", "author": {"login": "example[bot]"}},
+            {"state": "CHANGES_REQUESTED", "author": None},
+        ]
+        context = self.run_context(data, kind="pr", number=1535)
+        current = context["current_state"]
+        self.assertEqual([b["description"] for b in current["blocking_conditions"]], [
+            "Reported check failure: build", "Reported check failure: lint", "Reported check failure",
+        ])
+        self.assertEqual([r["raised_by"] for r in current["open_challenges"]], [
+            "reviewer-one", "example[bot]", "unknown",
+        ])
+        self.assert_held(context, "COVERAGE_UNVERIFIED")
+        self.assertEqual(len(self.calls), 1)
+
     def test_missing_field(self):
         m = self.meta()
         del m["body"]
