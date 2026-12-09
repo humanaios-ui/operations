@@ -3,6 +3,11 @@ name: agent-api-monitor
 # Manual, offline-only by default. No live API calls and no Supabase writes.
 # Revisit any live schedule only through separate Z2/Z3 review.
 on:
+  pull_request:
+    paths:
+      - 'tools/agents/api_monitoring_bot_v1.py'
+      - 'tools/agents/tests/test_api_monitoring_bot_v1.py'
+      - '.github/workflows/agent-api-monitor.yml'
   workflow_dispatch:
 
 permissions:
