@@ -1,8 +1,8 @@
 {
   "experiment": "WITNESS-CONTEXT-INTEGRITY-E0",
   "scope": "synthetic structured receipt routing only",
-  "tests": 31,
-  "passed": 31,
+  "tests": 33,
+  "passed": 33,
   "failed": 0,
   "cases": [
     {
@@ -381,6 +381,64 @@
         ],
         "accepted_receipts": 2,
         "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "same source with distinct root IDs",
+      "expected": {
+        "event": "UNKNOWN",
+        "reason": "EVENT_SOURCE_LINEAGE_COLLISION"
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "ALTERATION_NO_EVIDENCE",
+          "DELIVERY_NO_EVIDENCE",
+          "EVENT_SOURCE_LINEAGE_COLLISION",
+          "INTERPRETATION_NO_EVIDENCE",
+          "MEDIA_NO_EVIDENCE"
+        ],
+        "accepted_receipts": 2,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "missing source lineage rejected",
+      "expected": {
+        "event": "UNKNOWN",
+        "rejected_receipts": 1,
+        "reason": "RECEIPT_REJECTED"
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "ALTERATION_NO_EVIDENCE",
+          "DELIVERY_NO_EVIDENCE",
+          "EVENT_NO_EVIDENCE",
+          "INTERPRETATION_NO_EVIDENCE",
+          "MEDIA_NO_EVIDENCE",
+          "RECEIPT_REJECTED"
+        ],
+        "accepted_receipts": 0,
+        "rejected_receipts": 1
       },
       "pass": true
     },

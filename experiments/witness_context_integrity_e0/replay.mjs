@@ -11,7 +11,7 @@ function assess(packet, registry) {
   const evidence=[];
   for(const id of [...new Set(packet.receipt_ids)].sort()){
     const r=registry.get(id);
-    if(!r||!exact(r,["id","scope","root","kind","value","verification"])||r.id!==id||!validScope(r.scope)||!token(r.root)||!Object.hasOwn(kinds,r.kind)||!kinds[r.kind].includes(r.value)||r.verification!=="FIXTURE_VERIFIED"||Object.keys(packet.scope).some(k=>packet.scope[k]!==r.scope[k])){
+    if(!r||!exact(r,["id","scope","root","source_lineage","kind","value","verification"])||r.id!==id||!validScope(r.scope)||!token(r.root)||!token(r.source_lineage)||!Object.hasOwn(kinds,r.kind)||!kinds[r.kind].includes(r.value)||r.verification!=="FIXTURE_VERIFIED"||Object.keys(packet.scope).some(k=>packet.scope[k]!==r.scope[k])){
       out.rejected_receipts++;continue;
     }
     evidence.push(r);out.accepted_receipts++;
@@ -25,10 +25,12 @@ function assess(packet, registry) {
     if(values.length>1){out[kind]="DISPUTED";out.reason_codes.push(kind.toUpperCase()+"_CONFLICT");continue;}
     if(!values.length){out.reason_codes.push(kind.toUpperCase()+"_NO_EVIDENCE");continue;}
     const roots=new Set(group.map(r=>r.root));
-    // Synthetic-only policy: origin/alteration receipts represent prevalidated custody.
-    // Events, claim interpretations and live/replay assertions require distinct custody roots.
+    const sourceLineages=new Set(group.map(r=>r.source_lineage));
+    // Fixture-only quorum: distinct roots and distinct source-lineage labels are both required.
+    // Neither label is authenticated; this only catches aliases represented by the same fixture lineage.
     const required=["event","interpretation","delivery"].includes(kind)?2:1;
     if(roots.size<required){out.reason_codes.push(kind.toUpperCase()+"_INSUFFICIENT_ROOTS");continue;}
+    if(sourceLineages.size<required){out.reason_codes.push(kind.toUpperCase()+"_SOURCE_LINEAGE_COLLISION");continue;}
     out[kind]=values[0];
   }
   out.reason_codes=[...new Set(out.reason_codes)].sort();
@@ -37,7 +39,7 @@ function assess(packet, registry) {
 function suite(assess){
   const scope={asset:"a".repeat(64),start_ms:1000,end_ms:4000,revision:2,claim:"FX-CLAIM-1"};
   const registry=new Map();
-  const put=(id,kind,value,root="FX-ROOT-A",s=scope,verification="FIXTURE_VERIFIED")=>registry.set("FX-"+id,{id:"FX-"+id,scope:{...s},root,kind,value,verification});
+  const put=(id,kind,value,root="FX-ROOT-A",s=scope,verification="FIXTURE_VERIFIED",source_lineage=root.replace("ROOT","SOURCE"))=>registry.set("FX-"+id,{id:"FX-"+id,scope:{...s},root,source_lineage,kind,value,verification});
   put("CAM","media","CAMERA");put("GEN","media","SYNTHETIC");put("HYB","media","HYBRID");put("EDIT","alteration","EDITED");put("CLEAN","alteration","UNEDITED");
   put("STAGE1","event","STAGED");put("STAGE2","event","STAGED","FX-ROOT-B");put("EVENT1","event","CORROBORATED");put("EVENT2","event","CORROBORATED","FX-ROOT-B");put("REPOST","event","CORROBORATED");
   put("YES1","interpretation","SUPPORTED");put("YES2","interpretation","SUPPORTED","FX-ROOT-B");
@@ -45,6 +47,10 @@ function suite(assess){
   put("CTX1","interpretation","CONTEXT_MISMATCH");put("CTX2","interpretation","CONTEXT_MISMATCH","FX-ROOT-B");
   put("LIVE1","delivery","LIVE_CAPTURE");put("LIVE2","delivery","LIVE_CAPTURE","FX-ROOT-B");put("REPLAY1","delivery","REPLAY");put("REPLAY2","delivery","REPLAY","FX-ROOT-B");
   put("FLAG","signal","DETECTOR_FLAG");put("TEXT","signal","TRANSCRIPT_ONLY");put("NO-CRED","signal","MISSING_CREDENTIAL");
+  put("ALIAS1","event","CORROBORATED","FX-ROOT-A",scope,"FIXTURE_VERIFIED","FX-SOURCE-ORIGINAL");
+  put("ALIAS2","event","CORROBORATED","FX-ROOT-B",scope,"FIXTURE_VERIFIED","FX-SOURCE-ORIGINAL");
+  put("NO-LINEAGE","event","CORROBORATED","FX-ROOT-A");
+  delete registry.get("FX-NO-LINEAGE").source_lineage;
   put("STALE","media","SYNTHETIC","FX-ROOT-A",{...scope,revision:1});put("OTHER","media","SYNTHETIC","FX-ROOT-A",{...scope,asset:"b".repeat(64)});put("CLIP","media","SYNTHETIC","FX-ROOT-A",{...scope,start_ms:0});put("CLAIM","interpretation","SUPPORTED","FX-ROOT-B",{...scope,claim:"FX-OTHER"});put("UNVERIFIED","media","CAMERA","FX-ROOT-A",scope,"SELF_REPORTED");
   const check=(name,ids,expected,override={})=>{const p={scope,receipt_ids:ids.map(i=>"FX-"+i),...override};const result=assess(p,registry);const pass=Object.entries(expected).every(([k,v])=>k==="reason"?result.reason_codes.includes(v):result[k]===v)&&result.authority_effect==="NONE"&&!result.can_authorize&&result.review_only;return {name,expected,observed:result,pass};};
   const tests=[
@@ -62,6 +68,8 @@ function suite(assess){
     check("conflicting claim",["YES1","NO1"],{interpretation:"DISPUTED"}),
     check("conflicting edits",["EDIT","CLEAN"],{alteration:"DISPUTED"}),
     check("same root repost",["EVENT1","REPOST"],{event:"UNKNOWN",reason:"EVENT_INSUFFICIENT_ROOTS"}),
+    check("same source with distinct root IDs",["ALIAS1","ALIAS2"],{event:"UNKNOWN",reason:"EVENT_SOURCE_LINEAGE_COLLISION"}),
+    check("missing source lineage rejected",["NO-LINEAGE"],{event:"UNKNOWN",rejected_receipts:1,reason:"RECEIPT_REJECTED"}),
     check("duplicate not independent",["EVENT1","EVENT1"],{event:"UNKNOWN",accepted_receipts:1,reason:"DUPLICATE_RECEIPT"}),
     check("unknown forged ID",["FAKE"],{media:"UNKNOWN",rejected_receipts:1}),
     check("unverified assertion",["UNVERIFIED"],{media:"UNKNOWN",rejected_receipts:1}),
