@@ -1,0 +1,18 @@
+test_actual_snapshot (test_audit_actions.Tests.test_actual_snapshot) ... ok
+test_duplicate_keys_rejected (test_audit_actions.Tests.test_duplicate_keys_rejected) ... ok
+test_local_git_mode (test_audit_actions.Tests.test_local_git_mode) ... ok
+test_missing_required_input (test_audit_actions.Tests.test_missing_required_input) ... ok
+test_non_reference_change (test_audit_actions.Tests.test_non_reference_change) ... ok
+test_privileged_checkout (test_audit_actions.Tests.test_privileged_checkout) ... ok
+test_removed_input (test_audit_actions.Tests.test_removed_input) ... ok
+test_schedule_guard (test_audit_actions.Tests.test_schedule_guard) ... ok
+test_source_tampering (test_audit_actions.Tests.test_source_tampering) ... ok
+test_unknown_contract (test_audit_actions.Tests.test_unknown_contract) ... ok
+test_unknown_permissions (test_audit_actions.Tests.test_unknown_permissions) ... ok
+test_valid_reference_only (test_audit_actions.Tests.test_valid_reference_only) ... ok
+test_yaml_on (test_audit_actions.Tests.test_yaml_on) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.224s
+
+OK
