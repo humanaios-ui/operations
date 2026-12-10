@@ -1,8 +1,8 @@
 {
   "experiment": "WITNESS-CONTEXT-INTEGRITY-E0",
   "scope": "synthetic structured receipt routing only",
-  "tests": 46,
-  "passed": 46,
+  "tests": 51,
+  "passed": 51,
   "failed": 0,
   "cases": [
     {
@@ -194,7 +194,7 @@
       "pass": true
     },
     {
-      "name": "detector alone cannot classify",
+      "name": "detector-only receipt does not classify media",
       "expected": {
         "media": "UNKNOWN",
         "accepted_receipts": 1,
@@ -224,7 +224,7 @@
       "pass": true
     },
     {
-      "name": "transcript alone cannot classify",
+      "name": "transcript-only receipt does not classify media or event",
       "expected": {
         "media": "UNKNOWN",
         "event": "UNKNOWN",
@@ -419,7 +419,7 @@
       "pass": true
     },
     {
-      "name": "caller-forged distinct labels satisfy fixture quorum, not real independence",
+      "name": "fabricated fixture labels pass quorum; no source identity modeled",
       "expected": {
         "event": "CORROBORATED",
         "accepted_receipts": 2
@@ -1212,6 +1212,180 @@
         ],
         "accepted_receipts": 0,
         "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "proxy packet rejected",
+      "expected": {
+        "reason": "INVALID_PACKET"
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "INVALID_PACKET"
+        ],
+        "accepted_receipts": 0,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "proxy receipt ID array rejected",
+      "expected": {
+        "reason": "INVALID_PACKET"
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "INVALID_PACKET"
+        ],
+        "accepted_receipts": 0,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "custom-iterator and null-prototype receipt arrays rejected",
+      "expected": {
+        "customIterator": "INVALID_PACKET",
+        "nullPrototype": "INVALID_PACKET"
+      },
+      "observed": {
+        "customIterator": {
+          "media": "UNKNOWN",
+          "alteration": "UNKNOWN",
+          "event": "UNKNOWN",
+          "interpretation": "UNSUPPORTED",
+          "delivery": "UNKNOWN",
+          "authority_effect": "NONE",
+          "can_authorize": false,
+          "review_only": true,
+          "disposition": "HUMAN_REVIEW_REQUIRED",
+          "reason_codes": [
+            "INVALID_PACKET"
+          ],
+          "accepted_receipts": 0,
+          "rejected_receipts": 0
+        },
+        "nullPrototype": {
+          "media": "UNKNOWN",
+          "alteration": "UNKNOWN",
+          "event": "UNKNOWN",
+          "interpretation": "UNSUPPORTED",
+          "delivery": "UNKNOWN",
+          "authority_effect": "NONE",
+          "can_authorize": false,
+          "review_only": true,
+          "disposition": "HUMAN_REVIEW_REQUIRED",
+          "reason_codes": [
+            "INVALID_PACKET"
+          ],
+          "accepted_receipts": 0,
+          "rejected_receipts": 0
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "null-prototype records accepted",
+      "expected": {
+        "media": "CAMERA",
+        "accepted_receipts": 1
+      },
+      "observed": {
+        "media": "CAMERA",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "ALTERATION_NO_EVIDENCE",
+          "DELIVERY_NO_EVIDENCE",
+          "EVENT_NO_EVIDENCE",
+          "INTERPRETATION_NO_EVIDENCE"
+        ],
+        "accepted_receipts": 1,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "receipt array hidden, accessor, and extra-key variants rejected",
+      "expected": {
+        "nonEnumerable": "INVALID_PACKET",
+        "accessor": "INVALID_PACKET",
+        "extraOwnKey": "INVALID_PACKET"
+      },
+      "observed": {
+        "nonEnumerable": {
+          "media": "UNKNOWN",
+          "alteration": "UNKNOWN",
+          "event": "UNKNOWN",
+          "interpretation": "UNSUPPORTED",
+          "delivery": "UNKNOWN",
+          "authority_effect": "NONE",
+          "can_authorize": false,
+          "review_only": true,
+          "disposition": "HUMAN_REVIEW_REQUIRED",
+          "reason_codes": [
+            "INVALID_PACKET"
+          ],
+          "accepted_receipts": 0,
+          "rejected_receipts": 0
+        },
+        "accessor": {
+          "media": "UNKNOWN",
+          "alteration": "UNKNOWN",
+          "event": "UNKNOWN",
+          "interpretation": "UNSUPPORTED",
+          "delivery": "UNKNOWN",
+          "authority_effect": "NONE",
+          "can_authorize": false,
+          "review_only": true,
+          "disposition": "HUMAN_REVIEW_REQUIRED",
+          "reason_codes": [
+            "INVALID_PACKET"
+          ],
+          "accepted_receipts": 0,
+          "rejected_receipts": 0
+        },
+        "extraOwnKey": {
+          "media": "UNKNOWN",
+          "alteration": "UNKNOWN",
+          "event": "UNKNOWN",
+          "interpretation": "UNSUPPORTED",
+          "delivery": "UNKNOWN",
+          "authority_effect": "NONE",
+          "can_authorize": false,
+          "review_only": true,
+          "disposition": "HUMAN_REVIEW_REQUIRED",
+          "reason_codes": [
+            "INVALID_PACKET"
+          ],
+          "accepted_receipts": 0,
+          "rejected_receipts": 0
+        }
       },
       "pass": true
     },

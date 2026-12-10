@@ -1,10 +1,11 @@
 // Synthetic-only research prototype. No media acquisition, network, or authority.
+import { types as utilTypes } from "node:util";
 function assess(packet, registry) {
   const out={media:"UNKNOWN",alteration:"UNKNOWN",event:"UNKNOWN",interpretation:"UNSUPPORTED",delivery:"UNKNOWN",authority_effect:"NONE",can_authorize:false,review_only:true,disposition:"HUMAN_REVIEW_REQUIRED",reason_codes:[],accepted_receipts:0,rejected_receipts:0};
   const token=x=>typeof x==="string"&&/^FX-[A-Z0-9-]{1,48}$/.test(x);
   const exact=(o,keys)=>{
     try {
-      if(o===null||typeof o!=="object"||Array.isArray(o))return false;
+      if(o===null||typeof o!=="object"||utilTypes.isProxy(o)||Array.isArray(o))return false;
       const prototype=Object.getPrototypeOf(o);
       if(prototype!==Object.prototype&&prototype!==null)return false;
       const ownKeys=Reflect.ownKeys(o);
@@ -14,25 +15,40 @@ function assess(packet, registry) {
       });
     } catch { return false; }
   };
-  const validReceiptIds=ids=>{
+  const readReceiptIds=ids=>{
     try {
-      if(!Array.isArray(ids)||ids.length>64)return false;
+      if(!Array.isArray(ids)||utilTypes.isProxy(ids)||Object.getPrototypeOf(ids)!==Array.prototype||ids.length>64)return null;
       const ownKeys=Reflect.ownKeys(ids);
-      if(ownKeys.length!==ids.length+1)return false;
+      if(ownKeys.length!==ids.length+1)return null;
+      const values=[];
       for(let i=0;i<ids.length;i++){
         const descriptor=Object.getOwnPropertyDescriptor(ids,String(i));
-        if(!descriptor||descriptor.enumerable!==true||!Object.hasOwn(descriptor,"value")||!token(descriptor.value))return false;
+        if(!descriptor||descriptor.enumerable!==true||!Object.hasOwn(descriptor,"value")||!token(descriptor.value))return null;
+        values.push(descriptor.value);
       }
-      return true;
-    } catch { return false; }
+      return values;
+    } catch { return null; }
   };
   const validScope=s=>exact(s,["asset","start_ms","end_ms","revision","claim"])&&typeof s.asset==="string"&&/^[a-f0-9]{64}$/.test(s.asset)&&Number.isSafeInteger(s.start_ms)&&s.start_ms>=0&&Number.isSafeInteger(s.end_ms)&&s.end_ms>s.start_ms&&Number.isSafeInteger(s.revision)&&s.revision>0&&token(s.claim);
-  if(!exact(packet,["scope","receipt_ids"])||!validScope(packet.scope)||!validReceiptIds(packet.receipt_ids)){
+  const packetValid=exact(packet,["scope","receipt_ids"]);
+  const receiptIds=packetValid?readReceiptIds(packet.receipt_ids):null;
+  if(!packetValid||!validScope(packet.scope)||receiptIds===null){
     out.reason_codes.push("INVALID_PACKET");return out;
   }
   const kinds={media:["CAMERA","SYNTHETIC","HYBRID"],alteration:["EDITED","UNEDITED"],event:["CORROBORATED","STAGED"],interpretation:["SUPPORTED","CONTRADICTED","CONTEXT_MISMATCH"],delivery:["LIVE_CAPTURE","REPLAY"],signal:["DETECTOR_FLAG","TRANSCRIPT_ONLY","MISSING_CREDENTIAL"]};
   const evidence=[];
-  for(const id of [...new Set(packet.receipt_ids)].sort()){
+  const seenReceiptIds=new Set();
+  const uniqueReceiptIds=[];
+  for(let i=0;i<receiptIds.length;i++){
+    const id=receiptIds[i];
+    if(!seenReceiptIds.has(id)){
+      seenReceiptIds.add(id);
+      uniqueReceiptIds.push(id);
+    }
+  }
+  uniqueReceiptIds.sort();
+  for(let i=0;i<uniqueReceiptIds.length;i++){
+    const id=uniqueReceiptIds[i];
     const r=registry.get(id);
     if(!r||!exact(r,["id","scope","root","source_lineage","kind","value","verification"])||r.id!==id||!validScope(r.scope)||!token(r.root)||!token(r.source_lineage)||typeof r.kind!=="string"||!Object.hasOwn(kinds,r.kind)||!kinds[r.kind].includes(r.value)||r.verification!=="FIXTURE_VERIFIED"||Object.keys(packet.scope).some(k=>packet.scope[k]!==r.scope[k])){
       out.rejected_receipts++;continue;
@@ -40,7 +56,7 @@ function assess(packet, registry) {
     evidence.push(r);out.accepted_receipts++;
   }
   if(out.rejected_receipts)out.reason_codes.push("RECEIPT_REJECTED");
-  if(packet.receipt_ids.length!==new Set(packet.receipt_ids).size)out.reason_codes.push("DUPLICATE_RECEIPT");
+  if(receiptIds.length!==seenReceiptIds.size)out.reason_codes.push("DUPLICATE_RECEIPT");
   for(const r of evidence.filter(r=>r.kind==="signal"))out.reason_codes.push(r.value);
   for(const kind of ["media","alteration","event","interpretation","delivery"]){
     const group=evidence.filter(r=>r.kind===kind);
@@ -74,7 +90,7 @@ function suite(assess){
   put("ALIAS2","event","CORROBORATED","FX-ROOT-B",scope,"FIXTURE_VERIFIED","FX-SOURCE-ORIGINAL");
   put("NO-LINEAGE","event","CORROBORATED","FX-ROOT-A");
   delete registry.get("FX-NO-LINEAGE").source_lineage;
-  // These fabricated labels intentionally pass; they do not authenticate one purported real source.
+  // The registry models only two fabricated root/lineage pairs; it has no underlying source-identity field.
   put("FORGED-LINEAGE-1","event","CORROBORATED","FX-ROOT-A",scope,"FIXTURE_VERIFIED","FX-SOURCE-FORGED-A");
   put("FORGED-LINEAGE-2","event","CORROBORATED","FX-ROOT-B",scope,"FIXTURE_VERIFIED","FX-SOURCE-FORGED-B");
   put("ROOT-ALIAS-1","event","CORROBORATED","FX-ROOT-A",scope,"FIXTURE_VERIFIED","FX-SOURCE-ALIAS-A");
@@ -102,15 +118,15 @@ function suite(assess){
     check("hybrid",["HYB"],{media:"HYBRID"}),
     check("edited camera independent of event",["CAM","EDIT"],{media:"CAMERA",alteration:"EDITED",event:"UNKNOWN"}),
     check("missing credentials do not establish fake",["NO-CRED"],{media:"UNKNOWN",accepted_receipts:1,reason:"MISSING_CREDENTIAL"}),
-    check("detector alone cannot classify",["FLAG"],{media:"UNKNOWN",accepted_receipts:1,reason:"DETECTOR_FLAG"}),
-    check("transcript alone cannot classify",["TEXT"],{media:"UNKNOWN",event:"UNKNOWN",accepted_receipts:1,reason:"TRANSCRIPT_ONLY"}),
+    check("detector-only receipt does not classify media",["FLAG"],{media:"UNKNOWN",accepted_receipts:1,reason:"DETECTOR_FLAG"}),
+    check("transcript-only receipt does not classify media or event",["TEXT"],{media:"UNKNOWN",event:"UNKNOWN",accepted_receipts:1,reason:"TRANSCRIPT_ONLY"}),
     check("conflicting origins",["CAM","GEN"],{media:"DISPUTED"}),
     check("conflicting event",["EVENT1","STAGE1"],{event:"DISPUTED"}),
     check("conflicting claim",["YES1","NO1"],{interpretation:"DISPUTED"}),
     check("conflicting edits",["EDIT","CLEAN"],{alteration:"DISPUTED"}),
     check("same root repost",["EVENT1","REPOST"],{event:"UNKNOWN",reason:"EVENT_INSUFFICIENT_ROOTS"}),
     check("shared fixture lineage blocks event quorum",["ALIAS1","ALIAS2"],{event:"UNKNOWN",reason:"EVENT_SOURCE_LINEAGE_COLLISION"}),
-    check("caller-forged distinct labels satisfy fixture quorum, not real independence",["FORGED-LINEAGE-1","FORGED-LINEAGE-2"],{event:"CORROBORATED",accepted_receipts:2}),
+    check("fabricated fixture labels pass quorum; no source identity modeled",["FORGED-LINEAGE-1","FORGED-LINEAGE-2"],{event:"CORROBORATED",accepted_receipts:2}),
     check("shared root blocks event quorum despite distinct lineage labels",["ROOT-ALIAS-1","ROOT-ALIAS-2"],{event:"UNKNOWN",reason:"EVENT_INSUFFICIENT_ROOTS"}),
     check("shared lineage blocks interpretation quorum",["YES-LINEAGE-1","YES-LINEAGE-2"],{interpretation:"UNSUPPORTED",reason:"INTERPRETATION_SOURCE_LINEAGE_COLLISION"}),
     check("shared lineage blocks delivery quorum",["LIVE-LINEAGE-1","LIVE-LINEAGE-2"],{delivery:"UNKNOWN",reason:"DELIVERY_SOURCE_LINEAGE_COLLISION"}),
@@ -148,6 +164,41 @@ function suite(assess){
   tests.push(assertResult("non-enumerable packet field rejected",assess(hiddenPacket,registry),{reason:"INVALID_PACKET"}));
   const customPrototypePacket=Object.assign(Object.create({inherited:true}),{scope,receipt_ids:["FX-CAM"]});
   tests.push(assertResult("non-plain packet record rejected",assess(customPrototypePacket,registry),{reason:"INVALID_PACKET"}));
+  const proxyPacket=new Proxy({scope,receipt_ids:["FX-CAM"]},{});
+  tests.push(assertResult("proxy packet rejected",assess(proxyPacket,registry),{reason:"INVALID_PACKET"}));
+  const proxyReceiptIds=new Proxy(["FX-CAM"],{});
+  tests.push(check("proxy receipt ID array rejected",[],{reason:"INVALID_PACKET"},{receipt_ids:proxyReceiptIds}));
+  const customIteratorIds=["FX-CAM"];
+  Object.setPrototypeOf(customIteratorIds,{[Symbol.iterator]:function*(){yield "FX-FAKE";}});
+  const nullPrototypeIds=["FX-CAM"];
+  Object.setPrototypeOf(nullPrototypeIds,null);
+  const customIteratorResult=assess({scope,receipt_ids:customIteratorIds},registry);
+  const nullPrototypeArrayResult=assess({scope,receipt_ids:nullPrototypeIds},registry);
+  const invalidPacketResult=result=>result.reason_codes.includes("INVALID_PACKET")&&result.accepted_receipts===0&&result.rejected_receipts===0;
+  tests.push({
+    name:"custom-iterator and null-prototype receipt arrays rejected",
+    expected:{customIterator:"INVALID_PACKET",nullPrototype:"INVALID_PACKET"},
+    observed:{customIterator:customIteratorResult,nullPrototype:nullPrototypeArrayResult},
+    pass:invalidPacketResult(customIteratorResult)&&invalidPacketResult(nullPrototypeArrayResult)
+  });
+  const nullScope=Object.assign(Object.create(null),scope);
+  const nullPrototypePacket=Object.assign(Object.create(null),{scope:nullScope,receipt_ids:["FX-CAM"]});
+  tests.push(assertResult("null-prototype records accepted",assess(nullPrototypePacket,registry),{media:"CAMERA",accepted_receipts:1}));
+  const hiddenSlotIds=["FX-CAM"];
+  Object.defineProperty(hiddenSlotIds,"0",{value:"FX-CAM",enumerable:false});
+  const accessorSlotIds=[];
+  Object.defineProperty(accessorSlotIds,"0",{enumerable:true,get(){throw new Error("receipt slot getter must not run");}});
+  const extraSlotIds=["FX-CAM"];
+  extraSlotIds.extra="FX-FAKE";
+  const hiddenSlotResult=assess({scope,receipt_ids:hiddenSlotIds},registry);
+  const accessorSlotResult=assess({scope,receipt_ids:accessorSlotIds},registry);
+  const extraSlotResult=assess({scope,receipt_ids:extraSlotIds},registry);
+  tests.push({
+    name:"receipt array hidden, accessor, and extra-key variants rejected",
+    expected:{nonEnumerable:"INVALID_PACKET",accessor:"INVALID_PACKET",extraOwnKey:"INVALID_PACKET"},
+    observed:{nonEnumerable:hiddenSlotResult,accessor:accessorSlotResult,extraOwnKey:extraSlotResult},
+    pass:invalidPacketResult(hiddenSlotResult)&&invalidPacketResult(accessorSlotResult)&&invalidPacketResult(extraSlotResult)
+  });
   const a=assess({scope,receipt_ids:["FX-CAM","FX-EVENT1","FX-EVENT2"]},registry);
   const b=assess({scope,receipt_ids:["FX-EVENT2","FX-CAM","FX-EVENT1"]},registry);
   const orderExpected={
@@ -156,7 +207,7 @@ function suite(assess){
     reason_codes:["ALTERATION_NO_EVIDENCE","DELIVERY_NO_EVIDENCE","INTERPRETATION_NO_EVIDENCE"],
     accepted_receipts:3,rejected_receipts:0
   };
-  const orderPass=JSON.stringify(a)===JSON.stringify(b)&&Object.entries(orderExpected).every(([k,v])=>JSON.stringify(a[k])===JSON.stringify(v)&&JSON.stringify(b[k])===JSON.stringify(v));
+  const orderPass=JSON.stringify(a)===JSON.stringify(b)&&JSON.stringify(a)===JSON.stringify(orderExpected)&&JSON.stringify(b)===JSON.stringify(orderExpected);
   tests.push({name:"receipt order invariance",pass:orderPass,expected:orderExpected,observed:{forward:a,reordered:b}});
   return {experiment:"WITNESS-CONTEXT-INTEGRITY-E0",scope:"synthetic structured receipt routing only",tests:tests.length,passed:tests.filter(t=>t.pass).length,failed:tests.filter(t=>!t.pass).length,cases:tests};
 }
