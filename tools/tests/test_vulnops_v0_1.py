@@ -599,3 +599,11 @@ def test_feed_workflow_is_read_only_and_gates_network_after_control_proof():
     assert "ingest-feeds" in workflow
     assert "actions/upload-artifact" in workflow
     assert "deploy" not in workflow.lower()
+
+
+def test_cli_feed_gate_holds_without_independent_issuer_custody():
+    from argparse import Namespace
+    from tools.vulnops_v0_1 import _control_from_args
+
+    with pytest.raises(VulnOpsRefusal, match="EXTERNAL_CONTROL_ATTESTATION_UNVERIFIED"):
+        _control_from_args(Namespace())

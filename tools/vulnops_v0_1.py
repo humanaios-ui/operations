@@ -796,14 +796,9 @@ def _load_events(path: Path) -> list[dict[str, Any]]:
 
 
 def _control_from_args(args: argparse.Namespace) -> dict[str, Any]:
-    now = _parse_timestamp(args.now, "now")
-    return verify_feed_control_attestation(
-        _load_events(args.control_ledger),
-        pinned_head_hash=args.control_head,
-        receipt_id=args.control_receipt_id,
-        issuer=args.control_issuer,
-        now=now,
-    )
+    # The legacy ledger verifies structure, not signatures or independent
+    # issuer custody. Never enable network intake from caller-asserted proofs.
+    raise VulnOpsRefusal("EXTERNAL_CONTROL_ATTESTATION_UNVERIFIED")
 
 
 def run_smoke_test() -> bool:
