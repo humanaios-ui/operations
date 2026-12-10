@@ -537,6 +537,7 @@ def selftest():
         ok&=hmac.compare_digest(good,hmac.new(b"s3",body,hashlib.sha256).hexdigest()); ok&=not hmac.compare_digest("00",good); print("hmac good/bad → OK/REFUSED")
         # basic-auth gate: off when no password is set; on, only the exact user:password pair passes; malformed headers fail closed
         global BASIC_PASS,BASIC_USER
+        BASIC_PASS=""  # explicitly exercise disabled gate, regardless of caller environment
         ok&=basic_ok("") and basic_ok("garbage")
         BASIC_PASS,BASIC_USER="pw-1","night"
         ba=lambda s:"Basic "+base64.b64encode(s.encode()).decode()
@@ -605,14 +606,16 @@ def selftest():
         # /task — a request lands as a record: file, index entry, rendered index; ids count up within a day; nothing signed
         t1=task({"title":'Re-read the "ACAT" benchmark map: rows 1–12','ask':"Compare the 12 rows to the 09-08 read.  \n\nSecond paragraph.","wants":"pr","lane":"acat","tagline":"Night"})
         rec=open(os.path.join(out,t1["path"])).read(); idx=open(os.path.join(out,INDEX)).read(); rendered=open(os.path.join(out,RENDERED)).read()
-        ok&=(t1["status"]=="OPEN" and re.fullmatch(r"REQ-\d{8}-01",t1["id"]) is not None and f"hash: `{t1['hash']}`" in rec and "## Fulfilment\n\ntaken_by:\n" in rec
+        task_open=(t1["status"]=="OPEN" and re.fullmatch(r"REQ-\d{8}-01",t1["id"]) is not None and f"hash: `{t1['hash']}`" in rec and "## Fulfilment\n\ntaken_by:\n" in rec
              and "**Status:** OPEN" in rec and f'path: "{t1["path"]}"' in idx and "counts: {candidates: 1, records: 1}" in idx and t1["id"] in rendered and "unverified" in rec)
-        print("/task → OPEN record, indexed under records:, rendered, tagline marked unverified →",ok)
+        ok&=task_open
+        print("/task → OPEN record, indexed under records:, rendered, tagline marked unverified →",task_open)
         # the hash pins the ask: recompute from the record's ## Ask section; an edited ask breaks it
         blk=re.search(r"```\n(REQUEST .*?)```",rec,re.S).group(1); asks=re.search(r"## Ask\n\n(.*?)\n\n## Request block",rec,re.S).group(1)
-        ok&=sha(blk.encode())==t1["hash"] and f"ask_sha256: {sha(asks.encode())}" in blk and asks=="Compare the 12 rows to the 09-08 read.\n\nSecond paragraph."
-        ok&=f"ask_sha256: {sha((asks+' edited').encode())}" not in blk
-        print("request hash covers the ask (ask_sha256 recomputes from ## Ask; trailing spaces canonicalised) →",ok)
+        task_hash=sha(blk.encode())==t1["hash"] and f"ask_sha256: {sha(asks.encode())}" in blk and asks=="Compare the 12 rows to the 09-08 read.\n\nSecond paragraph."
+        task_hash&=f"ask_sha256: {sha((asks+' edited').encode())}" not in blk
+        ok&=task_hash
+        print("request hash covers the ask (ask_sha256 recomputes from ## Ask; trailing spaces canonicalised) →",task_hash)
         yaml.load(idx,Loader=v.StrictLoader); print("INDEX parses strictly with a quoted, colon-bearing title → OK")
         t2=task({"title":"Second ask","ask":"x","wants":"answer"}); ok&=t2["id"].endswith("-02"); print("second /task same day → -02:",t2["id"])
         idx=open(os.path.join(out,INDEX)).read()  # the index now carries -01 and -02 (records: 2)
@@ -634,10 +637,11 @@ def selftest():
         print("next id honours reserved branches (07 → 08); 99 → 100 → 101, no wrap, no daily cap → OK")
         # counts are recomputed from entries, not incremented from a stale snapshot; `records: []` is normalised
         stale=idx.replace("counts: {candidates: 1, records: 2}","counts: {candidates: 1, records: 1}")
-        fixed=index_add_record(stale,"z1-inbox/x/REQ-X.md","t","n"); ok&="counts: {candidates: 1, records: 3}" in fixed
+        fixed=index_add_record(stale,"z1-inbox/x/REQ-X.md","t","n"); task_counts="counts: {candidates: 1, records: 3}" in fixed
         empty=index_add_record('version: 1\ncounts: {candidates: 0, records: 0}\nratifiers: [Night]\ncandidates: []\nrecords: []\nexcluded: []\n',"z1-inbox/x/REQ-Y.md",'q "t"',"n")
-        ok&="records:\n- path: \"z1-inbox/x/REQ-Y.md\"" in empty and "counts: {candidates: 0, records: 1}" in empty; yaml.load(empty,Loader=v.StrictLoader)
-        print("counts recomputed from entries (stale 1 → 3); `records: []` normalised and parses →",ok)
+        task_counts&="records:\n- path: \"z1-inbox/x/REQ-Y.md\"" in empty and "counts: {candidates: 0, records: 1}" in empty; yaml.load(empty,Loader=v.StrictLoader)
+        ok&=task_counts
+        print("counts recomputed from entries (stale 1 → 3); `records: []` normalised and parses →",task_counts)
         # the same paths against the index format ratify.py 1.2.0 writes (items at column 0, block counts:)
         shutil.rmtree(out,ignore_errors=True)
         open(os.path.join(td,INDEX),"w").write('version: 1\ngenerated: "2026-09-16"\ndecision_window_days: 2\ncounts:\n  candidates: 1\n  records: 0\nratifiers:\n- Night\ncandidates:\n'
