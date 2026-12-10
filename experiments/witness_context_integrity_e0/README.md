@@ -21,5 +21,3 @@ Preregister 120 benign clips as proposed in #1329: camera, edited, staged, hybri
 
 ## Exit criteria
 Independent replay exact head; adversarial review and actual adapter trust design; independently labeled held-out media before detection claims. Human approval for each live step. Rollback: abandon draft branch; no runtime changes to revert.
-
-[executed on device: Carlys-MacBook-Pro.local (78a1e94d-d7bf-4afd-af8e-7cf0ac8c40a4)]

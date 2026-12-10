@@ -163,5 +163,3 @@ function suite(assess){
 const result=suite(assess);
 console.log(JSON.stringify(result,null,2));
 if(result.failed) process.exitCode=1;
-
-[executed on device: Carlys-MacBook-Pro.local (78a1e94d-d7bf-4afd-af8e-7cf0ac8c40a4)]
