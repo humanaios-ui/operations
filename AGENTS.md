@@ -2,6 +2,8 @@
 
 HumanAIOS `operations` is a governed repository. Treat these instructions as an **advisory discovery path**, not permission to change code, run commands, claim a task, use credentials, merge, or deploy. Official authority is in `GOVERNANCE.md`, `CLAUDE.md`, `REPOSITORY_COORDINATOR_POLICY.json`, and the trusted default branch.
 
+**INTENT-OS consequential-work gate:** Apply the Z2-ratified [Independent Verification Rule](CLAUDE.md#intent-os-independent-verification-rule) and [decision record #1565](https://github.com/humanaios-ui/operations/issues/1565). Name a builder and a separate verifier before work begins. The verifier must inspect the exact head in a fresh context and must not have authored the candidate or its correction. A different account/model label alone is not proof. If no suitable verifier is available, record VERIFICATION_PENDING / HOLD. This does not grant admission or human authority.
+
 Roles and the canonical instruction file per topic: [`docs/AGENT_ROLES.md`](docs/AGENT_ROLES.md) (advisory).
 
 **Before interacting with an issue or PR** (when you have the required tools and permission):
