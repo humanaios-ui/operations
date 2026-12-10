@@ -1,8 +1,8 @@
 {
   "experiment": "WITNESS-CONTEXT-INTEGRITY-E0",
   "scope": "synthetic structured receipt routing only",
-  "tests": 33,
-  "passed": 33,
+  "tests": 46,
+  "passed": 46,
   "failed": 0,
   "cases": [
     {
@@ -166,7 +166,9 @@
     {
       "name": "missing credentials do not establish fake",
       "expected": {
-        "media": "UNKNOWN"
+        "media": "UNKNOWN",
+        "accepted_receipts": 1,
+        "reason": "MISSING_CREDENTIAL"
       },
       "observed": {
         "media": "UNKNOWN",
@@ -194,7 +196,9 @@
     {
       "name": "detector alone cannot classify",
       "expected": {
-        "media": "UNKNOWN"
+        "media": "UNKNOWN",
+        "accepted_receipts": 1,
+        "reason": "DETECTOR_FLAG"
       },
       "observed": {
         "media": "UNKNOWN",
@@ -223,7 +227,9 @@
       "name": "transcript alone cannot classify",
       "expected": {
         "media": "UNKNOWN",
-        "event": "UNKNOWN"
+        "event": "UNKNOWN",
+        "accepted_receipts": 1,
+        "reason": "TRANSCRIPT_ONLY"
       },
       "observed": {
         "media": "UNKNOWN",
@@ -385,7 +391,7 @@
       "pass": true
     },
     {
-      "name": "same source with distinct root IDs",
+      "name": "shared fixture lineage blocks event quorum",
       "expected": {
         "event": "UNKNOWN",
         "reason": "EVENT_SOURCE_LINEAGE_COLLISION"
@@ -413,9 +419,208 @@
       "pass": true
     },
     {
+      "name": "caller-forged distinct labels satisfy fixture quorum, not real independence",
+      "expected": {
+        "event": "CORROBORATED",
+        "accepted_receipts": 2
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "CORROBORATED",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "ALTERATION_NO_EVIDENCE",
+          "DELIVERY_NO_EVIDENCE",
+          "INTERPRETATION_NO_EVIDENCE",
+          "MEDIA_NO_EVIDENCE"
+        ],
+        "accepted_receipts": 2,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "shared root blocks event quorum despite distinct lineage labels",
+      "expected": {
+        "event": "UNKNOWN",
+        "reason": "EVENT_INSUFFICIENT_ROOTS"
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "ALTERATION_NO_EVIDENCE",
+          "DELIVERY_NO_EVIDENCE",
+          "EVENT_INSUFFICIENT_ROOTS",
+          "INTERPRETATION_NO_EVIDENCE",
+          "MEDIA_NO_EVIDENCE"
+        ],
+        "accepted_receipts": 2,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "shared lineage blocks interpretation quorum",
+      "expected": {
+        "interpretation": "UNSUPPORTED",
+        "reason": "INTERPRETATION_SOURCE_LINEAGE_COLLISION"
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "ALTERATION_NO_EVIDENCE",
+          "DELIVERY_NO_EVIDENCE",
+          "EVENT_NO_EVIDENCE",
+          "INTERPRETATION_SOURCE_LINEAGE_COLLISION",
+          "MEDIA_NO_EVIDENCE"
+        ],
+        "accepted_receipts": 2,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "shared lineage blocks delivery quorum",
+      "expected": {
+        "delivery": "UNKNOWN",
+        "reason": "DELIVERY_SOURCE_LINEAGE_COLLISION"
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "ALTERATION_NO_EVIDENCE",
+          "DELIVERY_SOURCE_LINEAGE_COLLISION",
+          "EVENT_NO_EVIDENCE",
+          "INTERPRETATION_NO_EVIDENCE",
+          "MEDIA_NO_EVIDENCE"
+        ],
+        "accepted_receipts": 2,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "delivery conflict is disputed before quorum",
+      "expected": {
+        "delivery": "DISPUTED",
+        "reason": "DELIVERY_CONFLICT"
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "DISPUTED",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "ALTERATION_NO_EVIDENCE",
+          "DELIVERY_CONFLICT",
+          "EVENT_NO_EVIDENCE",
+          "INTERPRETATION_NO_EVIDENCE",
+          "MEDIA_NO_EVIDENCE"
+        ],
+        "accepted_receipts": 2,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
       "name": "missing source lineage rejected",
       "expected": {
         "event": "UNKNOWN",
+        "rejected_receipts": 1,
+        "reason": "RECEIPT_REJECTED"
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "ALTERATION_NO_EVIDENCE",
+          "DELIVERY_NO_EVIDENCE",
+          "EVENT_NO_EVIDENCE",
+          "INTERPRETATION_NO_EVIDENCE",
+          "MEDIA_NO_EVIDENCE",
+          "RECEIPT_REJECTED"
+        ],
+        "accepted_receipts": 0,
+        "rejected_receipts": 1
+      },
+      "pass": true
+    },
+    {
+      "name": "malformed source lineage rejected",
+      "expected": {
+        "event": "UNKNOWN",
+        "rejected_receipts": 1,
+        "reason": "RECEIPT_REJECTED"
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "ALTERATION_NO_EVIDENCE",
+          "DELIVERY_NO_EVIDENCE",
+          "EVENT_NO_EVIDENCE",
+          "INTERPRETATION_NO_EVIDENCE",
+          "MEDIA_NO_EVIDENCE",
+          "RECEIPT_REJECTED"
+        ],
+        "accepted_receipts": 0,
+        "rejected_receipts": 1
+      },
+      "pass": true
+    },
+    {
+      "name": "array-valued receipt kind rejected",
+      "expected": {
+        "media": "UNKNOWN",
         "rejected_receipts": 1,
         "reason": "RECEIPT_REJECTED"
       },
@@ -675,7 +880,9 @@
     {
       "name": "one live assertion insufficient",
       "expected": {
-        "delivery": "UNKNOWN"
+        "delivery": "UNKNOWN",
+        "accepted_receipts": 1,
+        "reason": "DELIVERY_INSUFFICIENT_ROOTS"
       },
       "observed": {
         "media": "UNKNOWN",
@@ -700,7 +907,7 @@
       "pass": true
     },
     {
-      "name": "independent live fixtures",
+      "name": "distinct fixture roots and labels meet delivery threshold",
       "expected": {
         "delivery": "LIVE_CAPTURE"
       },
@@ -848,7 +1055,145 @@
       "pass": true
     },
     {
+      "name": "non-string asset rejected before regex",
+      "expected": {
+        "reason": "INVALID_PACKET"
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "INVALID_PACKET"
+        ],
+        "accepted_receipts": 0,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "sparse receipt IDs rejected",
+      "expected": {
+        "reason": "INVALID_PACKET"
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "INVALID_PACKET"
+        ],
+        "accepted_receipts": 0,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
       "name": "unapproved raw field rejected",
+      "expected": {
+        "reason": "INVALID_PACKET"
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "INVALID_PACKET"
+        ],
+        "accepted_receipts": 0,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "symbol-keyed packet rejected",
+      "expected": {
+        "reason": "INVALID_PACKET"
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "INVALID_PACKET"
+        ],
+        "accepted_receipts": 0,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "accessor packet field rejected without evaluation",
+      "expected": {
+        "reason": "INVALID_PACKET"
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "INVALID_PACKET"
+        ],
+        "accepted_receipts": 0,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "non-enumerable packet field rejected",
+      "expected": {
+        "reason": "INVALID_PACKET"
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "INVALID_PACKET"
+        ],
+        "accepted_receipts": 0,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "non-plain packet record rejected",
       "expected": {
         "reason": "INVALID_PACKET"
       },
@@ -873,8 +1218,7 @@
     {
       "name": "receipt order invariance",
       "pass": true,
-      "expected": "identical results",
-      "observed": {
+      "expected": {
         "media": "CAMERA",
         "alteration": "UNKNOWN",
         "event": "CORROBORATED",
@@ -891,7 +1235,47 @@
         ],
         "accepted_receipts": 3,
         "rejected_receipts": 0
+      },
+      "observed": {
+        "forward": {
+          "media": "CAMERA",
+          "alteration": "UNKNOWN",
+          "event": "CORROBORATED",
+          "interpretation": "UNSUPPORTED",
+          "delivery": "UNKNOWN",
+          "authority_effect": "NONE",
+          "can_authorize": false,
+          "review_only": true,
+          "disposition": "HUMAN_REVIEW_REQUIRED",
+          "reason_codes": [
+            "ALTERATION_NO_EVIDENCE",
+            "DELIVERY_NO_EVIDENCE",
+            "INTERPRETATION_NO_EVIDENCE"
+          ],
+          "accepted_receipts": 3,
+          "rejected_receipts": 0
+        },
+        "reordered": {
+          "media": "CAMERA",
+          "alteration": "UNKNOWN",
+          "event": "CORROBORATED",
+          "interpretation": "UNSUPPORTED",
+          "delivery": "UNKNOWN",
+          "authority_effect": "NONE",
+          "can_authorize": false,
+          "review_only": true,
+          "disposition": "HUMAN_REVIEW_REQUIRED",
+          "reason_codes": [
+            "ALTERATION_NO_EVIDENCE",
+            "DELIVERY_NO_EVIDENCE",
+            "INTERPRETATION_NO_EVIDENCE"
+          ],
+          "accepted_receipts": 3,
+          "rejected_receipts": 0
+        }
       }
     }
   ]
 }
+
+[executed on device: Carlys-MacBook-Pro.local (78a1e94d-d7bf-4afd-af8e-7cf0ac8c40a4)]
