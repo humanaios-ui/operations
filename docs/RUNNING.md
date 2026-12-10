@@ -45,7 +45,7 @@ Times are CT in standard time. GitHub timers run on UTC, so add one hour during 
 | mesh-standard-files | Mon 12 AM | |
 | system-graph-freshness | Mon 12:17 AM | |
 | governance-triage | Mon 1 AM | |
-| scorecard | Mon 2 AM | |
+| scorecard | Mon 2 AM | weekly only; no longer also runs on every merge to main (WL-1130-K1) |
 | scheduled-audit | Mon 3 AM | |
 | industry-telemetry | Mon 3:30 AM | failed this week |
 | priority-queue-triage | Mon 6 AM | |
