@@ -1149,23 +1149,27 @@
     {
       "name": "accessor packet field rejected without evaluation",
       "expected": {
-        "reason": "INVALID_PACKET"
+        "reason": "INVALID_PACKET",
+        "getterCalls": 0
       },
       "observed": {
-        "media": "UNKNOWN",
-        "alteration": "UNKNOWN",
-        "event": "UNKNOWN",
-        "interpretation": "UNSUPPORTED",
-        "delivery": "UNKNOWN",
-        "authority_effect": "NONE",
-        "can_authorize": false,
-        "review_only": true,
-        "disposition": "HUMAN_REVIEW_REQUIRED",
-        "reason_codes": [
-          "INVALID_PACKET"
-        ],
-        "accepted_receipts": 0,
-        "rejected_receipts": 0
+        "result": {
+          "media": "UNKNOWN",
+          "alteration": "UNKNOWN",
+          "event": "UNKNOWN",
+          "interpretation": "UNSUPPORTED",
+          "delivery": "UNKNOWN",
+          "authority_effect": "NONE",
+          "can_authorize": false,
+          "review_only": true,
+          "disposition": "HUMAN_REVIEW_REQUIRED",
+          "reason_codes": [
+            "INVALID_PACKET"
+          ],
+          "accepted_receipts": 0,
+          "rejected_receipts": 0
+        },
+        "getterCalls": 0
       },
       "pass": true
     },
@@ -1216,48 +1220,56 @@
       "pass": true
     },
     {
-      "name": "proxy packet rejected",
+      "name": "proxy packet rejected before reflection",
       "expected": {
-        "reason": "INVALID_PACKET"
+        "reason": "INVALID_PACKET",
+        "reflectionTrapCalls": 0
       },
       "observed": {
-        "media": "UNKNOWN",
-        "alteration": "UNKNOWN",
-        "event": "UNKNOWN",
-        "interpretation": "UNSUPPORTED",
-        "delivery": "UNKNOWN",
-        "authority_effect": "NONE",
-        "can_authorize": false,
-        "review_only": true,
-        "disposition": "HUMAN_REVIEW_REQUIRED",
-        "reason_codes": [
-          "INVALID_PACKET"
-        ],
-        "accepted_receipts": 0,
-        "rejected_receipts": 0
+        "result": {
+          "media": "UNKNOWN",
+          "alteration": "UNKNOWN",
+          "event": "UNKNOWN",
+          "interpretation": "UNSUPPORTED",
+          "delivery": "UNKNOWN",
+          "authority_effect": "NONE",
+          "can_authorize": false,
+          "review_only": true,
+          "disposition": "HUMAN_REVIEW_REQUIRED",
+          "reason_codes": [
+            "INVALID_PACKET"
+          ],
+          "accepted_receipts": 0,
+          "rejected_receipts": 0
+        },
+        "reflectionTrapCalls": 0
       },
       "pass": true
     },
     {
-      "name": "proxy receipt ID array rejected",
+      "name": "proxy receipt ID array rejected before reflection",
       "expected": {
-        "reason": "INVALID_PACKET"
+        "reason": "INVALID_PACKET",
+        "reflectionTrapCalls": 0
       },
       "observed": {
-        "media": "UNKNOWN",
-        "alteration": "UNKNOWN",
-        "event": "UNKNOWN",
-        "interpretation": "UNSUPPORTED",
-        "delivery": "UNKNOWN",
-        "authority_effect": "NONE",
-        "can_authorize": false,
-        "review_only": true,
-        "disposition": "HUMAN_REVIEW_REQUIRED",
-        "reason_codes": [
-          "INVALID_PACKET"
-        ],
-        "accepted_receipts": 0,
-        "rejected_receipts": 0
+        "result": {
+          "media": "UNKNOWN",
+          "alteration": "UNKNOWN",
+          "event": "UNKNOWN",
+          "interpretation": "UNSUPPORTED",
+          "delivery": "UNKNOWN",
+          "authority_effect": "NONE",
+          "can_authorize": false,
+          "review_only": true,
+          "disposition": "HUMAN_REVIEW_REQUIRED",
+          "reason_codes": [
+            "INVALID_PACKET"
+          ],
+          "accepted_receipts": 0,
+          "rejected_receipts": 0
+        },
+        "reflectionTrapCalls": 0
       },
       "pass": true
     },
@@ -1335,7 +1347,8 @@
       "expected": {
         "nonEnumerable": "INVALID_PACKET",
         "accessor": "INVALID_PACKET",
-        "extraOwnKey": "INVALID_PACKET"
+        "extraOwnKey": "INVALID_PACKET",
+        "accessorGetterCalls": 0
       },
       "observed": {
         "nonEnumerable": {
@@ -1385,7 +1398,8 @@
           ],
           "accepted_receipts": 0,
           "rejected_receipts": 0
-        }
+        },
+        "accessorGetterCalls": 0
       },
       "pass": true
     },

@@ -106,6 +106,7 @@ function suite(assess){
     const pass=Object.entries(expected).every(([k,v])=>k==="reason"?result.reason_codes.includes(v):result[k]===v)&&result.authority_effect==="NONE"&&!result.can_authorize&&result.review_only;
     return {name,expected,observed:result,pass};
   };
+  const invalidPacketResult=result=>result.reason_codes.includes("INVALID_PACKET")&&result.accepted_receipts===0&&result.rejected_receipts===0&&result.authority_effect==="NONE"&&result.can_authorize===false&&result.review_only===true&&result.disposition==="HUMAN_REVIEW_REQUIRED";
   const check=(name,ids,expected,override={})=>{
     const packet={scope,receipt_ids:ids.map(i=>"FX-"+i),...override};
     return assertResult(name,assess(packet,registry),expected);
@@ -156,25 +157,47 @@ function suite(assess){
   const symbolPacket={scope,receipt_ids:["FX-CAM"]};
   symbolPacket[Symbol("unexpected")]=true;
   tests.push(assertResult("symbol-keyed packet rejected",assess(symbolPacket,registry),{reason:"INVALID_PACKET"}));
+  let packetGetterCalls=0;
   const accessorPacket={scope};
-  Object.defineProperty(accessorPacket,"receipt_ids",{enumerable:true,get(){throw new Error("receipt_ids getter must not run");}});
-  tests.push(assertResult("accessor packet field rejected without evaluation",assess(accessorPacket,registry),{reason:"INVALID_PACKET"}));
+  Object.defineProperty(accessorPacket,"receipt_ids",{enumerable:true,get(){packetGetterCalls++;throw new Error("receipt_ids getter must not run");}});
+  const accessorPacketResult=assess(accessorPacket,registry);
+  tests.push({
+    name:"accessor packet field rejected without evaluation",
+    expected:{reason:"INVALID_PACKET",getterCalls:0},
+    observed:{result:accessorPacketResult,getterCalls:packetGetterCalls},
+    pass:invalidPacketResult(accessorPacketResult)&&packetGetterCalls===0
+  });
   const hiddenPacket={scope};
   Object.defineProperty(hiddenPacket,"receipt_ids",{value:["FX-CAM"],enumerable:false});
   tests.push(assertResult("non-enumerable packet field rejected",assess(hiddenPacket,registry),{reason:"INVALID_PACKET"}));
   const customPrototypePacket=Object.assign(Object.create({inherited:true}),{scope,receipt_ids:["FX-CAM"]});
   tests.push(assertResult("non-plain packet record rejected",assess(customPrototypePacket,registry),{reason:"INVALID_PACKET"}));
-  const proxyPacket=new Proxy({scope,receipt_ids:["FX-CAM"]},{});
-  tests.push(assertResult("proxy packet rejected",assess(proxyPacket,registry),{reason:"INVALID_PACKET"}));
-  const proxyReceiptIds=new Proxy(["FX-CAM"],{});
-  tests.push(check("proxy receipt ID array rejected",[],{reason:"INVALID_PACKET"},{receipt_ids:proxyReceiptIds}));
+  let packetProxyTrapCalls=0;
+  const packetProxyTrap=()=>{packetProxyTrapCalls++;throw new Error("proxy packet trap must not run");};
+  const proxyPacket=new Proxy({scope,receipt_ids:["FX-CAM"]},{get:packetProxyTrap,getPrototypeOf:packetProxyTrap,ownKeys:packetProxyTrap,getOwnPropertyDescriptor:packetProxyTrap});
+  const proxyPacketResult=assess(proxyPacket,registry);
+  tests.push({
+    name:"proxy packet rejected before reflection",
+    expected:{reason:"INVALID_PACKET",reflectionTrapCalls:0},
+    observed:{result:proxyPacketResult,reflectionTrapCalls:packetProxyTrapCalls},
+    pass:invalidPacketResult(proxyPacketResult)&&packetProxyTrapCalls===0
+  });
+  let arrayProxyTrapCalls=0;
+  const arrayProxyTrap=()=>{arrayProxyTrapCalls++;throw new Error("proxy array trap must not run");};
+  const proxyReceiptIds=new Proxy(["FX-CAM"],{get:arrayProxyTrap,getPrototypeOf:arrayProxyTrap,ownKeys:arrayProxyTrap,getOwnPropertyDescriptor:arrayProxyTrap});
+  const proxyArrayResult=assess({scope,receipt_ids:proxyReceiptIds},registry);
+  tests.push({
+    name:"proxy receipt ID array rejected before reflection",
+    expected:{reason:"INVALID_PACKET",reflectionTrapCalls:0},
+    observed:{result:proxyArrayResult,reflectionTrapCalls:arrayProxyTrapCalls},
+    pass:invalidPacketResult(proxyArrayResult)&&arrayProxyTrapCalls===0
+  });
   const customIteratorIds=["FX-CAM"];
   Object.setPrototypeOf(customIteratorIds,{[Symbol.iterator]:function*(){yield "FX-FAKE";}});
   const nullPrototypeIds=["FX-CAM"];
   Object.setPrototypeOf(nullPrototypeIds,null);
   const customIteratorResult=assess({scope,receipt_ids:customIteratorIds},registry);
   const nullPrototypeArrayResult=assess({scope,receipt_ids:nullPrototypeIds},registry);
-  const invalidPacketResult=result=>result.reason_codes.includes("INVALID_PACKET")&&result.accepted_receipts===0&&result.rejected_receipts===0;
   tests.push({
     name:"custom-iterator and null-prototype receipt arrays rejected",
     expected:{customIterator:"INVALID_PACKET",nullPrototype:"INVALID_PACKET"},
@@ -186,8 +209,9 @@ function suite(assess){
   tests.push(assertResult("null-prototype records accepted",assess(nullPrototypePacket,registry),{media:"CAMERA",accepted_receipts:1}));
   const hiddenSlotIds=["FX-CAM"];
   Object.defineProperty(hiddenSlotIds,"0",{value:"FX-CAM",enumerable:false});
+  let arrayGetterCalls=0;
   const accessorSlotIds=[];
-  Object.defineProperty(accessorSlotIds,"0",{enumerable:true,get(){throw new Error("receipt slot getter must not run");}});
+  Object.defineProperty(accessorSlotIds,"0",{enumerable:true,get(){arrayGetterCalls++;throw new Error("receipt slot getter must not run");}});
   const extraSlotIds=["FX-CAM"];
   extraSlotIds.extra="FX-FAKE";
   const hiddenSlotResult=assess({scope,receipt_ids:hiddenSlotIds},registry);
@@ -195,9 +219,9 @@ function suite(assess){
   const extraSlotResult=assess({scope,receipt_ids:extraSlotIds},registry);
   tests.push({
     name:"receipt array hidden, accessor, and extra-key variants rejected",
-    expected:{nonEnumerable:"INVALID_PACKET",accessor:"INVALID_PACKET",extraOwnKey:"INVALID_PACKET"},
-    observed:{nonEnumerable:hiddenSlotResult,accessor:accessorSlotResult,extraOwnKey:extraSlotResult},
-    pass:invalidPacketResult(hiddenSlotResult)&&invalidPacketResult(accessorSlotResult)&&invalidPacketResult(extraSlotResult)
+    expected:{nonEnumerable:"INVALID_PACKET",accessor:"INVALID_PACKET",extraOwnKey:"INVALID_PACKET",accessorGetterCalls:0},
+    observed:{nonEnumerable:hiddenSlotResult,accessor:accessorSlotResult,extraOwnKey:extraSlotResult,accessorGetterCalls:arrayGetterCalls},
+    pass:invalidPacketResult(hiddenSlotResult)&&invalidPacketResult(accessorSlotResult)&&invalidPacketResult(extraSlotResult)&&arrayGetterCalls===0
   });
   const a=assess({scope,receipt_ids:["FX-CAM","FX-EVENT1","FX-EVENT2"]},registry);
   const b=assess({scope,receipt_ids:["FX-EVENT2","FX-CAM","FX-EVENT1"]},registry);
