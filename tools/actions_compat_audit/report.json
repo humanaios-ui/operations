@@ -1,0 +1,1466 @@
+{
+  "actions": {
+    "DavidAnson/markdownlint-cli2-action": 1,
+    "actions/checkout": 20,
+    "actions/github-script": 1,
+    "actions/setup-node": 2,
+    "actions/setup-python": 15,
+    "actions/upload-artifact": 7,
+    "azure/cli": 1
+  },
+  "authority_effect": "NONE",
+  "base": "cebb1846d92343fbbc304cf608b0c89d07acdcbd",
+  "edits": 47,
+  "explicit_checkout_refs": 4,
+  "files": 25,
+  "flags": {
+    "advisory_step": 1,
+    "conditional_automatic_cache": 2,
+    "credentials_not_explicitly_disabled": 12,
+    "missing_artifact_not_fail_closed": 6,
+    "mutable_ref": 36,
+    "permissions_unknown": 2,
+    "scheduled_write_path": 1
+  },
+  "head": "29de59e581e0b0347a6562c19b2608b9d5174971",
+  "independent_review_required": true,
+  "mode": "verified_head_blobs_reconstructed_base_prefixes",
+  "outside_workflow_changes_not_audited": [],
+  "privileged_trigger_workflows": 0,
+  "pull_request_workflows": 25,
+  "runner_labels": [
+    "ubuntu-24.04",
+    "ubuntu-latest"
+  ],
+  "runtime_execution": "NOT_PERFORMED",
+  "schema": "humanaios.actions-compat-audit.v0.1",
+  "status": "STATIC_CHECKS_ONLY",
+  "workflow_permissions": {
+    "read": 24,
+    "unknown": 1
+  },
+  "workflows": [
+    {
+      "base_blob": "87864f60d19186a4094641c81cf40326bdab02cf",
+      "changes": [
+        {
+          "explicit_checkout_ref": false,
+          "flags": [],
+          "input_keys": [
+            "persist-credentials"
+          ],
+          "job": "reference-conformance-observational",
+          "missing_required_inputs": [],
+          "new": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "old": "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "permissions": "read",
+          "runner": "ubuntu-latest",
+          "runtime": "node24",
+          "step_index": 0,
+          "unsupported_inputs": []
+        },
+        {
+          "explicit_checkout_ref": false,
+          "flags": [],
+          "input_keys": [
+            "python-version"
+          ],
+          "job": "reference-conformance-observational",
+          "missing_required_inputs": [],
+          "new": "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "old": "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+          "permissions": "read",
+          "runner": "ubuntu-latest",
+          "runtime": "node24",
+          "step_index": 1,
+          "unsupported_inputs": []
+        },
+        {
+          "explicit_checkout_ref": false,
+          "flags": [],
+          "input_keys": [
+            "if-no-files-found",
+            "name",
+            "path",
+            "retention-days"
+          ],
+          "job": "reference-conformance-observational",
+          "missing_required_inputs": [],
+          "new": "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "old": "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+          "permissions": "read",
+          "runner": "ubuntu-latest",
+          "runtime": "node24",
+          "step_index": 4,
+          "unsupported_inputs": []
+        }
+      ],
+      "events": [
+        "pull_request",
+        "workflow_dispatch"
+      ],
+      "flags": [],
+      "head_blob": "1d00cd0b49db1bc1a2a9aa99f3e1c7de11f5e44c",
+      "jobs": [
+        {
+          "id": "reference-conformance-observational",
+          "permissions": "read",
+          "reusable_workflow": null,
+          "runner": "ubuntu-latest",
+          "schedule_only_recognized": false
+        }
+      ],
+      "path": ".github/workflows/acat-r-noninjected.yml",
+      "workflow_permissions": "read"
+    },
+    {
+      "base_blob": "3e274489a12e534879dc5f29ed69fabe8ee372ea",
+      "changes": [
+        {
+          "explicit_checkout_ref": false,
+          "flags": [],
+          "input_keys": [
+            "persist-credentials"
+          ],
+          "job": "compare-gner-e1",
+          "missing_required_inputs": [],
+          "new": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "old": "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "permissions": "read",
+          "runner": "ubuntu-24.04",
+          "runtime": "node24",
+          "step_index": 0,
+          "unsupported_inputs": []
+        },
+        {
+          "explicit_checkout_ref": false,
+          "flags": [],
+          "input_keys": [
+            "python-version"
+          ],
+          "job": "compare-gner-e1",
+          "missing_required_inputs": [],
+          "new": "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "old": "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+          "permissions": "read",
+          "runner": "ubuntu-24.04",
+          "runtime": "node24",
+          "step_index": 1,
+          "unsupported_inputs": []
+        },
+        {
+          "explicit_checkout_ref": false,
+          "flags": [
+            "missing_artifact_not_fail_closed"
+          ],
+          "input_keys": [
+            "if-no-files-found",
+            "name",
+            "path",
+            "retention-days"
+          ],
+          "job": "compare-gner-e1",
+          "missing_required_inputs": [],
+          "new": "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "old": "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+          "permissions": "read",
+          "runner": "ubuntu-24.04",
+          "runtime": "node24",
+          "step_index": 4,
+          "unsupported_inputs": []
+        }
+      ],
+      "events": [
+        "pull_request",
+        "workflow_dispatch"
+      ],
+      "flags": [],
+      "head_blob": "b16f1e0d14c0e7d418109d6f428efd7b5c2465c8",
+      "jobs": [
+        {
+          "id": "compare-gner-e1",
+          "permissions": "read",
+          "reusable_workflow": null,
+          "runner": "ubuntu-24.04",
+          "schedule_only_recognized": false
+        }
+      ],
+      "path": ".github/workflows/acat-r-second-runtime-comparison.yml",
+      "workflow_permissions": "read"
+    },
+    {
+      "base_blob": "750122178b65f4221507bb8df782ff4a472ff540",
+      "changes": [
+        {
+          "explicit_checkout_ref": false,
+          "flags": [],
+          "input_keys": [
+            "persist-credentials"
+          ],
+          "job": "acat-r-synthetic-and-owned-runtime",
+          "missing_required_inputs": [],
+          "new": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "old": "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "permissions": "read",
+          "runner": "ubuntu-latest",
+          "runtime": "node24",
+          "step_index": 0,
+          "unsupported_inputs": []
+        },
+        {
+          "explicit_checkout_ref": false,
+          "flags": [],
+          "input_keys": [
+            "python-version"
+          ],
+          "job": "acat-r-synthetic-and-owned-runtime",
+          "missing_required_inputs": [],
+          "new": "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "old": "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+          "permissions": "read",
+          "runner": "ubuntu-latest",
+          "runtime": "node24",
+          "step_index": 1,
+          "unsupported_inputs": []
+        }
+      ],
+      "events": [
+        "pull_request",
+        "workflow_dispatch"
+      ],
+      "flags": [],
+      "head_blob": "f34e56ca0c5bbe56df7d889e9120a4d630785491",
+      "jobs": [
+        {
+          "id": "acat-r-synthetic-and-owned-runtime",
+          "permissions": "read",
+          "reusable_workflow": null,
+          "runner": "ubuntu-latest",
+          "schedule_only_recognized": false
+        }
+      ],
+      "path": ".github/workflows/acat-r-v01.yml",
+      "workflow_permissions": "read"
+    },
+    {
+      "base_blob": "6b129335001e94295f2e545a475b06d14ea88135",
+      "changes": [
+        {
+          "explicit_checkout_ref": false,
+          "flags": [
+            "credentials_not_explicitly_disabled",
+            "mutable_ref"
+          ],
+          "input_keys": [],
+          "job": "offline-contract",
+          "missing_required_inputs": [],
+          "new": "actions/checkout@v7",
+          "old": "actions/checkout@v4",
+          "permissions": "read",
+          "runner": "ubuntu-latest",
+          "runtime": "node24",
+          "step_index": 0,
+          "unsupported_inputs": []
+        },
+        {
+          "explicit_checkout_ref": false,
+          "flags": [
+            "mutable_ref"
+          ],
+          "input_keys": [
+            "python-version"
+          ],
+          "job": "offline-contract",
+          "missing_required_inputs": [],
+          "new": "actions/setup-python@v7",
+          "old": "actions/setup-python@v5",
+          "permissions": "read",
+          "runner": "ubuntu-latest",
+          "runtime": "node24",
+          "step_index": 1,
+          "unsupported_inputs": []
+        }
+      ],
+      "events": [
+        "pull_request",
+        "push"
+      ],
+      "flags": [],
+      "head_blob": "f38595245b63aeea7122accb1ac9539638d69b3f",
+      "jobs": [
+        {
+          "id": "offline-contract",
+          "permissions": "read",
+          "reusable_workflow": null,
+          "runner": "ubuntu-latest",
+          "schedule_only_recognized": false
+        }
+      ],
+      "path": ".github/workflows/agent-coordination-reflex-pilot.yml",
+      "workflow_permissions": "read"
+    },
+    {
+      "base_blob": "ff061ef7bfc9e691902666d7e5ff22228555aa36",
+      "changes": [
+        {
+          "explicit_checkout_ref": false,
+          "flags": [
+            "credentials_not_explicitly_disabled"
+          ],
+          "input_keys": [],
+          "job": "synthetic-gates",
+          "missing_required_inputs": [],
+          "new": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "old": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "permissions": "read",
+          "runner": "ubuntu-latest",
+          "runtime": "node24",
+          "step_index": 0,
+          "unsupported_inputs": []
+        }
+      ],
+      "events": [
+        "pull_request",
+        "workflow_dispatch"
+      ],
+      "flags": [],
+      "head_blob": "dc2ea1967fb933c405202e7e36ef44de3f54d89b",
+      "jobs": [
+        {
+          "id": "synthetic-gates",
+          "permissions": "read",
+          "reusable_workflow": null,
+          "runner": "ubuntu-latest",
+          "schedule_only_recognized": false
+        }
+      ],
+      "path": ".github/workflows/audit-protocol-v3-1-regression.yml",
+      "workflow_permissions": "read"
+    },
+    {
+      "base_blob": "3c44d429c9d9c6ea053ffbb384838d311fda67bf",
+      "changes": [
+        {
+          "explicit_checkout_ref": false,
+          "flags": [
+            "credentials_not_explicitly_disabled",
+            "mutable_ref"
+          ],
+          "input_keys": [],
+          "job": "b4-contract-tests",
+          "missing_required_inputs": [],
+          "new": "actions/checkout@v7",
+          "old": "actions/checkout@v4",
+          "permissions": "read",
+          "runner": "ubuntu-latest",
+          "runtime": "node24",
+          "step_index": 0,
+          "unsupported_inputs": []
+        },
+        {
+          "explicit_checkout_ref": false,
+          "flags": [
+            "mutable_ref"
+          ],
+          "input_keys": [
+            "python-version"
+          ],
+          "job": "b4-contract-tests",
+          "missing_required_inputs": [],
+          "new": "actions/setup-python@v7",
+          "old": "actions/setup-python@v5",
+          "permissions": "read",
+          "runner": "ubuntu-latest",
+          "runtime": "node24",
+          "step_index": 1,
+          "unsupported_inputs": []
+        }
+      ],
+      "events": [
+        "pull_request",
+        "workflow_dispatch"
+      ],
+      "flags": [],
+      "head_blob": "4a012dfd7353cd84ada8ad667fd8b76717b8049c",
+      "jobs": [
+        {
+          "id": "b4-contract-tests",
+          "permissions": "read",
+          "reusable_workflow": null,
+          "runner": "ubuntu-latest",
+          "schedule_only_recognized": false
+        }
+      ],
+      "path": ".github/workflows/b4-migration-admission.yml",
+      "workflow_permissions": "read"
+    },
+    {
+      "base_blob": "ba0628c7e211683a984087e0f6b33e3239e334f1",
+      "changes": [
+        {
+          "explicit_checkout_ref": false,
+          "flags": [
+            "credentials_not_explicitly_disabled",
+            "mutable_ref"
+          ],
+          "input_keys": [],
+          "job": "test",
+          "missing_required_inputs": [],
+          "new": "actions/checkout@v7",
+          "old": "actions/checkout@v4",
+          "permissions": "read",
+          "runner": "ubuntu-latest",
+          "runtime": "node24",
+          "step_index": 0,
+          "unsupported_inputs": []
+        }
+      ],
+      "events": [
+        "pull_request",
+        "workflow_dispatch"
+      ],
+      "flags": [],
+      "head_blob": "1d6bfa9e9b5eafb4b4a46db700bbb7336716729c",
+      "jobs": [
+        {
+          "id": "test",
+          "permissions": "read",
+          "reusable_workflow": null,
+          "runner": "ubuntu-latest",
+          "schedule_only_recognized": false
+        }
+      ],
+      "path": ".github/workflows/claim-intersection-e0.yml",
+      "workflow_permissions": "read"
+    },
+    {
+      "base_blob": "9c5c21bc861c469f116848697b0aaae9fda30f8b",
+      "changes": [
+        {
+          "explicit_checkout_ref": false,
+          "flags": [
+            "advisory_step",
+            "mutable_ref"
+          ],
+          "input_keys": [
+            "globs"
+          ],
+          "job": "validate",
+          "missing_required_inputs": [],
+          "new": "DavidAnson/markdownlint-cli2-action@v25",
+          "old": "DavidAnson/markdownlint-cli2-action@v24",
+          "permissions": "read",
+          "runner": "ubuntu-latest",
+          "runtime": "node24",
+          "step_index": 8,
+          "unsupported_inputs": []
+        }
+      ],
+      "events": [
+        "pull_request",
+        "push",
+        "workflow_dispatch"
+      ],
+      "flags": [],
+      "head_blob": "7c464680de655d97b767fa818ffac758f1195bf7",
+      "jobs": [
+        {
+          "id": "validate",
+          "permissions": "read",
+          "reusable_workflow": null,
+          "runner": "ubuntu-latest",
+          "schedule_only_recognized": false
+        }
+      ],
+      "path": ".github/workflows/document-control.yml",
+      "workflow_permissions": "read"
+    },
+    {
+      "base_blob": "bc0e59b89c6d5050c5cb227d74d86e85b0089f0a",
+      "changes": [
+        {
+          "explicit_checkout_ref": false,
+          "flags": [
+            "missing_artifact_not_fail_closed",
+            "mutable_ref"
+          ],
+          "input_keys": [
+            "if-no-files-found",
+            "name",
+            "path",
+            "retention-days"
+          ],
+          "job": "pinned-shadow-replay",
+          "missing_required_inputs": [],
+          "new": "actions/upload-artifact@v7",
+          "old": "actions/upload-artifact@v4",
+          "permissions": "read",
+          "runner": "ubuntu-latest",
+          "runtime": "node24",
+          "step_index": 4,
+          "unsupported_inputs": []
+        }
+      ],
+      "events": [
+        "pull_request",
+        "workflow_dispatch"
+      ],
+      "flags": [],
+      "head_blob": "76506605bbcebd624368f1d333ddfa4cc597c810",
+      "jobs": [
+        {
+          "id": "pinned-shadow-replay",
+          "permissions": "read",
+          "reusable_workflow": null,
+          "runner": "ubuntu-latest",
+          "schedule_only_recognized": false
+        }
+      ],
+      "path": ".github/workflows/feedback-replay-1002.yml",
+      "workflow_permissions": "read"
+    },
+    {
+      "base_blob": "080b479001ff5b4e0285db17c8e4f9bb6b2e8791",
+      "changes": [
+        {
+          "explicit_checkout_ref": false,
+          "flags": [
+            "mutable_ref"
+          ],
+          "input_keys": [
+            "persist-credentials"
+          ],
+          "job": "invariant-regression",
+          "missing_required_inputs": [],
+          "new": "actions/checkout@v7",
+          "old": "actions/checkout@v4",
+          "permissions": "read",
+          "runner": "ubuntu-latest",
+          "runtime": "node24",
+          "step_index": 0,
+          "unsupported_inputs": []
+        }
+      ],
+      "events": [
+        "pull_request",
+        "workflow_dispatch"
+      ],
+      "flags": [],
+      "head_blob": "ead93a6b35cd0a74e319965aa5789db1ea3f9004",
+      "jobs": [
+        {
+          "id": "invariant-regression",
+          "permissions": "read",
+          "reusable_workflow": null,
+          "runner": "ubuntu-latest",
+          "schedule_only_recognized": false
+        }
+      ],
+      "path": ".github/workflows/governance-invariant-evaluator.yml",
+      "workflow_permissions": "read"
+    },
+    {
+      "base_blob": "07a04848b898f62e6428c15ef51c51fb1f23e3ed",
+      "changes": [
+        {
+          "explicit_checkout_ref": false,
+          "flags": [
+            "mutable_ref"
+          ],
+          "input_keys": [
+            "persist-credentials"
+          ],
+          "job": "independent-negative-controls",
+          "missing_required_inputs": [],
+          "new": "actions/checkout@v7",
+          "old": "actions/checkout@v4",
+          "permissions": "read",
+          "runner": "ubuntu-latest",
+          "runtime": "node24",
+          "step_index": 0,
+          "unsupported_inputs": []
+        },
+        {
+          "explicit_checkout_ref": false,
+          "flags": [
+            "mutable_ref"
+          ],
+          "input_keys": [
+            "python-version"
+          ],
+          "job": "independent-negative-controls",
+          "missing_required_inputs": [],
+          "new": "actions/setup-python@v7",
+          "old": "actions/setup-python@v5",
+          "permissions": "read",
+          "runner": "ubuntu-latest",
+          "runtime": "node24",
+          "step_index": 1,
+          "unsupported_inputs": []
+        },
+        {
+          "explicit_checkout_ref": false,
+          "flags": [
+            "missing_artifact_not_fail_closed",
+            "mutable_ref"
+          ],
+          "input_keys": [
+            "if-no-files-found",
+            "name",
+            "path",
+            "retention-days"
+          ],
+          "job": "independent-negative-controls",
+          "missing_required_inputs": [],
+          "new": "actions/upload-artifact@v7",
+          "old": "actions/upload-artifact@v4",
+          "permissions": "read",
+          "runner": "ubuntu-latest",
+          "runtime": "node24",
+          "step_index": 4,
+          "unsupported_inputs": []
+        }
+      ],
+      "events": [
+        "pull_request",
+        "push",
+        "workflow_dispatch"
+      ],
+      "flags": [],
+      "head_blob": "086cc3dabb97f5481b000838d74ae39655c46d68",
+      "jobs": [
+        {
+          "id": "independent-negative-controls",
+          "permissions": "read",
+          "reusable_workflow": null,
+          "runner": "ubuntu-latest",
+          "schedule_only_recognized": false
+        }
+      ],
+      "path": ".github/workflows/iew-001-admission-negative-controls.yml",
+      "workflow_permissions": "read"
+    },
+    {
+      "base_blob": "1f2da96121ed5494fb462702012d0c28a53297c1",
+      "changes": [
+        {
+          "explicit_checkout_ref": false,
+          "flags": [
+            "conditional_automatic_cache",
+            "mutable_ref"
+          ],
+          "input_keys": [
+            "node-version"
+          ],
+          "job": "intent-form",
+          "missing_required_inputs": [],
+          "new": "actions/setup-node@v7",
+          "old": "actions/setup-node@v4",
+          "permissions": "read",
+          "runner": "ubuntu-latest",
+          "runtime": "node24",
+          "step_index": 2,
+          "unsupported_inputs": []
+        }
+      ],
+      "events": [
+        "pull_request",
+        "workflow_dispatch"
+      ],
+      "flags": [],
+      "head_blob": "69c261f9b2c8c14465e7718d28e942603f6177ce",
+      "jobs": [
+        {
+          "id": "intent-form",
+          "permissions": "read",
+          "reusable_workflow": null,
+          "runner": "ubuntu-latest",
+          "schedule_only_recognized": false
+        }
+      ],
+      "path": ".github/workflows/intent-form-browser.yml",
+      "workflow_permissions": "read"
+    },
+    {
+      "base_blob": "2bdbccd8d6f077471858ee5cc975e9d59b3b9650",
+      "changes": [
+        {
+          "explicit_checkout_ref": false,
+          "flags": [
+            "conditional_automatic_cache",
+            "mutable_ref"
+          ],
+          "input_keys": [
+            "node-version"
+          ],
+          "job": "boundary-tests",
+          "missing_required_inputs": [],
+          "new": "actions/setup-node@v7",
+          "old": "actions/setup-node@v4",
+          "permissions": "read",
+          "runner": "ubuntu-latest",
+          "runtime": "node24",
+          "step_index": 2,
+          "unsupported_inputs": []
+        }
+      ],
+      "events": [
+        "pull_request",
+        "push"
+      ],
+      "flags": [],
+      "head_blob": "4938924b77814ecfaa42f254a8d66e60467e8061",
+      "jobs": [
+        {
+          "id": "boundary-tests",
+          "permissions": "read",
+          "reusable_workflow": null,
+          "runner": "ubuntu-latest",
+          "schedule_only_recognized": false
+        }
+      ],
+      "path": ".github/workflows/intent-os-collaboration.yml",
+      "workflow_permissions": "read"
+    },
+    {
+      "base_blob": "4c7e55095cf5b4881862a910fada30ba7633bf32",
+      "changes": [
+        {
+          "explicit_checkout_ref": true,
+          "flags": [
+            "credentials_not_explicitly_disabled",
+            "mutable_ref"
+          ],
+          "input_keys": [
+            "ref"
+          ],
+          "job": "offline-projection",
+          "missing_required_inputs": [],
+          "new": "actions/checkout@v7",
+          "old": "actions/checkout@v4",
+          "permissions": "read",
+          "runner": "ubuntu-latest",
+          "runtime": "node24",
+          "step_index": 0,
+          "unsupported_inputs": []
+        },
+        {
+          "explicit_checkout_ref": false,
+          "flags": [
+            "mutable_ref"
+          ],
+          "input_keys": [
+            "python-version"
+          ],
+          "job": "offline-projection",
+          "missing_required_inputs": [],
+          "new": "actions/setup-python@v7",
+          "old": "actions/setup-python@v5",
+          "permissions": "read",
+          "runner": "ubuntu-latest",
+          "runtime": "node24",
+          "step_index": 1,
+          "unsupported_inputs": []
+        }
+      ],
+      "events": [
+        "pull_request",
+        "workflow_dispatch"
+      ],
+      "flags": [],
+      "head_blob": "01c1b40ea9fc63beaef401744d58d0c69dce25d6",
+      "jobs": [
+        {
+          "id": "offline-projection",
+          "permissions": "read",
+          "reusable_workflow": null,
+          "runner": "ubuntu-latest",
+          "schedule_only_recognized": false
+        }
+      ],
+      "path": ".github/workflows/intent-os-opportunity-journey-e0.yml",
+      "workflow_permissions": "read"
+    },
+    {
+      "base_blob": "78dc5eef914bd0d8f9dac2478131ca90d88ac7e6",
+      "changes": [
+        {
+          "explicit_checkout_ref": false,
+          "flags": [
+            "credentials_not_explicitly_disabled",
+            "mutable_ref"
+          ],
+          "input_keys": [],
+          "job": "censored-outcomes",
+          "missing_required_inputs": [],
+          "new": "actions/checkout@v7",
+          "old": "actions/checkout@v4",
+          "permissions": "read",
+          "runner": "ubuntu-latest",
+          "runtime": "node24",
+          "step_index": 0,
+          "unsupported_inputs": []
+        },
+        {
+          "explicit_checkout_ref": false,
+          "flags": [
+            "mutable_ref"
+          ],
+          "input_keys": [
+            "python-version"
+          ],
+          "job": "censored-outcomes",
+          "missing_required_inputs": [],
+          "new": "actions/setup-python@v7",
+          "old": "actions/setup-python@v5",
+          "permissions": "read",
+          "runner": "ubuntu-latest",
+          "runtime": "node24",
+          "step_index": 1,
+          "unsupported_inputs": []
+        }
+      ],
+      "events": [
+        "pull_request",
+        "workflow_dispatch"
+      ],
+      "flags": [],
+      "head_blob": "2754e09e07657414c13070c0c4ab507977e4d2ea",
+      "jobs": [
+        {
+          "id": "censored-outcomes",
+          "permissions": "read",
+          "reusable_workflow": null,
+          "runner": "ubuntu-latest",
+          "schedule_only_recognized": false
+        }
+      ],
+      "path": ".github/workflows/meta-smag-regression.yml",
+      "workflow_permissions": "read"
+    },
+    {
+      "base_blob": "3a7f51bff441e739a035d21ef6761a7a00d58355",
+      "changes": [
+        {
+          "explicit_checkout_ref": false,
+          "flags": [
+            "credentials_not_explicitly_disabled",
+            "mutable_ref"
+          ],
+          "input_keys": [],
+          "job": "synthetic-contract",
+          "missing_required_inputs": [],
+          "new": "actions/checkout@v7",
+          "old": "actions/checkout@v4",
+          "permissions": "read",
+          "runner": "ubuntu-latest",
+          "runtime": "node24",
+          "step_index": 0,
+          "unsupported_inputs": []
+        },
+        {
+          "explicit_checkout_ref": false,
+          "flags": [
+            "mutable_ref"
+          ],
+          "input_keys": [
+            "python-version"
+          ],
+          "job": "synthetic-contract",
+          "missing_required_inputs": [],
+          "new": "actions/setup-python@v7",
+          "old": "actions/setup-python@v5",
+          "permissions": "read",
+          "runner": "ubuntu-latest",
+          "runtime": "node24",
+          "step_index": 1,
+          "unsupported_inputs": []
+        }
+      ],
+      "events": [
+        "pull_request",
+        "workflow_dispatch"
+      ],
+      "flags": [],
+      "head_blob": "fce1f7d53c6c2fcda142b23b4a1a052a35077394",
+      "jobs": [
+        {
+          "id": "synthetic-contract",
+          "permissions": "read",
+          "reusable_workflow": null,
+          "runner": "ubuntu-latest",
+          "schedule_only_recognized": false
+        }
+      ],
+      "path": ".github/workflows/mode-haios-interop-e0.yml",
+      "workflow_permissions": "read"
+    },
+    {
+      "base_blob": "89e7e99664686a240a910300f514f5519aac8a38",
+      "changes": [
+        {
+          "explicit_checkout_ref": false,
+          "flags": [
+            "credentials_not_explicitly_disabled",
+            "mutable_ref"
+          ],
+          "input_keys": [],
+          "job": "pinned-source-evidence",
+          "missing_required_inputs": [],
+          "new": "actions/checkout@v7",
+          "old": "actions/checkout@v4",
+          "permissions": "read",
+          "runner": "ubuntu-latest",
+          "runtime": "node24",
+          "step_index": 0,
+          "unsupported_inputs": []
+        },
+        {
+          "explicit_checkout_ref": false,
+          "flags": [
+            "mutable_ref"
+          ],
+          "input_keys": [
+            "python-version"
+          ],
+          "job": "pinned-source-evidence",
+          "missing_required_inputs": [],
+          "new": "actions/setup-python@v7",
+          "old": "actions/setup-python@v5",
+          "permissions": "read",
+          "runner": "ubuntu-latest",
+          "runtime": "node24",
+          "step_index": 1,
+          "unsupported_inputs": []
+        },
+        {
+          "explicit_checkout_ref": false,
+          "flags": [
+            "missing_artifact_not_fail_closed",
+            "mutable_ref"
+          ],
+          "input_keys": [
+            "name",
+            "path",
+            "retention-days"
+          ],
+          "job": "pinned-source-evidence",
+          "missing_required_inputs": [],
+          "new": "actions/upload-artifact@v7",
+          "old": "actions/upload-artifact@v4",
+          "permissions": "read",
+          "runner": "ubuntu-latest",
+          "runtime": "node24",
+          "step_index": 5,
+          "unsupported_inputs": []
+        }
+      ],
+      "events": [
+        "pull_request",
+        "workflow_dispatch"
+      ],
+      "flags": [],
+      "head_blob": "e701edc9cd76e9048cb726c0961974a879f73c08",
+      "jobs": [
+        {
+          "id": "pinned-source-evidence",
+          "permissions": "read",
+          "reusable_workflow": null,
+          "runner": "ubuntu-latest",
+          "schedule_only_recognized": false
+        }
+      ],
+      "path": ".github/workflows/mode-publisher-influence-e0.yml",
+      "workflow_permissions": "read"
+    },
+    {
+      "base_blob": "252023f511191eff1e8479f13c9d50c42949e896",
+      "changes": [
+        {
+          "explicit_checkout_ref": false,
+          "flags": [
+            "credentials_not_explicitly_disabled",
+            "mutable_ref",
+            "permissions_unknown"
+          ],
+          "input_keys": [],
+          "job": "regressions",
+          "missing_required_inputs": [],
+          "new": "actions/checkout@v7",
+          "old": "actions/checkout@v4",
+          "permissions": "unknown",
+          "runner": "ubuntu-latest",
+          "runtime": "node24",
+          "step_index": 0,
+          "unsupported_inputs": []
+        },
+        {
+          "explicit_checkout_ref": false,
+          "flags": [
+            "mutable_ref",
+            "permissions_unknown"
+          ],
+          "input_keys": [
+            "python-version"
+          ],
+          "job": "regressions",
+          "missing_required_inputs": [],
+          "new": "actions/setup-python@v7",
+          "old": "actions/setup-python@v5",
+          "permissions": "unknown",
+          "runner": "ubuntu-latest",
+          "runtime": "node24",
+          "step_index": 1,
+          "unsupported_inputs": []
+        }
+      ],
+      "events": [
+        "pull_request",
+        "workflow_dispatch"
+      ],
+      "flags": [],
+      "head_blob": "2eb9e0d5ccd55d32b92504e46572b8705a291021",
+      "jobs": [
+        {
+          "id": "regressions",
+          "permissions": "unknown",
+          "reusable_workflow": null,
+          "runner": "ubuntu-latest",
+          "schedule_only_recognized": false
+        }
+      ],
+      "path": ".github/workflows/odin-opportunity-e1.yml",
+      "workflow_permissions": "unknown"
+    },
+    {
+      "base_blob": "fc406857a4b6e1b34c246457234d3870c654f464",
+      "changes": [
+        {
+          "explicit_checkout_ref": true,
+          "flags": [],
+          "input_keys": [
+            "persist-credentials",
+            "ref"
+          ],
+          "job": "replay",
+          "missing_required_inputs": [],
+          "new": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "old": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "permissions": "read",
+          "runner": "ubuntu-latest",
+          "runtime": "node24",
+          "step_index": 0,
+          "unsupported_inputs": []
+        },
+        {
+          "explicit_checkout_ref": false,
+          "flags": [],
+          "input_keys": [
+            "python-version"
+          ],
+          "job": "replay",
+          "missing_required_inputs": [],
+          "new": "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "old": "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+          "permissions": "read",
+          "runner": "ubuntu-latest",
+          "runtime": "node24",
+          "step_index": 1,
+          "unsupported_inputs": []
+        }
+      ],
+      "events": [
+        "pull_request",
+        "workflow_dispatch"
+      ],
+      "flags": [],
+      "head_blob": "be030d953df84a1b440e10e2a4ee3d567ace35e0",
+      "jobs": [
+        {
+          "id": "replay",
+          "permissions": "read",
+          "reusable_workflow": null,
+          "runner": "ubuntu-latest",
+          "schedule_only_recognized": false
+        }
+      ],
+      "path": ".github/workflows/oracle-replay-regression.yml",
+      "workflow_permissions": "read"
+    },
+    {
+      "base_blob": "9d32e029a0caf04b1baa48f168c9fa2c433db3b2",
+      "changes": [
+        {
+          "explicit_checkout_ref": false,
+          "flags": [
+            "missing_artifact_not_fail_closed",
+            "mutable_ref"
+          ],
+          "input_keys": [
+            "name",
+            "path",
+            "retention-days"
+          ],
+          "job": "quality",
+          "missing_required_inputs": [],
+          "new": "actions/upload-artifact@v7",
+          "old": "actions/upload-artifact@v4",
+          "permissions": "read",
+          "runner": "ubuntu-latest",
+          "runtime": "node24",
+          "step_index": 10,
+          "unsupported_inputs": []
+        }
+      ],
+      "events": [
+        "pull_request",
+        "push",
+        "workflow_dispatch"
+      ],
+      "flags": [],
+      "head_blob": "752ddb3b753dc5cf73fe6af9beeda75a069c4741",
+      "jobs": [
+        {
+          "id": "quality",
+          "permissions": "read",
+          "reusable_workflow": null,
+          "runner": "ubuntu-latest",
+          "schedule_only_recognized": false
+        }
+      ],
+      "path": ".github/workflows/quality-baseline.yml",
+      "workflow_permissions": "read"
+    },
+    {
+      "base_blob": "5327683b4c9afac573a9f24974beb9ae598748f9",
+      "changes": [
+        {
+          "explicit_checkout_ref": true,
+          "flags": [
+            "credentials_not_explicitly_disabled",
+            "mutable_ref"
+          ],
+          "input_keys": [
+            "ref"
+          ],
+          "job": "image-http-smoke",
+          "missing_required_inputs": [],
+          "new": "actions/checkout@v7",
+          "old": "actions/checkout@v4",
+          "permissions": "read",
+          "runner": "ubuntu-latest",
+          "runtime": "node24",
+          "step_index": 0,
+          "unsupported_inputs": []
+        },
+        {
+          "explicit_checkout_ref": true,
+          "flags": [
+            "credentials_not_explicitly_disabled",
+            "mutable_ref"
+          ],
+          "input_keys": [
+            "ref"
+          ],
+          "job": "bicep-syntax-only",
+          "missing_required_inputs": [],
+          "new": "actions/checkout@v7",
+          "old": "actions/checkout@v4",
+          "permissions": "read",
+          "runner": "ubuntu-latest",
+          "runtime": "node24",
+          "step_index": 0,
+          "unsupported_inputs": []
+        },
+        {
+          "explicit_checkout_ref": false,
+          "flags": [
+            "mutable_ref"
+          ],
+          "input_keys": [
+            "inlineScript"
+          ],
+          "job": "bicep-syntax-only",
+          "missing_required_inputs": [],
+          "new": "azure/cli@v3",
+          "old": "azure/cli@v2",
+          "permissions": "read",
+          "runner": "ubuntu-latest",
+          "runtime": "node24",
+          "step_index": 1,
+          "unsupported_inputs": []
+        }
+      ],
+      "events": [
+        "pull_request",
+        "push"
+      ],
+      "flags": [],
+      "head_blob": "dc60764f53ad3f56d994f72f1826dc4d5b05bbf0",
+      "jobs": [
+        {
+          "id": "image-http-smoke",
+          "permissions": "read",
+          "reusable_workflow": null,
+          "runner": "ubuntu-latest",
+          "schedule_only_recognized": false
+        },
+        {
+          "id": "bicep-syntax-only",
+          "permissions": "read",
+          "reusable_workflow": null,
+          "runner": "ubuntu-latest",
+          "schedule_only_recognized": false
+        }
+      ],
+      "path": ".github/workflows/resource-miner-azure-readiness.yml",
+      "workflow_permissions": "read"
+    },
+    {
+      "base_blob": "cc2d1bc70f355bd95730b3948e7b4ed529dc01c1",
+      "changes": [
+        {
+          "explicit_checkout_ref": false,
+          "flags": [
+            "credentials_not_explicitly_disabled",
+            "mutable_ref"
+          ],
+          "input_keys": [],
+          "job": "passive-observation",
+          "missing_required_inputs": [],
+          "new": "actions/checkout@v7",
+          "old": "actions/checkout@v4",
+          "permissions": "read",
+          "runner": "ubuntu-latest",
+          "runtime": "node24",
+          "step_index": 0,
+          "unsupported_inputs": []
+        },
+        {
+          "explicit_checkout_ref": false,
+          "flags": [
+            "mutable_ref"
+          ],
+          "input_keys": [
+            "python-version"
+          ],
+          "job": "passive-observation",
+          "missing_required_inputs": [],
+          "new": "actions/setup-python@v7",
+          "old": "actions/setup-python@v5",
+          "permissions": "read",
+          "runner": "ubuntu-latest",
+          "runtime": "node24",
+          "step_index": 1,
+          "unsupported_inputs": []
+        },
+        {
+          "explicit_checkout_ref": false,
+          "flags": [
+            "missing_artifact_not_fail_closed",
+            "mutable_ref"
+          ],
+          "input_keys": [
+            "if-no-files-found",
+            "name",
+            "path",
+            "retention-days"
+          ],
+          "job": "passive-observation",
+          "missing_required_inputs": [],
+          "new": "actions/upload-artifact@v7",
+          "old": "actions/upload-artifact@v4",
+          "permissions": "read",
+          "runner": "ubuntu-latest",
+          "runtime": "node24",
+          "step_index": 4,
+          "unsupported_inputs": []
+        }
+      ],
+      "events": [
+        "pull_request",
+        "workflow_dispatch"
+      ],
+      "flags": [],
+      "head_blob": "e581d91ace85d81b1d8cce85a9c4e330049172e4",
+      "jobs": [
+        {
+          "id": "passive-observation",
+          "permissions": "read",
+          "reusable_workflow": null,
+          "runner": "ubuntu-latest",
+          "schedule_only_recognized": false
+        }
+      ],
+      "path": ".github/workflows/resource-miner-three-source-observation.yml",
+      "workflow_permissions": "read"
+    },
+    {
+      "base_blob": "363dd6dca28a63ec524ae8d42729f12668efd99e",
+      "changes": [
+        {
+          "explicit_checkout_ref": false,
+          "flags": [
+            "mutable_ref",
+            "scheduled_write_path"
+          ],
+          "input_keys": [
+            "script"
+          ],
+          "job": "report-stale",
+          "missing_required_inputs": [],
+          "new": "actions/github-script@v9",
+          "old": "actions/github-script@v7",
+          "permissions": "write",
+          "runner": "ubuntu-latest",
+          "runtime": "node24",
+          "step_index": 0,
+          "unsupported_inputs": []
+        }
+      ],
+      "events": [
+        "pull_request",
+        "push",
+        "schedule",
+        "workflow_dispatch"
+      ],
+      "flags": [],
+      "head_blob": "381922c5832f79589f0f763d7b8d4c5e461237da",
+      "jobs": [
+        {
+          "id": "freshness",
+          "permissions": "read",
+          "reusable_workflow": null,
+          "runner": "ubuntu-latest",
+          "schedule_only_recognized": false
+        },
+        {
+          "id": "report-stale",
+          "permissions": "write",
+          "reusable_workflow": null,
+          "runner": "ubuntu-latest",
+          "schedule_only_recognized": true
+        }
+      ],
+      "path": ".github/workflows/system-graph-freshness.yml",
+      "workflow_permissions": "read"
+    },
+    {
+      "base_blob": "f7d19d1dcfed25b4bb26c5881f990515ae078610",
+      "changes": [
+        {
+          "explicit_checkout_ref": false,
+          "flags": [
+            "mutable_ref"
+          ],
+          "input_keys": [
+            "persist-credentials"
+          ],
+          "job": "bounded-council-tests",
+          "missing_required_inputs": [],
+          "new": "actions/checkout@v7",
+          "old": "actions/checkout@v4",
+          "permissions": "read",
+          "runner": "ubuntu-latest",
+          "runtime": "node24",
+          "step_index": 0,
+          "unsupported_inputs": []
+        },
+        {
+          "explicit_checkout_ref": false,
+          "flags": [
+            "mutable_ref"
+          ],
+          "input_keys": [
+            "python-version"
+          ],
+          "job": "bounded-council-tests",
+          "missing_required_inputs": [],
+          "new": "actions/setup-python@v7",
+          "old": "actions/setup-python@v5",
+          "permissions": "read",
+          "runner": "ubuntu-latest",
+          "runtime": "node24",
+          "step_index": 1,
+          "unsupported_inputs": []
+        }
+      ],
+      "events": [
+        "pull_request",
+        "push",
+        "workflow_dispatch"
+      ],
+      "flags": [],
+      "head_blob": "574c79569faac0c0d4805131fca6dda2c7f2b3e7",
+      "jobs": [
+        {
+          "id": "bounded-council-tests",
+          "permissions": "read",
+          "reusable_workflow": null,
+          "runner": "ubuntu-latest",
+          "schedule_only_recognized": false
+        }
+      ],
+      "path": ".github/workflows/wardens-council-prototype.yml",
+      "workflow_permissions": "read"
+    },
+    {
+      "base_blob": "f89e313fe5e6d1d9b24d402c16ed9de8078350ac",
+      "changes": [
+        {
+          "explicit_checkout_ref": false,
+          "flags": [
+            "mutable_ref"
+          ],
+          "input_keys": [
+            "persist-credentials"
+          ],
+          "job": "lineage-boundaries",
+          "missing_required_inputs": [],
+          "new": "actions/checkout@v7",
+          "old": "actions/checkout@v4",
+          "permissions": "read",
+          "runner": "ubuntu-latest",
+          "runtime": "node24",
+          "step_index": 0,
+          "unsupported_inputs": []
+        },
+        {
+          "explicit_checkout_ref": false,
+          "flags": [
+            "mutable_ref"
+          ],
+          "input_keys": [
+            "python-version"
+          ],
+          "job": "lineage-boundaries",
+          "missing_required_inputs": [],
+          "new": "actions/setup-python@v7",
+          "old": "actions/setup-python@v5",
+          "permissions": "read",
+          "runner": "ubuntu-latest",
+          "runtime": "node24",
+          "step_index": 1,
+          "unsupported_inputs": []
+        }
+      ],
+      "events": [
+        "pull_request",
+        "workflow_dispatch"
+      ],
+      "flags": [],
+      "head_blob": "ae7e20c7d44a3377d917e779b764468dec712ff4",
+      "jobs": [
+        {
+          "id": "lineage-boundaries",
+          "permissions": "read",
+          "reusable_workflow": null,
+          "runner": "ubuntu-latest",
+          "schedule_only_recognized": false
+        }
+      ],
+      "path": ".github/workflows/wardens-lineage-prototype.yml",
+      "workflow_permissions": "read"
+    }
+  ]
+}
