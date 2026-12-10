@@ -908,6 +908,7 @@ jobs:
           python-version: "3.x"
 
       - name: Verify current state before issue command
+        id: verify_prior
         run: |
           set -euo pipefail
           python3 trusted-main/tools/repository_coordinator_state_v1_1.py verify \
@@ -929,7 +930,7 @@ jobs:
           PRIOR_STATE_SHA="$(git -C coordinator-state rev-parse HEAD)"
           printf '%s' "$ISSUE_BODY" > coordinator-state/.issue-body.md
 
-          python3 trusted-main/tools/repository_coordinator_state_v1_1.py issue-command \
+          if ! python3 trusted-main/tools/repository_coordinator_state_v1_1.py issue-command \
             --policy trusted-main/REPOSITORY_COORDINATOR_POLICY.json \
             --ledger coordinator-state/ADMISSION_LEDGER.jsonl \
             --state coordinator-state/COORDINATOR_STATE.json \
@@ -941,7 +942,14 @@ jobs:
             --repository "${{ github.repository }}" \
             --recorded-at "$COMMENT_CREATED_AT" \
             --source-policy-sha "$POLICY_SHA" \
-            | tee coordinator-state/.issue-command-result.json
+            | tee coordinator-state/.issue-command-result.json; then
+            if grep -Eq '^coordinator-state-v1.1=FAIL reason=issue state must be [A-Z_]+; observed [A-Z_]+$' coordinator-state/.issue-command-result.json; then
+              echo "failure_reason=ADMISSION_STATE_REQUIRED" >> "$GITHUB_OUTPUT"
+            else
+              echo "failure_reason=ISSUE_COMMAND_FAILED" >> "$GITHUB_OUTPUT"
+            fi
+            exit 1
+          fi
 
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json
@@ -956,6 +964,7 @@ jobs:
           echo "prior_state_sha=$PRIOR_STATE_SHA" >> "$GITHUB_OUTPUT"
 
       - name: Verify post-command replay
+        id: verify_post
         if: steps.command.outputs.should_mutate == 'true'
         run: |
           set -euo pipefail
@@ -994,30 +1003,63 @@ jobs:
           echo "new_state_sha=$NEW_STATE_SHA" >> "$GITHUB_OUTPUT"
 
       - name: Publish issue-route receipt
+        if: ${{ always() && !cancelled() }}
         uses: actions/github-script@v9
         env:
           SHOULD_MUTATE: ${{ steps.command.outputs.should_mutate }}
+          PRIOR_VERIFY_OUTCOME: ${{ steps.verify_prior.outcome }}
+          COMMAND_OUTCOME: ${{ steps.command.outcome }}
+          FAILURE_REASON: ${{ steps.command.outputs.failure_reason }}
+          POST_VERIFY_OUTCOME: ${{ steps.verify_post.outcome }}
+          COMMIT_OUTCOME: ${{ steps.commit.outcome }}
           REASON: ${{ steps.command.outputs.reason }}
           DECISION: ${{ steps.command.outputs.decision }}
           PRIOR_STATE_SHA: ${{ steps.command.outputs.prior_state_sha }}
           NEW_STATE_SHA: ${{ steps.commit.outputs.new_state_sha }}
         with:
           script: |
-            const shouldMutate = process.env.SHOULD_MUTATE === "true";
-            const prior = process.env.PRIOR_STATE_SHA || "unknown";
-            const next = process.env.NEW_STATE_SHA || prior;
-            const decision = process.env.DECISION || "NONE";
-            const reason = process.env.REASON || "UNKNOWN";
+            const e = process.env;
+            const mutate = e.SHOULD_MUTATE === "true";
+            const prior = e.PRIOR_STATE_SHA || "unknown";
+            const committed = e.PRIOR_VERIFY_OUTCOME === "success" &&
+              e.COMMAND_OUTCOME === "success" && mutate &&
+              e.POST_VERIFY_OUTCOME === "success" &&
+              e.COMMIT_OUTCOME === "success" &&
+              /^[0-9a-f]{40}$/.test(e.NEW_STATE_SHA || "");
+            let result = "EXECUTION_FAILED", reason = "ISSUE_ROUTE_INCOMPLETE";
+            if (committed) {
+              result = "STATE_EVENT_COMMITTED";
+              reason = e.REASON || "UNKNOWN";
+            } else if (e.PRIOR_VERIFY_OUTCOME !== "success") {
+              reason = "PRIOR_STATE_NOT_VERIFIED";
+            } else if (e.COMMAND_OUTCOME === "failure") {
+              result = e.FAILURE_REASON === "ADMISSION_STATE_REQUIRED" ?
+                "REJECTED" : "COMMAND_FAILED";
+              reason = result === "REJECTED" ?
+                "ADMISSION_STATE_REQUIRED" : "ISSUE_COMMAND_FAILED";
+            } else if (e.COMMAND_OUTCOME === "success" && e.SHOULD_MUTATE === "false") {
+              result = "NO_OP";
+              reason = e.REASON || "UNKNOWN";
+            } else if (e.COMMAND_OUTCOME === "success" && mutate) {
+              if (e.POST_VERIFY_OUTCOME !== "success") {
+                reason = "POST_COMMAND_REPLAY_NOT_VERIFIED";
+              } else {
+                result = "STATE_COMMIT_UNVERIFIED";
+                reason = "STATE_COMMIT_NOT_CONFIRMED";
+              }
+            }
             const body = [
               "<!-- repository-coordinator:issue-route -->",
               "## Repository Coordinator issue route",
               "",
-              "- Command decision: `" + decision + "`",
-              "- Result: `" + (shouldMutate ? "STATE_EVENT_COMMITTED" : "NO_OP") + "`",
+              "- Command decision: `" + (e.DECISION || "NONE") + "`",
+              "- Result: `" + result + "`",
               "- Reason: `" + reason + "`",
               "- Prior state: `" + prior + "`",
-              "- Resulting state: `" + next + "`",
-              "- Authority effect: `ADMISSION_ROUTING_ONLY`",
+              "- Resulting state: `" + (committed ? e.NEW_STATE_SHA : "unknown") + "`",
+              "- Workflow run: " + context.runId,
+              "- Source comment: " + context.payload.comment.id,
+              "- Authority effect: `" + (committed ? "ADMISSION_ROUTING_ONLY" : "NONE") + "`",
               "- Merge authority: `false`",
             ].join("\n");
             await github.rest.issues.createComment({
