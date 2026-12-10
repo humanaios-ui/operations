@@ -3,7 +3,7 @@
 > **Agent entry/exit pilot (Z1, not ratified):** For issue/PR handoffs see [AGENTS.md](AGENTS.md) and [docs/AGENT_COORDINATION_REFLEX_PILOT.md](docs/AGENT_COORDINATION_REFLEX_PILOT.md). This is an advisory pointer only; it changes no Z2/Z3 authority or the requirements below.
 
 **Location:** `operations/CLAUDE.md` (canonical source)  
-**Updated:** 2026-09-25  
+**Updated:** 2026-12-10  
 **Purpose:** Unified authority map for all 31 HumanAIOS repositories  
 **Audience:** Z1 (Claude, proposers), Z2 (Night, ratifier), Z3 (executors), CI/CD gates
 
@@ -125,6 +125,40 @@
 
 ---
 
+## INTENT-OS Independent Verification Rule
+
+**Status:** Z2-ratified by [issue #1565](https://github.com/humanaios-ui/operations/issues/1565). Applies to INTENT-OS and shared components that materially affect its behavior.
+
+> **Every consequential builder must have a separate, independently assigned verifier. A builder may not verify or certify their own consequential work.**
+
+### What counts as consequential
+
+This rule applies when work can change product behavior, code, schemas, data handling, source/evidence claims, security or privacy, permissions, workflows or automation, external integrations, user-facing recommendations, resource actions, or release/deployment readiness. Purely cosmetic or typo-only edits may use ordinary self-checks, but must not be represented as independently verified.
+
+### Required roles
+
+1. **Builder:** implements the bounded task and records the exact source revision, diff, commands, outputs, test results, failures, and limitations.
+2. **Verifier:** a different person or agent in a fresh, separate review context. The verifier did not author the candidate or its corrective patch. They independently inspect the exact candidate commit and evidence, challenge claims, select or reproduce relevant tests and negative cases, and record findings.
+3. **Human authority:** retains acceptance, ratification, merge, release, deployment, and external-action decisions. Verification is evidence; it is not permission.
+
+### Independence and evidence requirements
+
+- Name the builder and verifier before consequential work begins.
+- A different GitHub account or model name alone does not establish independence. Record reviewer identity, session/process separation, prior exposure, conflicts, and limits.
+- Bind the review to the exact commit and relevant artifact digests. Any later change invalidates the affected review and requires re-verification.
+- Preserve counterexamples, dissent, failures, unknowns, and unresolved findings.
+- CI provides useful independent execution evidence, but a green check is not a substitute for a separate verifier.
+- The current [CODEOWNERS](.github/CODEOWNERS) self-review placeholder does not satisfy this requirement.
+- The verifier may recommend a disposition but cannot admit work, ratify its own review, authorize external actions, or merge.
+
+### Fail-closed gate
+
+If no suitable separate verifier is available, record `VERIFICATION_PENDING` / `HOLD`. Do not advance consequential work to accepted, merged, released, or deployed standing until independent verification and the separate human decision are recorded. A correction by the builder requires a fresh verifier check of the corrected exact head.
+
+Reuse the existing separate builder/verifier work queues in [#1550](https://github.com/humanaios-ui/operations/issues/1550). Do not create another queue, service, database, or authority plane. This rule does not bypass Repository Coordinator admission, existing single-writer controls, Z2 ratification, or per-action human authorization.
+
+Launch anchor: [INTENT-OS product-first plan #1143](https://github.com/humanaios-ui/operations/issues/1143).
+
 ## Decision Routing
 
 ### **Routine Decisions (Z1 → Z2)**
@@ -180,7 +214,7 @@
 | PRIORITY_QUEUE.md | Z2 ratifies scores | Impact ±1+, status change, scope | CI: falsifier_lint + registry_consistency |
 | ZONE_REGISTRY.md | Z2 ratifies active repos | Repo add/remove/count change | CI: registry_consistency gate (planned Phase 3) |
 | PLANNED_REPOS.md | Z2 ratifies roadmap | Planned repo add/status change | CI: registry_consistency gate (planned Phase 3) |
-| CLAUDE.md | Z2 ratifies authority | Authority/escalation change | CI: CODEOWNERS enforcement |
+| CLAUDE.md | Z2 ratifies authority and review gates | Authority, escalation, or independent-verification rule change | CI: CODEOWNERS enforcement |
 | MOLT_STATE.md | Z2 ratifies molts | Molt candidate → ratified | CI: anti-cascade lint |
 | NF_LEDGER.jsonl | Code (append-only) | Measurement closure (a `closes_on` predicate holds) | CI: hash-chain validation |
 | system_graph.json | Z2 (via blueprint) | Node/edge change | CI: consistency + regeneration lint |
