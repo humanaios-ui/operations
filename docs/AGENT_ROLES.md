@@ -1,6 +1,6 @@
 # Agent roles and where instructions live
 
-Status: proposal for Z2 review. Advisory only; it confers no authority. Authority stays in `GOVERNANCE.md`, `CLAUDE.md`, `REPOSITORY_COORDINATOR_POLICY.json` and the trusted default branch.
+Status: proposal for Z2 review. Advisory only; it confers no authority. Authority stays in `GOVERNANCE.md`, `CLAUDE.md`, `REPOSITORY_COORDINATOR_POLICY.json` and the trusted default branch. The Z2-ratified INTENT-OS independent-verification rule is canonical in [CLAUDE.md](../CLAUDE.md#intent-os-independent-verification-rule) and recorded in [#1565](https://github.com/humanaios-ui/operations/issues/1565).
 
 ## Why this exists
 
@@ -38,9 +38,9 @@ Rules every agent follows:
 
 1. Operator files an issue with scope and zone.
 2. Codex (explorer) gathers evidence, read-only.
-3. Copilot implements in a PR and runs the §8 checks.
-4. Codex (reviewer) or a second Copilot pass reviews.
-5. Operator ratifies and merges (Z2/Z3).
+3. The named builder implements in a PR and records the exact head, diff, tests, failures and limitations.
+4. A separately assigned verifier in a fresh context reviews that exact head, challenges the claims, and independently checks relevant tests and negative cases. The verifier did not author the candidate or its correction; a second pass by the same builder does not count. Any later push requires re-verification.
+5. The operator retains ratification and merge authority (Z2/Z3). If no suitable verifier is available, the work remains VERIFICATION_PENDING / HOLD.
 
 ## Follow-ups (not done here)
 
