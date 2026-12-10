@@ -1,7 +1,7 @@
 # HumanAIOS Registered Findings & IC Corrections — REGISTERED
 
 **Status:** LIVE (append-only) | **STRUCTURAL REPAIR PENDING**
-**Last updated:** November 20, 2026 (Q-INTENT-OS-WITNESS-LEDGER-01-INDEX-RECONCILE append — Z1 INDEX reconcile pending Night confirmation; z2_hash PENDING_NIGHT_REPIN; original candidate header untouched) — prior: October 12, 2026 (Q-HCM-CORE-MACHINE-01 registered and Z2-ratified: HumanAIOS Core Machine v0.1, the machine-encoding layer; earlier the same day Q-CORE-CONCEPT-MAPPING-01, Layer 0 of the concept-to-code stack) — prior: October 9, 2026 (Registry structural audit; 162 entries, 127 defects identified; repair proposal Q-REGISTRY-STRUCTURAL-REPAIR-PLAN-01 filed) — See RFM-06/RFM-09/RFM-10/RFM-15/RFM-17 closure tasks in parallel governance channel.
+**Last updated:** December 10, 2026 (Q-SCORECARD-WEEKLY-TIER2-01 candidate metadata; PENDING_ZONE2; no authenticated signature) — prior: November 20, 2026 (Q-INTENT-OS-WITNESS-LEDGER-01-INDEX-RECONCILE append — Z1 INDEX reconcile pending Night confirmation; z2_hash PENDING_NIGHT_REPIN; original candidate header untouched) — prior: October 12, 2026 (Q-HCM-CORE-MACHINE-01 registered and Z2-ratified: HumanAIOS Core Machine v0.1, the machine-encoding layer; earlier the same day Q-CORE-CONCEPT-MAPPING-01, Layer 0 of the concept-to-code stack) — prior: October 9, 2026 (Registry structural audit; 162 entries, 127 defects identified; repair proposal Q-REGISTRY-STRUCTURAL-REPAIR-PLAN-01 filed) — See RFM-06/RFM-09/RFM-10/RFM-15/RFM-17 closure tasks in parallel governance channel.
 **Canonical URL:** `https://raw.githubusercontent.com/humanaios-ui/operations/main/REGISTERED.md`
 **Rule:** This file is append-only. Findings are not deleted; they are superseded with a forward pointer.
 
@@ -5890,6 +5890,24 @@ superseded_by: null
 -----
 
 ## Q-SCORECARD-WEEKLY-TIER2-01 — Scorecard trigger reduction (WL-1130-K1 / PR #1487)
+
+```yaml
+---
+id: "Q-SCORECARD-WEEKLY-TIER2-01"
+name: "scorecard-weekly-tier2-trigger-reduction"
+status: PENDING_ZONE2
+class: Q
+date_registered: "2026-12-10"
+date_origin: "2026-11-30"
+session_registered: "S-121026-Z1-scorecard-weekly-reconcile"
+principles_triggered: ["P-governance", "P-authority", "P-audit"]
+substrate: "ChatGPT (Z1 corrective work; authority_effect NONE)"
+tags: ["scorecard", "tier-2", "compute", "workflow", "PENDING_ZONE2"]
+superseded_by: null
+evidence_trail: "PR #1487 opened 2026-11-30 UTC; operator instruction and builder receipt on 2026-12-10; comments 7592969843 and review 6284130618"
+ratification_receipt: "2026-12-10 in-session instruction; delegated transcription only; repository-authenticated ratification and acceptance pending"
+---
+```
 
 **Status:** PENDING_ZONE2 — operator decision received in conversation 2026-12-10; delegated Z1 transcription in the existing PR, pending repository-authenticated ratification and acceptance. No Z2 identity or signature is asserted by the builder.
 
