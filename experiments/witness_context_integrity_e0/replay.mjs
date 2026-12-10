@@ -103,7 +103,7 @@ function suite(assess){
   put("KIND-ARRAY",["media"],"CAMERA");
   put("STALE","media","SYNTHETIC","FX-ROOT-A",{...scope,revision:1});put("OTHER","media","SYNTHETIC","FX-ROOT-A",{...scope,asset:"b".repeat(64)});put("CLIP","media","SYNTHETIC","FX-ROOT-A",{...scope,start_ms:0});put("CLAIM","interpretation","SUPPORTED","FX-ROOT-B",{...scope,claim:"FX-OTHER"});put("UNVERIFIED","media","CAMERA","FX-ROOT-A",scope,"SELF_REPORTED");
   const assertResult=(name,result,expected)=>{
-    const pass=Object.entries(expected).every(([k,v])=>k==="reason"?result.reason_codes.includes(v):result[k]===v)&&result.authority_effect==="NONE"&&!result.can_authorize&&result.review_only;
+    const pass=Object.entries(expected).every(([k,v])=>k==="reason"?result.reason_codes.includes(v):result[k]===v)&&result.authority_effect==="NONE"&&result.can_authorize===false&&result.review_only===true&&result.disposition==="HUMAN_REVIEW_REQUIRED";
     return {name,expected,observed:result,pass};
   };
   const invalidPacketResult=result=>result.reason_codes.includes("INVALID_PACKET")&&result.accepted_receipts===0&&result.rejected_receipts===0&&result.authority_effect==="NONE"&&result.can_authorize===false&&result.review_only===true&&result.disposition==="HUMAN_REVIEW_REQUIRED";
