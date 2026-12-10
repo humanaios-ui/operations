@@ -9,6 +9,8 @@ on:
       - 'humanaios-funding-pipeline/resource-miner/tests/test_opportunity_journey_e0.py'
       - '.github/workflows/odin-opportunity-e1.yml'
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   regressions:
     runs-on: ubuntu-latest
@@ -17,6 +19,8 @@ jobs:
         working-directory: humanaios-funding-pipeline/resource-miner
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
