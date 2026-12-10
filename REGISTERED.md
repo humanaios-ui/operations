@@ -5886,3 +5886,21 @@ superseded_by: null
 
 **Status:** PENDING_ZONE2 — Z1 consistency append · pending Night confirmation · `z2_hash: PENDING_NIGHT_REPIN` · `authority_effect: NONE`
 
+
+-----
+
+## Q-SCORECARD-WEEKLY-TIER2-01 — Scorecard trigger reduction (WL-1130-K1 / PR #1487)
+
+**Status:** PENDING_ZONE2 — operator decision received in conversation 2026-12-10; delegated Z1 transcription in the existing PR, pending repository-authenticated ratification and acceptance. No Z2 identity or signature is asserted by the builder.
+
+**Operator decision (recorded verbatim):** "Ratify the narrow Tier-2 correction to operations #1487. Resolve conflicts, complete registry entry and ADV checks, obtain independent exact-head verification and reconcile admission. No waiver or automatic merge."
+
+- **Scope:** Remove only the redundant Scorecard push trigger. Retain Monday 08:00 UTC, branch-protection-rule and manual triggers; all jobs, permissions, action references, scans, SARIF upload and publish-results setting unchanged. Reconcile the inventory and running list to the current main; no unrelated policy, credential, service, billing or deployment changes.
+- **Tier:** 2 (gate/workflow path); existing matching classifier receipt: PR #1487 comment 7268835708. Prior independent review supplied by operator in conversation: technical change supported, HOLD FOR Z2; not a review of a later reconciled head.
+- **Base / candidate:** main dfa967969db706d495ab64b75d886bbbc52d218d; original PR head eb1cc70bccb96ad351f50cdae3d396144763fadc; workflow base blob 46beb09d433f34d970c1832c8d875cf73f45f803; retained candidate blob 0eff8455d3dbd996d33e8fdb2c5e19a8fe6253a2; candidate SHA-256 9173bdb15efc90c24f33a41913be5023d3a944c12c12388444a101affc3a8fdc. Final PR head must be bound by the post-update readback and fresh verifier receipt (no self-referential commit hash).
+- **Evidence:** Actions run 46328517846 records the rate-limit wait/failure; the historical 14-failed/16-passed count remains an author claim. Expected benefit is fewer push-triggered runs, not verified financial savings.
+- **Builder ADV evidence:** offline exact-blob YAML semantic comparison and mutation replay (Python 3.13.5, PyYAML 6.0.3), 15/15 cases passed: one positive, fourteen negative including restored push, missing retained triggers, changed cron, extra privileged event, permissions expansion, changed actions/SARIF/publish settings, duplicate keys and extra YAML document. No GitHub runner execution; generic adv_eval_v2 dictionary simulation alone does not prove workflow behavior. Independent review of the exact reconciled head and any further required ADV remain pending; no waiver.
+- **Builder:** ChatGPT current corrective session. **Verifier requested:** a fresh, separate read-only Codex session on the MacBook Pro, or a separately identified qualified reviewer using an existing permitted route; Mac devices were offline at inspection. The builder cannot certify its own work. Do not mark verified until actual exact-head review and provenance are recorded under #1565.
+- **Falsifier / rollback:** Any loss or alteration of the retained triggers, security job/permissions or output contract; any push-triggered Scorecard run attributed to this change after eventual merge; or independent evidence of required security coverage loss. Hold/revert through the normal reviewed change path. Compare actual run counts, API failures and job durations before and after any separately authorized merge.
+- **Standing:** Verification pending; admission pending exact-head coordinator receipt; merge authority NONE. No KEEP, no merge, no runtime activation. The operator retains separate final acceptance.
+

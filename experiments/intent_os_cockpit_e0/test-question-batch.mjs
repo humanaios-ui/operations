@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {questionBatch as fn} from './question-batch.mjs';
+const q=(id,extra={})=>({id,prompt:"Synthetic question "+id,requires:[],material:true,permitted:true,evidence_checked:true,routing_gate:false,priority:1,...extra});
+test("default remains one",()=>assert.ok(fn([q("a"),q("b")]).questions.length===1));
+test("opt-in three",()=>assert.ok(fn([q("a"),q("b"),q("c"),q("d")],[],3).questions.length===3));
+test("zero allowed",()=>assert.ok(fn([q("a")],[],0).questions.length===0));
+test("no quota",()=>assert.ok(fn([q("a")],[],3).questions.length===1));
+test("material only",()=>assert.ok(fn([q("a",{material:false})],[],3).questions.length===0));
+test("permission",()=>assert.ok(fn([q("a",{permitted:false})],[],3).questions.length===0));
+test("evidence first",()=>assert.ok(fn([q("a",{evidence_checked:false})],[],3).questions.length===0));
+test("resolved not repeated",()=>assert.ok(fn([q("a")],["a"],3).questions.length===0));
+test("dependent held",()=>assert.ok(fn([q("a"),q("b",{requires:["a"]})],[],3).questions.map(x=>x.id).join()==="a"));
+test("gate sequential",()=>assert.ok(fn([q("a",{routing_gate:true}),q("b"),q("c")],[],3).questions.map(x=>x.id).join()==="a"));
+test("duplicate hold",()=>assert.ok(fn([q("a"),q("a")],[],3).status==="HOLD_INPUT"));
+test("cap bounds",()=>assert.ok(fn([q("a")],[],4).status==="HOLD_INPUT"));
+test("no authority",()=>assert.ok(fn([q("a")],[],3).authority_effect==="NONE"));
+test("invalid boolean hold",()=>assert.ok(fn([q("a",{permitted:"false"})],[],3).status==="HOLD_INPUT"));
