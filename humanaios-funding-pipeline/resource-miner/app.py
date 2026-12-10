@@ -16,6 +16,7 @@ from resource_miner.ats_readiness import public_specimen_readiness
 from resource_miner.miner import enrich
 from resource_miner.mines import load_mines
 from resource_miner.pathways_view import project_pathways
+from resource_miner.compute_demand import is_compute_objective
 from resource_miner.intent_os import evaluate_objective
 from resource_miner.verified_intent import project_verified_intent
 from datetime import datetime, timezone
@@ -38,6 +39,7 @@ DEFAULT_NEEDS = ROOT / "data" / "needs.seed.json"
 DEFAULT_REQUIREMENTS = ROOT / "data" / "resource_requirements.seed.json"
 DEFAULT_OUT = ROOT / "data" / "resources.jsonl"
 SNAPSHOT_OUT = ROOT / "data" / "resources.snapshot.jsonl"
+COMPUTE_PROVIDERS = ROOT / "data" / "compute_providers.seed.jsonl"
 DEFAULT_FUNDING = ROOT.parent / "data" / "sources.json"
 JOURNEY_STARTER = ROOT / "fixtures" / "opportunity_journey_apart_synthetic.json"
 
@@ -473,15 +475,31 @@ class Handler(BaseHTTPRequestHandler):
                 if length <= 0 or length > 4096:
                     raise ValueError("JSON request must be between 1 and 4096 bytes.")
                 body = json.loads(self._read_intent_body(length).decode("utf-8"))
-                if not isinstance(body, dict) or set(body) - {"objective", "source_mode"}:
-                    raise ValueError("Expected only objective and source_mode.")
+                options = {"device_profile", "compatible_only", "compensation_filter"}
+                if not isinstance(body, dict) or set(body) - ({"objective", "source_mode"} | options):
+                    raise ValueError("Unexpected intent request fields.")
                 objective = body.get("objective")
                 mode = body.get("source_mode", "live")
                 if not isinstance(objective, str) or not 3 <= len(objective.strip()) <= 500:
                     raise ValueError("Describe what you need in 3 to 500 characters.")
                 if mode not in ("live", "snapshot"):
                     raise ValueError("source_mode must be live or snapshot.")
-                if mode == "live":
+                compute_options = {key: body[key] for key in options if key in body}
+                if "device_profile" in body and not isinstance(body["device_profile"], dict):
+                    raise ValueError("device_profile must be an object.")
+                if "compatible_only" in body and type(body["compatible_only"]) is not bool:
+                    raise ValueError("compatible_only must be a boolean.")
+                if "compensation_filter" in body and body["compensation_filter"] not in (
+                    "CASH", "TOKEN", "VOLUNTEER",
+                ):
+                    raise ValueError("Unsupported compensation_filter.")
+                if is_compute_objective(objective) or any(
+                    body.get(key) for key in ("compatible_only", "compensation_filter")
+                ):
+                    rows = _read_jsonl(COMPUTE_PROVIDERS)
+                    source_status = "CURATED_PROVIDER_DOCUMENTATION_NOT_LIVE" if rows else "SOURCE_UNAVAILABLE"
+                    warning = "Provider documentation was captured previously. Current work and payout are unverified."
+                elif mode == "live":
                     rows, source_status, warning = _intent_scan()
                 else:
                     if not SNAPSHOT_OUT.is_file():
@@ -504,7 +522,7 @@ class Handler(BaseHTTPRequestHandler):
                         )
                 result = evaluate_objective(
                     objective, rows, source_mode=mode,
-                    source_status=source_status, source_warning=warning,
+                    source_status=source_status, source_warning=warning, **compute_options,
                 )
                 return self._send_json(result)
             except TimeoutError:

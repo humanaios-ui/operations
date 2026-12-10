@@ -22,6 +22,7 @@ COPY resource-miner/data/needs.seed.json ./resource-miner/data/needs.seed.json
 # /api/intent calls enrich() using the explicit requirement seed file.
 COPY resource-miner/data/resource_requirements.seed.json ./resource-miner/data/resource_requirements.seed.json
 COPY resource-miner/data/resources.seed.jsonl ./resource-miner/data/resources.seed.jsonl
+COPY resource-miner/data/compute_providers.seed.jsonl ./resource-miner/data/compute_providers.seed.jsonl
 COPY resource-miner/data/resources.snapshot.jsonl ./resource-miner/data/resources.snapshot.jsonl
 COPY data/sources.json ./data/sources.json
 

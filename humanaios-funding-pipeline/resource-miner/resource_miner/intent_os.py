@@ -12,6 +12,7 @@ import json
 import re
 from urllib.parse import urlsplit
 
+from .compute_demand import PROVIDERS, classify_provider, is_compute_objective, observation_time
 from .models import HELD_SOURCE_STATUSES
 from .source_risk import promotional_claim_flags
 from .query_quality import (
@@ -113,7 +114,11 @@ def _verification_state(row: dict) -> tuple[str, str]:
 
 
 def evaluate_objective(objective: str, rows: list[dict], *, source_mode: str,
-                       source_status: str, source_warning: str = "") -> dict:
+                       source_status: str, source_warning: str = "",
+                       device_profile: dict | None = None, observed_now: str | None = None,
+                       provider_id: str | None = None, source_error: str | None = None,
+                       compatible_only: bool = False,
+                       compensation_filter: str | None = None) -> dict:
     """Rank candidate discovery observations against a human objective.
 
     There is no eligibility determination, ranking authorization, or application.
@@ -130,12 +135,23 @@ def evaluate_objective(objective: str, rows: list[dict], *, source_mode: str,
     if not wanted:
         raise ValueError("Please add a specific goal, such as grants, training, or compute credits.")
 
+    compute_only = (is_compute_objective(objective) or provider_id is not None
+                    or compatible_only or compensation_filter is not None)
+    if device_profile is not None and not isinstance(device_profile, dict):
+        raise ValueError("device_profile must be an object.")
+    now = observation_time(observed_now) if compute_only else None
+    source_unavailable = compute_only and (bool(source_error) or source_status == "SOURCE_UNAVAILABLE")
+    if source_unavailable:
+        source_status = "SOURCE_UNAVAILABLE"
+        rows = []
+
     matches = []
     verification_cases = []
     omitted = 0
     unexamined_count = max(0, len(rows) - MAX_ROWS)
+    allowed_sources = PROVIDERS if compute_only else PUBLIC_SOURCES
     for row in rows[:MAX_ROWS]:
-        if not isinstance(row, dict) or row.get("source_name") not in PUBLIC_SOURCES:
+        if not isinstance(row, dict) or row.get("source_name") not in allowed_sources:
             omitted += 1
             continue
         # Preserve a negative source correction through the user-facing search.
@@ -145,6 +161,23 @@ def evaluate_objective(objective: str, rows: list[dict], *, source_mode: str,
         if not url:
             omitted += 1
             continue
+        compute_fields = {}
+        if compute_only:
+            compute_fields = classify_provider(row, url, device_profile or {}, now)
+            if (compute_fields is None
+                    or (provider_id is not None and row.get("resource_id") != provider_id)
+                    or (compatible_only and (
+                        compute_fields["source_verification"] == "REVERIFICATION_REQUIRED"
+                        or compute_fields["hardware_fit"] not in {
+                            "MEETS_RECOMMENDED_SPECS", "MEETS_HOST_PREREQUISITES",
+                        }
+                    ))
+                    or (compensation_filter is not None and (
+                        compute_fields["compensation_kind"] != compensation_filter
+                        or compute_fields["source_verification"] == "REVERIFICATION_REQUIRED"
+                    ))):
+                omitted += 1
+                continue
         title = str(row.get("title") or "")[:180]
         desc = str(row.get("description") or "")[:550]
         tags = row.get("tags") if isinstance(row.get("tags"), list) else []
@@ -171,13 +204,14 @@ def evaluate_objective(objective: str, rows: list[dict], *, source_mode: str,
         taxonomy_hits = wanted & _words(" ".join((terms, labels)))
         other_hits = wanted & _words(" ".join((candidate_id, desc, terms, labels)))
         hits = title_hits | other_hits
-        if not hits:
+        if not hits and not compute_only:
             continue
         verification_state, reason_code = _verification_state(row)
         # A held lead that matches the objective stays visible as a
         # review-only case with a bounded reason code, never as an
         # actionable discovery row.
-        if held or _is_expired(row) or verification_state == "STALE":
+        if (held or _is_expired(row)
+                or (verification_state == "STALE" and not compute_fields)):
             # Keep a bounded reason code in the public response, never raw
             # source notes, evidence text, or application authority.
             verification_cases.append({
@@ -188,8 +222,11 @@ def evaluate_objective(objective: str, rows: list[dict], *, source_mode: str,
             })
             omitted += 1
             continue
+        if compute_fields.get("source_verification") == "REVERIFICATION_REQUIRED":
+            verification_state, reason_code = "STALE", "EVIDENCE_EXPIRED"
         score = 3 * len(title_hits) + len(other_hits)
         matches.append({
+            **compute_fields,
             "resource_id": candidate_id,
             "title": title,
             "description": desc[:280],
@@ -230,11 +267,15 @@ def evaluate_objective(objective: str, rows: list[dict], *, source_mode: str,
         "objective": objective, "mode": source_mode, "status": source_status,
         "candidates": shown, "verification_cases": verification_cases,
         "unexamined_count": unexamined_count,
+        **({"device_profile": device_profile, "provider_id": provider_id,
+            "compatible_only": compatible_only, "compensation_filter": compensation_filter}
+           if compute_only else {}),
     }, sort_keys=True, separators=(",", ":"))
     return {
         "objective": objective,
         "status": ("PARTIAL_CANDIDATES_FOR_HUMAN_REVIEW" if shown else "PARTIAL_SEARCH_NO_MATCH") if unexamined_count else ("CANDIDATES_FOR_HUMAN_REVIEW" if shown else "NO_SUPPORTED_MATCH"),
         "source_mode": source_mode,
+        **({"work_availability": "UNKNOWN"} if source_unavailable else {}),
         "source_status": source_status,
         "source_warning": (source_warning + (" Search incomplete: " + str(unexamined_count) + " source row(s) were not examined." if unexamined_count else "")).strip(),
         "candidates": shown,

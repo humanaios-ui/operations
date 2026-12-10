@@ -1,6 +1,10 @@
 """Acceptance tests for COMPUTE-DEMAND-E0 using offline source observations."""
 
+import json
 import unittest
+from unittest.mock import patch
+
+import app
 
 from resource_miner.intent_os import evaluate_objective
 from test_intent_os_bridge import candidate
@@ -160,3 +164,28 @@ class ComputeDemandTests(unittest.TestCase):
         mixed = self.evaluate([grant, SALAD, GOLEM], query)
         self.assertEqual(baseline["matched_count"], 1)
         self.assertEqual(mixed["candidates"], baseline["candidates"])
+
+    def test_http_uses_curated_provider_records_for_compute_search(self):
+        body = json.dumps({
+            "objective": "Find computer compute tasks",
+            "device_profile": dict(WINDOWS, gpu="NVIDIA RTX 3060", cpu_cores=4, ram_gb=16),
+        }).encode()
+        handler = object.__new__(app.Handler)
+        handler.path = "/api/intent"
+        handler.headers = {"Content-Type": "application/json", "Content-Length": str(len(body))}
+        handler._read_intent_body = lambda length: body
+        responses = []
+        handler._send_json = lambda payload, status=200: responses.append((status, payload))
+        with patch.object(app, "_intent_scan") as ordinary_scan:
+            handler.do_POST()
+
+        ordinary_scan.assert_not_called()
+        status, result = responses[0]
+        self.assertEqual(status, 200)
+        self.assertEqual(result["source_status"], "CURATED_PROVIDER_DOCUMENTATION_NOT_LIVE")
+        self.assertEqual(result["authority"], "NONE")
+        rows = {item["resource_id"]: item for item in result["candidates"]}
+        self.assertEqual(set(rows), {"salad", "golem"})
+        self.assertEqual(rows["salad"]["hardware_fit"], "MEETS_RECOMMENDED_SPECS")
+        self.assertEqual(rows["golem"]["hardware_fit"], "UNSUPPORTED_OS")
+        self.assertTrue(all(item["work_availability"] == "UNKNOWN" for item in rows.values()))
