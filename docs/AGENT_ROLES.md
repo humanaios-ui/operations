@@ -39,8 +39,8 @@ Rules every agent follows:
 1. Operator files an issue with scope and zone.
 2. Codex (explorer) gathers evidence, read-only.
 3. The named builder implements in a PR and records the exact head, diff, tests, failures and limitations.
-4. A separately assigned verifier in a fresh context reviews that exact head, challenges the claims, and independently checks relevant tests and negative cases. The verifier did not author the candidate or its correction; a second pass by the same builder does not count. Any later push requires re-verification.
-5. The operator retains ratification and merge authority (Z2/Z3). If no suitable verifier is available, the work remains VERIFICATION_PENDING / HOLD.
+4. **For consequential INTENT-OS work and shared components materially affecting it**, a separately assigned verifier in a fresh context reviews that exact head, challenges the claims, and independently checks relevant tests and negative cases. The verifier did not author the candidate or its correction; a second pass by the same builder does not count. Any later push requires re-verification. Purely cosmetic or typo-only edits may use ordinary self-checks, but must not be called independently verified.
+5. The operator retains ratification and merge authority (Z2/Z3). For covered INTENT-OS work, no suitable verifier or any disposition other than PASS means VERIFICATION_PENDING / HOLD.
 
 ## Follow-ups (not done here)
 
