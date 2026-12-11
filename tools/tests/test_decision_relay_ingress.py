@@ -7,6 +7,10 @@ import importlib.util
 import json
 import socket
 import threading
+import tempfile
+import subprocess
+import os
+import sys
 import time
 import unittest
 from http.server import HTTPServer
@@ -19,6 +23,56 @@ relay = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(relay)
 CANDIDATE = "synthetic pinned candidate\n"
 PIN = hashlib.sha256(CANDIDATE.encode()).hexdigest()
+
+class LocalFixtureTest(unittest.TestCase):
+    def setUp(self):
+        self.temp=tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root=Path(self.temp.name)
+        self.src=self.root/"source"
+        self.out=self.root/"output"
+        self.rel="z1-inbox/sample.md"
+        self.file=self.src/self.rel
+        self.file.parent.mkdir(parents=True)
+        self.file.write_bytes(b"synthetic fixture\n")
+        self.store=relay.LocalStore(str(self.out),str(self.src))
+
+    def test_read_leaves_output_untouched(self):
+        self.assertEqual(self.store.get(self.rel),("synthetic fixture\n","local"))
+        self.assertFalse(self.out.exists())
+
+    def test_write_preserves_source_and_reads_overlay(self):
+        self.store.put(self.rel,"updated fixture\n","synthetic")
+        self.assertEqual(self.file.read_bytes(),b"synthetic fixture\n")
+        self.assertEqual(self.store.get(self.rel),("updated fixture\n","local"))
+
+    def test_crlf_fixture_refused_without_copy(self):
+        self.file.write_bytes(b"synthetic fixture\r\n")
+        with self.assertRaisesRegex(ValueError,"LF line endings"):
+            self.store.get(self.rel)
+        self.assertFalse(self.out.exists())
+
+    def test_non_fixture_path_refused(self):
+        with self.assertRaisesRegex(ValueError,"outside fixture scope"):
+            self.store.get("README.md")
+        self.assertFalse(self.out.exists())
+
+    def test_linked_fixture_refused(self):
+        linked=self.src/"z1-inbox"/"linked.md"
+        linked.symlink_to(self.file)
+        with self.assertRaisesRegex(ValueError,"fixture links"):
+            self.store.get("z1-inbox/linked.md")
+        self.assertFalse(self.out.exists())
+
+    def test_standalone_inputs_and_dry_listener_held(self):
+        for argv,dry in ((["--input","unused.json"],"0"),(["--input","unused.json"],"1"),([],"1")):
+            with self.subTest(argv=argv,dry=dry):
+                env={"PATH":os.defpath,"DRY_RUN":dry}
+                p=subprocess.run([sys.executable,str(SOURCE),*argv],
+                    cwd=self.root,env=env,capture_output=True,text=True,timeout=5)
+                self.assertNotEqual(p.returncode,0)
+                self.assertIn("held pending fixture qualification",p.stderr)
+                self.assertFalse(self.out.exists())
 
 class IngressTest(unittest.TestCase):
     def setUp(self):

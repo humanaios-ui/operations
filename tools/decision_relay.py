@@ -34,15 +34,14 @@ Rules in code, not prose:
     caller knew the secret, not who they are.
   * index helpers accept entries at any indentation — ratify.py 1.2.0 rewrites INDEX.yaml with items at column 0. The
     reconcile tool imports them from here, so the shapes it writes on main are the shapes this relay writes on a branch.
-  * DRY_RUN=1 works on a local copy under ./relay_out instead of GitHub (self-test path).
+  * Dry fixtures are supported only by the synthetic test harness. Standalone dry requests remain held pending fixture provenance qualification.
 
 Env: RELAY_SECRET (required) · GITHUB_TOKEN · GITHUB_REPO=humanaios-ui/operations · ANTHROPIC_API_KEY (optional)
      RELAY_BASIC_USER=night · RELAY_BASIC_PASS (set → basic-auth gate on every request but OPTIONS; the ngrok policy's gate, inside)
      PORT (a host's assigned port; the positional argument overrides it) · RELAY_RATIFIER=Night
      Local fixtures only: RELAY_DRY_TASK_SECRET, RELAY_DRY_DECIDE_SECRET, RELAY_DRY_HEAD (full SHA); distinct route keys required.
-Run:  RELAY_SECRET=... GITHUB_TOKEN=... python3 tools/decision_relay.py 8787
-      ngrok http 8787 --traffic-policy-file tools/relay_policy.yml          # laptop: ngrok is the gate, leave RELAY_BASIC_PASS unset
-      RELAY_SECRET=... RELAY_BASIC_PASS=... GITHUB_TOKEN=... python3 tools/decision_relay.py   # host (Railway): the relay is its own gate
+Qualification: run the offline --self-test and registered regression suite only.
+Standalone dry listener and --input are held; this candidate is not a working live relay.
 GET /healthz answers {"relay":"ok"} with no credential (the host's liveness probe); GET / behind the gate reports the configuration.
 """
 import os, sys, json, hmac, hashlib, time, base64, urllib.request, re, argparse, datetime, shutil, tempfile, io, contextlib, threading
@@ -188,18 +187,50 @@ class GitHubStore:
         try: gh("PUT",f"/repos/{REPO}/contents/{path}",body)
         except GitHubError as e: raise ValueError(f"could not write {path} on {self.branch}: {token_hint(e)}") from e
 class LocalStore:
-    """DRY_RUN: files are copied from `src` into `out` on first touch and edited there; the repo itself is never written."""
-    def __init__(self,out,src=None): self.out=out; self.src=src or ROOT  # resolved at call time so the self-test can rebind ROOT
-    def _p(self,path): return os.path.join(self.out,path)
+    """Synthetic fixture overlay. Reads do not create files; source bytes stay untouched."""
+    def __init__(self,out,src=None):
+        self.out=os.path.abspath(out)
+        self.src=os.path.abspath(src or ROOT)
+        if os.path.realpath(self.out)==os.path.realpath(self.src):
+            raise ValueError("fixture source and output must differ")
+    def _p(self,root,path):
+        if not isinstance(path,str) or not path or os.path.isabs(path):
+            raise ValueError("invalid fixture path")
+        parts=path.split("/")
+        if any(part in ("",".","..") for part in parts):
+            raise ValueError("invalid fixture path")
+        if not (path==RENDERED or path.startswith("z1-inbox/")):
+            raise ValueError("file is outside fixture scope")
+        if os.path.islink(root):
+            raise ValueError("fixture root must not be a link")
+        root=os.path.realpath(root)
+        p=root
+        for part in parts:
+            p=os.path.join(p,part)
+            if os.path.islink(p):
+                raise ValueError("fixture links are not supported")
+        if os.path.commonpath((root,os.path.realpath(p)))!=root:
+            raise ValueError("file is outside fixture scope")
+        return p
     def get(self,path):
-        p=self._p(path)
+        p=self._p(self.out,path)
         if not os.path.exists(p):
-            s=os.path.join(self.src,path)
-            if not os.path.exists(s): return None,None
-            os.makedirs(os.path.dirname(p),exist_ok=True); shutil.copyfile(s,p)
-        return open(p,encoding="utf-8",newline="").read(), "local"
+            p=self._p(self.src,path)
+            if not os.path.exists(p): return None,None
+        if not os.path.isfile(p):
+            raise ValueError("fixture must be a regular file")
+        with open(p,encoding="utf-8",newline="") as f:
+            text=f.read()
+        if "\r" in text:
+            raise ValueError("fixture must use LF line endings")
+        return text,"local"
     def put(self,path,text,msg):
-        p=self._p(path); os.makedirs(os.path.dirname(p),exist_ok=True); open(p,"w",encoding="utf-8",newline="").write(text)
+        p=self._p(self.out,path)
+        if "\r" in text:
+            raise ValueError("fixture must use LF line endings")
+        os.makedirs(os.path.dirname(p),exist_ok=True)
+        with open(p,"w",encoding="utf-8",newline="") as f:
+            f.write(text)
 
 def store(branch):
     return LocalStore(os.path.join(ROOT,"relay_out")) if DRY else GitHubStore(branch)
@@ -682,7 +713,7 @@ def selftest():
         print("re-sent tap → the section is overwritten, body hash unchanged, block hash new →",ok)
         # the relay signs nothing: no ruling file, no index change, no rendered index after any number of taps
         ok&=(not os.path.exists(os.path.join(out,"z1-inbox",r["ts"][:10],f"Z2_RULINGS_{r['ts'][:10]}.md")) and not os.path.exists(os.path.join(out,RENDERED))
-             and open(os.path.join(out,INDEX)).read()==open(os.path.join(td,INDEX)).read())  # the local store copies the index on read; the bytes are the source's
+             and not os.path.exists(os.path.join(out,INDEX)))  # read-only fixture lookup leaves no overlay copy
         print("nothing signed, indexed or rendered by the relay →",ok)
         # a candidate the index says is ratified is refused before anything is written
         ip=os.path.join(out,INDEX); os.makedirs(os.path.dirname(ip),exist_ok=True)
@@ -936,15 +967,13 @@ def selftest():
 if __name__=="__main__":
     ap=argparse.ArgumentParser(); ap.add_argument("port",nargs="?",type=int,default=int(os.environ.get("PORT","8787")))  # $PORT: what a host such as Railway assigns
     ap.add_argument("--self-test","--smoke-test",dest="self_test",action="store_true")
-    ap.add_argument("--input",help="JSON file {\"path\": \"/decide\"|\"/assist\"|\"/task\", ...body} — run one request without the server (DRY_RUN=1 for a local copy)")
+    ap.add_argument("--input",help="Held pending fixture qualification; use the synthetic self-test instead")
     a=ap.parse_args()
     if a.self_test: sys.exit(selftest())
     if a.input:
-        if not DRY: sys.exit("REFUSED: live relay authorization unavailable")
-        req=json.load(open(a.input)); p=req.pop("path","/decide")
-        fn={"/decide":lambda d:{"status":"DECIDED",**land(d)},"/assist":assist,"/task":task}.get(p)
-        if not fn: sys.exit(f"REFUSED: unknown path {p}")
-        print(json.dumps(fn(req),indent=1)); sys.exit(0)
+        sys.exit("REFUSED: standalone input is held pending fixture qualification")
+    if DRY:
+        sys.exit("REFUSED: standalone dry listener is held pending fixture qualification")
     if not SECRET: sys.exit("REFUSED: RELAY_SECRET not set (set it at intake)")
     print(f"relay v{TOOL_VERSION} on :{a.port} dry={DRY} repo={REPO} signs as {RATIFIER} · basic-auth {'on' if BASIC_PASS else 'off'} · github token {'set' if TOKEN else 'MISSING (every landing will fail)'} · lands in z1-inbox/ (d18)",flush=True)
     if not DRY and sentry_init("intent-os-relay"): print("Sentry error reporting: on (SENTRY_DSN set)",flush=True)
