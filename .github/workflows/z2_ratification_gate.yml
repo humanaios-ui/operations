@@ -37,6 +37,7 @@ on:
       - '.z1-control/**'
       - '.github/workflows/coordinator-admission-sweep.yml'
       - 'tools/coordinator_admission_sweep_dryrun.py'
+      - 'tools/intent_os_reconcile_v1_0.py'
       - '.github/workflows/z2_ratification_gate.yml'
   push:
     branches:
@@ -52,6 +53,7 @@ on:
       - '.z1-control/**'
       - '.github/workflows/coordinator-admission-sweep.yml'
       - 'tools/coordinator_admission_sweep_dryrun.py'
+      - 'tools/intent_os_reconcile_v1_0.py'
       - '.github/workflows/z2_ratification_gate.yml'
   workflow_dispatch:
 
@@ -142,6 +144,24 @@ jobs:
         # nothing. It ratchets when the first real signature lands.
         continue-on-error: true
         run: python3 .z1-control/ratify.py --verify
+
+      - name: Reconcile tool self-test (a merge ratifies only a candidate with no open checklist item)
+        # intent_os_reconcile 1.2.0 holds back the signature of a candidate whose Z2 Review Checklist
+        # still has an unticked item (Z2, 2026-11-28, Q-MERGE-NEEDS-CLOSED-CHECKLIST-01). Its self-test
+        # covers the guard below; a guard whose test no workflow runs is decoration.
+        run: python3 tools/intent_os_reconcile_v1_0.py --self-test
+
+      - name: Open-checklist guard (ERROR when a pull request ratifies a candidate with unticked items; WARNING when it files one)
+        # A merge by Night counts as ratification (Z2, 2026-11-25). This step names every unticked
+        # `- [ ]` item under `## Z2 Review Checklist` before anyone merges. ERROR only when the pull
+        # request turns a plain candidate `ratified` in z1-inbox/INDEX.yaml with items open; filing or
+        # editing an `awaiting_z2` candidate with items open is a WARNING (the merge files it, it does
+        # not ratify it). Board rulings decided by a tap are exempt. Pull requests only: on a push to
+        # main the merge has already happened.
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python3 tools/intent_os_reconcile_v1_0.py --guard --base "$BASE_SHA"
 
       - name: Z1 inbox index integrity (ERROR — blocks merge)
         # Coverage, falsifier discipline on candidates, derived decision
