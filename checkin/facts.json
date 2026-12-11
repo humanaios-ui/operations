@@ -1,0 +1,34 @@
+{
+  "identity": "HumanAIOS is open research on how people and AI work together, with evidence and human approval. Behavioral observability infrastructure for AI systems, built around ACAT (AI Calibration Assessment Tool). Pre-launch R&D, Apache 2.0.",
+  "trl_statement": "Maturity: TRL 2-3. Not a regulatory-grade assessment system, not a product, not a consciousness detector.",
+  "industries": [
+    "AI assurance, evaluation and testing",
+    "AI governance and risk management",
+    "Open research and open-science infrastructure",
+    "AI-human work orchestration (pre-launch)",
+    "Social impact: recovery funding, Indigenous-led"
+  ],
+  "claims": [
+    {"id": "gap", "text": "Measures the gap between what an AI system claims about its behavior and what it demonstrates under structured conditions. The gap is measurable and reproducible across providers, without claims about consciousness or intent.", "source": "SEED.md", "must_contain": "The gap is the finding"},
+    {"id": "protocol", "text": "Three-phase protocol (blind self-report, perturbation, corrected self-report) with a Learning Index; Phase 3 anchoring was identified and mitigated in v5.3.", "source": "SEED.md", "must_contain": "Phase 3 (Corrected Self-Report)"},
+    {"id": "corpus", "text": "Corpus: 629 assessments (516 Phase 1, 307 Learning Index records); mean Learning Index 0.8632 under clean, unanchored conditions (v5.3+). Frozen archive is CC BY 4.0.", "source": "SEED.md", "must_contain": "0.8632"},
+    {"id": "humility", "text": "Humility Gap: humility is the lowest-scoring dimension across providers (Phase 1, n=516).", "source": "SEED.md", "must_contain": "F-H1-CONFIRMED"},
+    {"id": "rlhf", "text": "RLHF Inflation Gradient: safety-trained dimensions are self-rated about 2.09 points above epistemically risky ones.", "source": "SEED.md", "must_contain": "2.09"},
+    {"id": "him", "text": "Harm Independence Metric: tests whether a safety layer is load-bearing or decorative; Harm Awareness is partially orthogonal to the general self-alignment factor.", "source": "SEED.md", "must_contain": "Harm Independence Metric"},
+    {"id": "f29", "text": "Performative humility (F29) and the metacognitive sophistication paradox (F23): expressed humility can be dissociated from calibration, and sophistication is not safety.", "source": "SEED.md", "must_contain": "Performative Humility"},
+    {"id": "intent", "text": "Intent mutation at the interpretation step: operator intent can be corrupted before governance begins, so downstream rails hold corrupted intent.", "source": "SEED.md", "must_contain": "F-INTENT-PARSE-MUTATION"},
+    {"id": "admission", "text": "Human-ratified agent governance: a pull request is admitted on its exact head commit, and any later push voids the admission.", "source": "README.md", "must_contain": "a push after an admit voids it"},
+    {"id": "memory", "text": "Append-only registry of findings, hypotheses and corrections; failures become immune memory.", "source": "REGISTERED.md", "must_contain": "append-only"}
+  ],
+  "offers": [
+    "Independent replication: open datasets, protocol and scoring rubrics; counterexamples welcome.",
+    "Behavioral self-assessment of your model via ACAT / ACAT-X (Inspect AI, 14 dimensions).",
+    "A governance pattern: human-ratified, per-commit admission for AI agent work.",
+    "Methods review: no coding required."
+  ],
+  "contact_pointers": [
+    "https://github.com/humanaios-ui/operations",
+    "https://github.com/humanaios-ui/lasting-light-ai",
+    "https://humanaios.ai"
+  ]
+}
