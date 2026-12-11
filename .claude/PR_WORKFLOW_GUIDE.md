@@ -2,9 +2,22 @@
 
 **Purpose:** Standardize how we handle PR review findings and maintain quality gates  
 **Applies to:** All PRs in humanaios-ui/operations  
-**Last Updated:** 2026-09-22  
+**Last Updated:** 2026-12-10
 
 ---
+
+## INTENT-OS consequential work: independent verification gate
+
+For consequential INTENT-OS work and shared components that materially affect it, follow the Z2-ratified [Independent Verification Rule](../CLAUDE.md#intent-os-independent-verification-rule) and decision record [#1565](https://github.com/humanaios-ui/operations/issues/1565).
+
+- Name the builder and a separate verifier before consequential work begins.
+- The verifier must not have authored the candidate or corrective patch. Review the exact current head and relevant artifact digests in a fresh context.
+- Only an explicit PASS for the exact head, with no unresolved material findings, clears the verification gate. FAIL, HOLD, UNKNOWN, incomplete evidence, stale review, or a changed head means VERIFICATION_PENDING / HOLD.
+- A push after review invalidates the affected review. Re-run the independent review on the new exact head.
+- Green CI and local checks are execution evidence, not independent verification and not merge readiness.
+- The verifier cannot authorize a merge, release, deployment, or external action. Human approval and any action-specific authorization remain separate.
+
+Cosmetic or typo-only edits may use ordinary self-checks, but must not be represented as independently verified.
 
 ## Quick Start: New PR with Findings
 
@@ -43,7 +56,7 @@ For each task:
 2. Reproduce the issue locally
 3. Apply the fix (code or docs)
 4. Run: ./scripts/verify_pr_readiness.sh
-5. If green: /task update [task_id] --status in_progress → completed
+5. If green: record only that scripted checks passed; do not claim independent verification or merge readiness. For consequential INTENT-OS work, obtain a separate exact-head verifier PASS before the human decision.
 6. If red: Debug, fix root cause, re-run verify script
 7. Commit with clear message naming the finding
 ```
@@ -67,6 +80,7 @@ git commit -m "fix(meta-smag): correct accuracy calculation logic"
 ./scripts/verify_pr_readiness.sh
 
 # If green:
+# Scripted checks passed only. A new push invalidates any prior exact-head verifier review.
 git push -u origin branch-name
 
 # If red:
@@ -86,8 +100,10 @@ Before merging, capture findings in the PR description or a Doc comment:
 | Tool ID collision | tools-manifest.yaml | ✓ Fixed | Moved to 161 |
 | Doc forecasts | audits/*.md | ✓ Fixed | Updated to ~4–5 |
 
-**CI Status:** All 13 checks passing ✓  
-**Ready for merge:** Yes ✓
+**CI Status:** All required checks passing (execution evidence only).  
+**Independent verifier:** PASS on exact head <commit SHA> (report linked).  
+**Human decision:** pending / recorded separately.  
+**Ready for merge:** Only after required admission, exact-head verifier PASS, and the separate human decision; otherwise HOLD.
 ```
 
 ---
@@ -108,8 +124,10 @@ Before merging, capture findings in the PR description or a Doc comment:
 ```
 
 **Exit codes:**
-- `0` = All checks passed, PR is ready
+- `0` = All checks in this script passed. This does **not** establish independent verification or merge readiness.
 - `1` = A check failed, fix and retry
+
+For consequential INTENT-OS work, merge readiness additionally requires a separate verifier PASS on the exact current head and relevant artifact digests, valid Coordinator admission, and the separate human decision.
 
 ---
 
