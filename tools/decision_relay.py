@@ -489,6 +489,7 @@ def bounded_body(handler):
         "application/json", "application/json; charset=utf-8"
     ):
         refuse(415, "content type")
+    # temporal_class: TECHNICAL_SAFETY
     deadline = time.monotonic() + BODY_TIMEOUT
     chunks = bytearray()
     while len(chunks) < length:
