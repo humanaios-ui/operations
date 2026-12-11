@@ -14,3 +14,19 @@ Onboarding measurement: actual human minutes (research/corrections, review, setu
 Compare API reports #714 historical head vs main as diverged (2881 ahead, 162 behind; merge base 4551cf06093c6fc6286dfaad33420335bdf4974a). Reported merge SHA 5ba5d4f21c8a4c7502d12b1f9730a5399004e244 also diverges. Cause and whether exclusion was intentional remain unknown. Current main unchanged; do not merge without independent review and applicable admission. Restore narrow brokerage files, five demand adapters, schema and their original tests on the existing research branch; append only the historical semantic section of demand.py to current analytics, preserve exact current models.py. No CPK/service-surface restoration, version bump or historical branch merge. Other missing contracts may remain. This supersedes the historical-only import procedure above for the candidate replay. Historical broker is not a complete authorization system; no live ingestion, execution or generic broker promotion is authorized. Historical known semantics are reused, not independently security-certified.
 
 Matched onboarding comparison: comparison.py runs 12 fixed fictional cases against a deterministic checklist baseline and broker-assisted structured-answer projection representing the proposed DRIP intake. Explicit expected decisions in same source, not independent review. Alternating order; machine timings are not comparable human labor. No live DRIP model or browser, no human participants, no actual interview, setup, support, correction, export or cost observation. Actual workload, benefit, costs UNKNOWN. Human paired study remains necessary. No changes to FLTA PR24.
+
+### Optional Mac Docker review (#989)
+
+From this experiment directory, run one synthetic restricted-resource case through
+the existing broker and a locally cached model. Use the local Docker context with
+the Ollama image and model already present. Supply the actual models directory.
+
+```sh
+PYTHONPATH=../../humanaios-funding-pipeline/resource-miner python3 local_review.py --models ~/.ollama/models
+```
+
+The disposable container gets a read-only model mount and no network interface
+beyond loopback. The receipt records prompt and response hashes, comparison and
+cleanup. A mismatch or runner error exits nonzero. A match establishes only that
+the model copied the recorded decision for this one fixture. Human admission,
+artist consent and real-world eligibility require independent evidence.
