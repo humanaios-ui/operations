@@ -797,7 +797,7 @@ def _load_events(path: Path) -> list[dict[str, Any]]:
 
 def _control_from_args(args: argparse.Namespace) -> dict[str, Any]:
     # The legacy ledger verifies structure, not signatures or independent
-    # issuer custody. Never enable network intake from caller-asserted proofs.
+    # issuer custody. Keep network intake disabled for caller-asserted proofs.
     raise VulnOpsRefusal("EXTERNAL_CONTROL_ATTESTATION_UNVERIFIED")
 
 

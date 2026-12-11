@@ -1,7 +1,7 @@
 """Offline action-trust adapter candidate for #1004/#1006; no HTTP or execution.
 
 Keys, task scope and database path must come from trusted host configuration,
-never a request. A single local SQLite store is not rollback-proof. Until an
+not from a request. A single local SQLite store is not rollback-proof. Until an
 external custody anchor and reviewed ingress exist, this is workbench-only.
 """
 import hashlib
@@ -57,7 +57,7 @@ class EvidenceGateway:
         self.keys = keys
 
     def _connect(self):
-        # Never create a fresh store as a fallback for a missing ledger.
+        # Refuse a missing ledger rather than creating a fresh store.
         return sqlite3.connect(self.db.as_uri() + "?mode=rw", uri=True, timeout=5)
 
     @staticmethod

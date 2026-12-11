@@ -1,7 +1,7 @@
 """#1004/#1006: reference external receipt authority; offline only.
 
 The authority database and signing key must be in separate trusted custody.
-Worker cache is disposable, never an authorization source. No network listener,
+Worker cache is disposable and does not provide authorization. No network listener,
 issuer, enrollment, execution, production authority or provider dependency.
 """
 from __future__ import annotations
@@ -60,7 +60,7 @@ def validate_scope(scope):
 
 
 def open_store(path):
-    # A missing store is a failure, never an empty ledger.
+    # A missing store is a failure; an empty ledger is not a fallback.
     con = sqlite3.connect(Path(path).resolve().as_uri() + "?mode=rw", uri=True, timeout=10)
     con.row_factory = sqlite3.Row
     con.execute("PRAGMA synchronous=FULL")
@@ -84,7 +84,7 @@ class ReceiptAuthority:
         verify(authority_key, "key-probe", self.config, probe)
 
     def initialize(self):
-        # Explicit operator-only bootstrap; never called by submission or recovery.
+        # Explicit operator-only bootstrap; submission and recovery do not call it.
         with self.db.open("xb"):
             pass
         con = open_store(self.db)
