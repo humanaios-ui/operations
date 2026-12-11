@@ -22,8 +22,19 @@ def load(name, path):
     return mod
 
 
+# The arm runs "import score". Another test in the same run may already have
+# loaded a different module named score, so this pack's scorer is put in
+# sys.modules while the arm loads, then the previous entry is put back.
+_previous_score = sys.modules.get("score")
 score = load("score", PACK_DIR / "score.py")
-gate_arm = load("rrr_e0_arm_license_gate", PACK_DIR / "arm_license_gate.py")
+sys.modules["score"] = score
+try:
+    gate_arm = load("rrr_e0_arm_license_gate", PACK_DIR / "arm_license_gate.py")
+finally:
+    if _previous_score is None:
+        sys.modules.pop("score", None)
+    else:
+        sys.modules["score"] = _previous_score
 from resource_miner import use_license_gate  # noqa: E402  (path set by the arm module)
 
 PACK = score.load_pack()
