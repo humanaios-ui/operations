@@ -1,0 +1,11 @@
+{
+ "authority_effect": "NONE",
+ "checked_at": "2026-12-06T22:00:54Z",
+ "failure_class": "NONE",
+ "head_sha_checked": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+ "last_valid_snapshot_time": "2026-12-06T22:00:54Z",
+ "last_valid_source_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+ "reason": "snapshot source equals supplied head",
+ "schema": "humanaios-observatory-status/v1",
+ "state": "FRESH"
+}
