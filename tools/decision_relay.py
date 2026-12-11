@@ -964,6 +964,17 @@ def selftest():
         ROOT=real_root; shutil.rmtree(td,ignore_errors=True)
     print("SELF-TEST","PASS" if ok else "FAIL"); return 0 if ok else 2
 
+
+def read_coordinator_admission(snapshot, **host_pins):
+    """Evidence-only handoff to IEW; no live route, mutation or dispatch."""
+    if __package__:
+        from .iew.witness_gate import coordinator_readback
+    else:
+        from iew.witness_gate import coordinator_readback
+    return coordinator_readback(snapshot, **host_pins)
+
+
+
 if __name__=="__main__":
     ap=argparse.ArgumentParser(); ap.add_argument("port",nargs="?",type=int,default=int(os.environ.get("PORT","8787")))  # $PORT: what a host such as Railway assigns
     ap.add_argument("--self-test","--smoke-test",dest="self_test",action="store_true")
