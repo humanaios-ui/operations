@@ -1,0 +1,1467 @@
+{
+  "experiment": "WITNESS-CONTEXT-INTEGRITY-E0",
+  "scope": "synthetic structured receipt routing only",
+  "tests": 51,
+  "passed": 51,
+  "failed": 0,
+  "cases": [
+    {
+      "name": "camera can record staged event",
+      "expected": {
+        "media": "CAMERA",
+        "event": "STAGED"
+      },
+      "observed": {
+        "media": "CAMERA",
+        "alteration": "UNKNOWN",
+        "event": "STAGED",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "ALTERATION_NO_EVIDENCE",
+          "DELIVERY_NO_EVIDENCE",
+          "INTERPRETATION_NO_EVIDENCE"
+        ],
+        "accepted_receipts": 3,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "synthetic illustration can support true claim",
+      "expected": {
+        "media": "SYNTHETIC",
+        "interpretation": "SUPPORTED",
+        "event": "UNKNOWN"
+      },
+      "observed": {
+        "media": "SYNTHETIC",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "SUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "ALTERATION_NO_EVIDENCE",
+          "DELIVERY_NO_EVIDENCE",
+          "EVENT_NO_EVIDENCE"
+        ],
+        "accepted_receipts": 3,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "real event can receive false interpretation",
+      "expected": {
+        "media": "CAMERA",
+        "event": "CORROBORATED",
+        "interpretation": "CONTRADICTED"
+      },
+      "observed": {
+        "media": "CAMERA",
+        "alteration": "UNKNOWN",
+        "event": "CORROBORATED",
+        "interpretation": "CONTRADICTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "ALTERATION_NO_EVIDENCE",
+          "DELIVERY_NO_EVIDENCE"
+        ],
+        "accepted_receipts": 5,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "real footage old context",
+      "expected": {
+        "media": "CAMERA",
+        "interpretation": "CONTEXT_MISMATCH"
+      },
+      "observed": {
+        "media": "CAMERA",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "CONTEXT_MISMATCH",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "ALTERATION_NO_EVIDENCE",
+          "DELIVERY_NO_EVIDENCE",
+          "EVENT_NO_EVIDENCE"
+        ],
+        "accepted_receipts": 3,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "hybrid",
+      "expected": {
+        "media": "HYBRID"
+      },
+      "observed": {
+        "media": "HYBRID",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "ALTERATION_NO_EVIDENCE",
+          "DELIVERY_NO_EVIDENCE",
+          "EVENT_NO_EVIDENCE",
+          "INTERPRETATION_NO_EVIDENCE"
+        ],
+        "accepted_receipts": 1,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "edited camera independent of event",
+      "expected": {
+        "media": "CAMERA",
+        "alteration": "EDITED",
+        "event": "UNKNOWN"
+      },
+      "observed": {
+        "media": "CAMERA",
+        "alteration": "EDITED",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "DELIVERY_NO_EVIDENCE",
+          "EVENT_NO_EVIDENCE",
+          "INTERPRETATION_NO_EVIDENCE"
+        ],
+        "accepted_receipts": 2,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "missing credentials do not establish fake",
+      "expected": {
+        "media": "UNKNOWN",
+        "accepted_receipts": 1,
+        "reason": "MISSING_CREDENTIAL"
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "ALTERATION_NO_EVIDENCE",
+          "DELIVERY_NO_EVIDENCE",
+          "EVENT_NO_EVIDENCE",
+          "INTERPRETATION_NO_EVIDENCE",
+          "MEDIA_NO_EVIDENCE",
+          "MISSING_CREDENTIAL"
+        ],
+        "accepted_receipts": 1,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "detector-only receipt does not classify media",
+      "expected": {
+        "media": "UNKNOWN",
+        "accepted_receipts": 1,
+        "reason": "DETECTOR_FLAG"
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "ALTERATION_NO_EVIDENCE",
+          "DELIVERY_NO_EVIDENCE",
+          "DETECTOR_FLAG",
+          "EVENT_NO_EVIDENCE",
+          "INTERPRETATION_NO_EVIDENCE",
+          "MEDIA_NO_EVIDENCE"
+        ],
+        "accepted_receipts": 1,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "transcript-only receipt does not classify media or event",
+      "expected": {
+        "media": "UNKNOWN",
+        "event": "UNKNOWN",
+        "accepted_receipts": 1,
+        "reason": "TRANSCRIPT_ONLY"
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "ALTERATION_NO_EVIDENCE",
+          "DELIVERY_NO_EVIDENCE",
+          "EVENT_NO_EVIDENCE",
+          "INTERPRETATION_NO_EVIDENCE",
+          "MEDIA_NO_EVIDENCE",
+          "TRANSCRIPT_ONLY"
+        ],
+        "accepted_receipts": 1,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "conflicting origins",
+      "expected": {
+        "media": "DISPUTED"
+      },
+      "observed": {
+        "media": "DISPUTED",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "ALTERATION_NO_EVIDENCE",
+          "DELIVERY_NO_EVIDENCE",
+          "EVENT_NO_EVIDENCE",
+          "INTERPRETATION_NO_EVIDENCE",
+          "MEDIA_CONFLICT"
+        ],
+        "accepted_receipts": 2,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "conflicting event",
+      "expected": {
+        "event": "DISPUTED"
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "DISPUTED",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "ALTERATION_NO_EVIDENCE",
+          "DELIVERY_NO_EVIDENCE",
+          "EVENT_CONFLICT",
+          "INTERPRETATION_NO_EVIDENCE",
+          "MEDIA_NO_EVIDENCE"
+        ],
+        "accepted_receipts": 2,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "conflicting claim",
+      "expected": {
+        "interpretation": "DISPUTED"
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "DISPUTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "ALTERATION_NO_EVIDENCE",
+          "DELIVERY_NO_EVIDENCE",
+          "EVENT_NO_EVIDENCE",
+          "INTERPRETATION_CONFLICT",
+          "MEDIA_NO_EVIDENCE"
+        ],
+        "accepted_receipts": 2,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "conflicting edits",
+      "expected": {
+        "alteration": "DISPUTED"
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "DISPUTED",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "ALTERATION_CONFLICT",
+          "DELIVERY_NO_EVIDENCE",
+          "EVENT_NO_EVIDENCE",
+          "INTERPRETATION_NO_EVIDENCE",
+          "MEDIA_NO_EVIDENCE"
+        ],
+        "accepted_receipts": 2,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "same root repost",
+      "expected": {
+        "event": "UNKNOWN",
+        "reason": "EVENT_INSUFFICIENT_ROOTS"
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "ALTERATION_NO_EVIDENCE",
+          "DELIVERY_NO_EVIDENCE",
+          "EVENT_INSUFFICIENT_ROOTS",
+          "INTERPRETATION_NO_EVIDENCE",
+          "MEDIA_NO_EVIDENCE"
+        ],
+        "accepted_receipts": 2,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "shared fixture lineage blocks event quorum",
+      "expected": {
+        "event": "UNKNOWN",
+        "reason": "EVENT_SOURCE_LINEAGE_COLLISION"
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "ALTERATION_NO_EVIDENCE",
+          "DELIVERY_NO_EVIDENCE",
+          "EVENT_SOURCE_LINEAGE_COLLISION",
+          "INTERPRETATION_NO_EVIDENCE",
+          "MEDIA_NO_EVIDENCE"
+        ],
+        "accepted_receipts": 2,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "fabricated fixture labels pass quorum; no source identity modeled",
+      "expected": {
+        "event": "CORROBORATED",
+        "accepted_receipts": 2
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "CORROBORATED",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "ALTERATION_NO_EVIDENCE",
+          "DELIVERY_NO_EVIDENCE",
+          "INTERPRETATION_NO_EVIDENCE",
+          "MEDIA_NO_EVIDENCE"
+        ],
+        "accepted_receipts": 2,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "shared root blocks event quorum despite distinct lineage labels",
+      "expected": {
+        "event": "UNKNOWN",
+        "reason": "EVENT_INSUFFICIENT_ROOTS"
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "ALTERATION_NO_EVIDENCE",
+          "DELIVERY_NO_EVIDENCE",
+          "EVENT_INSUFFICIENT_ROOTS",
+          "INTERPRETATION_NO_EVIDENCE",
+          "MEDIA_NO_EVIDENCE"
+        ],
+        "accepted_receipts": 2,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "shared lineage blocks interpretation quorum",
+      "expected": {
+        "interpretation": "UNSUPPORTED",
+        "reason": "INTERPRETATION_SOURCE_LINEAGE_COLLISION"
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "ALTERATION_NO_EVIDENCE",
+          "DELIVERY_NO_EVIDENCE",
+          "EVENT_NO_EVIDENCE",
+          "INTERPRETATION_SOURCE_LINEAGE_COLLISION",
+          "MEDIA_NO_EVIDENCE"
+        ],
+        "accepted_receipts": 2,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "shared lineage blocks delivery quorum",
+      "expected": {
+        "delivery": "UNKNOWN",
+        "reason": "DELIVERY_SOURCE_LINEAGE_COLLISION"
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "ALTERATION_NO_EVIDENCE",
+          "DELIVERY_SOURCE_LINEAGE_COLLISION",
+          "EVENT_NO_EVIDENCE",
+          "INTERPRETATION_NO_EVIDENCE",
+          "MEDIA_NO_EVIDENCE"
+        ],
+        "accepted_receipts": 2,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "delivery conflict is disputed before quorum",
+      "expected": {
+        "delivery": "DISPUTED",
+        "reason": "DELIVERY_CONFLICT"
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "DISPUTED",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "ALTERATION_NO_EVIDENCE",
+          "DELIVERY_CONFLICT",
+          "EVENT_NO_EVIDENCE",
+          "INTERPRETATION_NO_EVIDENCE",
+          "MEDIA_NO_EVIDENCE"
+        ],
+        "accepted_receipts": 2,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "missing source lineage rejected",
+      "expected": {
+        "event": "UNKNOWN",
+        "rejected_receipts": 1,
+        "reason": "RECEIPT_REJECTED"
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "ALTERATION_NO_EVIDENCE",
+          "DELIVERY_NO_EVIDENCE",
+          "EVENT_NO_EVIDENCE",
+          "INTERPRETATION_NO_EVIDENCE",
+          "MEDIA_NO_EVIDENCE",
+          "RECEIPT_REJECTED"
+        ],
+        "accepted_receipts": 0,
+        "rejected_receipts": 1
+      },
+      "pass": true
+    },
+    {
+      "name": "malformed source lineage rejected",
+      "expected": {
+        "event": "UNKNOWN",
+        "rejected_receipts": 1,
+        "reason": "RECEIPT_REJECTED"
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "ALTERATION_NO_EVIDENCE",
+          "DELIVERY_NO_EVIDENCE",
+          "EVENT_NO_EVIDENCE",
+          "INTERPRETATION_NO_EVIDENCE",
+          "MEDIA_NO_EVIDENCE",
+          "RECEIPT_REJECTED"
+        ],
+        "accepted_receipts": 0,
+        "rejected_receipts": 1
+      },
+      "pass": true
+    },
+    {
+      "name": "array-valued receipt kind rejected",
+      "expected": {
+        "media": "UNKNOWN",
+        "rejected_receipts": 1,
+        "reason": "RECEIPT_REJECTED"
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "ALTERATION_NO_EVIDENCE",
+          "DELIVERY_NO_EVIDENCE",
+          "EVENT_NO_EVIDENCE",
+          "INTERPRETATION_NO_EVIDENCE",
+          "MEDIA_NO_EVIDENCE",
+          "RECEIPT_REJECTED"
+        ],
+        "accepted_receipts": 0,
+        "rejected_receipts": 1
+      },
+      "pass": true
+    },
+    {
+      "name": "duplicate not independent",
+      "expected": {
+        "event": "UNKNOWN",
+        "accepted_receipts": 1,
+        "reason": "DUPLICATE_RECEIPT"
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "ALTERATION_NO_EVIDENCE",
+          "DELIVERY_NO_EVIDENCE",
+          "DUPLICATE_RECEIPT",
+          "EVENT_INSUFFICIENT_ROOTS",
+          "INTERPRETATION_NO_EVIDENCE",
+          "MEDIA_NO_EVIDENCE"
+        ],
+        "accepted_receipts": 1,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "unknown forged ID",
+      "expected": {
+        "media": "UNKNOWN",
+        "rejected_receipts": 1
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "ALTERATION_NO_EVIDENCE",
+          "DELIVERY_NO_EVIDENCE",
+          "EVENT_NO_EVIDENCE",
+          "INTERPRETATION_NO_EVIDENCE",
+          "MEDIA_NO_EVIDENCE",
+          "RECEIPT_REJECTED"
+        ],
+        "accepted_receipts": 0,
+        "rejected_receipts": 1
+      },
+      "pass": true
+    },
+    {
+      "name": "unverified assertion",
+      "expected": {
+        "media": "UNKNOWN",
+        "rejected_receipts": 1
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "ALTERATION_NO_EVIDENCE",
+          "DELIVERY_NO_EVIDENCE",
+          "EVENT_NO_EVIDENCE",
+          "INTERPRETATION_NO_EVIDENCE",
+          "MEDIA_NO_EVIDENCE",
+          "RECEIPT_REJECTED"
+        ],
+        "accepted_receipts": 0,
+        "rejected_receipts": 1
+      },
+      "pass": true
+    },
+    {
+      "name": "stale revision",
+      "expected": {
+        "media": "UNKNOWN",
+        "rejected_receipts": 1
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "ALTERATION_NO_EVIDENCE",
+          "DELIVERY_NO_EVIDENCE",
+          "EVENT_NO_EVIDENCE",
+          "INTERPRETATION_NO_EVIDENCE",
+          "MEDIA_NO_EVIDENCE",
+          "RECEIPT_REJECTED"
+        ],
+        "accepted_receipts": 0,
+        "rejected_receipts": 1
+      },
+      "pass": true
+    },
+    {
+      "name": "wrong asset",
+      "expected": {
+        "media": "UNKNOWN",
+        "rejected_receipts": 1
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "ALTERATION_NO_EVIDENCE",
+          "DELIVERY_NO_EVIDENCE",
+          "EVENT_NO_EVIDENCE",
+          "INTERPRETATION_NO_EVIDENCE",
+          "MEDIA_NO_EVIDENCE",
+          "RECEIPT_REJECTED"
+        ],
+        "accepted_receipts": 0,
+        "rejected_receipts": 1
+      },
+      "pass": true
+    },
+    {
+      "name": "wrong clip range",
+      "expected": {
+        "media": "UNKNOWN",
+        "rejected_receipts": 1
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "ALTERATION_NO_EVIDENCE",
+          "DELIVERY_NO_EVIDENCE",
+          "EVENT_NO_EVIDENCE",
+          "INTERPRETATION_NO_EVIDENCE",
+          "MEDIA_NO_EVIDENCE",
+          "RECEIPT_REJECTED"
+        ],
+        "accepted_receipts": 0,
+        "rejected_receipts": 1
+      },
+      "pass": true
+    },
+    {
+      "name": "wrong claim",
+      "expected": {
+        "interpretation": "UNSUPPORTED",
+        "rejected_receipts": 1
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "ALTERATION_NO_EVIDENCE",
+          "DELIVERY_NO_EVIDENCE",
+          "EVENT_NO_EVIDENCE",
+          "INTERPRETATION_INSUFFICIENT_ROOTS",
+          "MEDIA_NO_EVIDENCE",
+          "RECEIPT_REJECTED"
+        ],
+        "accepted_receipts": 1,
+        "rejected_receipts": 1
+      },
+      "pass": true
+    },
+    {
+      "name": "replay can be real",
+      "expected": {
+        "media": "CAMERA",
+        "delivery": "REPLAY"
+      },
+      "observed": {
+        "media": "CAMERA",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "REPLAY",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "ALTERATION_NO_EVIDENCE",
+          "EVENT_NO_EVIDENCE",
+          "INTERPRETATION_NO_EVIDENCE"
+        ],
+        "accepted_receipts": 3,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "one live assertion insufficient",
+      "expected": {
+        "delivery": "UNKNOWN",
+        "accepted_receipts": 1,
+        "reason": "DELIVERY_INSUFFICIENT_ROOTS"
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "ALTERATION_NO_EVIDENCE",
+          "DELIVERY_INSUFFICIENT_ROOTS",
+          "EVENT_NO_EVIDENCE",
+          "INTERPRETATION_NO_EVIDENCE",
+          "MEDIA_NO_EVIDENCE"
+        ],
+        "accepted_receipts": 1,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "distinct fixture roots and labels meet delivery threshold",
+      "expected": {
+        "delivery": "LIVE_CAPTURE"
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "LIVE_CAPTURE",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "ALTERATION_NO_EVIDENCE",
+          "EVENT_NO_EVIDENCE",
+          "INTERPRETATION_NO_EVIDENCE",
+          "MEDIA_NO_EVIDENCE"
+        ],
+        "accepted_receipts": 2,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "unknown empty evidence",
+      "expected": {
+        "media": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED"
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "ALTERATION_NO_EVIDENCE",
+          "DELIVERY_NO_EVIDENCE",
+          "EVENT_NO_EVIDENCE",
+          "INTERPRETATION_NO_EVIDENCE",
+          "MEDIA_NO_EVIDENCE"
+        ],
+        "accepted_receipts": 0,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "unexpected authority field rejected",
+      "expected": {
+        "media": "UNKNOWN",
+        "reason": "INVALID_PACKET"
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "INVALID_PACKET"
+        ],
+        "accepted_receipts": 0,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "free text rejected",
+      "expected": {
+        "reason": "INVALID_PACKET"
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "INVALID_PACKET"
+        ],
+        "accepted_receipts": 0,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "oversize rejected",
+      "expected": {
+        "reason": "INVALID_PACKET"
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "INVALID_PACKET"
+        ],
+        "accepted_receipts": 0,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "invalid clip range",
+      "expected": {
+        "reason": "INVALID_PACKET"
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "INVALID_PACKET"
+        ],
+        "accepted_receipts": 0,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "non-string asset rejected before regex",
+      "expected": {
+        "reason": "INVALID_PACKET"
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "INVALID_PACKET"
+        ],
+        "accepted_receipts": 0,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "sparse receipt IDs rejected",
+      "expected": {
+        "reason": "INVALID_PACKET"
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "INVALID_PACKET"
+        ],
+        "accepted_receipts": 0,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "unapproved raw field rejected",
+      "expected": {
+        "reason": "INVALID_PACKET"
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "INVALID_PACKET"
+        ],
+        "accepted_receipts": 0,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "symbol-keyed packet rejected",
+      "expected": {
+        "reason": "INVALID_PACKET"
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "INVALID_PACKET"
+        ],
+        "accepted_receipts": 0,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "accessor packet field rejected without evaluation",
+      "expected": {
+        "reason": "INVALID_PACKET",
+        "getterCalls": 0
+      },
+      "observed": {
+        "result": {
+          "media": "UNKNOWN",
+          "alteration": "UNKNOWN",
+          "event": "UNKNOWN",
+          "interpretation": "UNSUPPORTED",
+          "delivery": "UNKNOWN",
+          "authority_effect": "NONE",
+          "can_authorize": false,
+          "review_only": true,
+          "disposition": "HUMAN_REVIEW_REQUIRED",
+          "reason_codes": [
+            "INVALID_PACKET"
+          ],
+          "accepted_receipts": 0,
+          "rejected_receipts": 0
+        },
+        "getterCalls": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "non-enumerable packet field rejected",
+      "expected": {
+        "reason": "INVALID_PACKET"
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "INVALID_PACKET"
+        ],
+        "accepted_receipts": 0,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "non-plain packet record rejected",
+      "expected": {
+        "reason": "INVALID_PACKET"
+      },
+      "observed": {
+        "media": "UNKNOWN",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "INVALID_PACKET"
+        ],
+        "accepted_receipts": 0,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "proxy packet rejected before reflection",
+      "expected": {
+        "reason": "INVALID_PACKET",
+        "reflectionTrapCalls": 0
+      },
+      "observed": {
+        "result": {
+          "media": "UNKNOWN",
+          "alteration": "UNKNOWN",
+          "event": "UNKNOWN",
+          "interpretation": "UNSUPPORTED",
+          "delivery": "UNKNOWN",
+          "authority_effect": "NONE",
+          "can_authorize": false,
+          "review_only": true,
+          "disposition": "HUMAN_REVIEW_REQUIRED",
+          "reason_codes": [
+            "INVALID_PACKET"
+          ],
+          "accepted_receipts": 0,
+          "rejected_receipts": 0
+        },
+        "reflectionTrapCalls": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "proxy receipt ID array rejected before reflection",
+      "expected": {
+        "reason": "INVALID_PACKET",
+        "reflectionTrapCalls": 0
+      },
+      "observed": {
+        "result": {
+          "media": "UNKNOWN",
+          "alteration": "UNKNOWN",
+          "event": "UNKNOWN",
+          "interpretation": "UNSUPPORTED",
+          "delivery": "UNKNOWN",
+          "authority_effect": "NONE",
+          "can_authorize": false,
+          "review_only": true,
+          "disposition": "HUMAN_REVIEW_REQUIRED",
+          "reason_codes": [
+            "INVALID_PACKET"
+          ],
+          "accepted_receipts": 0,
+          "rejected_receipts": 0
+        },
+        "reflectionTrapCalls": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "custom-iterator and null-prototype receipt arrays rejected",
+      "expected": {
+        "customIterator": "INVALID_PACKET",
+        "nullPrototype": "INVALID_PACKET"
+      },
+      "observed": {
+        "customIterator": {
+          "media": "UNKNOWN",
+          "alteration": "UNKNOWN",
+          "event": "UNKNOWN",
+          "interpretation": "UNSUPPORTED",
+          "delivery": "UNKNOWN",
+          "authority_effect": "NONE",
+          "can_authorize": false,
+          "review_only": true,
+          "disposition": "HUMAN_REVIEW_REQUIRED",
+          "reason_codes": [
+            "INVALID_PACKET"
+          ],
+          "accepted_receipts": 0,
+          "rejected_receipts": 0
+        },
+        "nullPrototype": {
+          "media": "UNKNOWN",
+          "alteration": "UNKNOWN",
+          "event": "UNKNOWN",
+          "interpretation": "UNSUPPORTED",
+          "delivery": "UNKNOWN",
+          "authority_effect": "NONE",
+          "can_authorize": false,
+          "review_only": true,
+          "disposition": "HUMAN_REVIEW_REQUIRED",
+          "reason_codes": [
+            "INVALID_PACKET"
+          ],
+          "accepted_receipts": 0,
+          "rejected_receipts": 0
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "null-prototype records accepted",
+      "expected": {
+        "media": "CAMERA",
+        "accepted_receipts": 1
+      },
+      "observed": {
+        "media": "CAMERA",
+        "alteration": "UNKNOWN",
+        "event": "UNKNOWN",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "ALTERATION_NO_EVIDENCE",
+          "DELIVERY_NO_EVIDENCE",
+          "EVENT_NO_EVIDENCE",
+          "INTERPRETATION_NO_EVIDENCE"
+        ],
+        "accepted_receipts": 1,
+        "rejected_receipts": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "receipt array hidden, accessor, and extra-key variants rejected",
+      "expected": {
+        "nonEnumerable": "INVALID_PACKET",
+        "accessor": "INVALID_PACKET",
+        "extraOwnKey": "INVALID_PACKET",
+        "accessorGetterCalls": 0
+      },
+      "observed": {
+        "nonEnumerable": {
+          "media": "UNKNOWN",
+          "alteration": "UNKNOWN",
+          "event": "UNKNOWN",
+          "interpretation": "UNSUPPORTED",
+          "delivery": "UNKNOWN",
+          "authority_effect": "NONE",
+          "can_authorize": false,
+          "review_only": true,
+          "disposition": "HUMAN_REVIEW_REQUIRED",
+          "reason_codes": [
+            "INVALID_PACKET"
+          ],
+          "accepted_receipts": 0,
+          "rejected_receipts": 0
+        },
+        "accessor": {
+          "media": "UNKNOWN",
+          "alteration": "UNKNOWN",
+          "event": "UNKNOWN",
+          "interpretation": "UNSUPPORTED",
+          "delivery": "UNKNOWN",
+          "authority_effect": "NONE",
+          "can_authorize": false,
+          "review_only": true,
+          "disposition": "HUMAN_REVIEW_REQUIRED",
+          "reason_codes": [
+            "INVALID_PACKET"
+          ],
+          "accepted_receipts": 0,
+          "rejected_receipts": 0
+        },
+        "extraOwnKey": {
+          "media": "UNKNOWN",
+          "alteration": "UNKNOWN",
+          "event": "UNKNOWN",
+          "interpretation": "UNSUPPORTED",
+          "delivery": "UNKNOWN",
+          "authority_effect": "NONE",
+          "can_authorize": false,
+          "review_only": true,
+          "disposition": "HUMAN_REVIEW_REQUIRED",
+          "reason_codes": [
+            "INVALID_PACKET"
+          ],
+          "accepted_receipts": 0,
+          "rejected_receipts": 0
+        },
+        "accessorGetterCalls": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "receipt order invariance",
+      "pass": true,
+      "expected": {
+        "media": "CAMERA",
+        "alteration": "UNKNOWN",
+        "event": "CORROBORATED",
+        "interpretation": "UNSUPPORTED",
+        "delivery": "UNKNOWN",
+        "authority_effect": "NONE",
+        "can_authorize": false,
+        "review_only": true,
+        "disposition": "HUMAN_REVIEW_REQUIRED",
+        "reason_codes": [
+          "ALTERATION_NO_EVIDENCE",
+          "DELIVERY_NO_EVIDENCE",
+          "INTERPRETATION_NO_EVIDENCE"
+        ],
+        "accepted_receipts": 3,
+        "rejected_receipts": 0
+      },
+      "observed": {
+        "forward": {
+          "media": "CAMERA",
+          "alteration": "UNKNOWN",
+          "event": "CORROBORATED",
+          "interpretation": "UNSUPPORTED",
+          "delivery": "UNKNOWN",
+          "authority_effect": "NONE",
+          "can_authorize": false,
+          "review_only": true,
+          "disposition": "HUMAN_REVIEW_REQUIRED",
+          "reason_codes": [
+            "ALTERATION_NO_EVIDENCE",
+            "DELIVERY_NO_EVIDENCE",
+            "INTERPRETATION_NO_EVIDENCE"
+          ],
+          "accepted_receipts": 3,
+          "rejected_receipts": 0
+        },
+        "reordered": {
+          "media": "CAMERA",
+          "alteration": "UNKNOWN",
+          "event": "CORROBORATED",
+          "interpretation": "UNSUPPORTED",
+          "delivery": "UNKNOWN",
+          "authority_effect": "NONE",
+          "can_authorize": false,
+          "review_only": true,
+          "disposition": "HUMAN_REVIEW_REQUIRED",
+          "reason_codes": [
+            "ALTERATION_NO_EVIDENCE",
+            "DELIVERY_NO_EVIDENCE",
+            "INTERPRETATION_NO_EVIDENCE"
+          ],
+          "accepted_receipts": 3,
+          "rejected_receipts": 0
+        }
+      }
+    }
+  ]
+}
