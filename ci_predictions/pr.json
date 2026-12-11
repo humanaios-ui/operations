@@ -1,43 +1,23 @@
 {
-  "pr": 1213,
-  "actor_origin_claim": "Claude Code session; ratify.py stale-note fix for PR 1190 review finding",
+  "pr": 1006,
+  "actor_origin_claim": "ChatGPT builder; forward-port and offline anchored receipt reference; no live authority",
   "checks": {
     "quality": {
       "conclusion": "success",
-      "p": 0.85
+      "p": 0.6
     },
     "guard": {
       "conclusion": "success",
-      "p": 0.95
-    },
-    "Check principles (P19)": {
-      "conclusion": "success",
-      "p": 0.92
-    },
-    "Reject unauthorized internal deadline semantics": {
-      "conclusion": "success",
-      "p": 0.95
-    },
-    "freshness": {
-      "conclusion": "success",
-      "p": 0.93
+      "p": 0.65
     },
     "Secret scanning (gitleaks)": {
       "conclusion": "success",
-      "p": 0.97
-    },
-    "Python dependency vulnerability scan": {
-      "conclusion": "success",
-      "p": 0.95
+      "p": 0.9
     },
     "Repository admission/backpressure gate": {
       "conclusion": "failure",
-      "p": 0.85
-    },
-    "Build repository coordination index (ADVISORY)": {
-      "conclusion": "success",
-      "p": 0.8
+      "p": 0.9
     }
   },
-  "note": "Not a blind prediction. The previous head (1d0a48c5) failed only jobs that hit a GitHub installation API rate limit (403) plus the admission gate, which needs an admit. This head answers two CodeRabbit findings (the tool quotes a remainder that would read as a non-string; the guard test no longer requires the candidate's note to keep a sentence that signing removes) and updates the tool docstring, candidate text and test counts. The 19-test ratify file (also run against a simulated signing of this candidate), ratify.py smoke test, --verify, z1-inbox validate and render, the tool manifest checks, the baseline suite and the P19 script (merge-message form) passed locally. The PR is ready for review and this exact head has not been admitted, so I predict the admission gate fails until the operator posts a new admit, then a stale-state race that one re-run clears. Jobs that read the GitHub API may fail again until the limit resets at 05:55 UTC. Z2 ratification is not predicted here."
+  "note": "Forecast only, before CI for the forward-port. Full repository tests and actual manifest renderer were not run in the isolated sandbox. Existing admission, trust and independent review gates remain binding; no live activation."
 }
