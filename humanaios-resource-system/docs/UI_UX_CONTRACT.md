@@ -23,3 +23,12 @@ SUBMITTED and ACQUIRED. A human check-in can report what occurred but never turn
 a click automatically into completion. Outcome evidence informs future routing.
 The frontend is responsible for checking reference existence, displaying
 deviations, and collecting explicit authority; the schema alone does not do this.
+
+
+## INTENT-OS Overview and case workspace
+
+The user queue remains the source of case identity. Overview may show at most three active priority-review cards from the existing score; explicit human preference breaks ties. The full case list remains in Work Queue. The priority-review projection is advisory and carries its gaps into the case.
+
+A selected case uses three persistent sections: **Work**, **Evidence**, and **Results**. Work holds the generated checklist and human action requests. Evidence holds source links, portfolio evidence links, human responses, gaps and conflicts. Results records preparation, clicks, submission, confirmation, acceptance, payment and benefit separately.
+
+The Witness preflight may identify missing information and prepare questions. It must distinguish deterministic local checks from an actual external Witness call. External Witness calls require per-request disclosure and consent. Browser navigation choices are requests, not execution grants. Credentials, MFA, CAPTCHA, legal declarations and final submission remain human-controlled.
