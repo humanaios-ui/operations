@@ -17,3 +17,7 @@ trusted clock/registry, issuer enrollment and revocation, external custody ancho
 actual HTTP bounds, /decide binding, review of the pre-existing action APIs, and
 independent exact-head acceptance remain required. Do not expose this workbench
 as a live endpoint or treat a test signature as authorization.
+
+## Subsequent live-provider qualification (E3)
+
+See [E3 Azure synthetic checkpoint custody](ANCHOR_E3_AZURE.md) and its preserved evidence archive. The bounded two-object live Azure test passed dual-local-rollback recovery. This does not change the offline E0/E1 runtime or resolve production integration, independent custody or review requirements.

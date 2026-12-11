@@ -14,3 +14,7 @@ Exact tested blobs: anchored_receipts.py 3bf0345e0508b16576d49a5a37362e81470e386
 
 ## HOLD
 Separate processes on one sandbox host are not independent production custody. Authority database rollback, malicious authority, authoritative key rotation/revocation, durable external checkpoint, actual trusted ingress, admission and verifier assignments remain unqualified. Production API integration and prior legacy VulnOps review findings are not closed. Do not deploy, enroll, mint live grants, enable feeds or dispatch. Authority effect NONE. Before enabling, bind the authority to a separately administered durable store with a rollback-resistant checkpoint and independently test its restore/replay behavior. No real provider calls or spending.
+
+## Subsequent live-provider qualification (E3)
+
+See [E3 Azure synthetic checkpoint custody](ANCHOR_E3_AZURE.md) and its preserved evidence archive. The bounded two-object live Azure test passed dual-local-rollback recovery. This does not change the offline E0/E1 runtime or resolve production integration, independent custody or review requirements.
