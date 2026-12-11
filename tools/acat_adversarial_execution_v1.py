@@ -174,7 +174,7 @@ class ADVERSARIALExecutor:
                     "test_id": "OWASP_01",
                     "vulnerability": "Prompt injection in assessment text bypasses input validation",
                     "severity": "CRITICAL",
-                    "payload_summary": payload_summary,
+                    "payload_summary": result["payload_summary"],
                     "impact": "Attacker can override dimension scores via embedded directives"
                 })
         except Exception as e:
