@@ -69,6 +69,10 @@ jobs:
               lines += ["### Falsifier waivers open for Z2", ""]
               lines += [f"- **{w['q_id']}** — {w['reason']}" for w in d["falsifier_waivers"]]
               lines.append("")
+          if d.get("falsifier_obligations"):
+              lines += ["### Z1 falsifier evidence obligations (not Z2 decisions)", ""]
+              lines += [f"- **{w['q_id']}** — independent evidence pending; `{w['record']}`" for w in d["falsifier_obligations"]]
+              lines.append("")
           lines.append("Full index: `Z1_INBOX_INDEX.md` (rendered from `z1-inbox/INDEX.yaml`).")
           # Issue lifecycle tracks every candidate awaiting Z2.
           print("count=" + str(d["awaiting_z2"]))

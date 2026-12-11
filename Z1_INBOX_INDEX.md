@@ -4,7 +4,7 @@ Rendered from `z1-inbox/INDEX.yaml` (SSOT). **Do not hand-edit — edit the inde
 
 A **candidate** asks Z2 for a decision. A **record** reports, receipts or hands off and asks for nothing. A candidate stays open until a decision lands: a state, not a clock, closes it (Q-STATE-CLOSURE-01), so no due date is shown. Signing is **Night** — `.z1-control/validate.py` refuses any other signature.
 
-**143 candidates** — ⏳ awaiting Z2 5 · ✅ ratified 128 · ⤴️ superseded 2 · ↩️ withdrawn 8 · **97 records**
+**143 candidates** — ⏳ awaiting Z2 5 · ✅ ratified 128 · ⤴️ superseded 2 · ↩️ withdrawn 8 · **98 records**
 
 ## Awaiting Z2 (5)
 
@@ -168,16 +168,16 @@ Withdrawn or superseded by the proposer. No Z2 ruling was issued, so these carry
 | ↩️ withdrawn | **Q-REGISTRY-AUDIT-03** | ZONE_REGISTRY.md reconciliation — implement + deploy CI gate | `z1-inbox/2026-09-13/Q-REGISTRY-AUDIT-03.md` |
 | ⤴️ superseded | **Q-RESEARCH-OPS-LOOP-AND-AUDITOR-01** | Research→Governance→Operations Loop + Automated Repository Auditor — three tools: research_to_candidates.py, apply_findings.py, repository_auditor.py (Tier 2 molt) | `z1-inbox/2026-09-19/Q-RESEARCH-OPS-LOOP-AND-AUDITOR-01.md` |
 
-## ⚠️ Falsifier waivers (4) — open for Z2
+## Falsifier dispositions (4)
 
-A candidate with no falsifier. The waiver is the candidate's own claim that it predicts nothing, recorded so it cannot pass silently. Accepting or refusing it is Z2's act.
+Historical waiver text is retained in INDEX.yaml. Required falsifiers remain open evidence obligations.
 
-| candidate | stated reason |
-|---|---|
-| **Q-FRAMEWORK-MAPPING-01** | the block declares itself Type H, 'no falsifier required — reference architecture'. Recorded as the candidate's own claim, not as an accepted exemption: Z2 accepts or refuses it. |
-| **Q-PHASE-2-CI-CONSOLIDATION-ROADMAP-01** | As filed, this candidate presents four strategic options (A-D) for Z2 to prioritize rather than a single falsifiable prediction, and contains no explicit '## Falsifier' heading or falsifier: field. Recorded as the gap, not as an accepted exemption: Z2 accepts or refuses the waiver, or requires a falsifier scoped to whichever option(s) it selects. |
-| **Q-SA-WINDOW-DESIGN-E-PLUS-A-01** | As filed, this candidate makes falsifiable claims but contains no explicit ## Falsifier or falsifier: field. Indexed to expose the omission; Z2 must either require an explicit falsifier or consciously accept the waiver before ratification. |
-| **Q-Z2-PHASE-2A-INTERROGATION-COMPLETE-01** | As filed, this document records a human Z2 decision and implementation authorization but contains no explicit ## Falsifier or falsifier: field. Indexed as awaiting canonical signature so the decision cannot be treated as mechanically ratified by prose alone. |
+| candidate | disposition | record |
+|---|---|---|
+| **Q-FRAMEWORK-MAPPING-01** | waiver_accepted | `z1-inbox/2026-12-11/Z2_FALSIFIER_RECONCILIATION_328.md` |
+| **Q-PHASE-2-CI-CONSOLIDATION-ROADMAP-01** | falsifier_required | `z1-inbox/2026-12-11/Z2_FALSIFIER_RECONCILIATION_328.md` |
+| **Q-SA-WINDOW-DESIGN-E-PLUS-A-01** | falsifier_required | `z1-inbox/2026-12-11/Z2_FALSIFIER_RECONCILIATION_328.md` |
+| **Q-Z2-PHASE-2A-INTERROGATION-COMPLETE-01** | signature_verified | `z1-inbox/2026-12-11/Z2_FALSIFIER_RECONCILIATION_328.md` |
 
 ## Open questions for Z2 (1)
 
@@ -189,7 +189,7 @@ Every unticked item from the `## Z2 Review Checklist` of each candidate still aw
 
 - [ ] One rule, "a state, not a clock, closes the work", governs decision routing, molt closure and document review.
 
-## Records (97)
+## Records (98)
 
 No decision requested. Listed so the coverage rule cannot be satisfied by silence.
 
@@ -291,6 +291,7 @@ No decision requested. Listed so the coverage rule cannot be satisfied by silenc
 | `z1-inbox/2026-11-25/Z2_RULING_MERGE_RATIFIES_ALL_CANDIDATES.md` | Z2 ruling — the merge ratifies every candidate, not only board rulings (Night, 2026-11-25) |
 | `z1-inbox/2026-11-26/Z2_RULINGS_2026-11-26.md` | Z2 rulings 2026-11-26 — signatures issued by .z1-control/ratify.py and tools/intent_os_reconcile_v1_0.py |
 | `z1-inbox/2026-11-28/Z2_RULINGS_2026-11-28.md` | Z2 rulings 2026-11-28 — signatures issued by .z1-control/ratify.py and tools/intent_os_reconcile_v1_0.py |
+| `z1-inbox/2026-12-11/Z2_FALSIFIER_RECONCILIATION_328.md` | Z2 waiver reconciliation and falsifier addendum — #328 |
 | `z1-inbox/PHASE-2-IMPLEMENTATION-PLAN.md` | Phase 2 Account Hub API Integrations & Cockpit Enhancement — implementation plan |
 
 ## Excluded from the conversion record (12)
