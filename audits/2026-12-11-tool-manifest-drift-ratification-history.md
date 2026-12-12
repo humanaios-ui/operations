@@ -8,7 +8,7 @@ Preserved under operator-approved restoration, December 11, 2026. The following 
 - Original ratification: [PR #439](https://github.com/humanaios-ui/operations/pull/439), merge b39b2a22b65454a4ff58c5a342c11f67fd5a893b.
 - Later additions: [PR #1275](https://github.com/humanaios-ui/operations/pull/1275), blob 88987c153e822e2ca6650b9f06c44f941bf3be3a.
 - Reconciliation: [PR #1417](https://github.com/humanaios-ui/operations/pull/1417).
-- Exact suffix SHA256: 324bb195d9b12b4ad7b92e4d8ee9f94afaa39335f362b88454b802c8a850b434; 2283 bytes. The historical suffix begins immediately after this line.
+- Exact suffix SHA256: 324bb195d9b12b4ad7b92e4d8ee9f94afaa39335f362b88454b802c8a850b434; 2283 bytes. The historical suffix starts at the first `---` separator below (inclusive), excluding the preceding blank line, and continues through EOF.
 
 ---
 
