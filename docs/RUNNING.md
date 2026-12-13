@@ -70,6 +70,9 @@ Ended and deleted: Watch for Grok's PR on findlocaltattooartists (hourly, read-o
 
 ## 4. Stopped, idle or free (listed so nobody wonders)
 
+| API monitoring bot (`agent-api-monitor.yml`) | GitHub `operations`; manual or scoped PR offline receipt only | Existing Q-AGENT-WORKFLOWS-01 pause preserved. Candidate fix in review: no cron, provider calls, database writes, or Slack on offline CI path; separate --live and --record flags are not used by the workflow. | $0 expected for offline invocation; GitHub Actions usage still applies | Until separately authorized for live activation |
+
+
 | What | Where | State |
 |---|---|---|
 | Metaculus forecasting bot (`scintillating-playfulness`) | Railway, `tools/Metaculus` | Not running. Restart set to never; auto-deploy paused Nov 24 until live posting is approved. Holds keys for 5 paid AI APIs, but spends nothing while stopped. Since Nov 30, each manual deploy runs one practice backtest of 20 resolved questions through OpenRouter (Night, Nov 29: "yes" to the first practice backtest, about $1; run cap $2 via `BOT_MAX_USD_RUN`). It posts nothing to Metaculus, writes nothing to the database, and is not retried. Owner: Claude, Railway crash task, for Night. |
