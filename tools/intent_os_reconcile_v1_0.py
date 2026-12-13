@@ -46,6 +46,23 @@ cannot be signed (merged before the floor, merged by a non-ratifier, never merge
 request), and every open board question, is LEFT-OPEN: listed for a person to read, never written, and not a
 refusal, so it does not turn the job red on every run.
 
+1.2.0 — A MERGE DOES NOT RATIFY A CANDIDATE WITH OPEN CHECKLIST ITEMS (Z2 asked for it, 2026-11-28)
+--------------------------------------------------------------------------------------------------
+Night, 2026-11-28, after the merge of PR #1387 signed Q-DOCREVIEW-01 while its nine `- [ ]` items under
+`## Z2 Review Checklist` were still unticked, and the regenerated index stopped listing them: "Mitigate
+this ... to reduce the likelihood of me merging a PR prematurely". From 1.2.0 a plain candidate (no relay
+block) with at least one unticked checklist item is LEFT-OPEN, never signed, and the reason names every
+unticked item. It stays `awaiting_z2`, so the index keeps listing its questions. To settle one: tick the
+box in the candidate (the answer is Z2's, recorded in the candidate's own pull request), or move the
+question out of the checklist into its own candidate. A board ruling decided by a tap is unaffected: the
+tap answers the one question its Ruling section asks. Records already signed are never rewritten
+(append-only); z1-inbox/2026-11-28/Q-REOPEN-MERGE-RATIFIED-ITEMS-01.md puts the ones affected back in front of Z2.
+
+`--guard --base <sha>` is the pull-request half, run by .github/workflows/z2_ratification_gate.yml before
+anything merges: ERROR (exit 1) when a pull request turns a plain candidate `ratified` in INDEX.yaml while
+items are unticked; WARNING (exit 0, with an annotation naming each item) when it files or edits an
+`awaiting_z2` candidate that has them, so the person about to merge is told the merge will not ratify it.
+
 Idempotent: a second run finds nothing awaiting. A ruling file that already records the candidate
 under a different hash is a refusal, never an overwrite. The index shapes are imported from
 tools/decision_relay.py so the job writes on main exactly what the relay would have written on a
@@ -61,6 +78,7 @@ Usage:
   python3 tools/intent_os_reconcile_v1_0.py --check            # the plan; exit 1 if something is waiting
   python3 tools/intent_os_reconcile_v1_0.py --apply            # write ruling file, INDEX, rendered index
   python3 tools/intent_os_reconcile_v1_0.py --json ...
+  python3 tools/intent_os_reconcile_v1_0.py --guard --base <sha>   # pull-request check; exit 1 on a ratify with open items
   python3 tools/intent_os_reconcile_v1_0.py --self-test
 
 Env: GITHUB_TOKEN (to read the merged pull request; without it every decided candidate is NO-PR)
@@ -84,7 +102,7 @@ import urllib.error
 import urllib.request
 
 TOOL_NAME = "intent_os_reconcile"
-TOOL_VERSION = "1.1.0"
+TOOL_VERSION = "1.2.0"
 TOOL_CATEGORY = "governance_tool"
 TOOL_SESSION = "S-091826-01"
 TOOL_ZONE = 1  # 1=execute, 2=ratify, 3=night — records a Z2 act already made (the merge); makes none
@@ -109,6 +127,25 @@ def load_relay(root: str):
     spec.loader.exec_module(mod)
     mod.ROOT = root
     return mod
+
+
+def load_render(root: str):
+    """The index renderer; its `open_questions` is the one definition of an unticked Z2 Review Checklist item."""
+    spec = importlib.util.spec_from_file_location("z1_render", os.path.join(root, ".z1-control", "render.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def open_checklist_items(root: str, rel: str, render=None) -> list:
+    """Unticked `- [ ]` items under the candidate's '## Z2 Review Checklist', in file order ([] if none or unreadable)."""
+    render = render or load_render(root)
+    return render.open_questions(rel, lambda r: open(os.path.join(root, r), encoding="utf-8").read())
+
+
+def _short(item: str, n: int = 140) -> str:
+    item = " ".join(str(item).split())
+    return item if len(item) <= n else item[: n - 1] + "…"
 
 
 def ratifier_map() -> dict:
@@ -189,6 +226,7 @@ def plan(root: str, lookup=github_lookup) -> dict:
     ratifiers = set(str(r) for r in (index.get("ratifiers") or []))
     logins = ratifier_map()
     since = merge_from()
+    render = load_render(root)
     rows = []
     left_open = []
     for c in index.get("candidates") or []:
@@ -207,6 +245,12 @@ def plan(root: str, lookup=github_lookup) -> dict:
                               "why": f"open board question (Ruling status {f.get('status')}); a merge does not choose an option, a tap does"})
             continue
         if merge_path:
+            # 1.2.0: a merge files the candidate; it does not answer a checklist that is still unticked
+            items = open_checklist_items(root, rel, render)
+            if items:
+                left_open.append({"q_id": qid, "path": rel, "outcome": "LEFT-OPEN", "open_items": items,
+                                  "why": f"{len(items)} unticked item(s) in its '## Z2 Review Checklist' — the merge filed the candidate, it did not decide these; tick them in the candidate or move them to their own candidate"})
+                continue
             # 1.1.0: a candidate with no relay block; its own pull request's merge is the ruling
             row = {"q_id": qid, "path": rel, "block_status": MERGE_BLOCK_STATUS, "choice": "ACCEPT", "block_hash": None,
                    "question": str(c.get("title") or ""), "id": ""}
@@ -321,8 +365,82 @@ def table(p: dict) -> str:
         lines.append(f"  {r['outcome']:<13} {r['q_id']:<26} {str(r.get('id') or ''):<5} {str(r.get('choice') or ''):<24} {tail}")
     for r in p.get("left_open") or []:
         lines.append(f"  {'LEFT-OPEN':<13} {r['q_id']:<26} — {r['why']}")
+        for it in r.get("open_items") or []:
+            lines.append(f"  {'':<13} {'':<26}   - [ ] {_short(it)}")
     if p.get("written"):
         lines.append("  written: " + ", ".join(p["written"]))
+    return "\n".join(lines)
+
+
+# ---------------------------------------------------------------- pull-request guard (1.2.0)
+def _git_show(root: str, ref: str, rel: str) -> str | None:
+    r = subprocess.run(["git", "show", f"{ref}:{rel}"], cwd=root, capture_output=True, text=True)
+    return r.stdout if r.returncode == 0 else None
+
+
+def pr_guard(root: str, base: str) -> dict:
+    """What this pull request does to candidates whose Z2 Review Checklist still has unticked items. Reads only.
+
+    errors:   a plain candidate (no relay block) that is `ratified` in INDEX.yaml here and was not on `base`,
+              with unticked items. Nothing but Z2's own decision may do that: tick the boxes or move the questions.
+    warnings: an `awaiting_z2` candidate this pull request adds or edits that carries unticked items. Not a defect:
+              the merge files it. Said out loud because since 2026-11-25 a merge reads as ratification, and from
+              1.2.0 it is not one while items are open.
+    """
+    relay = load_relay(root)
+    render = load_render(root)
+    sys.path.insert(0, os.path.join(root, ".z1-control"))
+    import yaml  # noqa: E402
+    import validate as v  # noqa: E402
+    head_idx = yaml.load(open(os.path.join(root, relay.INDEX), encoding="utf-8").read(), Loader=v.StrictLoader) or {}
+    base_text = _git_show(root, base, relay.INDEX)
+    base_idx = (yaml.load(base_text, Loader=v.StrictLoader) if base_text else None) or {}
+    base_status = {str(c.get("q_id")): c.get("status") for c in base_idx.get("candidates") or []}
+    d = subprocess.run(["git", "diff", "--name-only", base, "HEAD"], cwd=root, capture_output=True, text=True)
+    changed = set(d.stdout.split()) if d.returncode == 0 else set()
+    errors, warnings = [], []
+    for c in head_idx.get("candidates") or []:
+        qid, rel, status = str(c.get("q_id")), str(c.get("path")), c.get("status")
+        full = os.path.join(root, rel)
+        if not os.path.isfile(full):
+            continue
+        f = relay.ruling_fields(open(full, encoding="utf-8").read())
+        if f and f.get("status"):
+            continue  # a board question: the tap is the answer to its one checklist line
+        items = open_checklist_items(root, rel, render)
+        if not items:
+            continue
+        if status == "ratified" and base_status.get(qid) != "ratified":
+            errors.append({"q_id": qid, "path": rel, "open_items": items})
+        elif status == "awaiting_z2" and (rel in changed or base_status.get(qid) != "awaiting_z2"):
+            warnings.append({"q_id": qid, "path": rel, "open_items": items})
+    return {"tool": TOOL_NAME, "version": TOOL_VERSION, "base": base, "errors": errors, "warnings": warnings}
+
+
+def guard_report(g: dict) -> str:
+    out = []
+    for e in g["errors"]:
+        out.append(f"::error file={e['path']}::{e['q_id']} would be RATIFIED by this pull request with {len(e['open_items'])} unticked Z2 Review Checklist item(s). Tick each one (Z2's decision, in the candidate) or move it to its own candidate:")
+        out += [f"::error file={e['path']}::  - [ ] {_short(i, 200)}" for i in e["open_items"]]
+    for w in g["warnings"]:
+        out.append(f"::warning file={w['path']}::{w['q_id']} has {len(w['open_items'])} unticked Z2 Review Checklist item(s). Merging files it; it does NOT ratify it (reconcile {TOOL_VERSION} leaves it open) and the index keeps listing these:")
+        out += [f"::warning file={w['path']}::  - [ ] {_short(i, 200)}" for i in w["open_items"]]
+    if not out:
+        out.append("open-checklist guard: no candidate here is ratified, filed or edited with unticked Z2 Review Checklist items")
+    return "\n".join(out)
+
+
+def guard_summary(g: dict) -> str:
+    """Markdown for $GITHUB_STEP_SUMMARY."""
+    lines = ["## Open-checklist guard", ""]
+    if not g["errors"] and not g["warnings"]:
+        return "\n".join(lines + ["Nothing here is ratified, filed or edited with unticked Z2 Review Checklist items."])
+    for title, rows in (("❌ Would be ratified with open items — blocked", g["errors"]), ("⚠️ Filed with open items — merging will NOT ratify these", g["warnings"])):
+        if rows:
+            lines += [f"### {title}", ""]
+            for r in rows:
+                lines += [f"**{r['q_id']}** — `{r['path']}` ({len(r['open_items'])} open)", ""]
+                lines += [f"- [ ] {_short(i, 300)}" for i in r["open_items"]] + [""]
     return "\n".join(lines)
 
 
@@ -467,6 +585,67 @@ def selftest() -> int:
         ok &= ratifier_map() == {"humanaios-ui": "Night", "x": "Y"}
         del os.environ["RECONCILE_RATIFIERS"]
         print("ratifier map: login lower-cased, malformed entries dropped →", ok)
+        # 1.2.0: a plain candidate with an unticked Z2 Review Checklist item is LEFT-OPEN, each item named; ticked → signed
+        crel = "z1-inbox/2026-11-25/Q-PLAIN-CHECKLIST-01.md"
+        ctext = ("# Q-PLAIN-CHECKLIST-01\n\n## Falsifier\n\nIf it fails.\n\n## Z2 Review Checklist\n\n"
+                 "- [ ] **Decision A** — pick one of the two\n      options, wrapped onto a second line.\n- [x] Decision B — already answered\n- [ ] Decision C\n\n## Summary\n\n- [ ] not a question\n")
+        open(os.path.join(td, crel), "w").write(ctext)
+        ci = re.sub(r"(?m)^records:", "- q_id: Q-PLAIN-CHECKLIST-01\n  title: Plain candidate with a checklist\n  path: " + crel + "\n  submitted: '2026-11-25'\n  status: awaiting_z2\nrecords:", open(os.path.join(td, "z1-inbox", "INDEX.yaml")).read(), count=1)
+        open(os.path.join(td, "z1-inbox", "INDEX.yaml"), "w").write(ci)
+        cpr = lambda root, rel: MPR if rel == crel else {"error": "x"}
+        pc = plan(td, cpr)
+        lc = left(pc, "Q-PLAIN-CHECKLIST-01")
+        ok &= only(pc, "Q-PLAIN-CHECKLIST-01") == [] and len(lc) == 1 and len(lc[0]["open_items"]) == 2 \
+            and lc[0]["open_items"][0].startswith("**Decision A**") and "wrapped onto a second line" in lc[0]["open_items"][0] and lc[0]["open_items"][1] == "Decision C" \
+            and "Decision C" in table(pc) and "unticked" in lc[0]["why"]
+        before_c = {rel: open(os.path.join(td, rel)).read() for rel in ("z1-inbox/INDEX.yaml", "Z1_INBOX_INDEX.md")}
+        apply(td, pc)
+        ok &= all(open(os.path.join(td, rel)).read() == before_c[rel] for rel in before_c)  # LEFT-OPEN writes nothing
+        open(os.path.join(td, crel), "w").write(ctext.replace("- [ ] **Decision A**", "- [x] **Decision A**").replace("- [ ] Decision C", "- [X] Decision C"))
+        pt = plan(td, cpr)
+        ok &= len(only(pt, "Q-PLAIN-CHECKLIST-01")) == 1 and only(pt, "Q-PLAIN-CHECKLIST-01")[0]["outcome"] == "RECONCILE" and left(pt, "Q-PLAIN-CHECKLIST-01") == []
+        print("1.2.0 checklist: unticked item(s) → LEFT-OPEN naming each, nothing written; all ticked → signed on merge →", ok)
+        # 1.2.0 pull-request guard: a ratify with open items is an ERROR, a filing with open items a WARNING, a board tap is exempt
+        gd = tempfile.mkdtemp(prefix="reconcile_guard_selftest_")
+        try:
+            shutil.copytree(os.path.join(ROOT, ".z1-control"), os.path.join(gd, ".z1-control"))
+            os.makedirs(os.path.join(gd, "tools"))
+            shutil.copy(os.path.join(ROOT, RELAY), os.path.join(gd, RELAY))
+            os.makedirs(os.path.join(gd, "z1-inbox", "2026-11-28"))
+            def put(rel, text):
+                open(os.path.join(gd, rel), "w").write(text)
+            def git(*a):
+                subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t"] + list(a), cwd=gd, check=True, capture_output=True)
+            def index(rows):
+                return ("version: 1\ngenerated: '2026-11-28'\ndecision_window_days: 2\ncounts:\n  candidates: %d\n  records: 0\nratifiers:\n- Night\ncandidates:\n" % len(rows)
+                        + "".join(f"- q_id: {q}\n  title: t\n  path: z1-inbox/2026-11-28/{q}.md\n  submitted: '2026-11-28'\n  status: {st}\n" + (
+                            "  ratified_by: Night\n  ratified_at: '2026-11-28'\n  z2_ruling: z1-inbox/2026-11-28/R.md\n  z2_hash: aa\n" if st == "ratified" else "") for q, st in rows)
+                        + "records: []\nexcluded: []\n")
+            git("init", "-q")
+            for q in ("Q-G-OPEN", "Q-G-TICKED", "Q-G-TAP"):
+                put(f"z1-inbox/2026-11-28/{q}.md", f"# {q}\n\n## Falsifier\n\nx\n\n## Z2 Review Checklist\n\n- [{'x' if q == 'Q-G-TICKED' else ' '}] the question\n")
+            put("z1-inbox/2026-11-28/Q-G-TAP.md", open(os.path.join(td, "z1-inbox", "2026-09-14", "Q-BOARD-RULING-06.md")).read())  # a decided board block, checklist line unticked
+            put("z1-inbox/INDEX.yaml", index([("Q-G-OPEN", "awaiting_z2"), ("Q-G-TICKED", "awaiting_z2"), ("Q-G-TAP", "awaiting_z2")]))
+            git("add", "-A"); git("commit", "-q", "-m", "base")
+            base = subprocess.run(["git", "rev-parse", "HEAD"], cwd=gd, capture_output=True, text=True).stdout.strip()
+            g0 = pr_guard(gd, base)
+            ok &= g0["errors"] == [] and g0["warnings"] == []  # nothing changed since base
+            put("z1-inbox/2026-11-28/Q-G-OPEN.md", open(os.path.join(gd, "z1-inbox/2026-11-28/Q-G-OPEN.md")).read() + "\nedited\n")
+            git("add", "-A"); git("commit", "-q", "-m", "edit open")
+            g1 = pr_guard(gd, base)
+            ok &= g1["errors"] == [] and [w["q_id"] for w in g1["warnings"]] == ["Q-G-OPEN"] and g1["warnings"][0]["open_items"] == ["the question"] \
+                and "does NOT ratify" in guard_report(g1) and "the question" in guard_summary(g1)
+            put("z1-inbox/INDEX.yaml", index([("Q-G-OPEN", "ratified"), ("Q-G-TICKED", "ratified"), ("Q-G-TAP", "ratified")]))
+            git("add", "-A"); git("commit", "-q", "-m", "ratify all")
+            g2 = pr_guard(gd, base)
+            ok &= [e["q_id"] for e in g2["errors"]] == ["Q-G-OPEN"] and g2["errors"][0]["open_items"] == ["the question"] \
+                and "::error file=z1-inbox/2026-11-28/Q-G-OPEN.md::Q-G-OPEN would be RATIFIED" in guard_report(g2)
+            ok &= subprocess.run([sys.executable, os.path.abspath(__file__), "--guard", "--base", base, "--root", gd], capture_output=True, text=True).returncode == 1
+            git("checkout", "-q", base, "--", "z1-inbox/INDEX.yaml")
+            ok &= subprocess.run([sys.executable, os.path.abspath(__file__), "--guard", "--base", base, "--root", gd], capture_output=True, text=True).returncode == 0
+        finally:
+            shutil.rmtree(gd, ignore_errors=True)
+        print("1.2.0 guard: ratify with open items → ERROR naming them (exit 1); filing/editing with open items → WARNING; ticked and tapped → clean →", ok)
     finally:
         shutil.rmtree(td, ignore_errors=True)
     print("SELF-TEST", "PASS" if ok else "FAIL")
@@ -478,12 +657,24 @@ def main() -> int:
     g = ap.add_mutually_exclusive_group()
     g.add_argument("--check", action="store_true", help="plan only; exit 1 if something is waiting to be reconciled")
     g.add_argument("--apply", action="store_true", help="write the ruling file, INDEX.yaml and Z1_INBOX_INDEX.md")
+    g.add_argument("--guard", action="store_true", help="pull-request check against --base: exit 1 if it would ratify a candidate with unticked Z2 Review Checklist items")
     g.add_argument("--self-test", "--smoke-test", dest="self_test", action="store_true")
+    ap.add_argument("--base", default="", help="with --guard: the commit the pull request branches from")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--root", default=ROOT, help=argparse.SUPPRESS)
     a = ap.parse_args()
     if a.self_test:
         return selftest()
+    if a.guard:
+        if not a.base:
+            print("--guard needs --base <sha>", file=sys.stderr)
+            return 2
+        gr = pr_guard(a.root, a.base)
+        print(json.dumps(gr, indent=1) if a.json else guard_report(gr))
+        summary = os.environ.get("GITHUB_STEP_SUMMARY")
+        if summary:
+            open(summary, "a", encoding="utf-8").write(guard_summary(gr) + "\n")
+        return 1 if gr["errors"] else 0
     p = plan(a.root)
     if a.apply:
         apply(a.root, p)

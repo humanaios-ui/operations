@@ -1,7 +1,7 @@
 version: 1
 generated: '2026-10-27'
 counts:
-  candidates: 143
+  candidates: 145
   records: 97
 ratifiers:
 - Night
@@ -41,6 +41,20 @@ candidates:
   status: awaiting_z2
   tier: 0
   note: "Night asked in session on 2026-11-28 for one research pull and then to file the top 3. Read-only pull; no outreach or runs approved. The merge of this pull request is the ruling. Falsifier stated."
+- q_id: Q-REOPEN-MERGE-RATIFIED-ITEMS-01
+  title: "Questions a merge filed but nobody answered, put back in front of Z2 (Q-DOCREVIEW-01's nine, and the other candidates ratified by merge with open items)"
+  path: "z1-inbox/2026-11-28/Q-REOPEN-MERGE-RATIFIED-ITEMS-01.md"
+  submitted: '2026-11-28'
+  status: awaiting_z2
+  tier: 0
+  note: "Night asked on 2026-11-28 for a mitigation after PR #1387 signed Q-DOCREVIEW-01 with nine unticked checklist items and the index stopped listing them. Appends; no signed file is touched. Decides nothing for Night: it lists the open questions again. Awaiting Z2 on purpose, so the index prints them. Falsifier stated."
+- q_id: Q-MERGE-NEEDS-CLOSED-CHECKLIST-01
+  title: "A merge ratifies a candidate only when its Z2 Review Checklist has no unticked item (narrows the 2026-11-25 ruling; reconcile 1.2.0 and a pull-request check)"
+  path: "z1-inbox/2026-11-28/Q-MERGE-NEEDS-CLOSED-CHECKLIST-01.md"
+  submitted: '2026-11-28'
+  status: awaiting_z2
+  tier: 2
+  note: "Night asked on 2026-11-28 to reduce the likelihood of a premature merge. The rule only withholds a signature; it signs and decides nothing. Touches gate paths (z2_ratification_gate.yml, tools/intent_os_reconcile_v1_0.py), so Tier 2. Falsifier stated."
 - q_id: Q-AEO-GEO-AI-LOUNGE-01
   title: "AI Lounge as an AEO/GEO mirror of GitHub, and a resource mine (perks, tools, member repos)"
   path: "z1-inbox/2026-11-28/Q-AEO-GEO-AI-LOUNGE-01.md"
