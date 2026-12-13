@@ -158,6 +158,15 @@ def authorize_security_action(
             ["program_policy_review_evidence_missing"],
         )
 
+    # An empty list is meaningful only after successful exclusion retrieval.
+    if graph.exclusions_state != "OBSERVED" or graph.exclusions_error is not None:
+        return SecurityAuthorizationDecision(
+            "humanaios.security-authorization-decision.v1",
+            AuthorizationState.SCOPE_CLARIFICATION_REQUIRED,
+            request.asset_identifier,
+            ["scope_exclusions_not_verified"],
+        )
+
     if request.requested_finding_category:
         requested = _normalized(request.requested_finding_category)
         for exclusion in graph.exclusions:
