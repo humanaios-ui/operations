@@ -37,3 +37,7 @@ When you present the user with a decision, include an ROI for each option, with 
 ## Independent research contribution
 
 [Research work packages and evidence submission](docs/research/INDEPENDENT_CONTRIBUTORS.md) describes optional reproducer, challenger, methods reviewer and outcome verifier roles. Candidate issues are discovery only. Passive visitors need not report or be scored. Respect blind packet release, existing admission, privacy and human authority. No new permissions.
+
+## Evidence-bound prompt research
+
+For authorized assigned work, see [Agent prompt research](docs/AGENT_PROMPT_RESEARCH.md) for P01–P04, retrieval coverage and comparative tests. Approved research methods only; no automatic prompt promotion, additional permissions or change to frozen research arms. Existing authority and entry/exit rules remain unchanged.
