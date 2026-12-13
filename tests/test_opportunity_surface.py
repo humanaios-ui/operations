@@ -329,6 +329,54 @@ class OpportunitySurfaceTests(unittest.TestCase):
         self.assertEqual(experience_gap["category"], "SOURCE_UNKNOWN")
         self.assertEqual(card["eligibility_status"], "UNASSESSED")
 
+    def test_unreferenced_partial_required_remains_unknown_and_blocks_bridge(self):
+        data = json.loads(QUALIFICATION_FIXTURE.read_text(encoding="utf-8"))
+        # Keep one documented DUTY anchor and only this REQUIRED gap. Without
+        # the second fixture's independent unknown, the old PARTIAL score
+        # incorrectly left the pathway at BRIDGE.
+        data["opportunity"]["requirements"] = data["opportunity"]["requirements"][:2]
+        requirement = data["opportunity"]["requirements"][1]
+        requirement["mapping_state"] = "PARTIAL"
+        requirement["evidence_refs"] = []
+        card = project_qualification_card(data)
+        row = next(gap for gap in card["gaps"] if gap["requirement"] == requirement["label"])
+        self.assertEqual(row["mapping_state"], "UNKNOWN")
+        self.assertEqual(card["mandatory_unknowns"], [requirement["label"]])
+        self.assertEqual(card["pathway_classification"], "FRONTIER")
+        self.assertIsNone(card["advancement_path"])
+        self.assertEqual(card["eligibility_status"], "UNASSESSED")
+        self.assertFalse(card["can_submit_application"])
+        self.assertEqual(card["authority_effect"], "NONE")
+
+    def test_referenced_partial_mapping_is_preserved(self):
+        data = json.loads(QUALIFICATION_FIXTURE.read_text(encoding="utf-8"))
+        requirement = data["opportunity"]["requirements"][1]
+        requirement["mapping_state"] = "PARTIAL"
+        requirement["evidence_refs"] = ["SYNTHETIC-EHR-REPORT"]
+        card = project_qualification_card(data)
+        row = next(gap for gap in card["gaps"] if gap["requirement"] == requirement["label"])
+        self.assertEqual(row["mapping_state"], "PARTIAL")
+        self.assertEqual(card["eligibility_status"], "UNASSESSED")
+
+    def test_unreferenced_partial_duty_and_preference_do_not_create_mandatory_unknowns(self):
+        baseline = project_qualification_card(
+            json.loads(QUALIFICATION_FIXTURE.read_text(encoding="utf-8"))
+        )["mandatory_unknowns"]
+        for index in (0, 3):
+            with self.subTest(kind=index):
+                data = json.loads(QUALIFICATION_FIXTURE.read_text(encoding="utf-8"))
+                requirement = data["opportunity"]["requirements"][index]
+                requirement["mapping_state"] = "PARTIAL"
+                requirement["evidence_refs"] = []
+                card = project_qualification_card(data)
+                row = next(
+                    gap for gap in card["gaps"]
+                    if gap["requirement"] == requirement["label"]
+                )
+                self.assertEqual(row["mapping_state"], "UNKNOWN")
+                self.assertEqual(card["mandatory_unknowns"], baseline)
+                self.assertEqual(card["eligibility_status"], "UNASSESSED")
+
     def test_explicit_source_exclusion_is_a_blocker_not_an_eligibility_decision(self):
         data = json.loads(QUALIFICATION_FIXTURE.read_text(encoding="utf-8"))
         requirement = data["opportunity"]["requirements"][1]
