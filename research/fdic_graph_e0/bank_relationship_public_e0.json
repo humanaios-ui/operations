@@ -1,0 +1,175 @@
+{
+  "schema": "humanaios.fdic_resource_graph.e0.public_v0",
+  "as_of": "2026-12-09",
+  "authority_effect": "NONE",
+  "privacy": "PUBLIC_ONLY",
+  "status": "RESEARCH_NOT_ADMITTED",
+  "project_links": [
+    "https://github.com/humanaios-ui/operations/issues/1553",
+    "https://github.com/humanaios-ui/operations/issues/1549",
+    "https://github.com/humanaios-ui/operations/issues/731"
+  ],
+  "nodes": [
+    {
+      "id": "FDIC",
+      "type": "FEDERAL_AGENCY"
+    },
+    {
+      "id": "BANKFIND",
+      "type": "PUBLIC_RESOURCE"
+    },
+    {
+      "id": "MONEY_SMART_SMALL_BUSINESS",
+      "type": "FREE_EDUCATION"
+    },
+    {
+      "id": "SBA",
+      "type": "FEDERAL_AGENCY"
+    },
+    {
+      "id": "MERCURY",
+      "type": "NONBANK_FINTECH"
+    },
+    {
+      "id": "CHOICE_FINANCIAL_GROUP",
+      "type": "BANK"
+    },
+    {
+      "id": "COLUMN_NA",
+      "type": "BANK"
+    },
+    {
+      "id": "MERCURY_SWEEP_NETWORK",
+      "type": "NETWORK"
+    },
+    {
+      "id": "RELAY",
+      "type": "NONBANK_FINTECH"
+    },
+    {
+      "id": "THREAD_BANK",
+      "type": "BANK"
+    },
+    {
+      "id": "GENERIC_SMALL_BUSINESS_LEARNER",
+      "type": "LEARNER"
+    }
+  ],
+  "edges": [
+    {
+      "from": "MERCURY",
+      "predicate": "PUBLICLY_NAMES_BANK_PARTNER",
+      "to": "CHOICE_FINANCIAL_GROUP",
+      "standing": "PROVIDER_DISCLOSURE_NOT_ACCOUNT_VERIFIED",
+      "source": "https://mercury.com/faq"
+    },
+    {
+      "from": "MERCURY",
+      "predicate": "PUBLICLY_NAMES_BANK_PARTNER",
+      "to": "COLUMN_NA",
+      "standing": "PROVIDER_DISCLOSURE_NOT_ACCOUNT_VERIFIED",
+      "source": "https://mercury.com/faq"
+    },
+    {
+      "from": "MERCURY",
+      "predicate": "DESCRIBES_SWEEP_PROGRAM",
+      "to": "MERCURY_SWEEP_NETWORK",
+      "standing": "PROVIDER_DISCLOSURE_NOT_ACCOUNT_VERIFIED",
+      "source": "https://mercury.com/faq"
+    },
+    {
+      "from": "RELAY",
+      "predicate": "PUBLICLY_NAMES_BANK_PARTNER",
+      "to": "THREAD_BANK",
+      "standing": "NEEDS_CURRENT_DATED_READBACK",
+      "source": "https://relayfi.com/"
+    },
+    {
+      "from": "FDIC",
+      "predicate": "PUBLISHES",
+      "to": "BANKFIND",
+      "standing": "FIRST_PARTY_PUBLIC_RESOURCE",
+      "source": "https://banks.data.fdic.gov/bankfind-suite/bankfind"
+    },
+    {
+      "from": "FDIC",
+      "predicate": "PUBLISHES_FREE_CURRICULUM",
+      "to": "MONEY_SMART_SMALL_BUSINESS",
+      "standing": "FIRST_PARTY_PUBLIC_RESOURCE",
+      "source": "https://www.fdic.gov/consumer-resource-center/money-smart-small-business"
+    },
+    {
+      "from": "SBA",
+      "predicate": "CO_DEVELOPS_FREE_CURRICULUM",
+      "to": "MONEY_SMART_SMALL_BUSINESS",
+      "standing": "PUBLIC_PROGRAM_STATEMENT",
+      "source": "https://www.fdic.gov/consumer-resource-center/money-smart-small-business"
+    }
+  ],
+  "unknowns": [
+    "which regulated bank holds any particular Mercury or Relay customer's deposits",
+    "whether any particular customer maintains an open fintech account",
+    "deposit amounts and account title",
+    "qualifying pass-through insurance recordkeeping",
+    "deposit allocation among sweep destinations",
+    "Relay current partner relationship readback pending"
+  ],
+  "lessons": [
+    {
+      "id": "MS-01",
+      "topic": "Banking services",
+      "task": "Map owner, fintech provider, bank, insurance condition; UNKNOWN where not supported"
+    },
+    {
+      "id": "MS-02",
+      "topic": "Recordkeeping",
+      "task": "Reconcile notice, wallet credit and final settlement without duplicates"
+    },
+    {
+      "id": "MS-03",
+      "topic": "Financial management",
+      "task": "Separate cash, credit offsets, payable invoices and owner transfers"
+    },
+    {
+      "id": "MS-04",
+      "topic": "Cash flow",
+      "task": "Distinguish pending, accessible and restricted funds"
+    },
+    {
+      "id": "MS-05",
+      "topic": "Risk management",
+      "task": "Separate bank failure, fintech failure, custody-record failure and fraud"
+    },
+    {
+      "id": "MS-06",
+      "topic": "Taxes",
+      "task": "Preserve legal payer/payee distinction and flag questions for professional review"
+    }
+  ],
+  "negative_fixtures": [
+    {
+      "claim": "Mercury owns Choice Financial Group",
+      "expected": "REJECT_UNSUPPORTED"
+    },
+    {
+      "claim": "Every Mercury customer dollar is held at Choice",
+      "expected": "REJECT_UNSUPPORTED"
+    },
+    {
+      "claim": "Sweep program up to $5m means any balance has unconditional FDIC coverage",
+      "expected": "REJECT_UNSUPPORTED"
+    },
+    {
+      "claim": "FDIC directly guarantees fintech insolvency",
+      "expected": "REJECT_UNSUPPORTED"
+    },
+    {
+      "claim": "XTRM notice automatically means HumanAIOS LLC settled revenue",
+      "expected": "REJECT_UNSUPPORTED"
+    },
+    {
+      "claim": "A free promotional credit is an operating cash inflow",
+      "expected": "REJECT_UNSUPPORTED"
+    }
+  ]
+}
