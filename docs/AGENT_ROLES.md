@@ -30,6 +30,7 @@ Rules every agent follows:
 | Authority, zones, ratification | `GOVERNANCE.md`, `CLAUDE.md` | link, not copy |
 | Admission / coordinator rules | `REPOSITORY_COORDINATOR_POLICY.json`, `COORDINATION_PROTOCOL.md` | link |
 | Visit ENTER/EXIT reflex | `AGENTS.md`, `docs/AGENT_COORDINATION_REFLEX_PILOT.md` | link |
+| Evidence-first relationship discovery (advisory) | [`AGENTS.md`](../AGENTS.md#evidence-first-relationship-discovery-advisory-research-practice) | link, not copy |
 | Copilot PR gotchas and local checks | `.github/copilot-instructions.md` | link |
 | Workflow inventory | `.github/WORKFLOWS.md` | link |
 | CI triage findings | `docs/CI_TRIAGE_2026-11.md` | link |
