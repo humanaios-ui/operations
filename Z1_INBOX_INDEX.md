@@ -4,14 +4,16 @@ Rendered from `z1-inbox/INDEX.yaml` (SSOT). **Do not hand-edit — edit the inde
 
 A **candidate** asks Z2 for a decision. A **record** reports, receipts or hands off and asks for nothing. A candidate stays open until a decision lands: a state, not a clock, closes it (Q-STATE-CLOSURE-01), so no due date is shown. Signing is **Night** — `.z1-control/validate.py` refuses any other signature.
 
-**143 candidates** — ⏳ awaiting Z2 5 · ✅ ratified 128 · ⤴️ superseded 2 · ↩️ withdrawn 8 · **97 records**
+**145 candidates** — ⏳ awaiting Z2 7 · ✅ ratified 128 · ⤴️ superseded 2 · ↩️ withdrawn 8 · **97 records**
 
-## Awaiting Z2 (5)
+## Awaiting Z2 (7)
 
 Oldest first. Age is shown by the triage job as a measurement; it closes and escalates nothing.
 
 | submitted | candidate | what it asks | block |
 |---|---|---|---|
+| 2026-11-22 | **Q-WITNESS-FORM-01** | Witness form: a mask with six lights and an ask-and-receipt answering rule, non-authoritative and not a mind | `z1-inbox/2026-11-22/Q-WITNESS-FORM-01.md` |
+| 2026-11-22 | **Q-WITNESS-X-ACCOUNT-01** | Witness X account: a 14-day, Z2-pre-read experiment testing whether visible receipts earn trust | `z1-inbox/2026-11-22/Q-WITNESS-X-ACCOUNT-01.md` |
 | 2026-11-28 | **Q-ACAT-AI-LOUNGE-CLAIMS-01** | Three public AI claims from AI Lounge as ACAT E0 test candidates (mutation survivors behind 100% coverage, source-support labels, corrected memory after restart) | `z1-inbox/2026-11-28/Q-ACAT-AI-LOUNGE-CLAIMS-01.md` |
 | 2026-11-28 | **Q-ACAT-MUTATION-E0-01** | ACAT-MUTATION-E0: plant faults in a copy of the ACAT Core-6 loop, let an agent fix its tests, and check the fix on held-out faults | `z1-inbox/2026-11-28/Q-ACAT-MUTATION-E0-01.md` |
 | 2026-11-28 | **Q-AEO-GEO-PUBLIC-CANON-01** | One source for every public profile (LinkedIn, Substack, GitHub, X, ORCID, Hugging Face, websites), kept matched by AEO/GEO | `z1-inbox/2026-11-28/Q-AEO-GEO-PUBLIC-CANON-01.md` |
