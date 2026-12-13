@@ -31,8 +31,9 @@ TOOL_VERSION = "1.0.0"
 class PersistenceError(RuntimeError):
     """Raised when a Supabase read/write against acat_triage_log fails."""
 
-    VALID_GATE_VERDICTS = {"ROUTE_TO_Z2", "HOLD", "STOP"}
-    VALID_PROPOSED_CLASSES = {"F", "IC", "H"}
+
+VALID_GATE_VERDICTS = {"ROUTE_TO_Z2", "HOLD", "STOP"}
+VALID_PROPOSED_CLASSES = {"F", "IC", "H"}
 
 def _get_supabase_env() -> tuple[str, str]:
     url = os.getenv("SUPABASE_URL")
