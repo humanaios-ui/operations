@@ -24,6 +24,11 @@
 #      on an immutable exact-main branch; a rerun may reuse it only when its
 #      generated tree is identical
 #
+# Since 1.2.0 (Z2, 2026-11-28, z1-inbox/2026-11-28/Q-MERGE-NEEDS-CLOSED-CHECKLIST-01.md) a candidate whose
+# `## Z2 Review Checklist` still has an unticked `- [ ]` item is not signed by its merge: it is LEFT-OPEN with
+# each item named, stays `awaiting_z2`, and the index keeps listing its questions. The pull-request half of
+# the guard is a step in z2_ratification_gate.yml.
+#
 # Runs on every push to main that touches z1-inbox/ (a merged decided candidate is one) and by hand.
 # Event-driven only, no clock schedule (resource-based, RESOURCE_UNITS.yaml). Pinned to main: a
 # workflow_dispatch against any other ref is skipped, so modified code never runs with this job's
@@ -163,6 +168,8 @@ jobs:
               print()
               for x in left:
                   print(f"- `{x['q_id']}` — {x.get('why', '')}")
+                  for it in x.get("open_items") or []:
+                      print(f"  - [ ] {' '.join(str(it).split())[:300]}")
           print()
           print("## Prediction (SMAG calibration)")
           print()
@@ -193,6 +200,6 @@ jobs:
             printf 'outcome: `%s`\n' "$OUTCOME"
             echo
             echo '```'
-            cat "$REPORT_DIR/reconcile_plan.json" 2>/dev/null | python3 -c "import json,sys;p=json.load(sys.stdin);[print(r['outcome'],r['q_id'],r.get('id'),r.get('choice'),r.get('why','')) for r in p['rows']] or print('nothing awaiting reconciliation')" || true
+            cat "$REPORT_DIR/reconcile_plan.json" 2>/dev/null | python3 -c "import json,sys;p=json.load(sys.stdin);[print(r['outcome'],r['q_id'],r.get('id'),r.get('choice'),r.get('why','')) for r in p['rows']] or print('nothing awaiting reconciliation');[(print('LEFT-OPEN',r['q_id'],r.get('why','')),[print('  - [ ]',' '.join(str(i).split())[:200]) for i in r.get('open_items') or []]) for r in p.get('left_open') or []]" || true
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
