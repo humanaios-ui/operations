@@ -1,0 +1,385 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 2050" width="100%" preserveAspectRatio="xMidYMin meet" role="img" aria-labelledby="t d" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">
+<title id="t">HumanAIOS Operations Systems Observatory E0 - cb46954c7b43</title>
+<desc id="d">Systems analysis of humanaios-ui/operations at SHA cb46954c7b43fe91227552ffb536ccfdcd5a45f4 observed 2026-12-06T22:00:54Z, generated 2026-12-06T22:00:54Z. Freshness FRESH: observed SHA equals default-branch head; observation within the 168 h limit. Disposition: NOT RELEASE-READY: observed failure or revoked authorization. Authority effect NONE. Indicators: Exact-head CI FAILURE / BLOCKER 2 failed / 31 ok / 266 skipped; Unresolved review threads PARTIAL / AWAITING &gt;= 316 (partial); Open PRs / issues INFORMATIONAL / PROPOSED 131 PRs / 206 issues; Verified outcomes (rungs 4-8) UNKNOWN / NOT RUN 0 of 5 demonstrated; Claims on HOLD / stale PARTIAL / AWAITING 1 HOLD / 0 stale of 31; Disposition FAILURE / BLOCKER NOT RELEASE-READY. Full text in OBSERVATORY_REPORT.md.</desc>
+<rect width="1600" height="2050" fill="#f6f8fa"/>
+<rect x="0" y="0" width="1600" height="118" fill="#0b2a4a"/>
+<text x="30" y="40" font-size="28" font-weight="bold" fill="#ffffff" text-anchor="start">HumanAIOS Operations - Systems Observatory E0</text>
+<text x="30" y="68" font-size="15" font-weight="normal" fill="#d6e4f5" text-anchor="start">Evidence-grounded projection of the ACTUAL repository state. Authority effect: NONE. Visualization is not authority.</text>
+<text x="30" y="92" font-size="15" font-weight="bold" fill="#ffffff" text-anchor="start">A  Repo humanaios-ui/operations | observed SHA cb46954c7b43 | observed 2026-12-06T22:00:54Z | generated 2026-12-06T22:00:54Z</text>
+<text x="30" y="111" font-size="14" font-weight="bold" fill="#b7f0c4" text-anchor="start">Freshness: FRESH - observed SHA equals default-branch head; observation within the 168 h limit</text>
+<rect x="1270" y="18" width="300" height="54" rx="6" fill="#ffffff" stroke="#ffffff" stroke-width="1"/>
+<circle cx="1293.0" cy="44.0" r="11.0" fill="#1a7f37"/><path d="M1287.5 44.0 l4.4 4.4 l7.699999999999999 -8.8" stroke="#fff" stroke-width="2" fill="none"/>
+<text x="1312" y="41" font-size="18" font-weight="bold" fill="#1a7f37" text-anchor="start">SNAPSHOT FRESH</text>
+<text x="1312" y="62" font-size="12" font-weight="normal" fill="#57606a" text-anchor="start">see status badge for freshness limits</text>
+<text x="30" y="148" font-size="16" font-weight="bold" fill="#1f2328" text-anchor="start">B  Executive summary - indicators carry a text label, shape and counts (no invented percentages)</text>
+<rect x="30.0" y="160" width="245.0" height="92" rx="6" fill="#ffffff" stroke="#c62828" stroke-width="2"/>
+<rect x="40.0" y="170" width="16" height="16" fill="#c62828"/><path d="M43.0 173 l10 10 m0 -10 l-10 10" stroke="#fff" stroke-width="2"/>
+<text x="64.0" y="183" font-size="13" font-weight="bold" fill="#1f2328" text-anchor="start">Exact-head CI</text>
+<text x="42.0" y="210" font-size="15" font-weight="bold" fill="#c62828" text-anchor="start">2 failed / 31 ok / 266 skipped</text>
+<text x="42.0" y="246" font-size="11" font-weight="normal" fill="#57606a" text-anchor="start">FAILURE / BLOCKER</text>
+<rect x="289.0" y="160" width="245.0" height="92" rx="6" fill="#ffffff" stroke="#b35900" stroke-width="2"/>
+<path d="M307.0 170 l8.0 16 h-16 z" fill="#b35900"/><rect x="306.0" y="175.6" width="2" height="5.6" fill="#fff"/>
+<text x="323.0" y="183" font-size="13" font-weight="bold" fill="#1f2328" text-anchor="start">Unresolved review threads</text>
+<text x="301.0" y="210" font-size="15" font-weight="bold" fill="#b35900" text-anchor="start">&gt;= 316 (partial)</text>
+<text x="301.0" y="246" font-size="11" font-weight="normal" fill="#57606a" text-anchor="start">PARTIAL / AWAITING</text>
+<rect x="548.0" y="160" width="245.0" height="92" rx="6" fill="#ffffff" stroke="#0b5cad" stroke-width="2"/>
+<rect x="558.0" y="170" width="16" height="16" rx="4" fill="none" stroke="#0b5cad" stroke-width="2"/><text x="566.0" y="183.12" font-size="12.8" font-weight="bold" fill="#0b5cad" text-anchor="middle">i</text>
+<text x="582.0" y="183" font-size="13" font-weight="bold" fill="#1f2328" text-anchor="start">Open PRs / issues</text>
+<text x="560.0" y="210" font-size="15" font-weight="bold" fill="#0b5cad" text-anchor="start">131 PRs / 206 issues</text>
+<text x="560.0" y="246" font-size="11" font-weight="normal" fill="#57606a" text-anchor="start">INFORMATIONAL / PROPOSED</text>
+<rect x="807.0" y="160" width="245.0" height="92" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="2"/>
+<path d="M825.0 170 l8.0 8.0 l-8.0 8.0 l-8.0 -8.0 z" fill="none" stroke="#57606a" stroke-width="2"/><text x="825.0" y="182.8" font-size="12.8" fill="#57606a" text-anchor="middle">?</text>
+<text x="841.0" y="183" font-size="13" font-weight="bold" fill="#1f2328" text-anchor="start">Verified outcomes (rungs 4-8)</text>
+<text x="819.0" y="210" font-size="15" font-weight="bold" fill="#57606a" text-anchor="start">0 of 5 demonstrated</text>
+<text x="819.0" y="246" font-size="11" font-weight="normal" fill="#57606a" text-anchor="start">UNKNOWN / NOT RUN</text>
+<rect x="1066.0" y="160" width="245.0" height="92" rx="6" fill="#ffffff" stroke="#b35900" stroke-width="2"/>
+<path d="M1084.0 170 l8.0 16 h-16 z" fill="#b35900"/><rect x="1083.0" y="175.6" width="2" height="5.6" fill="#fff"/>
+<text x="1100.0" y="183" font-size="13" font-weight="bold" fill="#1f2328" text-anchor="start">Claims on HOLD / stale</text>
+<text x="1078.0" y="210" font-size="15" font-weight="bold" fill="#b35900" text-anchor="start">1 HOLD / 0 stale of 31</text>
+<text x="1078.0" y="246" font-size="11" font-weight="normal" fill="#57606a" text-anchor="start">PARTIAL / AWAITING</text>
+<rect x="1325.0" y="160" width="245.0" height="92" rx="6" fill="#ffffff" stroke="#c62828" stroke-width="2"/>
+<rect x="1335.0" y="170" width="16" height="16" fill="#c62828"/><path d="M1338.0 173 l10 10 m0 -10 l-10 10" stroke="#fff" stroke-width="2"/>
+<text x="1359.0" y="183" font-size="13" font-weight="bold" fill="#1f2328" text-anchor="start">Disposition</text>
+<text x="1337.0" y="210" font-size="15" font-weight="bold" fill="#c62828" text-anchor="start">NOT RELEASE-READY</text>
+<text x="1337.0" y="246" font-size="11" font-weight="normal" fill="#57606a" text-anchor="start">FAILURE / BLOCKER</text>
+<rect x="30" y="270" width="1540" height="330" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+<rect x="30" y="270" width="36" height="28" rx="6" fill="#0b2a4a"/>
+<text x="48" y="290" font-size="16" font-weight="bold" fill="#ffffff" text-anchor="middle">D</text>
+<text x="76" y="290" font-size="16" font-weight="bold" fill="#1f2328" text-anchor="start">Architecture &amp; dependency map - evidence chain, component graph (solid = observed in repo, dashed = proposed / not found)</text>
+<rect x="50.0" y="310" width="164.75" height="58" rx="6" fill="#f6f8fa" stroke="#0b5cad" stroke-width="2"/>
+<rect x="56.0" y="316" width="13" height="13" rx="4" fill="none" stroke="#0b5cad" stroke-width="2"/><text x="62.5" y="326.66" font-size="10.4" font-weight="bold" fill="#0b5cad" text-anchor="middle">i</text>
+<text x="75.0" y="328" font-size="14" font-weight="bold" fill="#1f2328" text-anchor="start">Intention</text>
+<text x="56.0" y="350" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">native implementation</text>
+<path d="M217.75 339 h20 m-6 -5 l6 5 l-6 5" stroke="#57606a" stroke-width="2" fill="none"/>
+<rect x="240.75" y="310" width="164.75" height="58" rx="6" fill="#f6f8fa" stroke="#0b5cad" stroke-width="2"/>
+<rect x="246.75" y="316" width="13" height="13" rx="4" fill="none" stroke="#0b5cad" stroke-width="2"/><text x="253.25" y="326.66" font-size="10.4" font-weight="bold" fill="#0b5cad" text-anchor="middle">i</text>
+<text x="265.75" y="328" font-size="14" font-weight="bold" fill="#1f2328" text-anchor="start">Requirements</text>
+<text x="246.75" y="350" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">206 open issues</text>
+<path d="M408.5 339 h20 m-6 -5 l6 5 l-6 5" stroke="#57606a" stroke-width="2" fill="none"/>
+<rect x="431.5" y="310" width="164.75" height="58" rx="6" fill="#f6f8fa" stroke="#0b5cad" stroke-width="2"/>
+<rect x="437.5" y="316" width="13" height="13" rx="4" fill="none" stroke="#0b5cad" stroke-width="2"/><text x="444.0" y="326.66" font-size="10.4" font-weight="bold" fill="#0b5cad" text-anchor="middle">i</text>
+<text x="456.5" y="328" font-size="14" font-weight="bold" fill="#1f2328" text-anchor="start">Resources</text>
+<text x="437.5" y="350" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">native implementation</text>
+<path d="M599.25 339 h20 m-6 -5 l6 5 l-6 5" stroke="#57606a" stroke-width="2" fill="none"/>
+<rect x="622.25" y="310" width="164.75" height="58" rx="6" fill="#f6f8fa" stroke="#0b5cad" stroke-width="2"/>
+<rect x="628.25" y="316" width="13" height="13" rx="4" fill="none" stroke="#0b5cad" stroke-width="2"/><text x="634.75" y="326.66" font-size="10.4" font-weight="bold" fill="#0b5cad" text-anchor="middle">i</text>
+<text x="647.25" y="328" font-size="14" font-weight="bold" fill="#1f2328" text-anchor="start">Tasks</text>
+<text x="628.25" y="350" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">131 open PRs</text>
+<path d="M790.0 339 h20 m-6 -5 l6 5 l-6 5" stroke="#57606a" stroke-width="2" fill="none"/>
+<rect x="813.0" y="310" width="164.75" height="58" rx="6" fill="#f6f8fa" stroke="#0b5cad" stroke-width="2"/>
+<rect x="819.0" y="316" width="13" height="13" rx="4" fill="none" stroke="#0b5cad" stroke-width="2"/><text x="825.5" y="326.66" font-size="10.4" font-weight="bold" fill="#0b5cad" text-anchor="middle">i</text>
+<text x="838.0" y="328" font-size="14" font-weight="bold" fill="#1f2328" text-anchor="start">Implementation</text>
+<text x="819.0" y="350" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">872 merged PRs</text>
+<path d="M980.75 339 h20 m-6 -5 l6 5 l-6 5" stroke="#57606a" stroke-width="2" fill="none"/>
+<rect x="1003.75" y="310" width="164.75" height="58" rx="6" fill="#f6f8fa" stroke="#c62828" stroke-width="2"/>
+<rect x="1009.75" y="316" width="13" height="13" fill="#c62828"/><path d="M1012.75 319 l7 7 m0 -7 l-7 7" stroke="#fff" stroke-width="2"/>
+<text x="1028.75" y="328" font-size="14" font-weight="bold" fill="#1f2328" text-anchor="start">Tests</text>
+<text x="1009.75" y="350" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">2 failed @ exact head</text>
+<path d="M1171.5 339 h20 m-6 -5 l6 5 l-6 5" stroke="#57606a" stroke-width="2" fill="none"/>
+<rect x="1194.5" y="310" width="164.75" height="58" rx="6" fill="#f6f8fa" stroke="#0b5cad" stroke-width="2"/>
+<rect x="1200.5" y="316" width="13" height="13" rx="4" fill="none" stroke="#0b5cad" stroke-width="2"/><text x="1207.0" y="326.66" font-size="10.4" font-weight="bold" fill="#0b5cad" text-anchor="middle">i</text>
+<text x="1219.5" y="328" font-size="14" font-weight="bold" fill="#1f2328" text-anchor="start">Findings</text>
+<text x="1200.5" y="350" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">102 IDs (unverified)</text>
+<path d="M1362.25 339 h20 m-6 -5 l6 5 l-6 5" stroke="#57606a" stroke-width="2" fill="none"/>
+<rect x="1385.25" y="310" width="164.75" height="58" rx="6" fill="#f6f8fa" stroke="#57606a" stroke-width="2"/>
+<path d="M1397.75 316 l6.5 6.5 l-6.5 6.5 l-6.5 -6.5 z" fill="none" stroke="#57606a" stroke-width="2"/><text x="1397.75" y="326.4" font-size="10.4" fill="#57606a" text-anchor="middle">?</text>
+<text x="1410.25" y="328" font-size="14" font-weight="bold" fill="#1f2328" text-anchor="start">Outcomes</text>
+<text x="1391.25" y="350" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">UNKNOWN (not measured)</text>
+<path d="M132.5 449.0 L307.5 449.0" stroke="#1f2328" stroke-width="2.5"/>
+<path d="M307.5 449.0 L482.5 449.0" stroke="#1f2328" stroke-width="2.5"/>
+<path d="M307.5 449.0 L832.5 449.0" stroke="#1f2328" stroke-width="2.5"/>
+<path d="M307.5 539.0 L132.5 539.0" stroke="#1f2328" stroke-width="2.5"/>
+<path d="M482.5 539.0 L307.5 539.0" stroke="#1f2328" stroke-width="2.5"/>
+<path d="M1007.5 449.0 L832.5 449.0" stroke="#0b5cad" stroke-width="2.5" stroke-dasharray="7 5"/>
+<path d="M832.5 539.0 L132.5 539.0" stroke="#0b5cad" stroke-width="2.5" stroke-dasharray="7 5"/>
+<path d="M657.5 539.0 L307.5 539.0" stroke="#0b5cad" stroke-width="2.5" stroke-dasharray="7 5"/>
+<path d="M482.5 449.0 L657.5 449.0" stroke="#0b5cad" stroke-width="2.5" stroke-dasharray="7 5"/>
+<rect x="50" y="420" width="165" height="58" rx="6" fill="#ffffff" stroke="#0b5cad" stroke-width="2"/>
+<rect x="56" y="426" width="13" height="13" rx="4" fill="none" stroke="#0b5cad" stroke-width="2"/><text x="62.5" y="436.66" font-size="10.4" font-weight="bold" fill="#0b5cad" text-anchor="middle">i</text>
+<text x="75" y="438" font-size="14" font-weight="bold" fill="#1f2328" text-anchor="start">INTENT-OS</text>
+<text x="58" y="456" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">native implementation</text>
+<text x="58" y="472" font-size="11" font-weight="normal" fill="#57606a" text-anchor="start">present</text>
+<rect x="225" y="420" width="165" height="58" rx="6" fill="#ffffff" stroke="#0b5cad" stroke-width="2"/>
+<rect x="231" y="426" width="13" height="13" rx="4" fill="none" stroke="#0b5cad" stroke-width="2"/><text x="237.5" y="436.66" font-size="10.4" font-weight="bold" fill="#0b5cad" text-anchor="middle">i</text>
+<text x="250" y="438" font-size="14" font-weight="bold" fill="#1f2328" text-anchor="start">Resource Miner</text>
+<text x="233" y="456" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">native implementation</text>
+<text x="233" y="472" font-size="11" font-weight="normal" fill="#57606a" text-anchor="start">present</text>
+<rect x="400" y="420" width="165" height="58" rx="6" fill="#ffffff" stroke="#0b5cad" stroke-width="2"/>
+<rect x="406" y="426" width="13" height="13" rx="4" fill="none" stroke="#0b5cad" stroke-width="2"/><text x="412.5" y="436.66" font-size="10.4" font-weight="bold" fill="#0b5cad" text-anchor="middle">i</text>
+<text x="425" y="438" font-size="14" font-weight="bold" fill="#1f2328" text-anchor="start">Resource Brokerage</text>
+<text x="408" y="456" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">synthetic demonstration</text>
+<text x="408" y="472" font-size="11" font-weight="normal" fill="#57606a" text-anchor="start">present</text>
+<rect x="575" y="420" width="165" height="58" rx="6" fill="#ffffff" stroke="#0b5cad" stroke-width="2"/>
+<rect x="581" y="426" width="13" height="13" rx="4" fill="none" stroke="#0b5cad" stroke-width="2"/><text x="587.5" y="436.66" font-size="10.4" font-weight="bold" fill="#0b5cad" text-anchor="middle">i</text>
+<text x="600" y="438" font-size="14" font-weight="bold" fill="#1f2328" text-anchor="start">Resource utility</text>
+<text x="583" y="456" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">native implementation</text>
+<text x="583" y="472" font-size="11" font-weight="normal" fill="#57606a" text-anchor="start">present</text>
+<rect x="750" y="420" width="165" height="58" rx="6" fill="#ffffff" stroke="#0b5cad" stroke-width="2"/>
+<rect x="756" y="426" width="13" height="13" rx="4" fill="none" stroke="#0b5cad" stroke-width="2"/><text x="762.5" y="436.66" font-size="10.4" font-weight="bold" fill="#0b5cad" text-anchor="middle">i</text>
+<text x="775" y="438" font-size="14" font-weight="bold" fill="#1f2328" text-anchor="start">On-Track Reflex</text>
+<text x="758" y="456" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">native implementation</text>
+<text x="758" y="472" font-size="11" font-weight="normal" fill="#57606a" text-anchor="start">present</text>
+<rect x="925" y="420" width="165" height="58" rx="6" fill="#ffffff" stroke="#0b5cad" stroke-width="2"/>
+<rect x="931" y="426" width="13" height="13" rx="4" fill="none" stroke="#0b5cad" stroke-width="2"/><text x="937.5" y="436.66" font-size="10.4" font-weight="bold" fill="#0b5cad" text-anchor="middle">i</text>
+<text x="950" y="438" font-size="14" font-weight="bold" fill="#1f2328" text-anchor="start">ACAT</text>
+<text x="933" y="456" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">native implementation</text>
+<text x="933" y="472" font-size="11" font-weight="normal" fill="#57606a" text-anchor="start">present</text>
+<rect x="50" y="510" width="165" height="58" rx="6" fill="#ffffff" stroke="#0b5cad" stroke-width="2"/>
+<rect x="56" y="516" width="13" height="13" rx="4" fill="none" stroke="#0b5cad" stroke-width="2"/><text x="62.5" y="526.66" font-size="10.4" font-weight="bold" fill="#0b5cad" text-anchor="middle">i</text>
+<text x="75" y="528" font-size="14" font-weight="bold" fill="#1f2328" text-anchor="start">Session Graph</text>
+<text x="58" y="546" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">native implementation</text>
+<text x="58" y="562" font-size="11" font-weight="normal" fill="#57606a" text-anchor="start">present</text>
+<rect x="225" y="510" width="165" height="58" rx="6" fill="#ffffff" stroke="#0b5cad" stroke-width="2"/>
+<rect x="231" y="516" width="13" height="13" rx="4" fill="none" stroke="#0b5cad" stroke-width="2"/><text x="237.5" y="526.66" font-size="10.4" font-weight="bold" fill="#0b5cad" text-anchor="middle">i</text>
+<text x="250" y="528" font-size="14" font-weight="bold" fill="#1f2328" text-anchor="start">Witness</text>
+<text x="233" y="546" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">native implementation</text>
+<text x="233" y="562" font-size="11" font-weight="normal" fill="#57606a" text-anchor="start">present</text>
+<rect x="400" y="510" width="165" height="58" rx="6" fill="#ffffff" stroke="#0b5cad" stroke-width="2"/>
+<rect x="406" y="516" width="13" height="13" rx="4" fill="none" stroke="#0b5cad" stroke-width="2"/><text x="412.5" y="526.66" font-size="10.4" font-weight="bold" fill="#0b5cad" text-anchor="middle">i</text>
+<text x="425" y="528" font-size="14" font-weight="bold" fill="#1f2328" text-anchor="start">SCVC</text>
+<text x="408" y="546" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">native implementation</text>
+<text x="408" y="562" font-size="11" font-weight="normal" fill="#57606a" text-anchor="start">present</text>
+<rect x="575" y="510" width="165" height="58" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="2" stroke-dasharray="5 3"/>
+<path d="M587.5 516 l6.5 6.5 l-6.5 6.5 l-6.5 -6.5 z" fill="none" stroke="#57606a" stroke-width="2"/><text x="587.5" y="526.4" font-size="10.4" fill="#57606a" text-anchor="middle">?</text>
+<text x="600" y="528" font-size="14" font-weight="bold" fill="#1f2328" text-anchor="start">Truth Maintenance</text>
+<text x="583" y="546" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">proposed integration</text>
+<text x="583" y="562" font-size="11" font-weight="normal" fill="#57606a" text-anchor="start">path NOT FOUND</text>
+<rect x="750" y="510" width="165" height="58" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="2" stroke-dasharray="5 3"/>
+<path d="M762.5 516 l6.5 6.5 l-6.5 6.5 l-6.5 -6.5 z" fill="none" stroke="#57606a" stroke-width="2"/><text x="762.5" y="526.4" font-size="10.4" fill="#57606a" text-anchor="middle">?</text>
+<text x="775" y="528" font-size="14" font-weight="bold" fill="#1f2328" text-anchor="start">Signal Router</text>
+<text x="758" y="546" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">proposed integration</text>
+<text x="758" y="562" font-size="11" font-weight="normal" fill="#57606a" text-anchor="start">path NOT FOUND</text>
+<rect x="1110" y="390" width="430" height="190" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/>
+<text x="1122" y="410" font-size="14" font-weight="bold" fill="#1f2328" text-anchor="start">Loop (a process, not a claim of operation)</text>
+<rect x="1122" y="428" width="98" height="40" rx="6" fill="#ffffff" stroke="#0b5cad" stroke-width="1.5"/>
+<text x="1127" y="444" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">1 Observe</text>
+<path d="M1221 448 h6 m-3 -3 l3 3 l-3 3" stroke="#0b5cad" stroke-width="1.5" fill="none"/>
+<rect x="1226" y="428" width="98" height="40" rx="6" fill="#ffffff" stroke="#0b5cad" stroke-width="1.5"/>
+<text x="1231" y="444" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">2 Identify</text>
+<text x="1231" y="459" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">gap</text>
+<path d="M1325 448 h6 m-3 -3 l3 3 l-3 3" stroke="#0b5cad" stroke-width="1.5" fill="none"/>
+<rect x="1330" y="428" width="98" height="40" rx="6" fill="#ffffff" stroke="#0b5cad" stroke-width="1.5"/>
+<text x="1335" y="444" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">3 Match</text>
+<text x="1335" y="459" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">resource</text>
+<path d="M1429 448 h6 m-3 -3 l3 3 l-3 3" stroke="#0b5cad" stroke-width="1.5" fill="none"/>
+<rect x="1434" y="428" width="98" height="40" rx="6" fill="#ffffff" stroke="#0b5cad" stroke-width="1.5"/>
+<text x="1439" y="444" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">4 Perform</text>
+<text x="1439" y="459" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">work</text>
+<rect x="1122" y="490" width="98" height="40" rx="6" fill="#ffffff" stroke="#0b5cad" stroke-width="1.5"/>
+<text x="1127" y="506" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">5 Verify</text>
+<text x="1127" y="521" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">outcome</text>
+<path d="M1221 510 h6 m-3 -3 l3 3 l-3 3" stroke="#0b5cad" stroke-width="1.5" fill="none"/>
+<rect x="1226" y="490" width="98" height="40" rx="6" fill="#ffffff" stroke="#0b5cad" stroke-width="1.5"/>
+<text x="1231" y="506" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">6 Update</text>
+<text x="1231" y="521" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">evidence</text>
+<path d="M1325 510 h6 m-3 -3 l3 3 l-3 3" stroke="#0b5cad" stroke-width="1.5" fill="none"/>
+<rect x="1330" y="490" width="98" height="40" rx="6" fill="#ffffff" stroke="#0b5cad" stroke-width="1.5"/>
+<text x="1335" y="506" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">7 Reconsider</text>
+<text x="1335" y="521" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">next action</text>
+<text x="1122" y="560" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">7 returns to 1; update only claims whose inputs changed.</text>
+<path d="M50 592 h40" stroke="#1f2328" stroke-width="2.5"/>
+<text x="96" y="596" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">observed (evidence file present)</text>
+<path d="M330 592 h40" stroke="#0b5cad" stroke-width="2.5" stroke-dasharray="7 5"/>
+<text x="376" y="596" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">proposed / unverified relationship</text>
+<rect x="30" y="618" width="500.0" height="378" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+<rect x="30" y="618" width="36" height="28" rx="6" fill="#0b2a4a"/>
+<text x="48" y="638" font-size="16" font-weight="bold" fill="#ffffff" text-anchor="middle">C</text>
+<text x="76" y="638" font-size="16" font-weight="bold" fill="#1f2328" text-anchor="start">Development / research progression</text>
+<rect x="40" y="652" width="14" height="14" rx="4" fill="none" stroke="#0b5cad" stroke-width="2"/><text x="47.0" y="663.48" font-size="11.200000000000001" font-weight="bold" fill="#0b5cad" text-anchor="middle">i</text>
+<text x="60" y="664" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">[PRS_MERGED] Merged PRs (all time): 872</text>
+<text x="60" y="688" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">Most recently updated PRs (not a completion list):</text>
+<rect x="40" y="700" width="14" height="14" rx="4" fill="none" stroke="#0b5cad" stroke-width="2"/><text x="47.0" y="711.48" font-size="11.200000000000001" font-weight="bold" fill="#0b5cad" text-anchor="middle">i</text>
+<text x="60" y="712" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">PR #1542 [OPEN] Add internet check-in skill, generator and</text>
+<text x="60" y="731" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">daily draft workflow</text>
+<rect x="40" y="743" width="14" height="14" rx="4" fill="none" stroke="#0b5cad" stroke-width="2"/><text x="47.0" y="754.48" font-size="11.200000000000001" font-weight="bold" fill="#0b5cad" text-anchor="middle">i</text>
+<text x="60" y="755" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">PR #1485 [OPEN] Overnight/reland pr agent</text>
+<rect x="40" y="767" width="14" height="14" rx="4" fill="none" stroke="#0b5cad" stroke-width="2"/><text x="47.0" y="778.48" font-size="11.200000000000001" font-weight="bold" fill="#0b5cad" text-anchor="middle">i</text>
+<text x="60" y="779" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">PR #1490 [MERGED] [Z1] Report-only terminus and reviewer-word</text>
+<text x="60" y="798" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">checks for the PR-Agent re-land (WL-</text>
+<rect x="40" y="810" width="14" height="14" rx="4" fill="none" stroke="#0b5cad" stroke-width="2"/><text x="47.0" y="821.48" font-size="11.200000000000001" font-weight="bold" fill="#0b5cad" text-anchor="middle">i</text>
+<text x="60" y="822" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">PR #1531 [OPEN] [Z1][Research] FLTA-COOP-E1c —</text>
+<text x="60" y="841" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">evidence-backed operational cost study design</text>
+<rect x="40" y="853" width="14" height="14" rx="4" fill="none" stroke="#0b5cad" stroke-width="2"/><text x="47.0" y="864.48" font-size="11.200000000000001" font-weight="bold" fill="#0b5cad" text-anchor="middle">i</text>
+<text x="60" y="865" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">PR #1539 [OPEN] [Z1 draft] Document evidence-first</text>
+<text x="60" y="884" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">relationship discovery for repository agents</text>
+<rect x="40" y="896" width="14" height="14" rx="4" fill="none" stroke="#0b5cad" stroke-width="2"/><text x="47.0" y="907.48" font-size="11.200000000000001" font-weight="bold" fill="#0b5cad" text-anchor="middle">i</text>
+<text x="60" y="908" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">PR #1540 [OPEN] [Z1 research] Human-required workload E0 and</text>
+<text x="60" y="927" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">FLTA E1e source reconciliation</text>
+<text x="60" y="951" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">Merged != verified outcome. Progress is shown as dated</text>
+<text x="60" y="970" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">records only; no percentages.</text>
+<rect x="550.0" y="618" width="500.0" height="225" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+<rect x="550.0" y="618" width="36" height="28" rx="6" fill="#0b2a4a"/>
+<text x="568.0" y="638" font-size="16" font-weight="bold" fill="#ffffff" text-anchor="middle">E</text>
+<text x="596.0" y="638" font-size="16" font-weight="bold" fill="#1f2328" text-anchor="start">Repo &amp; CI status</text>
+<rect x="560.0" y="652" width="14" height="14" fill="#c62828"/><path d="M563.0 655 l8 8 m0 -8 l-8 8" stroke="#fff" stroke-width="2"/>
+<text x="580.0" y="664" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">[CI_HEAD] Hosted CI at exact head: 2 check run(s) FAILED at</text>
+<text x="580.0" y="683" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">exact head (ok 31, skipped 266, failed 2, pending 0)</text>
+<path d="M567.0 695 l7.0 14 h-14 z" fill="#b35900"/><rect x="566.0" y="699.9" width="2" height="4.8999999999999995" fill="#fff"/>
+<text x="580.0" y="707" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">[CI_CONTRADICTION] CONTRADICTION preserved: combined commit</text>
+<text x="580.0" y="726" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">status = success while 2 check run(s) failed at the same head</text>
+<rect x="560.0" y="738" width="14" height="14" fill="#c62828"/><path d="M563.0 741 l8 8 m0 -8 l-8 8" stroke="#fff" stroke-width="2"/>
+<text x="580.0" y="750" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">Failing at exact head: Apply authenticated PR coordinator</text>
+<text x="580.0" y="769" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">command; scan</text>
+<rect x="560.0" y="781" width="14" height="14" rx="4" fill="none" stroke="#0b5cad" stroke-width="2"/><text x="567.0" y="792.48" font-size="11.200000000000001" font-weight="bold" fill="#0b5cad" text-anchor="middle">i</text>
+<text x="580.0" y="793" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">[PRS_OPEN] Open pull requests: 131 (incl. drafts)</text>
+<rect x="560.0" y="805" width="14" height="14" rx="4" fill="none" stroke="#0b5cad" stroke-width="2"/><text x="567.0" y="816.48" font-size="11.200000000000001" font-weight="bold" fill="#0b5cad" text-anchor="middle">i</text>
+<text x="580.0" y="817" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">[ISSUES_OPEN] Open issues: 206</text>
+<rect x="1070.0" y="618" width="500.0" height="220" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+<rect x="1070.0" y="618" width="36" height="28" rx="6" fill="#0b2a4a"/>
+<text x="1088.0" y="638" font-size="16" font-weight="bold" fill="#ffffff" text-anchor="middle">F</text>
+<text x="1116.0" y="638" font-size="16" font-weight="bold" fill="#1f2328" text-anchor="start">Measured progress &amp; experimental results</text>
+<rect x="1080.0" y="652" width="14" height="14" rx="4" fill="none" stroke="#0b5cad" stroke-width="2"/><text x="1087.0" y="663.48" font-size="11.200000000000001" font-weight="bold" fill="#0b5cad" text-anchor="middle">i</text>
+<text x="1100.0" y="664" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">[FINDINGS] Registered finding/hypothesis IDs mentioned in</text>
+<text x="1100.0" y="683" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">REGISTERED.md: 102 distinct (not independently verified)</text>
+<rect x="1080.0" y="695" width="14" height="14" rx="4" fill="none" stroke="#0b5cad" stroke-width="2"/><text x="1087.0" y="706.48" font-size="11.200000000000001" font-weight="bold" fill="#0b5cad" text-anchor="middle">i</text>
+<text x="1100.0" y="707" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">[EXPERIMENTS] Experiment directories under experiments/: 28</text>
+<text x="1100.0" y="726" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">(results not ingested)</text>
+<path d="M1087.0 738 l7.0 7.0 l-7.0 7.0 l-7.0 -7.0 z" fill="none" stroke="#57606a" stroke-width="2"/><text x="1087.0" y="749.2" font-size="11.200000000000001" fill="#57606a" text-anchor="middle">?</text>
+<text x="1100.0" y="750" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">[TESTS_LOCAL] Locally tested (repository suite): UNKNOWN /</text>
+<text x="1100.0" y="769" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">not run by this generator</text>
+<path d="M1087.0 781 l7.0 7.0 l-7.0 7.0 l-7.0 -7.0 z" fill="none" stroke="#57606a" stroke-width="2"/><text x="1087.0" y="792.2" font-size="11.200000000000001" fill="#57606a" text-anchor="middle">?</text>
+<text x="1100.0" y="793" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">Experimental effect sizes / outcomes: UNKNOWN - none ingested</text>
+<text x="1100.0" y="812" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">by E0.</text>
+<rect x="30" y="1012" width="500.0" height="393" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+<rect x="30" y="1012" width="36" height="28" rx="6" fill="#0b2a4a"/>
+<text x="48" y="1032" font-size="16" font-weight="bold" fill="#ffffff" text-anchor="middle">G</text>
+<text x="76" y="1032" font-size="16" font-weight="bold" fill="#1f2328" text-anchor="start">Existing resources vs missing requirements</text>
+<rect x="40" y="1046" width="14" height="14" rx="4" fill="none" stroke="#0b5cad" stroke-width="2"/><text x="47.0" y="1057.48" font-size="11.200000000000001" font-weight="bold" fill="#0b5cad" text-anchor="middle">i</text>
+<text x="60" y="1058" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">INTENT-OS: NATIVE IMPLEMENTATION</text>
+<rect x="40" y="1070" width="14" height="14" rx="4" fill="none" stroke="#0b5cad" stroke-width="2"/><text x="47.0" y="1081.48" font-size="11.200000000000001" font-weight="bold" fill="#0b5cad" text-anchor="middle">i</text>
+<text x="60" y="1082" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">Resource Miner: NATIVE IMPLEMENTATION</text>
+<rect x="40" y="1094" width="14" height="14" rx="4" fill="none" stroke="#0b5cad" stroke-width="2"/><text x="47.0" y="1105.48" font-size="11.200000000000001" font-weight="bold" fill="#0b5cad" text-anchor="middle">i</text>
+<text x="60" y="1106" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">Resource Brokerage: SYNTHETIC DEMONSTRATION</text>
+<rect x="40" y="1118" width="14" height="14" rx="4" fill="none" stroke="#0b5cad" stroke-width="2"/><text x="47.0" y="1129.48" font-size="11.200000000000001" font-weight="bold" fill="#0b5cad" text-anchor="middle">i</text>
+<text x="60" y="1130" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">Session Graph: NATIVE IMPLEMENTATION</text>
+<path d="M47.0 1142 l7.0 7.0 l-7.0 7.0 l-7.0 -7.0 z" fill="none" stroke="#57606a" stroke-width="2"/><text x="47.0" y="1153.2" font-size="11.200000000000001" fill="#57606a" text-anchor="middle">?</text>
+<text x="60" y="1154" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">Truth Maintenance: PROPOSED INTEGRATION - evidence path NOT</text>
+<text x="60" y="1173" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">FOUND at SHA</text>
+<path d="M47.0 1185 l7.0 7.0 l-7.0 7.0 l-7.0 -7.0 z" fill="none" stroke="#57606a" stroke-width="2"/><text x="47.0" y="1196.2" font-size="11.200000000000001" fill="#57606a" text-anchor="middle">?</text>
+<text x="60" y="1197" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">Signal Router: PROPOSED INTEGRATION - evidence path NOT FOUND</text>
+<text x="60" y="1216" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">at SHA</text>
+<rect x="40" y="1228" width="14" height="14" rx="4" fill="none" stroke="#0b5cad" stroke-width="2"/><text x="47.0" y="1239.48" font-size="11.200000000000001" font-weight="bold" fill="#0b5cad" text-anchor="middle">i</text>
+<text x="60" y="1240" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">On-Track Reflex: NATIVE IMPLEMENTATION</text>
+<rect x="40" y="1252" width="14" height="14" rx="4" fill="none" stroke="#0b5cad" stroke-width="2"/><text x="47.0" y="1263.48" font-size="11.200000000000001" font-weight="bold" fill="#0b5cad" text-anchor="middle">i</text>
+<text x="60" y="1264" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">Witness: NATIVE IMPLEMENTATION</text>
+<rect x="40" y="1276" width="14" height="14" rx="4" fill="none" stroke="#0b5cad" stroke-width="2"/><text x="47.0" y="1287.48" font-size="11.200000000000001" font-weight="bold" fill="#0b5cad" text-anchor="middle">i</text>
+<text x="60" y="1288" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">SCVC: NATIVE IMPLEMENTATION</text>
+<rect x="40" y="1300" width="14" height="14" rx="4" fill="none" stroke="#0b5cad" stroke-width="2"/><text x="47.0" y="1311.48" font-size="11.200000000000001" font-weight="bold" fill="#0b5cad" text-anchor="middle">i</text>
+<text x="60" y="1312" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">ACAT: NATIVE IMPLEMENTATION</text>
+<rect x="40" y="1324" width="14" height="14" rx="4" fill="none" stroke="#0b5cad" stroke-width="2"/><text x="47.0" y="1335.48" font-size="11.200000000000001" font-weight="bold" fill="#0b5cad" text-anchor="middle">i</text>
+<text x="60" y="1336" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">Resource utility: NATIVE IMPLEMENTATION</text>
+<path d="M47.0 1348 l7.0 7.0 l-7.0 7.0 l-7.0 -7.0 z" fill="none" stroke="#57606a" stroke-width="2"/><text x="47.0" y="1359.2" font-size="11.200000000000001" fill="#57606a" text-anchor="middle">?</text>
+<text x="60" y="1360" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">Missing: independent verification, human outcome measurement,</text>
+<text x="60" y="1379" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">workload data.</text>
+<rect x="550.0" y="859" width="500.0" height="177" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+<rect x="550.0" y="859" width="36" height="28" rx="6" fill="#0b2a4a"/>
+<text x="568.0" y="879" font-size="16" font-weight="bold" fill="#ffffff" text-anchor="middle">H</text>
+<text x="596.0" y="879" font-size="16" font-weight="bold" fill="#1f2328" text-anchor="start">Open findings &amp; corrective priorities</text>
+<rect x="560.0" y="893" width="14" height="14" fill="#c62828"/><path d="M563.0 896 l8 8 m0 -8 l-8 8" stroke="#fff" stroke-width="2"/>
+<text x="580.0" y="905" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">[CI_HEAD] Hosted CI at exact head: 2 check run(s) FAILED at</text>
+<text x="580.0" y="924" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">exact head (ok 31, skipped 266, failed 2, pending 0)</text>
+<path d="M567.0 936 l7.0 14 h-14 z" fill="#b35900"/><rect x="566.0" y="940.9" width="2" height="4.8999999999999995" fill="#fff"/>
+<text x="580.0" y="948" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">[CI_CONTRADICTION] CONTRADICTION preserved: combined commit</text>
+<text x="580.0" y="967" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">status = success while 2 check run(s) failed at the same head</text>
+<path d="M567.0 979 l7.0 14 h-14 z" fill="#b35900"/><rect x="566.0" y="983.9" width="2" height="4.8999999999999995" fill="#fff"/>
+<text x="580.0" y="991" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">[THREADS] Unresolved review threads on open PRs: &gt;= 316</text>
+<text x="580.0" y="1010" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">(across 63 PR(s)); PARTIAL SCAN: 100 of 131 open PRs read</text>
+<rect x="1070.0" y="854" width="500.0" height="177" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+<rect x="1070.0" y="854" width="36" height="28" rx="6" fill="#0b2a4a"/>
+<text x="1088.0" y="874" font-size="16" font-weight="bold" fill="#ffffff" text-anchor="middle">I</text>
+<text x="1116.0" y="874" font-size="16" font-weight="bold" fill="#1f2328" text-anchor="start">Human-required vs agent-actionable</text>
+<rect x="1080.0" y="888" width="14" height="14" rx="4" fill="none" stroke="#0b5cad" stroke-width="2"/><text x="1087.0" y="899.48" font-size="11.200000000000001" font-weight="bold" fill="#0b5cad" text-anchor="middle">i</text>
+<text x="1100.0" y="900" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">HUMAN: decide on release blockers; independent verification;</text>
+<text x="1100.0" y="919" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">human acceptance; deployment authorization; README/public</text>
+<text x="1100.0" y="938" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">boundary review; enabling the update workflow.</text>
+<rect x="1080.0" y="950" width="14" height="14" rx="4" fill="none" stroke="#0b5cad" stroke-width="2"/><text x="1087.0" y="961.48" font-size="11.200000000000001" font-weight="bold" fill="#0b5cad" text-anchor="middle">i</text>
+<text x="1100.0" y="962" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">AGENT (read-only): triage failing checks, summarise threads,</text>
+<text x="1100.0" y="981" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">regenerate this dashboard in dry-run, propose fixes as PRs.</text>
+<path d="M1087.0 993 l7.0 7.0 l-7.0 7.0 l-7.0 -7.0 z" fill="none" stroke="#57606a" stroke-width="2"/><text x="1087.0" y="1004.2" font-size="11.200000000000001" fill="#57606a" text-anchor="middle">?</text>
+<text x="1100.0" y="1005" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">Human workload hours: UNKNOWN.</text>
+<rect x="30" y="1421" width="500.0" height="201" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+<rect x="30" y="1421" width="36" height="28" rx="6" fill="#0b2a4a"/>
+<text x="48" y="1441" font-size="16" font-weight="bold" fill="#ffffff" text-anchor="middle">J</text>
+<text x="76" y="1441" font-size="16" font-weight="bold" fill="#1f2328" text-anchor="start">Critical path to next verified outcome</text>
+<text x="60" y="1467" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">1. Triage the failing exact-head check runs (see claim</text>
+<text x="60" y="1486" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">CI_HEAD) and decide whether each is a release blocker.</text>
+<text x="60" y="1510" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">2. Resolve or explicitly defer the unresolved review threads.</text>
+<text x="60" y="1534" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">3. Resolve HOLD claims (conflicting/missing/malformed</text>
+<text x="60" y="1553" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">evidence) before relying on them.</text>
+<text x="60" y="1577" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">4. Obtain independent verification and a human outcome</text>
+<text x="60" y="1596" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">observation before any benefit claim.</text>
+<rect x="550.0" y="1052" width="500.0" height="302" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+<rect x="550.0" y="1052" width="36" height="28" rx="6" fill="#0b2a4a"/>
+<text x="568.0" y="1072" font-size="16" font-weight="bold" fill="#ffffff" text-anchor="middle">K</text>
+<text x="596.0" y="1072" font-size="16" font-weight="bold" fill="#1f2328" text-anchor="start">Evidence limits &amp; overall disposition</text>
+<rect x="560.0" y="1086" width="14" height="14" fill="#c62828"/><path d="M563.0 1089 l8 8 m0 -8 l-8 8" stroke="#fff" stroke-width="2"/>
+<text x="580.0" y="1098" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">DISPOSITION: NOT RELEASE-READY: observed failure or revoked</text>
+<text x="580.0" y="1117" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">authorization</text>
+<circle cx="567.0" cy="1136.0" r="7.0" fill="#1a7f37"/><path d="M563.5 1136.0 l2.8000000000000003 2.8000000000000003 l4.8999999999999995 -5.6000000000000005" stroke="#fff" stroke-width="2" fill="none"/>
+<text x="580.0" y="1141" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">Implemented (code present at SHA): present (merged code;</text>
+<text x="580.0" y="1160" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">operation not asserted)</text>
+<path d="M567.0 1172 l7.0 7.0 l-7.0 7.0 l-7.0 -7.0 z" fill="none" stroke="#57606a" stroke-width="2"/><text x="567.0" y="1183.2" font-size="11.200000000000001" fill="#57606a" text-anchor="middle">?</text>
+<text x="580.0" y="1184" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">Locally tested: UNKNOWN</text>
+<rect x="560.0" y="1196" width="14" height="14" fill="#c62828"/><path d="M563.0 1199 l8 8 m0 -8 l-8 8" stroke="#fff" stroke-width="2"/>
+<text x="580.0" y="1208" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">Hosted CI tested (exact head): FAILED</text>
+<path d="M567.0 1220 l7.0 7.0 l-7.0 7.0 l-7.0 -7.0 z" fill="none" stroke="#57606a" stroke-width="2"/><text x="567.0" y="1231.2" font-size="11.200000000000001" fill="#57606a" text-anchor="middle">?</text>
+<text x="580.0" y="1232" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">Independently verified: UNKNOWN (no evidence ingested)</text>
+<path d="M567.0 1244 l7.0 7.0 l-7.0 7.0 l-7.0 -7.0 z" fill="none" stroke="#57606a" stroke-width="2"/><text x="567.0" y="1255.2" font-size="11.200000000000001" fill="#57606a" text-anchor="middle">?</text>
+<text x="580.0" y="1256" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">Human accepted: UNKNOWN (no evidence ingested)</text>
+<path d="M567.0 1268 l7.0 7.0 l-7.0 7.0 l-7.0 -7.0 z" fill="none" stroke="#57606a" stroke-width="2"/><text x="567.0" y="1279.2" font-size="11.200000000000001" fill="#57606a" text-anchor="middle">?</text>
+<text x="580.0" y="1280" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">Authorized for deployment: UNKNOWN (no evidence ingested)</text>
+<path d="M567.0 1292 l7.0 7.0 l-7.0 7.0 l-7.0 -7.0 z" fill="none" stroke="#57606a" stroke-width="2"/><text x="567.0" y="1303.2" font-size="11.200000000000001" fill="#57606a" text-anchor="middle">?</text>
+<text x="580.0" y="1304" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">Actual human benefit: UNKNOWN (no evidence ingested)</text>
+<path d="M567.0 1316 l7.0 7.0 l-7.0 7.0 l-7.0 -7.0 z" fill="none" stroke="#57606a" stroke-width="2"/><text x="567.0" y="1327.2" font-size="11.200000000000001" fill="#57606a" text-anchor="middle">?</text>
+<text x="580.0" y="1328" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">Net resource benefit: UNKNOWN (no evidence ingested)</text>
+<rect x="1070.0" y="1047" width="500.0" height="177" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+<rect x="1070.0" y="1047" width="36" height="28" rx="6" fill="#0b2a4a"/>
+<text x="1088.0" y="1067" font-size="16" font-weight="bold" fill="#ffffff" text-anchor="middle">L</text>
+<text x="1116.0" y="1067" font-size="16" font-weight="bold" fill="#1f2328" text-anchor="start">Primary recommendation</text>
+<text x="1100.0" y="1093" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">Triage the failing exact-head check runs (see claim CI_HEAD)</text>
+<text x="1100.0" y="1112" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">and decide whether each is a release blocker.</text>
+<text x="1100.0" y="1136" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">Authority effect NONE: this recommendation does not approve,</text>
+<text x="1100.0" y="1155" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">merge or deploy anything.</text>
+<text x="1100.0" y="1179" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">Proposed README snippet is in the report only; README</text>
+<text x="1100.0" y="1198" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">untouched; public/private boundary review required.</text>
+<text x="30" y="1652" font-size="16" font-weight="bold" fill="#1f2328" text-anchor="start">Hook table - stale-claim events -&gt; affected claims (reuses GitHub Actions events; nothing monitored by this graphic)</text>
+<rect x="30" y="1662" width="1540" height="288" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+<text x="40" y="1680" font-size="13" font-weight="bold" fill="#1f2328" text-anchor="start">Event</text>
+<text x="330" y="1680" font-size="13" font-weight="bold" fill="#1f2328" text-anchor="start">Source trigger</text>
+<text x="760" y="1680" font-size="13" font-weight="bold" fill="#1f2328" text-anchor="start">Affected claims (recompute candidates; dependents added transitively)</text>
+<text x="40" y="1700" font-size="13" font-weight="normal" fill="#1f2328" text-anchor="start">new commit on default branch</text>
+<text x="330" y="1700" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">push</text>
+<text x="760" y="1700" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">AUTH, CI_CONTRADICTION, CI_HEAD, COMP_ACAT, COMP_INTENT_OS, COMP_ON_TRACK_REFLEX,</text>
+<text x="760" y="1716" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">COMP_RESOURCE_BROKERAGE, COMP_RESOURCE_MINER, COMP_RESOURCE_UTILITY, COMP_SCVC,</text>
+<text x="760" y="1732" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">COMP_SESSION_GRAPH, COMP_SIGNAL_ROUTER, COMP_TRUTH_MAINTENANCE, COMP_WITNESS, FINDINGS, L_HOSTED,</text>
+<text x="40" y="1754" font-size="13" font-weight="normal" fill="#1f2328" text-anchor="start">changed PR head</text>
+<text x="330" y="1754" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">pull_request:synchronize</text>
+<text x="760" y="1754" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">CI_CONTRADICTION, CI_HEAD, L_HOSTED, PRS_MERGED, PRS_OPEN, THREADS</text>
+<text x="40" y="1776" font-size="13" font-weight="normal" fill="#1f2328" text-anchor="start">CI completion / failure</text>
+<text x="330" y="1776" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">workflow_run:completed</text>
+<text x="760" y="1776" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">CI_CONTRADICTION, CI_HEAD, L_HOSTED</text>
+<text x="40" y="1798" font-size="13" font-weight="normal" fill="#1f2328" text-anchor="start">review finding / thread change</text>
+<text x="330" y="1798" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">pull_request_review|pull_request_review_comment</text>
+<text x="760" y="1798" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">THREADS</text>
+<text x="40" y="1820" font-size="13" font-weight="normal" fill="#1f2328" text-anchor="start">resolved / changed issue</text>
+<text x="330" y="1820" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">issues</text>
+<text x="760" y="1820" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">ISSUES_OPEN</text>
+<text x="40" y="1842" font-size="13" font-weight="normal" fill="#1f2328" text-anchor="start">changed authorization</text>
+<text x="330" y="1842" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">push touching GOVERNANCE/CODEOWNERS/AUTHORITY_*</text>
+<text x="760" y="1842" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">AUTH</text>
+<text x="40" y="1864" font-size="13" font-weight="normal" fill="#1f2328" text-anchor="start">resource availability change</text>
+<text x="330" y="1864" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">push touching resource paths</text>
+<text x="760" y="1864" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">COMP_ACAT, COMP_INTENT_OS, COMP_ON_TRACK_REFLEX, COMP_RESOURCE_BROKERAGE, COMP_RESOURCE_MINER,</text>
+<text x="760" y="1880" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">COMP_RESOURCE_UTILITY, COMP_SCVC, COMP_SESSION_GRAPH, COMP_SIGNAL_ROUTER, COMP_TRUTH_MAINTENANCE,</text>
+<text x="760" y="1896" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">COMP_WITNESS, L_IMPLEMENTED</text>
+<text x="40" y="1918" font-size="13" font-weight="normal" fill="#1f2328" text-anchor="start">experiment result</text>
+<text x="330" y="1918" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">push touching experiments/ or REGISTERED.md</text>
+<text x="760" y="1918" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">EXPERIMENTS, FINDINGS</text>
+<text x="40" y="1940" font-size="13" font-weight="normal" fill="#1f2328" text-anchor="start">human outcome observation</text>
+<text x="330" y="1940" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">human-entered outcome record</text>
+<text x="760" y="1940" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">L_BENEFIT, L_DEPLOY, L_HUMAN, L_INDEP, L_NET, WORKLOAD</text>
+<text x="30" y="1988" font-size="13" font-weight="bold" fill="#1f2328" text-anchor="start">Per-section decision this run: A=RECOMPUTE  B=RECOMPUTE  C=RECOMPUTE  D=RECOMPUTE  E=HOLD  F=RECOMPUTE  G=RECOMPUTE  H=RECOMPUTE  I=RECOMPUTE  J=RECOMPUTE  K=RECOMPUTE  L=RECOMPUTE</text>
+<text x="30" y="2010" font-size="13" font-weight="normal" fill="#1f2328" text-anchor="start">Update mechanism: DISABLED by default (workflow gated by OBSERVATORY_ENABLED; schedule and publish need explicit human authorization). Last valid snapshot is preserved on failure; see observatory-status.svg.</text>
+<text x="30" y="2030" font-size="13" font-weight="normal" fill="#1f2328" text-anchor="start">Candidate README graphic only - public/private boundary review required. Restricted evidence keys dropped: 0.</text>
+</svg>
