@@ -1,0 +1,13 @@
+# Service-level Railway config for the research hub.
+# Point the Railway service at this file: Service Settings, Config as Code,
+# custom config path /research_hub/railway.toml. The repo-root railway.toml
+# starts the ACAT API and must not be used for this service.
+[build]
+builder = "NIXPACKS"
+nixpacksConfigPath = "research_hub/nixpacks.toml"
+
+[deploy]
+startCommand = "exec /opt/venv/bin/python3 -m research_hub --host 0.0.0.0"
+healthcheckPath = "/healthz"
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 10
