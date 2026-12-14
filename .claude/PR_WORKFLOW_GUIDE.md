@@ -2,7 +2,7 @@
 
 **Purpose:** Standardize how we handle PR review findings and maintain quality gates  
 **Applies to:** All PRs in humanaios-ui/operations  
-**Last Updated:** 2026-12-10
+**Last Updated:** 2026-12-14
 
 ---
 
@@ -17,7 +17,7 @@ For consequential INTENT-OS work and shared components that materially affect it
 - Green CI and local checks are execution evidence, not independent verification and not merge readiness.
 - The verifier cannot authorize a merge, release, deployment, or external action. Human approval and any action-specific authorization remain separate.
 
-Cosmetic or typo-only edits may use ordinary self-checks, but must not be represented as independently verified.
+Cosmetic or typo-only edits (exempt work) may use ordinary self-checks, but must not be represented as independently verified. For exempt work, record the independent-verifier disposition as **N/A**.
 
 ## Quick Start: New PR with Findings
 
@@ -56,7 +56,7 @@ For each task:
 2. Reproduce the issue locally
 3. Apply the fix (code or docs)
 4. Run: ./scripts/verify_pr_readiness.sh
-5. If green: record only that scripted checks passed; do not claim independent verification or merge readiness. For consequential INTENT-OS work, obtain a separate exact-head verifier PASS before the human decision.
+5. If green: record only that scripted checks passed; do not claim independent verification or merge readiness. For consequential INTENT-OS work covered by #1565, obtain a separate exact-head verifier PASS before the human decision. For exempt work, record independent verifier as N/A.
 6. If red: Debug, fix root cause, re-run verify script
 7. Commit with clear message naming the finding
 ```
@@ -101,9 +101,9 @@ Before merging, capture findings in the PR description or a Doc comment:
 | Doc forecasts | audits/*.md | ✓ Fixed | Updated to ~4–5 |
 
 **CI Status:** All required checks passing (execution evidence only).  
-**Independent verifier:** PASS on exact head <commit SHA> (report linked).  
+**Independent verifier:** PASS on exact head <commit SHA> (report linked) — required only for consequential work covered by #1565; **N/A** for exempt (cosmetic/typo-only) work.  
 **Human decision:** pending / recorded separately.  
-**Ready for merge:** Only after required admission, exact-head verifier PASS, and the separate human decision; otherwise HOLD.
+**Ready for merge:** For consequential #1565-covered work: only after required admission, exact-head verifier PASS, and the separate human decision; otherwise HOLD. For exempt work: after applicable admission and human decision; independent verifier N/A.
 ```
 
 ---
@@ -127,7 +127,7 @@ Before merging, capture findings in the PR description or a Doc comment:
 - `0` = All checks in this script passed. This does **not** establish independent verification or merge readiness.
 - `1` = A check failed, fix and retry
 
-For consequential INTENT-OS work, merge readiness additionally requires a separate verifier PASS on the exact current head and relevant artifact digests, valid Coordinator admission, and the separate human decision.
+For consequential INTENT-OS work covered by #1565, merge readiness additionally requires a separate verifier PASS on the exact current head and relevant artifact digests, valid Coordinator admission, and the separate human decision. For exempt work, record independent verifier as N/A.
 
 ---
 
