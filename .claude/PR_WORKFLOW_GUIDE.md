@@ -76,7 +76,7 @@ git commit -m "fix(meta-smag): correct accuracy calculation logic"
 ### 4. **Verify Before Each Push**
 
 ```bash
-# Automated check of all gates
+# Run the scripted local checks only; other applicable gates remain separate.
 ./scripts/verify_pr_readiness.sh
 
 # If green:
@@ -119,7 +119,7 @@ Before merging, capture findings in the PR description or a Doc comment:
 
 **Usage:**
 ```bash
-./scripts/verify_pr_readiness.sh          # Run all checks
+./scripts/verify_pr_readiness.sh          # Run all checks in this script only
 ./scripts/verify_pr_readiness.sh --verbose  # Show details
 ```
 
@@ -199,15 +199,11 @@ git push -u origin branch-name
 
 ## Merge Strategy
 
-**Default:** Merge commit (preserves history and authorship)
+**Default:** Merge commit (preserves history and authorship).
 
-```bash
-# Done automatically by GitHub or Claude tools
-# Commit message format:
-# "Merge pull request #XXX: [title]"
-# 
-# Includes summary of findings fixed and CI status
-```
+Merge execution is separate from readiness and requires a recorded human merge decision, all applicable CI, review and admission gates, and any required Z2 ratification. For consequential work covered by #1565, also require a separate exact-head verifier PASS with no unresolved material findings; otherwise HOLD. Outside #1565, record N/A for that verifier field only. A tool may execute a separately authorized merge; it must not infer permission from green CI, ratification, or verifier PASS alone.
+
+Example merge commit message: `Merge pull request #XXX: [title]`. Record findings, CI evidence, applicable review and admission evidence, and the separate human decision.
 
 ---
 

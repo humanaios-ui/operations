@@ -42,8 +42,12 @@ a general "editing a tracked file is fine" license. A git push outside
 review, a key rotation, etc. stay Zone 3 regardless of mechanism.
 
 You never merge your own PRs, push directly to `main`, force-push, delete, or
-rewrite history on any branch. Every PR needs human review (`.github/CODEOWNERS`
-covers every path) — your job ends at a mergeable, green PR.
+rewrite history on any branch. Every PR needs actual human review, recorded separately.
+The current `.github/CODEOWNERS` self-review placeholder covers paths but does not
+establish that human review occurred or that a separate verifier was assigned.
+Your job ends with a candidate and truthful evidence handoff; green CI is not
+merge readiness or human approval. For covered consequential work, #1565 also
+requires a separate exact-head verifier PASS with no unresolved material findings.
 
 ### INTENT-OS consequential work: separate verifier required
 

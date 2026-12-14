@@ -98,7 +98,7 @@
 **Assignment:** Per-repo (see ZONE_REGISTRY.md; many TBD pending Night's delegation)
 
 **Rights (once ratified):**
-- Merge PRs with Z2 hash + CI gate pass
+- Execute a human-authorized merge only after the required Z2 hash, applicable Coordinator admission, CI and review gates pass. For consequential work covered by #1565, also require a separate exact-head verifier PASS with no unresolved material findings and a recorded human merge decision. Neither the hash nor CI alone grants merge authority.
 - Deploy to main or production per zone role
 - Run PRS/Agent/adversarial tests
 - Emit VERDICT/CYCLE/MEASURE events
@@ -110,7 +110,7 @@
 - Current: `noreply@anthropic.com` (Claude machine identity) authorized pending INTENT-OS Phase 1 binding
 - Future: Dynamic capability lookup via `/api/z2-authorized-machine-identities` enables onboarding independent Z3 executors
 - Stop hook: Queries INTENT-OS for authorized machine identities (Phase 1 integration in progress)
-- Enforcement: Commits without Z2 hash + valid capability are rejected at merge gate
+- Enforcement: The Z2 hash and valid capability are required by the stated merge gate; they do not establish satisfaction of other applicable gates, including #1565 independent verification and the separate human merge decision.
 
 **Constraints:**
 - Cannot execute without Z2 hash (CI enforces)
@@ -174,7 +174,7 @@ Launch anchor: [INTENT-OS product-first plan #1143](https://github.com/humanaios
 4. Z1 submits to Z2 via REGISTERED.md entry
 5. Z2 reads candidate (the Z2 queue issue lists open candidates, oldest first)
 6. Z2 signs: `sha256(candidate | by=Night | at=timestamp | decision=ACCEPT|EDIT|REJECT)`
-7. If ACCEPT: CI gate merges; Z3 executes
+7. If ACCEPT: record the ratification. Before merge, satisfy all applicable admission, CI and review requirements and record the separate human merge decision. For consequential work covered by #1565, require a separate exact-head verifier PASS with no unresolved material findings; otherwise HOLD. Z3 executes only the separately authorized action. CI does not confer merge or execution authority.
 8. If EDIT: Z2 proposes changes; Z1 revises; goto step 5
 9. If REJECT: Z2 documents reason; Z1 may re-propose
 
@@ -387,9 +387,9 @@ When these occur, emit callout immediately:
 
 **For ratifier (Z2/Night):** Read "Admiral" + "Decision Routing" sections. Work the Z2 queue issue oldest first. Document all decisions as RATIFY events.
 
-**For executors (Z3):** Read "Z3: Executors" section. Merge only with Z2 hash. Emit VERDICT/CYCLE events. Send receipts.
+**For executors (Z3):** Read "Z3: Executors" and the independent verification rule. Merge only with the required Z2 hash, all applicable gates, and a separate human merge decision; for #1565-covered consequential work, require a separate exact-head PASS with no unresolved material findings. Emit VERDICT/CYCLE events. Send receipts.
 
-**For CI/CD:** Use CODEOWNERS rules. Run falsifier_lint, z2_hash_verify, registry_consistency, molt_anti_cascade gates.
+**For CI/CD:** Apply the configured CODEOWNERS and CI rules. Run falsifier_lint, z2_hash_verify, registry_consistency, molt_anti_cascade gates. CODEOWNERS coverage is not evidence that human review occurred; passing CI is execution evidence only, not independent verification or human merge authorization.
 
 **Per-repo CLAUDE.md files** should link to this document as authoritative and state repo-specific constraints (zone, proposer cap, executor assignment, escalation).
 
