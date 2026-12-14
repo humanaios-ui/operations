@@ -56,9 +56,10 @@ For each task:
 2. Reproduce the issue locally
 3. Apply the fix (code or docs)
 4. Run: ./scripts/verify_pr_readiness.sh
-5. If green: record only that scripted checks passed; do not claim independent verification or merge readiness. For consequential INTENT-OS work covered by #1565, obtain a separate exact-head verifier PASS before the human decision. For work outside #1565, record the #1565 verifier disposition as N/A; all other applicable gates remain.
-6. If red: Debug, fix root cause, re-run verify script
-7. Commit with clear message naming the finding
+5. If green: record only that scripted checks passed; do not claim independent verification or merge readiness.
+6. If red: Debug, fix root cause, re-run verify script before proceeding.
+7. Commit with clear message naming the finding.
+8. After the final corrective commit, follow section 4: push, confirm the remote PR head, and obtain the applicable independent review before the human merge decision.
 ```
 
 **Example flow:**
@@ -86,6 +87,8 @@ git push -u origin branch-name
 # If red:
 # ... fix issues shown, re-run verify, re-commit
 ```
+
+After the final successful commit and push, read back the current remote PR head SHA and confirm that it matches the intended commit. For consequential INTENT-OS work covered by #1565, request a separate review of that exact remote head and relevant artifact digests. Require explicit PASS with no unresolved material findings before the separate human merge decision; otherwise HOLD. Any later push invalidates the affected review and requires fresh verification. For work outside #1565, record N/A for that verifier field only. All other applicable CI, review, admission and human approval gates remain in force.
 
 ### 5. **Handoff: Summary for Z2**
 
