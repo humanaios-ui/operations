@@ -1,5 +1,11 @@
 {
   "active_admissions": {
+    "ISSUE#1084": {
+      "admission_scope": "objective:ISSUE#1084",
+      "command_ref": "RCC-GITHUB-COMMENT-7753722710",
+      "event_id": "RCSEVT-D8992154D1714726",
+      "objective_issue_number": 1084
+    },
     "ISSUE#1101": {
       "admission_scope": "objective:ISSUE#1101",
       "command_ref": "RCC-GITHUB-COMMENT-6550735944",
@@ -105,6 +111,7 @@
     }
   },
   "active_event_ids": {
+    "ISSUE#1084": "RCSEVT-D8992154D1714726",
     "ISSUE#1101": "RCSEVT-C415086B96F31752",
     "ISSUE#1143": "RCSEVT-DCF8A56519FFBDB9",
     "ISSUE#1565": "RCSEVT-3BAC70CCA401C318",
@@ -128,6 +135,7 @@
     755,
     923,
     989,
+    1084,
     1101,
     1143,
     1565,
@@ -448,6 +456,7 @@
     "RCC-GITHUB-COMMENT-7675517581",
     "RCC-GITHUB-COMMENT-7675683501",
     "RCC-GITHUB-COMMENT-7683469132",
+    "RCC-GITHUB-COMMENT-7753722710",
     "RCC-GITHUB-PR-LIFECYCLE-1013-703c989c905d69f254fd374957fcc1cc6336dca5-2026-10-31T22:47:18Z-MERGED",
     "RCC-GITHUB-PR-LIFECYCLE-1096-2ea2467d5fad32fb532a8e813153d612b912a532-2026-10-31T22:49:06Z-MERGED",
     "RCC-GITHUB-PR-LIFECYCLE-1100-1835e902d23ad58ae4e954f499befbf210095a5a-2026-10-31T23:21:24Z-MERGED",
@@ -706,11 +715,11 @@
     "RCC-Z2-INSTRUCTION-2026-10-15",
     "RCC-Z2-INSTRUCTION-2026-10-15-PR843"
   ],
-  "last_event_hash": "5a8a600a3e71c44f3f0c5f91d7209636500a74444a885c25e491ba7103282fc2",
-  "last_event_id": "RCSEVT-5A8A600A3E71C44F",
-  "last_sequence": 586,
-  "ledger_event_count": 586,
-  "ledger_sha256": "55addd0b991fa456acd940d551a166636308dc8f3f666372b3e019d4a66ae0b6",
+  "last_event_hash": "d8992154d171472620c59274c551b3e55bbb2c5c3f9ed56f03e0e07d8ece178a",
+  "last_event_id": "RCSEVT-D8992154D1714726",
+  "last_sequence": 587,
+  "ledger_event_count": 587,
+  "ledger_sha256": "e2c4e5ff7d18e71847c3494f7a56d84e6cf791c0dda4e4d90341ba4dcb2cb5c4",
   "merge_authority": false,
   "schema": "humanaios.repository-coordinator-state.v1.1",
   "source_ledger": "ADMISSION_LEDGER.jsonl",
