@@ -13,7 +13,9 @@ Night must be able to clone and inspect the repositories, ask questions against 
 A cycle requires one local request, automatic handoffs and a readable result on Night’s computer. Record revision, tests, agent roles, failures and independent evidence. Stop on missing evidence. Distinguish a single demonstrated cycle from full operating independence. Report unfinished work as partial. This operating priority supersedes competing work priorities while preserving the research charter and governance controls.
 
 **Status:** LIVE
-**Last updated:** July 8, 2026 (Z1 draft pending Z2/Z3 — maintained-headline reconciliation: §1 PII removed + charter countdown de-maintained · §4 headline-stats block replaced with REGISTERED.md pointer · §5 live-count numbers replaced with query pointer · §9 changelog entry added)
+**Last updated:** December 20, 2026 · Prime directive ratified by Night. Historical sections retain their original dates.
+
+**Previous update:** July 8, 2026 (Z1 draft pending Z2/Z3 — maintained-headline reconciliation: §1 PII removed + charter countdown de-maintained · §4 headline-stats block replaced with REGISTERED.md pointer · §5 live-count numbers replaced with query pointer · §9 changelog entry added)
 **Canonical URL:** `https://raw.githubusercontent.com/humanaios-ui/operations/main/CURRENT.md`
 **Replaces:** All prior in-Project CI snapshots (CUSTOM_INSTRUCTIONS_V*) as the canonical operating-process source for fetched-at-runtime use.
 
