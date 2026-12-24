@@ -5,8 +5,9 @@ HumanAIOS · S-090826-01 (v0.3 under Z2 ruling d18, S-091426-01; v0.5 under Z2's
 
 Zones (system_graph v0.2): the board is Z2's hand · this relay is Z3 (lands) · the /assist path is Z1 (proposes).
 Rules in code, not prose:
-  * every POST carries X-Sig = HMAC-SHA256(secret, body); missing/wrong → 401. secret is set at intake (RELAY_SECRET).
-  * nonce + timestamp inside the body; replay (seen nonce) or |skew| > 300s → 409/401.
+  * SECURITY HOLD (#1004/#1006/#923): live POSTs are refused until the independently reviewed trust adapter is wired.
+  * DRY_RUN is loopback-only. Separate fixture route keys sign method, path and exact body; strict frames and bounded dry replay checks apply.
+  * The inner landing routines below describe the legacy workflow, not live authorization. No evidence-only receipt grants execution.
   * d18 (z1-inbox/2026-09-14/Z2_RULING_INTENTOS_LAUNCH.md): a ruling lands INSIDE the queue, not beside it.
       /decide  writes the tapped choice into the ruling's candidate block (z1-inbox/<date>/Q-BOARD-RULING-nn.md) on a
                branch z2/<id>-<date> — the candidate file and nothing else — and opens a pull request marked DECIDED
@@ -33,14 +34,14 @@ Rules in code, not prose:
     caller knew the secret, not who they are.
   * index helpers accept entries at any indentation — ratify.py 1.2.0 rewrites INDEX.yaml with items at column 0. The
     reconcile tool imports them from here, so the shapes it writes on main are the shapes this relay writes on a branch.
-  * DRY_RUN=1 works on a local copy under ./relay_out instead of GitHub (self-test path).
+  * Dry fixtures are supported only by the synthetic test harness. Standalone dry requests remain held pending fixture provenance qualification.
 
 Env: RELAY_SECRET (required) · GITHUB_TOKEN · GITHUB_REPO=humanaios-ui/operations · ANTHROPIC_API_KEY (optional)
      RELAY_BASIC_USER=night · RELAY_BASIC_PASS (set → basic-auth gate on every request but OPTIONS; the ngrok policy's gate, inside)
      PORT (a host's assigned port; the positional argument overrides it) · RELAY_RATIFIER=Night
-Run:  RELAY_SECRET=... GITHUB_TOKEN=... python3 tools/decision_relay.py 8787
-      ngrok http 8787 --traffic-policy-file tools/relay_policy.yml          # laptop: ngrok is the gate, leave RELAY_BASIC_PASS unset
-      RELAY_SECRET=... RELAY_BASIC_PASS=... GITHUB_TOKEN=... python3 tools/decision_relay.py   # host (Railway): the relay is its own gate
+     Local fixtures only: RELAY_DRY_TASK_SECRET, RELAY_DRY_DECIDE_SECRET, RELAY_DRY_HEAD (full SHA); distinct route keys required.
+Qualification: run the offline --self-test and registered regression suite only.
+Standalone dry listener and --input are held; this candidate is not a working live relay.
 GET /healthz answers {"relay":"ok"} with no credential (the host's liveness probe); GET / behind the gate reports the configuration.
 """
 import os, sys, json, hmac, hashlib, time, base64, urllib.request, re, argparse, datetime, shutil, tempfile, io, contextlib, threading
@@ -76,7 +77,7 @@ TOOL_ZONE = 1  # matches tools-manifest.yaml (HAIOS-TOOL-051). The docstring nam
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SECRET=os.environ.get("RELAY_SECRET",""); TOKEN=os.environ.get("GITHUB_TOKEN","")
 REPO=os.environ.get("GITHUB_REPO","humanaios-ui/operations"); DRY=os.environ.get("DRY_RUN")=="1"
-SEEN=set(); IMPERATIVE=re.compile(r"\b(you must|you should|you need to|revoke|delete|do not|don't|immediately|stop)\b",re.I)
+SEEN={}; IMPERATIVE=re.compile(r"\b(you must|you should|you need to|revoke|delete|do not|don't|immediately|stop)\b",re.I)
 INDEX="z1-inbox/INDEX.yaml"; RENDERED="Z1_INBOX_INDEX.md"; RATIFIERS=("Night",)
 # The ratifier is configured on the machine that holds the token, at intake — never taken from the request. A caller who
 # knows the HMAC secret can send any tagline; it cannot make this relay sign as someone else.
@@ -186,18 +187,50 @@ class GitHubStore:
         try: gh("PUT",f"/repos/{REPO}/contents/{path}",body)
         except GitHubError as e: raise ValueError(f"could not write {path} on {self.branch}: {token_hint(e)}") from e
 class LocalStore:
-    """DRY_RUN: files are copied from `src` into `out` on first touch and edited there; the repo itself is never written."""
-    def __init__(self,out,src=None): self.out=out; self.src=src or ROOT  # resolved at call time so the self-test can rebind ROOT
-    def _p(self,path): return os.path.join(self.out,path)
+    """Synthetic fixture overlay. Reads do not create files; source bytes stay untouched."""
+    def __init__(self,out,src=None):
+        self.out=os.path.abspath(out)
+        self.src=os.path.abspath(src or ROOT)
+        if os.path.realpath(self.out)==os.path.realpath(self.src):
+            raise ValueError("fixture source and output must differ")
+    def _p(self,root,path):
+        if not isinstance(path,str) or not path or os.path.isabs(path):
+            raise ValueError("invalid fixture path")
+        parts=path.split("/")
+        if any(part in ("",".","..") for part in parts):
+            raise ValueError("invalid fixture path")
+        if not (path==RENDERED or path.startswith("z1-inbox/")):
+            raise ValueError("file is outside fixture scope")
+        if os.path.islink(root):
+            raise ValueError("fixture root must not be a link")
+        root=os.path.realpath(root)
+        p=root
+        for part in parts:
+            p=os.path.join(p,part)
+            if os.path.islink(p):
+                raise ValueError("fixture links are not supported")
+        if os.path.commonpath((root,os.path.realpath(p)))!=root:
+            raise ValueError("file is outside fixture scope")
+        return p
     def get(self,path):
-        p=self._p(path)
+        p=self._p(self.out,path)
         if not os.path.exists(p):
-            s=os.path.join(self.src,path)
-            if not os.path.exists(s): return None,None
-            os.makedirs(os.path.dirname(p),exist_ok=True); shutil.copyfile(s,p)
-        return open(p,encoding="utf-8").read(), "local"
+            p=self._p(self.src,path)
+            if not os.path.exists(p): return None,None
+        if not os.path.isfile(p):
+            raise ValueError("fixture must be a regular file")
+        with open(p,encoding="utf-8",newline="") as f:
+            text=f.read()
+        if "\r" in text:
+            raise ValueError("fixture must use LF line endings")
+        return text,"local"
     def put(self,path,text,msg):
-        p=self._p(path); os.makedirs(os.path.dirname(p),exist_ok=True); open(p,"w",encoding="utf-8").write(text)
+        p=self._p(self.out,path)
+        if "\r" in text:
+            raise ValueError("fixture must use LF line endings")
+        os.makedirs(os.path.dirname(p),exist_ok=True)
+        with open(p,"w",encoding="utf-8",newline="") as f:
+            f.write(text)
 
 def store(branch):
     return LocalStore(os.path.join(ROOT,"relay_out")) if DRY else GitHubStore(branch)
@@ -292,7 +325,7 @@ def rendered_index(index_text,read):
     return r.render(yaml.load(index_text,Loader=v.StrictLoader),read=read)
 
 # ---------- the three paths ----------
-def land(d):
+def land(d, *, expected_candidate_sha256=None):
     """/decide — choice → the candidate's Ruling section on a branch → pull request (DECIDED).
     returns {pr, number, hash, body_hash, path, branch, qid, choice, ts}. Dates and the block's `by` come from this
     machine, not from the request. The branch carries one file — the candidate — so any number of decided branches
@@ -306,6 +339,7 @@ def land(d):
     if cand_status(idx,qid)!="awaiting_z2": raise ValueError(f"{qid} is not awaiting_z2; nothing to decide")
     path=cand_path(idx,qid); cand,_=st.get(path)
     if cand is None: raise ValueError(f"{path} not found")
+    require_candidate_pin(cand, expected_candidate_sha256)
     bh=body_hash(cand)
     try: st.put(path,write_choice(cand,d["choice"],RATIFIER,ts,"DECIDED",block,h,bh),f"z2 {d['id']} ({qid}): {d['choice']} — DECIDED, hash {h[:16]}")
     except ValueError as e: raise ValueError(f"{e} — {written_so_far([])}") from e
@@ -431,18 +465,190 @@ def assist(d):
     return {"by":"Z1","text":text,"drift":drift,"note":"advice, not a ruling; nothing is written"}
 
 BASIC_USER=os.environ.get("RELAY_BASIC_USER","night"); BASIC_PASS=os.environ.get("RELAY_BASIC_PASS","")
+# Relay ingress containment, #923 / #1004 / #1562. No second grant issuer.
+# The #1006 evidence-only adapter must not be promoted to execution authority.
+# Live POSTs stay closed until a reviewed, rollback-resistant grant consumer is wired.
+DRY_TASK_SECRET = os.environ.get("RELAY_DRY_TASK_SECRET", "")
+DRY_DECIDE_SECRET = os.environ.get("RELAY_DRY_DECIDE_SECRET", "")
+DRY_HEAD = os.environ.get("RELAY_DRY_HEAD", "")
+DRY_ROUTES = ("/assist", "/task", "/decide")
+MAX_BODY = 16384
+BODY_TIMEOUT = 5.0
+NONCE_LIMIT = 4096
+NONCE_LOCK = threading.Lock()
+
+
+
 def basic_ok(header):
-    """The gate tools/relay_policy.yml used to put in front of the relay under ngrok, now inside it: when RELAY_BASIC_PASS is
-    set, every request except the CORS preflight must carry HTTP basic-auth for RELAY_BASIC_USER. Unset → no gate (local use).
-    The HMAC on every POST is still the real proof; this only keeps an unauthenticated caller from probing the endpoint."""
-    if not BASIC_PASS: return True
-    if not header.startswith("Basic "): return False
-    try: user,_,pw=base64.b64decode(header[6:].strip()).decode().partition(":")
-    except Exception: return False
-    return hmac.compare_digest(user,BASIC_USER) and hmac.compare_digest(pw,BASIC_PASS)
+    """Basic auth is transport filtering only; it grants no action authority."""
+    if not BASIC_PASS:
+        return True
+    if type(header) is not str or len(header) > 2048 or not header.startswith("Basic "):
+        return False
+    try:
+        raw = base64.b64decode(header[6:], validate=True)
+        user, sep, password = raw.partition(b":")
+        return bool(sep) and hmac.compare_digest(user, BASIC_USER.encode("utf-8")) and hmac.compare_digest(password, BASIC_PASS.encode("utf-8"))
+    except (ValueError, UnicodeError):
+        return False
+
+
+class IngressRefusal(ValueError):
+    def __init__(self, code, reason):
+        super().__init__(reason)
+        self.code = code
+        self.reason = reason
+
+
+def refuse(code, reason):
+    raise IngressRefusal(code, reason)
+
+
+def bounded_body(handler):
+    """One explicit, bounded frame; no chunked or conflicting framing."""
+    headers = handler.headers
+    if headers.get_all("Transfer-Encoding") or headers.get_all("Expect"):
+        refuse(400, "unsupported framing")
+    lengths = headers.get_all("Content-Length", [])
+    if len(lengths) != 1 or not re.fullmatch(r"[0-9]{1,8}", lengths[0]):
+        refuse(400, "invalid content length")
+    length = int(lengths[0])
+    if not 0 < length <= MAX_BODY:
+        refuse(413, "body size")
+    types = headers.get_all("Content-Type", [])
+    if len(types) != 1 or types[0].strip().lower() not in (
+        "application/json", "application/json; charset=utf-8"
+    ):
+        refuse(415, "content type")
+    # temporal_class: TECHNICAL_SAFETY
+    deadline = time.monotonic() + BODY_TIMEOUT
+    chunks = bytearray()
+    while len(chunks) < length:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            refuse(408, "body timeout")
+        handler.connection.settimeout(remaining)
+        try:
+            part = handler.rfile.read1(min(4096, length - len(chunks)))
+        except (TimeoutError, OSError):
+            refuse(408, "body timeout")
+        if not part:
+            refuse(400, "truncated body")
+        chunks.extend(part)
+    handler.connection.settimeout(BODY_TIMEOUT)
+    return bytes(chunks)
+
+
+def strict_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate field")
+        result[key] = value
+    return result
+
+
+def reject_constant(_value):
+    raise ValueError("nonfinite constant")
+
+
+def dry_signature(key, path, body):
+    message = b"humanaios.relay.dry.v1\x00POST\x00" + path.encode("ascii") + b"\x00" + body
+    return hmac.new(key.encode("utf-8"), message, hashlib.sha256).hexdigest()
+
+
+def dry_request(path, body, signatures, now=None):
+    """Local fixture auth only. No identity, grant, or live authority is inferred."""
+    keys = {"/assist": SECRET, "/task": DRY_TASK_SECRET, "/decide": DRY_DECIDE_SECRET}
+    if path not in keys:
+        refuse(404, "unknown path")
+    key = keys[path]
+    if not key or sum(value == key for value in keys.values()) != 1:
+        refuse(503, "dry route key unavailable")
+    if len(signatures) != 1 or not re.fullmatch(r"[0-9a-f]{64}", signatures[0]):
+        refuse(401, "bad signature")
+    if not hmac.compare_digest(signatures[0], dry_signature(key, path, body)):
+        refuse(401, "bad signature")
+    try:
+        d = json.loads(body.decode("utf-8"), object_pairs_hook=strict_object,
+                       parse_constant=reject_constant)
+    except (ValueError, UnicodeError, RecursionError):
+        refuse(400, "not json")
+    if type(d) is not dict:
+        refuse(400, "not json object")
+    now = time.time() if now is None else now
+    epoch, nonce = d.get("epoch"), d.get("nonce")
+    if type(epoch) not in (int, float) or not now - 300 <= epoch <= now + 300:
+        refuse(401, "stale timestamp")
+    if type(nonce) is not str or not re.fullmatch(r"[A-Za-z0-9_-]{8,128}", nonce):
+        refuse(400, "invalid nonce")
+    if path in ("/task", "/decide"):
+        if not re.fullmatch(r"[0-9a-f]{40}", DRY_HEAD):
+            refuse(503, "dry scope unavailable")
+        if d.get("repo") != REPO or d.get("head") != DRY_HEAD:
+            refuse(403, "scope mismatch")
+    if path == "/decide":
+        pin = d.get("candidate_sha256")
+        if type(pin) is not str or not re.fullmatch(r"[0-9a-f]{64}", pin):
+            refuse(400, "candidate pin required")
+        rid = d.get("id")
+        qid = d.get("qid")
+        if type(rid) is not str or not re.fullmatch(r"d[0-9]{1,8}", rid):
+            refuse(400, "invalid decision id")
+        if qid is not None and (type(qid) is not str or not re.fullmatch(r"Q-[A-Z0-9-]{1,100}", qid)):
+            refuse(400, "invalid decision id")
+    # This cache is strictly for dry fixtures. Live replay protection belongs to
+    # the one authoritative grant consumer in #1006; no process-local fallback.
+    with NONCE_LOCK:
+        for old in tuple(SEEN):
+            if SEEN[old] < now:
+                del SEEN[old]
+        token = (path, nonce)
+        if token in SEEN:
+            refuse(409, "replay")
+        if len(SEEN) >= NONCE_LIMIT:
+            refuse(503, "dry replay capacity")
+        SEEN[token] = epoch + 300
+    return d
+
+
+def require_candidate_pin(candidate, expected):
+    """The decision must match the full bytes the caller pinned, not a new hash."""
+    if expected is not None and not hmac.compare_digest(sha(candidate.encode("utf-8")), expected):
+        refuse(409, "candidate changed")
+
+
+def relay_post(handler):
+    handler.close_connection = True
+    try:
+        if len(handler.headers.get_all("Authorization", [])) > 1:
+            refuse(400, "duplicate authorization")
+        if not handler._gate():
+            return
+        if handler.path not in DRY_ROUTES:
+            refuse(404, "unknown path")
+        if not DRY or handler.server.server_address[0] not in ("127.0.0.1", "::1"):
+            refuse(503, "trusted authorization unavailable")
+        body = bounded_body(handler)
+        d = dry_request(handler.path, body, handler.headers.get_all("X-Sig", []))
+        if handler.path == "/decide":
+            result = {"status": "DECIDED", **land(d, expected_candidate_sha256=d["candidate_sha256"])}
+        elif handler.path == "/task":
+            result = task(d)
+        else:
+            result = assist(d)
+        handler._send(200, result)
+    except IngressRefusal as exc:
+        handler._send(exc.code, {"status": "REFUSED", "why": exc.reason})
+    except (ValueError, KeyError, TypeError):
+        handler._send(400, {"status": "REFUSED", "why": "invalid request"})
+    except Exception:
+        # Do not echo exception data or send a dry-run error to an external service.
+        handler._send(500, {"status": "ERROR", "why": "dry handler failure"})
 
 LOG_REASONS={"bad signature","stale timestamp","replay","not json","unknown path","basic-auth required"}  # the only reasons the host log may carry
 class H(BaseHTTPRequestHandler):
+    timeout = BODY_TIMEOUT
     def _send(self,code,obj):
         # The log's reason is a closed set: one of LOG_REASONS, or the status word (refused/error). A `why` that quotes the
         # request (the 500 path carries str(e)) never reaches the host's log.
@@ -475,32 +681,17 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path.split("?")[0]=="/healthz": return self._send(200,{"relay":"ok"})  # the host's liveness probe; says nothing else, needs no credential
         if not self._gate(): return
-        self._send(200,{"relay":"ok","version":TOOL_VERSION,"dry":DRY,"repo":REPO,"signs_as":RATIFIER,"basic_auth":bool(BASIC_PASS),"github_token":bool(TOKEN),"lands_in":"z1-inbox/ (d18)","paths":["/decide","/assist","/task"],"ratification":"the merge of the /decide pull request (0.5.0)"})
+        self._send(200,{"relay":"ok","version":TOOL_VERSION,"dry":DRY,"repo":REPO,"signs_as":RATIFIER,"basic_auth":bool(BASIC_PASS),"github_token":bool(TOKEN),"lands_in":"z1-inbox/ (d18)","paths":["/decide","/assist","/task"],"post_authority":"DRY_RUN_ONLY" if DRY else "HOLD","ratification":"the merge of the /decide pull request (0.5.0)"})
     def do_POST(self):
-        if not self._gate(): return
-        body=self.rfile.read(int(self.headers.get("Content-Length",0)))
-        sig=self.headers.get("X-Sig","")
-        if not SECRET or not hmac.compare_digest(sig,hmac.new(SECRET.encode(),body,hashlib.sha256).hexdigest()): return self._send(401,{"status":"REFUSED","why":"bad signature"})
-        try: d=json.loads(body)
-        except Exception: return self._send(400,{"status":"REFUSED","why":"not json"})
-        if abs(time.time()-d.get("epoch",0))>300: return self._send(401,{"status":"REFUSED","why":"stale timestamp"})
-        if d.get("nonce") in SEEN: return self._send(409,{"status":"REFUSED","why":"replay"})
-        SEEN.add(d.get("nonce"))
-        try:
-            if self.path=="/decide": return self._send(200,{"status":"DECIDED",**land(d)})
-            if self.path=="/assist": return self._send(200,assist(d))
-            if self.path=="/task": return self._send(200,task(d))
-            self._send(404,{"status":"REFUSED","why":"unknown path"})
-        except Exception as e:
-            sentry_report(e)  # off unless SENTRY_DSN is set
-            self._send(500,{"status":"ERROR","why":str(e)})
+        relay_post(self)
 
 def run_smoke_test():
     """Builder v1.7 smoke test = the self-test below (DRY_RUN, no network, no token)."""
     return selftest()==0
 
 def selftest():
-    global DRY,SECRET,ROOT; DRY=True; SECRET="s3"; ok=True
+    global DRY,SECRET,ROOT,DRY_TASK_SECRET,DRY_DECIDE_SECRET,DRY_HEAD
+    DRY=True; SECRET="s3"; DRY_TASK_SECRET="fixture-task"; DRY_DECIDE_SECRET="fixture-decide"; DRY_HEAD="a"*40; SEEN.clear(); ok=True
     real_root=ROOT; td=tempfile.mkdtemp(prefix="relay_selftest_"); ROOT=td
     try:
         # a minimal inbox: one awaiting candidate, the real renderer/validator copied in
@@ -522,7 +713,7 @@ def selftest():
         print("re-sent tap → the section is overwritten, body hash unchanged, block hash new →",ok)
         # the relay signs nothing: no ruling file, no index change, no rendered index after any number of taps
         ok&=(not os.path.exists(os.path.join(out,"z1-inbox",r["ts"][:10],f"Z2_RULINGS_{r['ts'][:10]}.md")) and not os.path.exists(os.path.join(out,RENDERED))
-             and open(os.path.join(out,INDEX)).read()==open(os.path.join(td,INDEX)).read())  # the local store copies the index on read; the bytes are the source's
+             and not os.path.exists(os.path.join(out,INDEX)))  # read-only fixture lookup leaves no overlay copy
         print("nothing signed, indexed or rendered by the relay →",ok)
         # a candidate the index says is ratified is refused before anything is written
         ip=os.path.join(out,INDEX); os.makedirs(os.path.dirname(ip),exist_ok=True)
@@ -537,6 +728,7 @@ def selftest():
         ok&=hmac.compare_digest(good,hmac.new(b"s3",body,hashlib.sha256).hexdigest()); ok&=not hmac.compare_digest("00",good); print("hmac good/bad → OK/REFUSED")
         # basic-auth gate: off when no password is set; on, only the exact user:password pair passes; malformed headers fail closed
         global BASIC_PASS,BASIC_USER
+        BASIC_PASS=""  # explicitly exercise disabled gate, regardless of caller environment
         ok&=basic_ok("") and basic_ok("garbage")
         BASIC_PASS,BASIC_USER="pw-1","night"
         ba=lambda s:"Basic "+base64.b64encode(s.encode()).decode()
@@ -562,10 +754,10 @@ def selftest():
                 with urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{port}/",headers=auth)) as rr: st=json.load(rr)
                 # the CORS preflight is exempt from the gate (a browser sends it with no credential):
                 with urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{port}/assist",method="OPTIONS")) as rr: pre=rr.status
-                body=json.dumps({"epoch":time.time(),"nonce":"n-log-1","q":"?","opts":[]}).encode()
+                body=json.dumps({"epoch":time.time(),"nonce":"n-log-01","q":"?","opts":[]}).encode()
                 bad_pw=post("/assist",body,{"Authorization":ba("night:pw-2"),"X-Sig":hmac.new(b"s3",body,hashlib.sha256).hexdigest(),"Content-Type":"application/json"})
                 bad_sig=post("/assist",body,{**auth,"X-Sig":"00","Content-Type":"application/json"})
-                good=post("/assist",body,{**auth,"X-Sig":hmac.new(b"s3",body,hashlib.sha256).hexdigest(),"Content-Type":"application/json"})
+                good=post("/assist",body,{**auth,"X-Sig":dry_signature(SECRET,"/assist",body),"Content-Type":"application/json"})
                 # the retired /ratify path (0.5.0): a signed request answers 404 unknown path; its body (a tagline) never reaches the log
                 rb=json.dumps({**d,"hash":r["hash"],"epoch":time.time(),"nonce":"n-log-2","tagline":"Night <secret-looking-text>"}).encode()
                 ref=post("/ratify",rb,{**auth,"X-Sig":hmac.new(b"s3",rb,hashlib.sha256).hexdigest(),"Content-Type":"application/json"})
@@ -605,14 +797,16 @@ def selftest():
         # /task — a request lands as a record: file, index entry, rendered index; ids count up within a day; nothing signed
         t1=task({"title":'Re-read the "ACAT" benchmark map: rows 1–12','ask':"Compare the 12 rows to the 09-08 read.  \n\nSecond paragraph.","wants":"pr","lane":"acat","tagline":"Night"})
         rec=open(os.path.join(out,t1["path"])).read(); idx=open(os.path.join(out,INDEX)).read(); rendered=open(os.path.join(out,RENDERED)).read()
-        ok&=(t1["status"]=="OPEN" and re.fullmatch(r"REQ-\d{8}-01",t1["id"]) is not None and f"hash: `{t1['hash']}`" in rec and "## Fulfilment\n\ntaken_by:\n" in rec
+        task_open=(t1["status"]=="OPEN" and re.fullmatch(r"REQ-\d{8}-01",t1["id"]) is not None and f"hash: `{t1['hash']}`" in rec and "## Fulfilment\n\ntaken_by:\n" in rec
              and "**Status:** OPEN" in rec and f'path: "{t1["path"]}"' in idx and "counts: {candidates: 1, records: 1}" in idx and t1["id"] in rendered and "unverified" in rec)
-        print("/task → OPEN record, indexed under records:, rendered, tagline marked unverified →",ok)
+        ok&=task_open
+        print("/task → OPEN record, indexed under records:, rendered, tagline marked unverified →",task_open)
         # the hash pins the ask: recompute from the record's ## Ask section; an edited ask breaks it
         blk=re.search(r"```\n(REQUEST .*?)```",rec,re.S).group(1); asks=re.search(r"## Ask\n\n(.*?)\n\n## Request block",rec,re.S).group(1)
-        ok&=sha(blk.encode())==t1["hash"] and f"ask_sha256: {sha(asks.encode())}" in blk and asks=="Compare the 12 rows to the 09-08 read.\n\nSecond paragraph."
-        ok&=f"ask_sha256: {sha((asks+' edited').encode())}" not in blk
-        print("request hash covers the ask (ask_sha256 recomputes from ## Ask; trailing spaces canonicalised) →",ok)
+        task_hash=sha(blk.encode())==t1["hash"] and f"ask_sha256: {sha(asks.encode())}" in blk and asks=="Compare the 12 rows to the 09-08 read.\n\nSecond paragraph."
+        task_hash&=f"ask_sha256: {sha((asks+' edited').encode())}" not in blk
+        ok&=task_hash
+        print("request hash covers the ask (ask_sha256 recomputes from ## Ask; trailing spaces canonicalised) →",task_hash)
         yaml.load(idx,Loader=v.StrictLoader); print("INDEX parses strictly with a quoted, colon-bearing title → OK")
         t2=task({"title":"Second ask","ask":"x","wants":"answer"}); ok&=t2["id"].endswith("-02"); print("second /task same day → -02:",t2["id"])
         idx=open(os.path.join(out,INDEX)).read()  # the index now carries -01 and -02 (records: 2)
@@ -634,10 +828,11 @@ def selftest():
         print("next id honours reserved branches (07 → 08); 99 → 100 → 101, no wrap, no daily cap → OK")
         # counts are recomputed from entries, not incremented from a stale snapshot; `records: []` is normalised
         stale=idx.replace("counts: {candidates: 1, records: 2}","counts: {candidates: 1, records: 1}")
-        fixed=index_add_record(stale,"z1-inbox/x/REQ-X.md","t","n"); ok&="counts: {candidates: 1, records: 3}" in fixed
+        fixed=index_add_record(stale,"z1-inbox/x/REQ-X.md","t","n"); task_counts="counts: {candidates: 1, records: 3}" in fixed
         empty=index_add_record('version: 1\ncounts: {candidates: 0, records: 0}\nratifiers: [Night]\ncandidates: []\nrecords: []\nexcluded: []\n',"z1-inbox/x/REQ-Y.md",'q "t"',"n")
-        ok&="records:\n- path: \"z1-inbox/x/REQ-Y.md\"" in empty and "counts: {candidates: 0, records: 1}" in empty; yaml.load(empty,Loader=v.StrictLoader)
-        print("counts recomputed from entries (stale 1 → 3); `records: []` normalised and parses →",ok)
+        task_counts&="records:\n- path: \"z1-inbox/x/REQ-Y.md\"" in empty and "counts: {candidates: 0, records: 1}" in empty; yaml.load(empty,Loader=v.StrictLoader)
+        ok&=task_counts
+        print("counts recomputed from entries (stale 1 → 3); `records: []` normalised and parses →",task_counts)
         # the same paths against the index format ratify.py 1.2.0 writes (items at column 0, block counts:)
         shutil.rmtree(out,ignore_errors=True)
         open(os.path.join(td,INDEX),"w").write('version: 1\ngenerated: "2026-09-16"\ndecision_window_days: 2\ncounts:\n  candidates: 1\n  records: 0\nratifiers:\n- Night\ncandidates:\n'
@@ -769,18 +964,28 @@ def selftest():
         ROOT=real_root; shutil.rmtree(td,ignore_errors=True)
     print("SELF-TEST","PASS" if ok else "FAIL"); return 0 if ok else 2
 
+
+def read_coordinator_admission(snapshot, **host_pins):
+    """Evidence-only handoff to IEW; no live route, mutation or dispatch."""
+    if __package__:
+        from .iew.witness_gate import coordinator_readback
+    else:
+        from iew.witness_gate import coordinator_readback
+    return coordinator_readback(snapshot, **host_pins)
+
+
+
 if __name__=="__main__":
     ap=argparse.ArgumentParser(); ap.add_argument("port",nargs="?",type=int,default=int(os.environ.get("PORT","8787")))  # $PORT: what a host such as Railway assigns
     ap.add_argument("--self-test","--smoke-test",dest="self_test",action="store_true")
-    ap.add_argument("--input",help="JSON file {\"path\": \"/decide\"|\"/assist\"|\"/task\", ...body} — run one request without the server (DRY_RUN=1 for a local copy)")
+    ap.add_argument("--input",help="Held pending fixture qualification; use the synthetic self-test instead")
     a=ap.parse_args()
     if a.self_test: sys.exit(selftest())
     if a.input:
-        req=json.load(open(a.input)); p=req.pop("path","/decide")
-        fn={"/decide":lambda d:{"status":"DECIDED",**land(d)},"/assist":assist,"/task":task}.get(p)
-        if not fn: sys.exit(f"REFUSED: unknown path {p}")
-        print(json.dumps(fn(req),indent=1)); sys.exit(0)
+        sys.exit("REFUSED: standalone input is held pending fixture qualification")
+    if DRY:
+        sys.exit("REFUSED: standalone dry listener is held pending fixture qualification")
     if not SECRET: sys.exit("REFUSED: RELAY_SECRET not set (set it at intake)")
     print(f"relay v{TOOL_VERSION} on :{a.port} dry={DRY} repo={REPO} signs as {RATIFIER} · basic-auth {'on' if BASIC_PASS else 'off'} · github token {'set' if TOKEN else 'MISSING (every landing will fail)'} · lands in z1-inbox/ (d18)",flush=True)
-    if sentry_init("intent-os-relay"): print("Sentry error reporting: on (SENTRY_DSN set)",flush=True)
-    HTTPServer(("0.0.0.0",a.port),H).serve_forever()
+    if not DRY and sentry_init("intent-os-relay"): print("Sentry error reporting: on (SENTRY_DSN set)",flush=True)
+    HTTPServer(("127.0.0.1" if DRY else "0.0.0.0",a.port),H).serve_forever()
