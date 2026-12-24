@@ -217,10 +217,12 @@ def _validate_requirements(
 
 
 def _scored_state(requirement: dict[str, Any]) -> str:
-    """Unknown source wording never scores above UNKNOWN; NOT_HELD/BLOCKED keep their weight."""
+    """Unknown source wording and evidence-free partial mappings never score above UNKNOWN."""
     if requirement["source_predicate"] == "UNKNOWN" and requirement["mapping_state"] in {
         "PARTIAL", "DOCUMENTED"
     }:
+        return "UNKNOWN"
+    if requirement["mapping_state"] == "PARTIAL" and not requirement["evidence_refs"]:
         return "UNKNOWN"
     return requirement["mapping_state"]
 
