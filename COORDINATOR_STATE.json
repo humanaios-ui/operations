@@ -107,13 +107,6 @@
       "command_ref": "RCC-GITHUB-COMMENT-7639447333",
       "event_id": "RCSEVT-81D919E363A41BF6",
       "objective_issue_number": null
-    },
-    "PULL_REQUEST#1587": {
-      "admission_scope": "subject:PULL_REQUEST#1587",
-      "admitted_head_sha": "16a2a1e33d9998fc345e2c6cfac0ce731ff6a7dc",
-      "command_ref": "RCC-GITHUB-COMMENT-8038003475",
-      "event_id": "RCSEVT-75F9EEECC1CCCEA0",
-      "objective_issue_number": null
     }
   },
   "active_event_ids": {
@@ -133,8 +126,7 @@
     "PULL_REQUEST#1546": "RCSEVT-D3578CA9F96280CA",
     "PULL_REQUEST#1562": "RCSEVT-B19C1298762BB240",
     "PULL_REQUEST#1570": "RCSEVT-2916031C76462ECC",
-    "PULL_REQUEST#1575": "RCSEVT-81D919E363A41BF6",
-    "PULL_REQUEST#1587": "RCSEVT-75F9EEECC1CCCEA0"
+    "PULL_REQUEST#1575": "RCSEVT-81D919E363A41BF6"
   },
   "admitted_issue_numbers": [
     598,
@@ -155,8 +147,7 @@
     1546,
     1562,
     1570,
-    1575,
-    1587
+    1575
   ],
   "authority_effect": "ADMISSION_ROUTING_ONLY",
   "consumed_command_refs": [
@@ -725,17 +716,18 @@
     "RCC-GITHUB-RECONCILE-49137883743-PR-1574-MERGED",
     "RCC-GITHUB-RECONCILE-50734061009-PR-1577-MERGED",
     "RCC-GITHUB-RECONCILE-51612324042-PR-1585-MERGED",
+    "RCC-GITHUB-RECONCILE-51662751644-PR-1587-MERGED",
     "RCC-Z2-INSTRUCTION-2026-10-15",
     "RCC-Z2-INSTRUCTION-2026-10-15-PR843"
   ],
-  "last_event_hash": "75f9eeecc1cccea037aed832e02f98dc8ea19b510dd95368afbbd152ccb5065a",
-  "last_event_id": "RCSEVT-75F9EEECC1CCCEA0",
-  "last_sequence": 592,
-  "ledger_event_count": 592,
-  "ledger_sha256": "f15912b72f17a6614e84b97d960e8fbd549bb5b6b51868dec614cc60e1cbbc0b",
+  "last_event_hash": "7b5e2dd368587de62a5518461c1b87732302be0bff8222ad77f4ba279f28542d",
+  "last_event_id": "RCSEVT-7B5E2DD368587DE6",
+  "last_sequence": 593,
+  "ledger_event_count": 593,
+  "ledger_sha256": "2babc705074a86ff1cda1fa4b1b6bd0e979ed800c9273e32e5e7748af9e9e00e",
   "merge_authority": false,
   "schema": "humanaios.repository-coordinator-state.v1.1",
   "source_ledger": "ADMISSION_LEDGER.jsonl",
-  "source_policy_sha": "c6395e24a8eb8557af7b29967e2d0a1a6e8303ea",
+  "source_policy_sha": "b93066f48bb42fafe31f8cd342e6a91580c7fc88",
   "state_branch": "repository-coordinator-state"
 }
