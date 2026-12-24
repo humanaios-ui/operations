@@ -174,6 +174,41 @@ class SecurityAuthorizationGateTests(unittest.TestCase):
         self.assertEqual(decision.execution_capability, "NONE")
         self.assertEqual(decision.authority_effect, "NONE")
 
+    def test_unobserved_exclusions_fail_closed(self):
+        for state, error in [
+            ("DEFERRED_FOR_POLICY_REVIEW", None),
+            ("ERROR", "retrieval failed"),
+            ("UNKNOWN", None),
+            ("", None),
+            ("OBSERVED", "retrieval failed"),
+            ("OBSERVED", ""),
+        ]:
+            for mode in TestingMode:
+                with self.subTest(state=state, error=error, mode=mode):
+                    graph = build_scope_graph(PROGRAM, SCOPES, [],
+                                              exclusions_state=state,
+                                              exclusions_error=error)
+                    decision = authorize_security_action(graph, self.request(mode=mode))
+                    self.assertFalse(decision.authorized)
+                    self.assertEqual(decision.state, AuthorizationState.SCOPE_CLARIFICATION_REQUIRED)
+                    self.assertEqual(decision.authority_effect, "NONE")
+                    self.assertEqual(decision.execution_capability, "NONE")
+
+    def test_observed_empty_exclusions_preserve_valid_controls(self):
+        graph = build_scope_graph(PROGRAM, SCOPES, [], exclusions_state="OBSERVED")
+        for mode in TestingMode:
+            with self.subTest(mode=mode):
+                decision = authorize_security_action(graph, self.request(mode=mode))
+                self.assertTrue(decision.authorized)
+                self.assertEqual(decision.execution_capability, "NONE")
+                self.assertEqual(decision.authority_effect, "NONE")
+
+    def test_incomplete_exclusions_do_not_override_explicit_prohibition(self):
+        graph = build_scope_graph(PROGRAM, SCOPES, [], exclusions_state="UNKNOWN")
+        decision = authorize_security_action(graph, self.request(denial_of_service=True))
+        self.assertEqual(decision.state, AuthorizationState.NOT_AUTHORIZED)
+        self.assertIn("prohibited:denial_of_service", decision.reasons)
+
     def test_wildcard_scope_matches_concrete_hostname_conservatively(self):
         wildcard_scopes = [
             {
