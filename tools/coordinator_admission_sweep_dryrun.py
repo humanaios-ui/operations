@@ -157,7 +157,42 @@ def _gh_open_prs(owner: str, repo: str) -> list[dict]:
         if not page["pageInfo"]["hasNextPage"]:
             break
         cursor = page["pageInfo"]["endCursor"]
+    for n in nodes:
+        author = n.get("author") or {}
+        if n.get("isDraft"):
+            continue
+        for connection in ("files", "reviews"):
+            _complete_connection(owner, repo, n, connection)
     return nodes
+
+
+def _complete_connection(owner, repo, node, connection):
+    fields = {"files": "path", "reviews": "author{login} state submittedAt commit{oid}"}[connection]
+    query = ("query($owner:String!,$repo:String!,$number:Int!,$cursor:String!){"
+             "repository(owner:$owner,name:$repo){pullRequest(number:$number){headRefOid "
+             + connection + "(first:100,after:$cursor){pageInfo{hasNextPage endCursor} nodes{"
+             + fields + "}}}}}")
+    conn = node[connection]
+    seen = set()
+    while conn["pageInfo"]["hasNextPage"]:
+        cursor = conn["pageInfo"]["endCursor"]
+        if not cursor or cursor in seen:
+            raise SystemExit("Invalid pagination cursor")
+        seen.add(cursor)
+        result = _sh(["gh", "api", "graphql", "-f", "query="+query,
+                      "-F", "owner="+owner, "-F", "repo="+repo,
+                      "-F", "number="+str(node["number"]), "-f", "cursor="+cursor])
+        if result.returncode:
+            raise SystemExit("Pagination request failed")
+        payload = json.loads(result.stdout)
+        if payload.get("errors"):
+            raise SystemExit("Pagination GraphQL error")
+        pr = payload["data"]["repository"]["pullRequest"]
+        if pr["headRefOid"] != node["headRefOid"]:
+            raise SystemExit("PR head changed during pagination")
+        page = pr[connection]
+        conn["nodes"].extend(page["nodes"])
+        conn["pageInfo"] = page["pageInfo"]
 
 
 def _main_paths(ref: str = "origin/main") -> list[str]:
