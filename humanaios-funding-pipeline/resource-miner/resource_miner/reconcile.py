@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+from .normalize import stable_resource_id
+
 ALLOWED_OBSERVATION_TYPES = {"CURRENTNESS", "OWNERSHIP", "USER_DISPOSITION"}
 ALLOWED_SOURCE_KINDS = {
     "PRIMARY_SOURCE",
@@ -83,10 +85,24 @@ def _is_older_currentness(row: dict[str, Any], receipt: dict[str, Any]) -> bool:
     return bool(last and observed and observed < last)
 
 
+def _legacy_opportunity_id(row: dict[str, Any]) -> bool:
+    url = row.get("canonical_url")
+    return bool(row.get("opportunity_id") and (
+        not url or row.get("resource_id") == stable_resource_id(str(url))
+    ))
+
+
 def apply_receipt(row: dict[str, Any], receipt: dict[str, Any]) -> dict[str, Any]:
     validate_receipt(receipt)
     if str(row.get("resource_id") or "") != str(receipt["resource_id"]):
         raise ValueError("Receipt resource_id does not match candidate")
+
+    target = str(receipt.get("opportunity_id") or "")
+    bound = str(row.get("opportunity_id") or "")
+    if target and target != bound:
+        raise ValueError("Receipt opportunity_id does not match candidate")
+    if _legacy_opportunity_id(row) and not target:
+        raise ValueError("Legacy opportunity receipt requires opportunity_id")
 
     out = dict(row)
     receipt_id = str(receipt["receipt_id"])
@@ -177,20 +193,41 @@ def reconcile_rows(
     rows: list[dict[str, Any]],
     receipts: list[dict[str, Any]],
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    by_id = {str(row.get("resource_id") or ""): dict(row) for row in rows}
+    # Index row positions, not mutable row identities: historical collisions
+    # must remain visible even when a receipt cannot safely be applied.
+    reconciled = [dict(row) for row in rows]
+    by_id: dict[str, list[int]] = {}
+    for index, row in enumerate(reconciled):
+        by_id.setdefault(str(row.get("resource_id") or ""), []).append(index)
     audit: list[dict[str, Any]] = []
 
     for receipt in sorted(receipts, key=lambda r: (str(r.get("observed_at") or ""), str(r.get("receipt_id") or ""))):
         validate_receipt(receipt)
         resource_id = str(receipt["resource_id"])
-        row = by_id.get(resource_id)
-        if row is None:
+        indices = by_id.get(resource_id, [])
+        target = str(receipt.get("opportunity_id") or "")
+        result = None
+        if not indices:
+            result = "RESOURCE_NOT_IN_SNAPSHOT"
+        elif target:
+            indices = [i for i in indices if str(reconciled[i].get("opportunity_id") or "") == target]
+            if not indices:
+                result = "OPPORTUNITY_ID_MISMATCH"
+            elif len(indices) != 1:
+                result = "AMBIGUOUS_RESOURCE_ID"
+        elif len(indices) != 1:
+            result = "AMBIGUOUS_RESOURCE_ID"
+        elif _legacy_opportunity_id(reconciled[indices[0]]):
+            result = "OPPORTUNITY_ID_REQUIRED"
+        if result:
             audit.append({
                 "receipt_id": receipt["receipt_id"],
                 "resource_id": resource_id,
-                "result": "RESOURCE_NOT_IN_SNAPSHOT",
+                "result": result,
             })
             continue
+        index = indices[0]
+        row = reconciled[index]
 
         before = {
             "status": row.get("status"),
@@ -199,7 +236,7 @@ def reconcile_rows(
             "next_operation": row.get("next_operation", "VERIFY"),
         }
         updated = apply_receipt(row, receipt)
-        by_id[resource_id] = updated
+        reconciled[index] = updated
         after = {
             "status": updated.get("status"),
             "resource_state": updated.get("resource_state", "CANDIDATE"),
@@ -217,7 +254,6 @@ def reconcile_rows(
     # State transitions can change pursuit priority. Re-sort after reconciliation
     # so WATCH/ARCHIVE candidates do not remain ahead of VERIFY_NOW work merely
     # because they were ranked before currentness/ownership evidence arrived.
-    reconciled = [by_id[str(row.get("resource_id") or "")] for row in rows]
     reconciled.sort(key=_priority_key)
     return reconciled, audit
 

@@ -9,12 +9,33 @@ from .models import ResourceCandidate
 
 
 def dedupe(resources: Iterable[ResourceCandidate]) -> list[ResourceCandidate]:
-    by_url: dict[str, ResourceCandidate] = {}
+    from .mines import stable_opportunity_id, opportunity_token
+
+    by_identity: dict[tuple[str, str], ResourceCandidate] = {}
+    resource_keys: dict[str, tuple[str, str]] = {}
     for resource in resources:
-        existing = by_url.get(resource.canonical_url)
+        if resource.opportunity_id:
+            if resource.mine_id and resource.opportunity_identity:
+                expected = stable_opportunity_id(
+                    resource.mine_id, resource.opportunity_identity,
+                    resource.opportunity_kind,
+                )
+                if expected != resource.opportunity_id:
+                    raise ValueError("Conflicting opportunity identity")
+            if resource.opportunity_token and resource.opportunity_token != opportunity_token(resource.opportunity_id):
+                raise ValueError("Conflicting opportunity token")
+            key = ("opportunity", resource.opportunity_id)
+        else:
+            key = ("url", resource.canonical_url)
+        prior_key = resource_keys.setdefault(resource.resource_id, key)
+        if prior_key != key:
+            raise ValueError("Resource ID identifies distinct candidates")
+        existing = by_identity.get(key)
         if existing is None:
-            by_url[resource.canonical_url] = resource
+            by_identity[key] = resource
             continue
+        if key[0] == "opportunity" and existing.resource_id != resource.resource_id:
+            raise ValueError("Opportunity has conflicting resource IDs")
         current_richness = len(existing.description) + len(existing.tags) * 10 + len(existing.cash_mentions_usd) * 20
         new_richness = len(resource.description) + len(resource.tags) * 10 + len(resource.cash_mentions_usd) * 20
         winner, other = (resource, existing) if new_richness > current_richness else (existing, resource)
@@ -45,12 +66,12 @@ def dedupe(resources: Iterable[ResourceCandidate]) -> list[ResourceCandidate]:
             winner.cash_mentions_usd = []
         known = {(e.url, e.kind, e.claim, e.observed_at) for e in winner.evidence}
         for evidence in other.evidence:
-            key = (evidence.url, evidence.kind, evidence.claim, evidence.observed_at)
-            if key not in known:
+            evidence_key = (evidence.url, evidence.kind, evidence.claim, evidence.observed_at)
+            if evidence_key not in known:
                 winner.evidence.append(evidence)
-                known.add(key)
-        by_url[resource.canonical_url] = winner
-    return list(by_url.values())
+                known.add(evidence_key)
+        by_identity[key] = winner
+    return list(by_identity.values())
 
 
 def write_jsonl(path: str | Path, resources: Iterable[ResourceCandidate]) -> None:
