@@ -303,3 +303,7 @@ generates it (§5/§6) — don't hand-edit the generated file.
   and why if it isn't your diff's fault.
 - When in doubt under task pressure ("just make CI green" isn't a reason to
   guess) — comment and stop, per §1.
+
+## Evidence-bound prompt research
+
+Use [Agent prompt research](../docs/AGENT_PROMPT_RESEARCH.md) for bounded P01–P04 task reflection and retrieval coverage experiments. Keep candidate lessons separate from independent acceptance; no self-modification, authority expansion or change to frozen protocols. Existing checks and review rules remain unchanged.
