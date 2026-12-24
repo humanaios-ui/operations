@@ -1,0 +1,738 @@
+{
+ "authority_effect": "NONE",
+ "claims": [
+  {
+   "classification": "OBSERVED_GIT",
+   "decision": "RECOMPUTE",
+   "depends_on": [],
+   "hold_reason": null,
+   "id": "REV",
+   "input_hash": "160d7b0454c40aff2609fe587f93f49e76a2424678ad225788bf55a18e23e3bd",
+   "inputs": [
+    "source_revision"
+   ],
+   "observed_at": "2026-12-06T22:00:54Z",
+   "ref": "humanaios-ui/operations@cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "revision": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "section": "A",
+   "source_repo": "humanaios-ui/operations",
+   "stale": false,
+   "statement": "Observed source revision cb46954c7b43 (default branch head at observation: cb46954c7b43)",
+   "status": "BLUE",
+   "uncertainty": "Output commit differs from observed SHA by design (no self-reference).",
+   "verification": "NOT_INDEPENDENTLY_VERIFIED"
+  },
+  {
+   "classification": "OBSERVED_GITHUB_CHECK_RUNS",
+   "decision": "RECOMPUTE",
+   "depends_on": [
+    "REV"
+   ],
+   "hold_reason": null,
+   "id": "CI_HEAD",
+   "input_hash": "64f04c7d5791e52c0853d4e78e02b0349305f9a7230dbf4bc7f8f00a9fa2e5e5",
+   "inputs": [
+    "ci"
+   ],
+   "observed_at": "2026-12-06T22:00:54Z",
+   "ref": "humanaios-ui/operations@cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "revision": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "section": "E",
+   "source_repo": "humanaios-ui/operations",
+   "stale": false,
+   "statement": "Hosted CI at exact head: 2 check run(s) FAILED at exact head (ok 31, skipped 266, failed 2, pending 0)",
+   "status": "RED",
+   "uncertainty": "Hosted CI pass is not release acceptance; skipped runs are not passes.",
+   "verification": "HOSTED_CI_OBSERVED_NOT_INDEPENDENT"
+  },
+  {
+   "classification": "CONFLICTING_EVIDENCE",
+   "decision": "HOLD",
+   "depends_on": [
+    "CI_HEAD"
+   ],
+   "hold_reason": "conflicting evidence",
+   "id": "CI_CONTRADICTION",
+   "input_hash": "c941624200fc926073dd15ad74255373082f4ce8dc4fc034e8f0d675351c7942",
+   "inputs": [
+    "ci"
+   ],
+   "observed_at": "2026-12-06T22:00:54Z",
+   "ref": "humanaios-ui/operations@cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "revision": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "section": "E",
+   "source_repo": "humanaios-ui/operations",
+   "stale": false,
+   "statement": "CONTRADICTION preserved: combined commit status = success while 2 check run(s) failed at the same head",
+   "status": "AMBER",
+   "uncertainty": "Neither source overrides the other; failure kept.",
+   "verification": "NOT_INDEPENDENTLY_VERIFIED"
+  },
+  {
+   "classification": "OBSERVED_GITHUB_API",
+   "decision": "RECOMPUTE",
+   "depends_on": [],
+   "hold_reason": null,
+   "id": "PRS_OPEN",
+   "input_hash": "6b487edc7102b03eb9bb8d19c57f601ab17cf77079e11a7205e90167e9dee088",
+   "inputs": [
+    "prs"
+   ],
+   "observed_at": "2026-12-06T22:00:54Z",
+   "ref": "humanaios-ui/operations PRs (GraphQL)",
+   "revision": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "section": "E",
+   "source_repo": "humanaios-ui/operations",
+   "stale": false,
+   "statement": "Open pull requests: 131 (incl. drafts)",
+   "status": "BLUE",
+   "uncertainty": "Point-in-time count; not a velocity or health measure.",
+   "verification": "NOT_INDEPENDENTLY_VERIFIED"
+  },
+  {
+   "classification": "OBSERVED_GITHUB_API",
+   "decision": "RECOMPUTE",
+   "depends_on": [],
+   "hold_reason": null,
+   "id": "ISSUES_OPEN",
+   "input_hash": "8cd2935736154b2eea71587ea215f7853702385b1fbc625579e49309d9152c89",
+   "inputs": [
+    "issues"
+   ],
+   "observed_at": "2026-12-06T22:00:54Z",
+   "ref": "humanaios-ui/operations issues",
+   "revision": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "section": "E",
+   "source_repo": "humanaios-ui/operations",
+   "stale": false,
+   "statement": "Open issues: 206 ",
+   "status": "BLUE",
+   "uncertainty": "Point-in-time count; not a velocity or health measure.",
+   "verification": "NOT_INDEPENDENTLY_VERIFIED"
+  },
+  {
+   "classification": "OBSERVED_GITHUB_API",
+   "decision": "RECOMPUTE",
+   "depends_on": [],
+   "hold_reason": null,
+   "id": "PRS_MERGED",
+   "input_hash": "1e99e97a4c06509f061992981b1391594ac6a65c23fdfbb00e8d59e159bc635f",
+   "inputs": [
+    "prs"
+   ],
+   "observed_at": "2026-12-06T22:00:54Z",
+   "ref": "humanaios-ui/operations PRs",
+   "revision": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "section": "C",
+   "source_repo": "humanaios-ui/operations",
+   "stale": false,
+   "statement": "Merged PRs (all time): 872 ",
+   "status": "BLUE",
+   "uncertainty": "Point-in-time count; not a velocity or health measure.",
+   "verification": "NOT_INDEPENDENTLY_VERIFIED"
+  },
+  {
+   "classification": "OBSERVED_GITHUB_GRAPHQL",
+   "decision": "RECOMPUTE",
+   "depends_on": [],
+   "hold_reason": null,
+   "id": "THREADS",
+   "input_hash": "43f26d825ebc3e970c5472d7036fecdae1d8909bccec3ade40e6ba37adb4bd98",
+   "inputs": [
+    "review_threads"
+   ],
+   "observed_at": "2026-12-06T22:00:54Z",
+   "ref": "humanaios-ui/operations@cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "revision": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "section": "H",
+   "source_repo": "humanaios-ui/operations",
+   "stale": false,
+   "statement": "Unresolved review threads on open PRs: >= 316 (across 63 PR(s)); PARTIAL SCAN: 100 of 131 open PRs read",
+   "status": "AMBER",
+   "uncertainty": "First 100 open PRs / 100 threads each; outdated threads counted separately by source.",
+   "verification": "NOT_INDEPENDENTLY_VERIFIED"
+  },
+  {
+   "classification": "OBSERVED",
+   "decision": "RECOMPUTE",
+   "depends_on": [],
+   "hold_reason": null,
+   "id": "AUTH",
+   "input_hash": "952b85c9544d7882958bb7b97c4833a47f2b2994cbe677cba062f6d6c7d045df",
+   "inputs": [
+    "authorization"
+   ],
+   "observed_at": "2026-12-06T22:00:54Z",
+   "ref": "humanaios-ui/operations@cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "revision": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "section": "A",
+   "source_repo": "humanaios-ui/operations",
+   "stale": false,
+   "statement": "Authority effect of this dashboard: NONE. No authorization is granted by it; none observed as revoked.",
+   "status": "BLUE",
+   "uncertainty": "Operator authorizations are recorded in GOVERNANCE.md / AUTHORITY_ASSIGNMENTS.yaml, not re-derived here.",
+   "verification": "NOT_INDEPENDENTLY_VERIFIED"
+  },
+  {
+   "classification": "OBSERVED_REPO_FILE",
+   "decision": "RECOMPUTE",
+   "depends_on": [
+    "REV"
+   ],
+   "hold_reason": null,
+   "id": "COMP_INTENT_OS",
+   "input_hash": "78cddf991368263f65108fdb7d2ef9f66a59f0c93da95acd6f8035d78071d71f",
+   "inputs": [
+    "resources"
+   ],
+   "observed_at": "2026-12-06T22:00:54Z",
+   "ref": "humanaios-ui/operations:tools/intent_graph_v1_0.py@cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "revision": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "section": "G",
+   "source_repo": "humanaios-ui/operations",
+   "stale": false,
+   "statement": "INTENT-OS: NATIVE IMPLEMENTATION",
+   "status": "BLUE",
+   "uncertainty": "Graph/board tooling present; runtime operation not verified here.",
+   "verification": "NOT_INDEPENDENTLY_VERIFIED"
+  },
+  {
+   "classification": "OBSERVED_REPO_FILE",
+   "decision": "RECOMPUTE",
+   "depends_on": [
+    "REV"
+   ],
+   "hold_reason": null,
+   "id": "COMP_RESOURCE_MINER",
+   "input_hash": "c55733d36db6433d7aed4f5075c5f0f2bb4ca7ef0be8ff25efb0dcb24ddcd73a",
+   "inputs": [
+    "resources"
+   ],
+   "observed_at": "2026-12-06T22:00:54Z",
+   "ref": "humanaios-ui/operations:humanaios-funding-pipeline/resource-miner/resource_miner/miner.py@cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "revision": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "section": "G",
+   "source_repo": "humanaios-ui/operations",
+   "stale": false,
+   "statement": "Resource Miner: NATIVE IMPLEMENTATION",
+   "status": "BLUE",
+   "uncertainty": "Scan workflow failed on observed head (see CI).",
+   "verification": "NOT_INDEPENDENTLY_VERIFIED"
+  },
+  {
+   "classification": "OBSERVED_REPO_FILE",
+   "decision": "RECOMPUTE",
+   "depends_on": [
+    "REV"
+   ],
+   "hold_reason": null,
+   "id": "COMP_RESOURCE_BROKERAGE",
+   "input_hash": "14cb62567ee35618b941315fdd468fe4855e3a2377db35d6c39ad1a2e5f2a57d",
+   "inputs": [
+    "resources"
+   ],
+   "observed_at": "2026-12-06T22:00:54Z",
+   "ref": "humanaios-ui/operations:humanaios-funding-pipeline/resource-miner/resource_miner/broker.py@cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "revision": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "section": "G",
+   "source_repo": "humanaios-ui/operations",
+   "stale": false,
+   "statement": "Resource Brokerage: SYNTHETIC DEMONSTRATION",
+   "status": "BLUE",
+   "uncertainty": "FLTA IBI replay is synthetic (flta-ibi-broker-replay.yml).",
+   "verification": "NOT_INDEPENDENTLY_VERIFIED"
+  },
+  {
+   "classification": "OBSERVED_REPO_FILE",
+   "decision": "RECOMPUTE",
+   "depends_on": [
+    "REV"
+   ],
+   "hold_reason": null,
+   "id": "COMP_SESSION_GRAPH",
+   "input_hash": "364ee0bf156f0737c75477a0f808e7514f6e657982a6469e91716a60472ddde1",
+   "inputs": [
+    "resources"
+   ],
+   "observed_at": "2026-12-06T22:00:54Z",
+   "ref": "humanaios-ui/operations:tools/state_continuity_verification_v0_1.py@cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "revision": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "section": "G",
+   "source_repo": "humanaios-ui/operations",
+   "stale": false,
+   "statement": "Session Graph: NATIVE IMPLEMENTATION",
+   "status": "BLUE",
+   "uncertainty": "Structural adapter only; does not authenticate.",
+   "verification": "NOT_INDEPENDENTLY_VERIFIED"
+  },
+  {
+   "classification": "OBSERVED_REPO_FILE",
+   "decision": "RECOMPUTE",
+   "depends_on": [
+    "REV"
+   ],
+   "hold_reason": null,
+   "id": "COMP_TRUTH_MAINTENANCE",
+   "input_hash": "5e9a5a45b4586410ec0e618eb8584e54c7ea9aae91cff81c6783ba1018d23e25",
+   "inputs": [
+    "resources"
+   ],
+   "observed_at": "2026-12-06T22:00:54Z",
+   "ref": "humanaios-ui/operations:TRUTH_MAINTENANCE_NOT_FOUND@cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "revision": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "section": "G",
+   "source_repo": "humanaios-ui/operations",
+   "stale": false,
+   "statement": "Truth Maintenance: PROPOSED INTEGRATION - evidence path NOT FOUND at SHA",
+   "status": "GRAY",
+   "uncertainty": "No component by this name found. claim_state_machine.py is adjacent; not asserted equivalent.",
+   "verification": "NOT_INDEPENDENTLY_VERIFIED"
+  },
+  {
+   "classification": "OBSERVED_REPO_FILE",
+   "decision": "RECOMPUTE",
+   "depends_on": [
+    "REV"
+   ],
+   "hold_reason": null,
+   "id": "COMP_SIGNAL_ROUTER",
+   "input_hash": "c5f9d9e152bbc4646d1280320c908c7d910e109b3eb28568f0216f6eba14eb13",
+   "inputs": [
+    "resources"
+   ],
+   "observed_at": "2026-12-06T22:00:54Z",
+   "ref": "humanaios-ui/operations:SIGNAL_ROUTER_NOT_FOUND@cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "revision": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "section": "G",
+   "source_repo": "humanaios-ui/operations",
+   "stale": false,
+   "statement": "Signal Router: PROPOSED INTEGRATION - evidence path NOT FOUND at SHA",
+   "status": "GRAY",
+   "uncertainty": "Only a docs mention (docs/AI_CONTEXT_API_PATH_A.md, #640); no code found.",
+   "verification": "NOT_INDEPENDENTLY_VERIFIED"
+  },
+  {
+   "classification": "OBSERVED_REPO_FILE",
+   "decision": "RECOMPUTE",
+   "depends_on": [
+    "REV"
+   ],
+   "hold_reason": null,
+   "id": "COMP_ON_TRACK_REFLEX",
+   "input_hash": "d8fd7b41c53191bd797dbc89aeb5a5aefc3b393be9ec19f92abf9a8a2f03ab42",
+   "inputs": [
+    "resources"
+   ],
+   "observed_at": "2026-12-06T22:00:54Z",
+   "ref": "humanaios-ui/operations:.github/workflows/on-track-reflex-observe.yml@cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "revision": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "section": "G",
+   "source_repo": "humanaios-ui/operations",
+   "stale": false,
+   "statement": "On-Track Reflex: NATIVE IMPLEMENTATION",
+   "status": "BLUE",
+   "uncertainty": "Advisory observer; operational verification not assessed here.",
+   "verification": "NOT_INDEPENDENTLY_VERIFIED"
+  },
+  {
+   "classification": "OBSERVED_REPO_FILE",
+   "decision": "RECOMPUTE",
+   "depends_on": [
+    "REV"
+   ],
+   "hold_reason": null,
+   "id": "COMP_WITNESS",
+   "input_hash": "6079b92e6470ed0d0153596ac14b7429110f97a3cfe67a24056742274a5743b2",
+   "inputs": [
+    "resources"
+   ],
+   "observed_at": "2026-12-06T22:00:54Z",
+   "ref": "humanaios-ui/operations:tools/witness_framework.py@cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "revision": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "section": "G",
+   "source_repo": "humanaios-ui/operations",
+   "stale": false,
+   "statement": "Witness: NATIVE IMPLEMENTATION",
+   "status": "BLUE",
+   "uncertainty": "Contract in WITNESS_SERVICE_CONTRACT.md.",
+   "verification": "NOT_INDEPENDENTLY_VERIFIED"
+  },
+  {
+   "classification": "OBSERVED_REPO_FILE",
+   "decision": "RECOMPUTE",
+   "depends_on": [
+    "REV"
+   ],
+   "hold_reason": null,
+   "id": "COMP_SCVC",
+   "input_hash": "9ac8f6ca34a548dc01477ed14b4f779c0ce1a70f824fd373a41f93f52bcf896c",
+   "inputs": [
+    "resources"
+   ],
+   "observed_at": "2026-12-06T22:00:54Z",
+   "ref": "humanaios-ui/operations:.github/workflows/scvc-milestone-witness.yml@cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "revision": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "section": "G",
+   "source_repo": "humanaios-ui/operations",
+   "stale": false,
+   "statement": "SCVC: NATIVE IMPLEMENTATION",
+   "status": "BLUE",
+   "uncertainty": "docs/RUNNING.md (2026-11-26) says its timer is switched off; current state UNKNOWN.",
+   "verification": "NOT_INDEPENDENTLY_VERIFIED"
+  },
+  {
+   "classification": "OBSERVED_REPO_FILE",
+   "decision": "RECOMPUTE",
+   "depends_on": [
+    "REV"
+   ],
+   "hold_reason": null,
+   "id": "COMP_ACAT",
+   "input_hash": "c5a005e57349cbded12616dfbecdbf8cee1d8c343b220d53ca1196cd022d2561",
+   "inputs": [
+    "resources"
+   ],
+   "observed_at": "2026-12-06T22:00:54Z",
+   "ref": "humanaios-ui/operations:agent_coordination/acat_loop.py@cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "revision": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "section": "G",
+   "source_repo": "humanaios-ui/operations",
+   "stale": false,
+   "statement": "ACAT: NATIVE IMPLEMENTATION",
+   "status": "BLUE",
+   "uncertainty": "Self-report revision is not demonstrated improvement.",
+   "verification": "NOT_INDEPENDENTLY_VERIFIED"
+  },
+  {
+   "classification": "OBSERVED_REPO_FILE",
+   "decision": "RECOMPUTE",
+   "depends_on": [
+    "REV"
+   ],
+   "hold_reason": null,
+   "id": "COMP_RESOURCE_UTILITY",
+   "input_hash": "4c635898633e525aa9a7199a52f928fefebfa3fa2d5852d8c86dd94254c843ff",
+   "inputs": [
+    "resources"
+   ],
+   "observed_at": "2026-12-06T22:00:54Z",
+   "ref": "humanaios-ui/operations:humanaios-funding-pipeline/resource-miner/resource_miner/resource_utility.py@cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "revision": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "section": "G",
+   "source_repo": "humanaios-ui/operations",
+   "stale": false,
+   "statement": "Resource utility: NATIVE IMPLEMENTATION",
+   "status": "BLUE",
+   "uncertainty": "Measured human workload/benefit: UNKNOWN.",
+   "verification": "NOT_INDEPENDENTLY_VERIFIED"
+  },
+  {
+   "classification": "OBSERVED_REPO_FILE",
+   "decision": "RECOMPUTE",
+   "depends_on": [],
+   "hold_reason": null,
+   "id": "FINDINGS",
+   "input_hash": "8891e8113d0155817fc37c191b933e88976762ca0954c93f1ec27dbf214f7182",
+   "inputs": [
+    "findings"
+   ],
+   "observed_at": "2026-12-06T22:00:54Z",
+   "ref": "humanaios-ui/operations:REGISTERED.md@cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "revision": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "section": "F",
+   "source_repo": "humanaios-ui/operations",
+   "stale": false,
+   "statement": "Registered finding/hypothesis IDs mentioned in REGISTERED.md: 102 distinct (not independently verified)",
+   "status": "BLUE",
+   "uncertainty": "ID mentions are not a count of verified findings; no effect sizes ingested.",
+   "verification": "NOT_INDEPENDENTLY_VERIFIED"
+  },
+  {
+   "classification": "OBSERVED_REPO_FILE",
+   "decision": "RECOMPUTE",
+   "depends_on": [],
+   "hold_reason": null,
+   "id": "EXPERIMENTS",
+   "input_hash": "807a9fe2e67634a04031401b23ad36ed2423d758c01f569799898d4dd4f85674",
+   "inputs": [
+    "experiments"
+   ],
+   "observed_at": "2026-12-06T22:00:54Z",
+   "ref": "humanaios-ui/operations@cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "revision": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "section": "F",
+   "source_repo": "humanaios-ui/operations",
+   "stale": false,
+   "statement": "Experiment directories under experiments/: 28 (results not ingested)",
+   "status": "BLUE",
+   "uncertainty": "Directory count is not a measured result.",
+   "verification": "NOT_INDEPENDENTLY_VERIFIED"
+  },
+  {
+   "classification": "OBSERVED",
+   "decision": "RECOMPUTE",
+   "depends_on": [],
+   "hold_reason": null,
+   "id": "TESTS_LOCAL",
+   "input_hash": "da417e9871012d3b9cbe47881e4c6c0fd09efac3c1252e28622918b0bfe2e937",
+   "inputs": [
+    "local_tests"
+   ],
+   "observed_at": "2026-12-06T22:00:54Z",
+   "ref": "humanaios-ui/operations@cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "revision": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "section": "F",
+   "source_repo": "humanaios-ui/operations",
+   "stale": false,
+   "statement": "Locally tested (repository suite): UNKNOWN / not run by this generator",
+   "status": "GRAY",
+   "uncertainty": "",
+   "verification": "NOT_RUN"
+  },
+  {
+   "classification": "OBSERVED",
+   "decision": "RECOMPUTE",
+   "depends_on": [],
+   "hold_reason": null,
+   "id": "WORKLOAD",
+   "input_hash": "63d82eb60186dbb454247464caa427973bdbe44562679dad77b7dbbe9fbd02ff",
+   "inputs": [
+    "human_outcomes"
+   ],
+   "observed_at": "2026-12-06T22:00:54Z",
+   "ref": "humanaios-ui/operations@cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "revision": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "section": "I",
+   "source_repo": "humanaios-ui/operations",
+   "stale": false,
+   "statement": "Agent capability / human workload measurement: UNKNOWN (none ingested)",
+   "status": "GRAY",
+   "uncertainty": "Human usefulness is not measured yet.",
+   "verification": "NOT_INDEPENDENTLY_VERIFIED"
+  },
+  {
+   "classification": "TRUTH_LADDER",
+   "decision": "RECOMPUTE",
+   "depends_on": [
+    "REV"
+   ],
+   "hold_reason": null,
+   "id": "L_IMPLEMENTED",
+   "input_hash": "49133f634d33fc3fee45c7b4affe908710fba1eddc835f2433bec70f5845b876",
+   "inputs": [
+    "resources"
+   ],
+   "observed_at": "2026-12-06T22:00:54Z",
+   "ref": "humanaios-ui/operations@cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "revision": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "section": "K",
+   "source_repo": "humanaios-ui/operations",
+   "stale": false,
+   "statement": "Implemented (code present at SHA): present (merged code; operation not asserted)",
+   "status": "GREEN",
+   "uncertainty": "Merged PR != verified outcome; passing test != acceptance; visualization != authority.",
+   "verification": "FILE_PRESENCE"
+  },
+  {
+   "classification": "TRUTH_LADDER",
+   "decision": "RECOMPUTE",
+   "depends_on": [
+    "TESTS_LOCAL",
+    "L_IMPLEMENTED"
+   ],
+   "hold_reason": null,
+   "id": "L_LOCAL",
+   "input_hash": "e18092315204f36f5a16398d448d1b9781e3f0d6f1ccefed8bc323f6ab93379d",
+   "inputs": [
+    "local_tests"
+   ],
+   "observed_at": "2026-12-06T22:00:54Z",
+   "ref": "humanaios-ui/operations@cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "revision": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "section": "K",
+   "source_repo": "humanaios-ui/operations",
+   "stale": false,
+   "statement": "Locally tested: UNKNOWN",
+   "status": "GRAY",
+   "uncertainty": "Merged PR != verified outcome; passing test != acceptance; visualization != authority.",
+   "verification": "DERIVED"
+  },
+  {
+   "classification": "TRUTH_LADDER",
+   "decision": "RECOMPUTE",
+   "depends_on": [
+    "CI_HEAD",
+    "L_LOCAL"
+   ],
+   "hold_reason": null,
+   "id": "L_HOSTED",
+   "input_hash": "d41ce19537af4d70cafef681d6e14a6e1925f2699c6c6cfb31a0d5550c0d8b67",
+   "inputs": [
+    "ci"
+   ],
+   "observed_at": "2026-12-06T22:00:54Z",
+   "ref": "humanaios-ui/operations@cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "revision": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "section": "K",
+   "source_repo": "humanaios-ui/operations",
+   "stale": false,
+   "statement": "Hosted CI tested (exact head): FAILED",
+   "status": "RED",
+   "uncertainty": "Merged PR != verified outcome; passing test != acceptance; visualization != authority.",
+   "verification": "DERIVED"
+  },
+  {
+   "classification": "TRUTH_LADDER",
+   "decision": "RECOMPUTE",
+   "depends_on": [
+    "L_HOSTED"
+   ],
+   "hold_reason": null,
+   "id": "L_INDEP",
+   "input_hash": "8e9706cb306327acc9a85d4f8dc135373a4a2c529c18f50930029ba2021d74f5",
+   "inputs": [
+    "human_outcomes"
+   ],
+   "observed_at": "2026-12-06T22:00:54Z",
+   "ref": "humanaios-ui/operations@cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "revision": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "section": "K",
+   "source_repo": "humanaios-ui/operations",
+   "stale": false,
+   "statement": "Independently verified: UNKNOWN (no evidence ingested)",
+   "status": "GRAY",
+   "uncertainty": "Merged PR != verified outcome; passing test != acceptance; visualization != authority.",
+   "verification": "NOT_RUN"
+  },
+  {
+   "classification": "TRUTH_LADDER",
+   "decision": "RECOMPUTE",
+   "depends_on": [
+    "L_INDEP"
+   ],
+   "hold_reason": null,
+   "id": "L_HUMAN",
+   "input_hash": "f48ac76ac290b83d3eafa26cd2ad4937fbb4a12dead00993fc0fb7efbdacacc4",
+   "inputs": [
+    "human_outcomes"
+   ],
+   "observed_at": "2026-12-06T22:00:54Z",
+   "ref": "humanaios-ui/operations@cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "revision": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "section": "K",
+   "source_repo": "humanaios-ui/operations",
+   "stale": false,
+   "statement": "Human accepted: UNKNOWN (no evidence ingested)",
+   "status": "GRAY",
+   "uncertainty": "Merged PR != verified outcome; passing test != acceptance; visualization != authority.",
+   "verification": "NOT_RUN"
+  },
+  {
+   "classification": "TRUTH_LADDER",
+   "decision": "RECOMPUTE",
+   "depends_on": [
+    "L_HUMAN"
+   ],
+   "hold_reason": null,
+   "id": "L_DEPLOY",
+   "input_hash": "6443ee21d27d01461e96ec33f039b5ab95250899024f65300634c7fb860590e1",
+   "inputs": [
+    "human_outcomes"
+   ],
+   "observed_at": "2026-12-06T22:00:54Z",
+   "ref": "humanaios-ui/operations@cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "revision": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "section": "K",
+   "source_repo": "humanaios-ui/operations",
+   "stale": false,
+   "statement": "Authorized for deployment: UNKNOWN (no evidence ingested)",
+   "status": "GRAY",
+   "uncertainty": "Merged PR != verified outcome; passing test != acceptance; visualization != authority.",
+   "verification": "NOT_RUN"
+  },
+  {
+   "classification": "TRUTH_LADDER",
+   "decision": "RECOMPUTE",
+   "depends_on": [
+    "L_DEPLOY"
+   ],
+   "hold_reason": null,
+   "id": "L_BENEFIT",
+   "input_hash": "6c0aff1db2063c9da67d22019f4da870c304f7b3300994da94cc954cb9b21616",
+   "inputs": [
+    "human_outcomes"
+   ],
+   "observed_at": "2026-12-06T22:00:54Z",
+   "ref": "humanaios-ui/operations@cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "revision": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "section": "K",
+   "source_repo": "humanaios-ui/operations",
+   "stale": false,
+   "statement": "Actual human benefit: UNKNOWN (no evidence ingested)",
+   "status": "GRAY",
+   "uncertainty": "Merged PR != verified outcome; passing test != acceptance; visualization != authority.",
+   "verification": "NOT_RUN"
+  },
+  {
+   "classification": "TRUTH_LADDER",
+   "decision": "RECOMPUTE",
+   "depends_on": [
+    "L_BENEFIT"
+   ],
+   "hold_reason": null,
+   "id": "L_NET",
+   "input_hash": "ed7f37aef66e0246f8690cb7b1ee941c25ba6fc0ea506ed5137d8f6338b57405",
+   "inputs": [
+    "human_outcomes"
+   ],
+   "observed_at": "2026-12-06T22:00:54Z",
+   "ref": "humanaios-ui/operations@cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "revision": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "section": "K",
+   "source_repo": "humanaios-ui/operations",
+   "stale": false,
+   "statement": "Net resource benefit: UNKNOWN (no evidence ingested)",
+   "status": "GRAY",
+   "uncertainty": "Merged PR != verified outcome; passing test != acceptance; visualization != authority.",
+   "verification": "NOT_RUN"
+  }
+ ],
+ "content_hash": "c13160fcb302fc7c19a5fe34d15e3aa54e928ad84613e372befdabcaffb8671b",
+ "disposition": "NOT RELEASE-READY: observed failure or revoked authorization",
+ "freshness": {
+  "reason": "observed SHA equals default-branch head; observation within the 168 h limit",
+  "status": "FRESH"
+ },
+ "generated_at": "2026-12-06T22:00:54Z",
+ "idempotency_key": "3f553faf66a09f052ff7cea843d13add42d0b393b9948461caabb8b0ebb186de",
+ "input_hash": "9e499697a697883d47260cf6ba851642156a9353cc65974846ba98a167ff3e4d",
+ "measurements": {
+  "HOLD claims": 1,
+  "claims": 31,
+  "claims independently supported": "0 (no independent verification ingested)",
+  "contradictions preserved": 1,
+  "human usefulness": "UNKNOWN (not measured yet)",
+  "source records inspected": "299 check runs, 206 issues, 131 PRs (counts)",
+  "stale claims detected": 0
+ },
+ "observed_at": "2026-12-06T22:00:54Z",
+ "observed_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+ "restricted_keys_dropped": 0,
+ "schema": "humanaios-observatory-manifest/v1",
+ "section_decisions": {
+  "A": "RECOMPUTE",
+  "B": "RECOMPUTE",
+  "C": "RECOMPUTE",
+  "D": "RECOMPUTE",
+  "E": "HOLD",
+  "F": "RECOMPUTE",
+  "G": "RECOMPUTE",
+  "H": "RECOMPUTE",
+  "I": "RECOMPUTE",
+  "J": "RECOMPUTE",
+  "K": "RECOMPUTE",
+  "L": "RECOMPUTE"
+ },
+ "source_repo": "humanaios-ui/operations",
+ "tool_version": "1.0.0"
+}
