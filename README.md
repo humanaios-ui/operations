@@ -29,6 +29,10 @@ Open research questions, reproducible tests and counterexamples are useful contr
 - **Session orchestration surfaces** — governed via the active session protocol documents (`CURRENT.md`, `SESSION_RITUALS.md`, `GOVERNANCE.md`, and `OPERATOR_RUNBOOK.md`); no standalone `ACAT_SESSION_PROMPT.md` is checked in.
 
 
+## Evidence-first discovery
+
+Discover before inferring. Reconcile before creating. Verify before routing. Prefer existing repository relationships and evidence to speculative connections; see [the advisory agent discovery procedure](./AGENTS.md#evidence-first-relationship-discovery-advisory-research-practice). This does not change admission, ratification or execution authority.
+
 ## Contributing and admission
 
 A pull request is admitted separately, on its exact head commit, and a push after an admit voids it. See [How a pull request is admitted](./CONTRIBUTING.md#how-a-pull-request-is-admitted) before asking for review.
