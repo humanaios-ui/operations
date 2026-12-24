@@ -1,0 +1,95 @@
+// Host runner. Worker executes in workerd, storage in Miniflare's local D1.
+// No Cloudflare API/token, live route or real tester. Python oracle is a test host bridge.
+import assert from 'node:assert/strict';
+import {readFileSync, mkdirSync, copyFileSync} from 'node:fs';
+import {createHash,randomBytes} from 'node:crypto';
+import {createRequire} from 'node:module';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+import path from 'node:path';
+import {execFileSync} from 'node:child_process';
+const here=path.dirname(fileURLToPath(import.meta.url));
+const deps=path.resolve(process.argv[2]||'runtime-deps');
+const sha=b=>createHash('sha256').update(b).digest('hex');
+const blob=b=>createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
+assert.equal(sha(readFileSync(path.join(here,'adapter.mjs'))),'5085cf6a03e798fefc822835596413324cebe0c184a4f4c672a5be031c54571d');
+assert.equal(blob(readFileSync(path.join(deps,'package-lock.json'))),'01f7747388a041eb4a5673ff900cfffcb6d46eb5');
+for(const [f,h] of [['review/worker.mjs','94ed4b6e0d9b0158dbfa975070235786ee5cb0bb'],['release-desk/guide-agent.mjs','47544eed14d239e0d1b974ddce8a03da1aa39918']]){
+ const b=readFileSync(path.join(deps,f));assert.equal(blob(b),h);
+ const dest=path.join(here,'frozen-e1',f);mkdirSync(path.dirname(dest),{recursive:true});copyFileSync(path.join(deps,f),dest);
+}
+const require=createRequire(path.join(deps,'package.json'));
+const {Miniflare,convertV4MiniflareOptions}=await import(pathToFileURL(require.resolve('miniflare')).href);
+const lock=JSON.parse(readFileSync(path.join(deps,'package-lock.json')));
+const miniflare=JSON.parse(readFileSync(path.join(deps,'node_modules/miniflare/package.json'))).version;
+const workerd=JSON.parse(readFileSync(path.join(deps,'node_modules/workerd/package.json'))).version;
+assert.equal(miniflare,lock.packages['node_modules/miniflare'].version);assert.equal(workerd,lock.packages['node_modules/workerd'].version);
+const {schema,identity,bind}=await import('./adapter.mjs');
+const {HOST}=await import('./frozen-e1/review/worker.mjs');
+const python=(args,input)=>execFileSync('python3',[path.join(here,'policy_bridge.py'),...args],{input,encoding:'utf8',timeout:10000,maxBuffer:1048576});
+const cases=JSON.parse(python(['fixtures']));
+const frozen=JSON.parse(readFileSync(path.join(here,'../results.json')));
+assert.equal(cases.length,22);for(const c of cases){const r=frozen.rows.find(x=>x.id===c.id);assert.equal(c.expected,r.expected);assert.equal(c.reason,r.reason)}
+const positive=cases[7];const NOW=Date.parse('2026-12-05T08:00:00Z')/1000;
+const key=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);
+const jwk={...await crypto.subtle.exportKey('jwk',key.publicKey),kid:'test'};
+const cfg={REVIEW_MODE:'synthetic-only',ACCESS_ISSUER:'https://test.cloudflareaccess.com',ACCESS_AUD:'test-app',REVIEW_EMAILS:JSON.stringify(['one@example.invalid','two@example.invalid']),EPOCH:1};
+const claims={iss:cfg.ACCESS_ISSUER,aud:[cfg.ACCESS_AUD],exp:NOW+3600,sub:'synthetic-one',email:'one@example.invalid'};
+async function token(c=claims){const s=Buffer.from(JSON.stringify({alg:'RS256',kid:'test'})).toString('base64url')+'.'+Buffer.from(JSON.stringify(c)).toString('base64url');return s+'.'+Buffer.from(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',key.privateKey,new TextEncoder().encode(s))).toString('base64url')}
+const t1=await token(),t2=await token({...claims,email:'two@example.invalid',sub:'synthetic-two'}),t3=await token({...claims,sub:'replacement-subject'}),short=await token({...claims,exp:NOW+1}),role=await token({...claims,role:'artist',authority_effect:'GRANT'});
+let db,afterProof=null,nextNow=NOW;
+const entries=['worker.mjs','adapter.mjs','frozen-e1/review/worker.mjs','frozen-e1/release-desk/guide-agent.mjs'].map(f=>({type:'ESModule',path:path.join(here,f)}));
+assert.equal(typeof convertV4MiniflareOptions,'function');
+const mf=new Miniflare(convertV4MiniflareOptions({modules:entries,modulesRoot:here,compatibilityDate:'2026-11-23',bindings:{...cfg,FIXTURE_ONLY:'E2_RUNTIME_PROBE',FIXED_NOW:NOW,FIXTURE_JWK:JSON.stringify(jwk)},d1Databases:{EVIDENCE:'11111111-1111-4111-8111-111111111111'},d1Persist:false,
+ serviceBindings:{POLICY:async req=>{
+   if(req.method!=='POST'||new URL(req.url).pathname!=='/verify')return new Response(null,{status:400});
+   const input=await req.text();if(input.length>32768)return new Response(null,{status:400});
+   const verdict=JSON.parse(python(['check'],input));
+   if(afterProof)await afterProof();
+   return Response.json({verdict,next_now:nextNow});
+ }}}));
+const results=[],races=[];
+try {
+ await mf.ready;
+ db=await mf.getD1Database('EVIDENCE');
+ await db.exec(schema);
+ const auth=await identity(t1,cfg,async()=>Response.json({keys:[jwk]}),NOW);
+ assert.ok(auth);
+ async function setup(c=positive){
+  await db.exec('DELETE FROM reservations;\nDELETE FROM challenges;\nDELETE FROM policy;\nDELETE FROM config;');
+  afterProof=null;nextNow=NOW;
+  const id=randomBytes(32).toString('hex'),binding=await bind(c.packet,c.request);
+  await db.prepare('INSERT INTO config VALUES(1,?,?)').bind(auth.epoch,auth.fingerprint).run();
+  await db.prepare('INSERT INTO policy VALUES(1,1,1,0,?)').bind(NOW+100).run();
+  const g=c.packet.grant?.body?.expires?Date.parse(c.packet.grant.body.expires)/1000:NOW+100;
+  await db.prepare('INSERT INTO challenges VALUES(?,?,?,?,?,?,?,?,?)').bind(id,auth.principal,auth.epoch,auth.fingerprint,binding,1,NOW+60,g,JSON.stringify(c.trust)).run();
+  return {challenge_id:id,packet:c.packet,request:c.request};
+ }
+ const count=async()=>Number((await db.prepare('SELECT count(*) AS n FROM reservations').first()).n);
+ async function call(body,t=t1,origin='https://'+HOST){
+   const response=await mf.dispatchFetch('https://'+HOST+'/fixture/provenance',{method:'POST',body:JSON.stringify(body),headers:{'cf-access-jwt-assertion':t,origin,'sec-fetch-site':'same-origin','content-type':'application/json'}});
+   assert.equal(response.status,200);const out=await response.json();
+   assert.equal(out.authority_effect,'NONE');assert.equal(out.execution,'DISABLED');assert.equal(out.accepted,false);assert.equal(out.dispatch,false);
+   return out;
+ }
+ async function check(name,body,expected,expectedN,t=t1,reason=null){
+   const out=await call(body,t);assert.equal(out.decision,expected,name+' '+JSON.stringify(out));if(reason)assert.equal(out.reason,reason,name);assert.equal(await count(),expectedN,name);results.push({name,decision:out.decision,reason:out.reason,reservations:expectedN});
+ }
+ for(const c of cases)await check(c.id,await setup(c),c.expected,c.expected==='ELIGIBLE_SYNTHETIC_ONLY'?1:0,t1,c.expected==='ELIGIBLE_SYNTHETIC_ONLY'?'SINGLE_RESERVATION':c.reason);
+ await check('copied packet second slot',await setup(),'DENY',0,t2,'PRINCIPAL_OR_EPOCH');
+ await check('same email new subject',await setup(),'DENY',0,t3,'PRINCIPAL_OR_EPOCH');
+ await check('invalid JWT',await setup(),'DENY',0,t1.split('.').slice(0,2).join('.')+'.AAAA','IDENTITY');
+ {const b=await setup();await check('client authority field',{...b,authority_effect:'GRANT'},'DENY',0);}
+ await check('role claim cannot confer actual authority',await setup(),'ELIGIBLE_SYNTHETIC_ONLY',1,role);
+ for(const [name,sql] of [['revocation race','UPDATE policy SET revoked=1,generation=2'],['policy generation race','UPDATE policy SET generation=2'],['config epoch race','UPDATE config SET epoch=2'],['trust replaced',"UPDATE challenges SET trust='{}'"],['challenge generation rewritten','UPDATE policy SET generation=2;\nUPDATE challenges SET policy_generation=2;'],['ABA policy state','UPDATE policy SET revoked=1,generation=2;\nUPDATE policy SET revoked=0,generation=3;']]){
+   const b=await setup();afterProof=()=>db.exec(sql);await check(name,b,'HOLD',0);
+ }
+ {const b=await setup();nextNow=NOW+2;await check('JWT expires during proof',b,'HOLD',0,short,'FRESHNESS_CHANGED')}
+ {const b=await setup();nextNow=NOW+60;await check('challenge expires during proof',b,'HOLD',0)}
+ for(let i=0;i<10;i++){
+   const b=await setup();let arrivals=0,release;const barrier=new Promise(r=>release=r);
+   afterProof=async()=>{if(++arrivals===2)release();let timer;try{await Promise.race([barrier,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('concurrency barrier timeout')),8000)})])}finally{clearTimeout(timer)}};
+   const out=await Promise.all([call(b),call(b)]);const decisions=out.map(x=>x.decision).sort();assert.deepEqual(decisions,['ELIGIBLE_SYNTHETIC_ONLY','HOLD']);assert.equal(await count(),1);
+   afterProof=null;const retry=await call(b);assert.equal(retry.decision,'HOLD');assert.equal(await count(),1);races.push({round:i+1,decisions,reservations:1,retry:retry.decision});
+ }
+ console.log(JSON.stringify({experiment:'PROVENANCE-AUTHORITY-E2-WORKER-RUNTIME-PROBE',scope:'workerd via Miniflare; local D1 binding; exact pinned E2 adapter and Worker JWT verify; host Python E0 oracle bridge',node:process.version,miniflare,workerd,cases:results.length,pass:results.length,results,concurrent:races,authority_effect:'NONE',execution:'DISABLED',benefit:'UNKNOWN',live_access:'NOT_TESTED',hosted_d1:'NOT_TESTED',worker_native_policy:'NOT_TESTED',independent_review:'PENDING'},null,2));
+}finally{await mf.dispose()}
