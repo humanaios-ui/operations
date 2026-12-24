@@ -487,3 +487,10 @@ Once Path A is validated:
 ---
 
 **Next:** Pilot on PR #594 and issue #640. Verify AI can work without reading canonical documents.
+
+## 2026-12-05 — Evidence-bound routing learning (Z1 candidate)
+
+The existing `_infer_attention_route` in `tools/ai_context_generator_v0_1.py` uses keywords in untrusted descriptions. Native E2 confirmed that even `authority_effect: NONE` returns NEEDS_HUMAN. Do not interpret the current prototype as an authority boundary. The E1 candidate distinguished technical progress, unresolved work and missing evidence; later review changes at unchanged heads invalidate any assumption of frozen readiness. Proposed routing: verified actionable defect → AGENT_ACTIONABLE; confirmed API quota exhaustion → EXTERNAL_DEPENDENCY; reconciled discrepancy → INFORMATIONAL; missing or stale evidence → waiting/unknown. Human authority must come from existing authenticated controls, never text. No routing change is implemented by this documentation.
+
+Read the [On-Track graph-loop-hook evidence, latest review state and E3 gate](ON_TRACK_REFLEX_V0_1.md#2026-12-05--graph-loop-hook-replay-and-post-merge-learning). Preserve #640/#641 and #928 contracts; prove source identity before foreign observations are consumed. Reuse the existing review/admission mechanisms. Measured benefit remains UNKNOWN.
+
