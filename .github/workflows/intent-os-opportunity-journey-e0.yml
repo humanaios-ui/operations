@@ -16,6 +16,7 @@ on:
       - 'humanaios-funding-pipeline/resource-miner/intent-os.html'
       - 'humanaios-funding-pipeline/resource-miner/app.py'
       - 'humanaios-funding-pipeline/resource-miner/README.md'
+      - 'humanaios-resource-system/**'
       - '.github/workflows/intent-os-opportunity-journey-e0.yml'
   workflow_dispatch:
 
@@ -86,3 +87,8 @@ jobs:
           assert not x["can_read_discord"]
           assert not x["can_write_calendar"]
           PY
+      - name: Run HumanAIOS Resource System unit tests
+        working-directory: humanaios-resource-system
+        env:
+          PYTHONPATH: .
+        run: python3 -m unittest discover -s tests -v

@@ -29,3 +29,8 @@ See [project boundaries](docs/PROJECT_SPEC.md), [privacy](docs/ONBOARDING_AND_PI
 and [UI contracts](docs/UI_UX_CONTRACT.md). Tests use synthetic RM-002 requirements
 and Azure credit records; they do not verify any person's eligibility, actual
 application, credit ownership or expiration date.
+
+
+## INTENT-OS priority review projection
+
+The additive `resource_system.controller.priority_review` module projects the three highest active cases from an existing priority score. It does not calculate a new score, read a private profile, verify eligibility, call the external Witness, authorize an action, or execute work. See [the user-queue lifecycle E0](docs/INTENT_OS_USER_QUEUE_LIFECYCLE_E0.md). The browser UI and private portfolio connector remain separate integration work.
