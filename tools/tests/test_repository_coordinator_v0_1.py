@@ -2407,3 +2407,128 @@ def test_sweep_preview_pins_and_verifies_live_projection(monkeypatch, tamper):
     assert calls == ["repos/o/r/branches/repository-coordinator-state",
                      "repos/o/r/contents/ledger?ref=exact-state-commit",
                      "repos/o/r/contents/projection?ref=exact-state-commit"]
+
+
+def _pg_node(number, author="someone", typename="User", draft=False, files_next=True, reviews_next=False):
+    return {"number": number, "isDraft": draft, "headRefOid": f"h{number}",
+            "author": {"__typename": typename, "login": author},
+            "files": {"pageInfo": {"hasNextPage": files_next, "endCursor": "c1"}, "nodes": [{"path": "a.py"}]},
+            "reviews": {"pageInfo": {"hasNextPage": reviews_next, "endCursor": "r1"}, "nodes": []}}
+
+
+def _pg_outer(nodes):
+    import json as _json, subprocess
+    body = _json.dumps({"data": {"repository": {"pullRequests": {
+        "pageInfo": {"hasNextPage": False, "endCursor": None}, "nodes": nodes}}}})
+    return subprocess.CompletedProcess([], 0, body, "")
+
+
+def _pg_page(number, connection, nodes, head=None, next_page=False, cursor=None):
+    import json as _json
+    return _json.dumps({"data": {"repository": {"pullRequest": {
+        "headRefOid": head or f"h{number}",
+        connection: {"pageInfo": {"hasNextPage": next_page, "endCursor": cursor}, "nodes": nodes}}}}})
+
+
+def test_sweep_preview_completes_nested_pages_and_skips_drafts_and_maintenance(monkeypatch):
+    import subprocess
+    import coordinator_admission_sweep_dryrun as sweep
+    nodes = [_pg_node(1), _pg_node(2, draft=True),
+             _pg_node(3, author="dependabot", typename="Bot"),
+             _pg_node(4, files_next=False, reviews_next=True)]
+    calls = []
+
+    def fake(args):
+        if "pullRequests(" in " ".join(args):
+            return _pg_outer(nodes)
+        joined = " ".join(args)
+        number = int(next(a.split("=")[1] for a in args if a.startswith("number=")))
+        connection = "files" if "files(" in joined else "reviews"
+        calls.append((number, connection))
+        item = {"path": "b.py"} if connection == "files" else {"state": "APPROVED"}
+        return subprocess.CompletedProcess(args, 0, _pg_page(number, connection, [item]), "")
+
+    monkeypatch.setattr(sweep, "_sh", fake)
+    out = sweep._gh_open_prs("o", "r", {"dependabot[bot]"})
+    assert calls == [(1, "files"), (4, "reviews")]
+    assert [f["path"] for f in out[0]["files"]["nodes"]] == ["a.py", "b.py"]
+    assert out[0]["files"]["pageInfo"]["hasNextPage"] is False
+    assert out[3]["reviews"]["nodes"] == [{"state": "APPROVED"}]
+
+
+def test_sweep_preview_retries_transient_pagination_errors(monkeypatch):
+    import subprocess
+    import coordinator_admission_sweep_dryrun as sweep
+    nodes = [_pg_node(1)]
+    attempts = []
+    monkeypatch.setattr(sweep.time, "sleep", lambda s: None)
+
+    def fake(args):
+        if "pullRequests(" in " ".join(args):
+            return _pg_outer(nodes)
+        attempts.append(args)
+        if len(attempts) == 1:
+            return subprocess.CompletedProcess(args, 1, "", "read: connection reset by peer")
+        return subprocess.CompletedProcess(args, 0, _pg_page(1, "files", [{"path": "b.py"}]), "")
+
+    monkeypatch.setattr(sweep, "_sh", fake)
+    out = sweep._gh_open_prs("o", "r", set())
+    assert len(attempts) == 2
+    assert len(out[0]["files"]["nodes"]) == 2
+
+
+def test_sweep_preview_fails_closed_on_permanent_pagination_error(monkeypatch):
+    import subprocess
+    import coordinator_admission_sweep_dryrun as sweep
+    nodes = [_pg_node(1)]
+
+    def fake(args):
+        if "pullRequests(" in " ".join(args):
+            return _pg_outer(nodes)
+        return subprocess.CompletedProcess(args, 1, "", "HTTP 401: Bad credentials")
+
+    monkeypatch.setattr(sweep, "_sh", fake)
+    with pytest.raises(SystemExit, match="Pagination request failed"):
+        sweep._gh_open_prs("o", "r", set())
+
+
+@pytest.mark.parametrize("body,match", [
+    ('{"data": {"repository": {"pullRequest": null}}}', "no files data"),
+    ('{"data": null}', "no files data"),
+    ('not json', "not valid JSON"),
+    ('{"errors": [{"message": "boom"}]}', "GraphQL error"),
+])
+def test_sweep_preview_fails_closed_on_missing_pagination_data(monkeypatch, body, match):
+    import subprocess
+    import coordinator_admission_sweep_dryrun as sweep
+    nodes = [_pg_node(1)]
+
+    def fake(args):
+        if "pullRequests(" in " ".join(args):
+            return _pg_outer(nodes)
+        return subprocess.CompletedProcess(args, 0, body, "")
+
+    monkeypatch.setattr(sweep, "_sh", fake)
+    with pytest.raises(SystemExit, match=match):
+        sweep._gh_open_prs("o", "r", set())
+
+
+@pytest.mark.parametrize("second,match", [
+    ({"head": "moved"}, "head changed"),
+    ({"cursor": "c1", "next": True}, "Invalid pagination cursor"),
+])
+def test_sweep_preview_rejects_changed_head_and_repeated_cursor(monkeypatch, second, match):
+    import subprocess
+    import coordinator_admission_sweep_dryrun as sweep
+    nodes = [_pg_node(1)]
+
+    def fake(args):
+        if "pullRequests(" in " ".join(args):
+            return _pg_outer(nodes)
+        return subprocess.CompletedProcess(args, 0, _pg_page(
+            1, "files", [{"path": "b.py"}], head=second.get("head"),
+            next_page=second.get("next", False), cursor=second.get("cursor")), "")
+
+    monkeypatch.setattr(sweep, "_sh", fake)
+    with pytest.raises(SystemExit, match=match):
+        sweep._gh_open_prs("o", "r", set())
