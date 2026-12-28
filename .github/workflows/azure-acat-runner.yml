@@ -87,7 +87,7 @@ jobs:
           awk -v c="$CAP" 'BEGIN{exit !(c+0>0 && c+0<=50)}' || { echo "::error::cap_usd must be above 0 and at most 50"; exit 1; }
           echo "NAME=haios-acat-${SUB:0:8}" >> "$GITHUB_ENV"
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Runner self-test (offline)
         run: python3 -m unittest experiments/acat_azure_runner/test_runner.py
