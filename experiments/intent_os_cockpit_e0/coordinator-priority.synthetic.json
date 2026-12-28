@@ -1,0 +1,285 @@
+{
+  "index": {
+    "schema_version": "0.2",
+    "repository": "humanaios-ui/operations",
+    "authority_effect": "ADMISSION_ROUTING_ONLY",
+    "main_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "state_receipt": {
+      "policy_ref": "main",
+      "policy_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "state_branch": "repository-coordinator-state",
+      "state_sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "ledger_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "projection_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    },
+    "capacity": {
+      "active_operator_queue_limit": 9,
+      "admitted_ready_count": 2,
+      "contention": false
+    },
+    "items": [
+      {
+        "number": 1,
+        "head_sha": "dddddddddddddddddddddddddddddddddddddddd",
+        "title": "Synthetic 1",
+        "url": "https://github.com/humanaios-ui/operations/pull/1",
+        "draft": false,
+        "lane": "ACTIVE",
+        "admission": {
+          "gate": "PASS",
+          "gate_reason": "explicit admission"
+        },
+        "guidance": {
+          "action": "ADVANCE"
+        },
+        "dependency": {
+          "status": "SATISFIED"
+        },
+        "evidence": {
+          "status": "CURRENT"
+        },
+        "state_alignment": "CURRENT",
+        "canonical_gates": {
+          "status": "CLEAR"
+        },
+        "authority": {
+          "status": "ALIGNED_OR_UNCLAIMED"
+        },
+        "merge_surface": {
+          "files_complete": true,
+          "zero_diff": false,
+          "mergeable_state": "clean"
+        },
+        "findings": []
+      },
+      {
+        "number": 2,
+        "head_sha": "dddddddddddddddddddddddddddddddddddddddd",
+        "title": "Synthetic 2",
+        "url": "https://github.com/humanaios-ui/operations/pull/2",
+        "draft": false,
+        "lane": "ADMISSION_REVIEW",
+        "admission": {
+          "gate": "FAIL",
+          "gate_reason": "ready non-maintenance work has no explicit admission record"
+        },
+        "guidance": {
+          "action": "ADVANCE"
+        },
+        "dependency": {
+          "status": "SATISFIED"
+        },
+        "evidence": {
+          "status": "CURRENT"
+        },
+        "state_alignment": "CURRENT",
+        "canonical_gates": {
+          "status": "CLEAR"
+        },
+        "authority": {
+          "status": "ALIGNED_OR_UNCLAIMED"
+        },
+        "merge_surface": {
+          "files_complete": true,
+          "zero_diff": false,
+          "mergeable_state": "clean"
+        },
+        "findings": []
+      },
+      {
+        "number": 3,
+        "head_sha": "dddddddddddddddddddddddddddddddddddddddd",
+        "title": "Synthetic 3",
+        "url": "https://github.com/humanaios-ui/operations/pull/3",
+        "draft": false,
+        "lane": "ACTIVE",
+        "admission": {
+          "gate": "PASS",
+          "gate_reason": "explicit admission"
+        },
+        "guidance": {
+          "action": "ADVANCE"
+        },
+        "dependency": {
+          "status": "SATISFIED"
+        },
+        "evidence": {
+          "status": "CURRENT"
+        },
+        "state_alignment": "CURRENT",
+        "canonical_gates": {
+          "status": "CLEAR"
+        },
+        "authority": {
+          "status": "ALIGNED_OR_UNCLAIMED"
+        },
+        "merge_surface": {
+          "files_complete": true,
+          "zero_diff": false,
+          "mergeable_state": "clean"
+        },
+        "findings": []
+      },
+      {
+        "number": 4,
+        "head_sha": "dddddddddddddddddddddddddddddddddddddddd",
+        "title": "Synthetic 4",
+        "url": "https://github.com/humanaios-ui/operations/pull/4",
+        "draft": false,
+        "lane": "CONTROL_PLANE",
+        "admission": {
+          "gate": "PASS",
+          "gate_reason": "explicit admission"
+        },
+        "guidance": {
+          "action": "ROUTE_TO_Z2"
+        },
+        "dependency": {
+          "status": "SATISFIED"
+        },
+        "evidence": {
+          "status": "CURRENT"
+        },
+        "state_alignment": "CURRENT",
+        "canonical_gates": {
+          "status": "CLEAR"
+        },
+        "authority": {
+          "status": "ALIGNED_OR_UNCLAIMED"
+        },
+        "merge_surface": {
+          "files_complete": true,
+          "zero_diff": false,
+          "mergeable_state": "clean"
+        },
+        "findings": []
+      }
+    ]
+  },
+  "observed": {
+    "repository": "humanaios-ui/operations",
+    "main_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "state_sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "allocator_sha": "cccccccccccccccccccccccccccccccccccccccc",
+    "required_checks": [
+      "guard",
+      "security"
+    ]
+  },
+  "rankings": [
+    {
+      "repository": "humanaios-ui/operations",
+      "number": 1,
+      "head_sha": "dddddddddddddddddddddddddddddddddddddddd",
+      "main_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "allocator_sha": "cccccccccccccccccccccccccccccccccccccccc",
+      "allocation_ref": "SYNTHETIC_RBE_FIXTURE",
+      "band": "B",
+      "rank": 0
+    },
+    {
+      "repository": "humanaios-ui/operations",
+      "number": 2,
+      "head_sha": "dddddddddddddddddddddddddddddddddddddddd",
+      "main_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "allocator_sha": "cccccccccccccccccccccccccccccccccccccccc",
+      "allocation_ref": "SYNTHETIC_RBE_FIXTURE",
+      "band": "B",
+      "rank": 1
+    },
+    {
+      "repository": "humanaios-ui/operations",
+      "number": 3,
+      "head_sha": "dddddddddddddddddddddddddddddddddddddddd",
+      "main_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "allocator_sha": "cccccccccccccccccccccccccccccccccccccccc",
+      "allocation_ref": "SYNTHETIC_RBE_FIXTURE",
+      "band": "B",
+      "rank": 2
+    },
+    {
+      "repository": "humanaios-ui/operations",
+      "number": 4,
+      "head_sha": "dddddddddddddddddddddddddddddddddddddddd",
+      "main_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "allocator_sha": "cccccccccccccccccccccccccccccccccccccccc",
+      "allocation_ref": "SYNTHETIC_RBE_FIXTURE",
+      "band": "B",
+      "rank": 3
+    }
+  ],
+  "readiness": [
+    {
+      "repository": "humanaios-ui/operations",
+      "number": 1,
+      "head_sha": "dddddddddddddddddddddddddddddddddddddddd",
+      "base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "state_sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "checks": {
+        "guard": "SUCCESS",
+        "security": "SUCCESS"
+      },
+      "admission_check": "PASS",
+      "independent_review": "PASS",
+      "negative_controls": "PASS",
+      "review_ref": "SYNTHETIC_REVIEW",
+      "check_ref": "SYNTHETIC_CHECK",
+      "unresolved_threads": 0,
+      "builder_needs": []
+    },
+    {
+      "repository": "humanaios-ui/operations",
+      "number": 2,
+      "head_sha": "dddddddddddddddddddddddddddddddddddddddd",
+      "base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "state_sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "checks": {
+        "guard": "SUCCESS",
+        "security": "SUCCESS"
+      },
+      "admission_check": "FAIL",
+      "independent_review": "PASS",
+      "negative_controls": "PASS",
+      "review_ref": "SYNTHETIC_REVIEW",
+      "check_ref": "SYNTHETIC_CHECK",
+      "unresolved_threads": 0,
+      "builder_needs": []
+    },
+    {
+      "repository": "humanaios-ui/operations",
+      "number": 3,
+      "head_sha": "dddddddddddddddddddddddddddddddddddddddd",
+      "base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "state_sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "checks": {
+        "guard": "SUCCESS",
+        "security": "SUCCESS"
+      },
+      "admission_check": "PASS",
+      "independent_review": "PASS",
+      "negative_controls": "PASS",
+      "review_ref": "SYNTHETIC_REVIEW",
+      "check_ref": "SYNTHETIC_CHECK",
+      "unresolved_threads": 0,
+      "builder_needs": []
+    },
+    {
+      "repository": "humanaios-ui/operations",
+      "number": 4,
+      "head_sha": "dddddddddddddddddddddddddddddddddddddddd",
+      "base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "state_sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "checks": {
+        "guard": "SUCCESS",
+        "security": "SUCCESS"
+      },
+      "admission_check": "PASS",
+      "independent_review": "PASS",
+      "negative_controls": "PASS",
+      "review_ref": "SYNTHETIC_REVIEW",
+      "check_ref": "SYNTHETIC_CHECK",
+      "unresolved_threads": 0,
+      "builder_needs": []
+    }
+  ]
+}
