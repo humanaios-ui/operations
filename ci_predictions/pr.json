@@ -1,43 +1,16 @@
 {
-  "pr": 1213,
-  "actor_origin_claim": "Claude Code session; ratify.py stale-note fix for PR 1190 review finding",
+  "pr": 1590,
+  "actor_origin_claim": "Cursor Cloud Agent; PKT-1587-REPAIR-01 follow-up for Coordinator sweep pagination",
   "checks": {
-    "quality": {
-      "conclusion": "success",
-      "p": 0.85
-    },
-    "guard": {
-      "conclusion": "success",
-      "p": 0.95
-    },
-    "Check principles (P19)": {
-      "conclusion": "success",
-      "p": 0.92
-    },
-    "Reject unauthorized internal deadline semantics": {
-      "conclusion": "success",
-      "p": 0.95
-    },
-    "freshness": {
-      "conclusion": "success",
-      "p": 0.93
-    },
-    "Secret scanning (gitleaks)": {
-      "conclusion": "success",
-      "p": 0.97
-    },
-    "Python dependency vulnerability scan": {
-      "conclusion": "success",
-      "p": 0.95
-    },
-    "Repository admission/backpressure gate": {
-      "conclusion": "failure",
-      "p": 0.85
-    },
-    "Build repository coordination index (ADVISORY)": {
-      "conclusion": "success",
-      "p": 0.8
-    }
+    "quality": {"conclusion": "success", "p": 0.9},
+    "guard": {"conclusion": "success", "p": 0.9},
+    "Check principles (P19)": {"conclusion": "success", "p": 0.92},
+    "Reject unauthorized internal deadline semantics": {"conclusion": "success", "p": 0.95},
+    "freshness": {"conclusion": "success", "p": 0.9},
+    "Secret scanning (gitleaks)": {"conclusion": "success", "p": 0.97},
+    "Python dependency vulnerability scan": {"conclusion": "success", "p": 0.95},
+    "Repository admission/backpressure gate": {"conclusion": "failure", "p": 0.88},
+    "Build repository coordination index (ADVISORY)": {"conclusion": "success", "p": 0.85}
   },
-  "note": "Not a blind prediction. The previous head (1d0a48c5) failed only jobs that hit a GitHub installation API rate limit (403) plus the admission gate, which needs an admit. This head answers two CodeRabbit findings (the tool quotes a remainder that would read as a non-string; the guard test no longer requires the candidate's note to keep a sentence that signing removes) and updates the tool docstring, candidate text and test counts. The 19-test ratify file (also run against a simulated signing of this candidate), ratify.py smoke test, --verify, z1-inbox validate and render, the tool manifest checks, the baseline suite and the P19 script (merge-message form) passed locally. The PR is ready for review and this exact head has not been admitted, so I predict the admission gate fails until the operator posts a new admit, then a stale-state race that one re-run clears. Jobs that read the GitHub API may fail again until the limit resets at 05:55 UTC. Z2 ratification is not predicted here."
+  "note": "Builder prediction for follow-up PR 1590. Local smoke, 135 coordinator tests, ruff comparison with main, repo_health, and the live read-only sweep passed on the signed-off code head. The admission gate is predicted to fail until Night admits the exact head. Known pull_request_target startup_failure on repository-admission-gate and copilot-base-guard is a repo-wide issue, not a claim that those jobs succeed. Independent exact-head verification under #1565 is still required. Z2 ratification is not predicted here."
 }
