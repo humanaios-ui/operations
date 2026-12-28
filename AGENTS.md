@@ -1,5 +1,17 @@
 # Operations agent entry / exit — pilot notice
 
+## Prime directive · 2026-12-20 · Ratified by Night
+
+Give Night a working local development and research environment on the existing Macs. Until demonstrated, direct all discretionary project work to this outcome alone. Preserve unrelated work in place and defer its expansion. Maintain backups, privacy, independent review, existing admission limits and human control. Spend nothing. No new services, subscriptions or automated merges.
+
+Night must be able to clone and inspect the repositories, ask questions against actual source, develop and test approved changes, and get independently checked results without ChatGPT or carrying messages between agents.
+
+1. Start with Python workflows. The local programmer reviews the actual revision, identifies defects and reproduces them with bounded tests. Keep review read-only unless a correction is separately authorized.
+2. The local teacher is Night’s research partner. Explain the code, assumptions, counterexamples and a way to reproduce or challenge the result. Preserve unanswered questions.
+3. A separate Witness checks the same revision and evidence, records disagreements and returns the result locally. Preserve #1565 and human merge authority. A replay alone grants no authority.
+
+A cycle requires one local request, automatic handoffs and a readable result on Night’s computer. Record revision, tests, agent roles, failures and independent evidence. Stop on missing evidence. Distinguish a single demonstrated cycle from full operating independence. Report unfinished work as partial. This operating priority supersedes competing work priorities while preserving the research charter and governance controls.
+
 HumanAIOS `operations` is a governed repository. Treat these instructions as an **advisory discovery path**, not permission to change code, run commands, claim a task, use credentials, merge, or deploy. Official authority is in `GOVERNANCE.md`, `CLAUDE.md`, `REPOSITORY_COORDINATOR_POLICY.json`, and the trusted default branch.
 
 **INTENT-OS consequential-work gate:** Apply the Z2-ratified [Independent Verification Rule](CLAUDE.md#intent-os-independent-verification-rule) and [decision record #1565](https://github.com/humanaios-ui/operations/issues/1565). Name a builder and a separate verifier before consequential work begins. The verifier must inspect the exact head in a fresh context and must not have authored the candidate or its correction. A different account/model label alone is not proof. If no suitable verifier is available, or the exact-head review is not PASS, record VERIFICATION_PENDING / HOLD. Any external/resource action still requires separate human authorization. This does not grant admission or human authority.
