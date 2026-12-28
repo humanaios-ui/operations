@@ -136,7 +136,8 @@ def _sh(args):
     return subprocess.run(args, capture_output=True, text=True, cwd=ROOT)
 
 
-def _gh_open_prs(owner: str, repo: str) -> list[dict]:
+def _gh_open_prs(owner: str, repo: str, maint_authors: set[str] | None = None) -> list[dict]:
+    maint_authors = maint_authors or set()
     cursor, nodes = None, []
     while True:
         args = ["gh", "api", "graphql", "-f", f"query={_GQL}",
@@ -158,8 +159,11 @@ def _gh_open_prs(owner: str, repo: str) -> list[dict]:
             break
         cursor = page["pageInfo"]["endCursor"]
     for n in nodes:
-        author = n.get("author") or {}
         if n.get("isDraft"):
+            continue
+        # Same author rule as _row(): maintenance-author PRs have their files and
+        # reviews discarded, so do not spend continuation requests on them.
+        if _normalized_author(n) in maint_authors:
             continue
         for connection in ("files", "reviews"):
             _complete_connection(owner, repo, n, connection)
@@ -179,15 +183,30 @@ def _complete_connection(owner, repo, node, connection):
         if not cursor or cursor in seen:
             raise SystemExit("Invalid pagination cursor")
         seen.add(cursor)
-        result = _sh(["gh", "api", "graphql", "-f", "query="+query,
-                      "-F", "owner="+owner, "-F", "repo="+repo,
-                      "-F", "number="+str(node["number"]), "-f", "cursor="+cursor])
-        if result.returncode:
+        args = ["gh", "api", "graphql", "-f", "query="+query,
+                "-F", "owner="+owner, "-F", "repo="+repo,
+                "-F", "number="+str(node["number"]), "-f", "cursor="+cursor]
+        # Retry brief network errors the same way the outer page loop does.
+        for _ in range(6):
+            result = _sh(args)
+            if result.returncode == 0 and result.stdout.strip():
+                break
+            if any(s in (result.stderr or "") for s in
+                   ("reset by peer", 'Post "https', "recv failure", "timeout")):
+                time.sleep(4)
+                continue
             raise SystemExit("Pagination request failed")
-        payload = json.loads(result.stdout)
-        if payload.get("errors"):
+        else:
+            raise SystemExit("Pagination request failed after retries")
+        try:
+            payload = json.loads(result.stdout)
+        except ValueError:
+            raise SystemExit("Pagination response was not valid JSON")
+        if not isinstance(payload, dict) or payload.get("errors"):
             raise SystemExit("Pagination GraphQL error")
-        pr = payload["data"]["repository"]["pullRequest"]
+        pr = (((payload.get("data") or {}).get("repository") or {}).get("pullRequest"))
+        if not isinstance(pr, dict) or not isinstance(pr.get(connection), dict):
+            raise SystemExit(f"PR #{node['number']} pagination returned no {connection} data")
         if pr["headRefOid"] != node["headRefOid"]:
             raise SystemExit("PR head changed during pagination")
         page = pr[connection]
@@ -202,11 +221,16 @@ def _main_paths(ref: str = "origin/main") -> list[str]:
     return [p for p in r.stdout.splitlines() if p]
 
 
-def _row(n: dict, maint_authors: set[str]) -> dict:
+def _normalized_author(n: dict) -> str:
     a = n.get("author") or {}
     author = a.get("login") or "unknown"
     if a.get("__typename") == "Bot" and not author.endswith(MAINT_BOT_SUFFIX):
         author = f"{author}{MAINT_BOT_SUFFIX}"
+    return author
+
+
+def _row(n: dict, maint_authors: set[str]) -> dict:
+    author = _normalized_author(n)
     is_draft = bool(n.get("isDraft"))
     need = (not is_draft) and (author not in maint_authors)
     mss = (n.get("mergeStateStatus") or "UNKNOWN").lower()
@@ -281,7 +305,7 @@ def _live_index(owner: str, repo: str) -> dict:
         "policy_sha": "local", "main_paths": _main_paths(),
         **state_receipt,
         "referenced_items": {}, "referenced_pull_requests": {},
-        "pull_requests": [_row(n, maint) for n in _gh_open_prs(owner, repo)],
+        "pull_requests": [_row(n, maint) for n in _gh_open_prs(owner, repo, maint)],
     }
     return analyze(snapshot, pq, policy=policy, state=state)
 
@@ -376,8 +400,41 @@ def _smoke() -> int:
     p3 = plan(index, hard_cap=0)
     assert p3["selected"] == [], "hard_cap=0 must select nothing"
 
+    # nested pagination (offline, fake gh): maintenance authors and drafts get no
+    # continuation request; a normal PR's extra page is appended.
+    def _gql_node(number, login="someone", typename="User", draft=False):
+        return {"number": number, "isDraft": draft, "headRefOid": f"h{number}",
+                "author": {"__typename": typename, "login": login},
+                "files": {"pageInfo": {"hasNextPage": True, "endCursor": "c1"}, "nodes": [{"path": "a.py"}]},
+                "reviews": {"pageInfo": {"hasNextPage": False, "endCursor": None}, "nodes": []}}
+
+    gql_nodes = [_gql_node(1), _gql_node(2, draft=True), _gql_node(3, "dependabot", "Bot")]
+    continuation_calls = []
+
+    def fake_gh(args):
+        joined = " ".join(args)
+        if "pullRequests(" in joined:
+            body = {"data": {"repository": {"pullRequests": {
+                "pageInfo": {"hasNextPage": False, "endCursor": None}, "nodes": gql_nodes}}}}
+        else:
+            number = int(next(a.split("=")[1] for a in args if a.startswith("number=")))
+            continuation_calls.append(number)
+            body = {"data": {"repository": {"pullRequest": {"headRefOid": f"h{number}", "files": {
+                "pageInfo": {"hasNextPage": False, "endCursor": None}, "nodes": [{"path": "b.py"}]}}}}}
+        return subprocess.CompletedProcess(args, 0, json.dumps(body), "")
+
+    real_sh = globals()["_sh"]
+    globals()["_sh"] = fake_gh
+    try:
+        fetched = _gh_open_prs("o", "r", {"dependabot[bot]"})
+    finally:
+        globals()["_sh"] = real_sh
+    assert continuation_calls == [1], f"only the normal PR should be continued, got {continuation_calls}"
+    assert [f["path"] for f in fetched[0]["files"]["nodes"]] == ["a.py", "b.py"], fetched[0]["files"]
+
     print("✓ smoke-test passed: ADVANCE/no-HIGH/ADMISSION_REVIEW selection; "
-          "dirty/changes-requested/draft/maintenance excluded; headroom + hard-cap bounds hold")
+          "dirty/changes-requested/draft/maintenance excluded; headroom + hard-cap bounds hold; "
+          "nested pages completed, drafts + maintenance authors not continued")
     return 0
 
 
