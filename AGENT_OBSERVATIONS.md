@@ -1,9 +1,10 @@
 # AGENT_OBSERVATIONS — Lightweight Append-Only Agent Observation Record
 
-**Status:** Proposed (Z2)
+**Status:** LIVE (append-only)
 **Created:** 2026-12-28
+**Ratified:** 2026-12-29 — Night (Z2)
 **Canonical path:** `https://raw.githubusercontent.com/humanaios-ui/operations/main/AGENT_OBSERVATIONS.md`
-**Authority:** Zone 1 draft → Zone 2 review
+**Authority:** Zone 2 ratification — Night — 2026-12-29
 **Update model:** Zone 1 (agents or operators) append short entries · Zone 2 promotes selected items into DRIFT_LOG.md or REGISTERED.md
 
 ---
@@ -97,4 +98,4 @@ Capture layer only. No TRL claims, no LI assertions, no automatic finding regist
 
 ---
 
-*Append-only for new observations; in-place status updates allowed on promotion. Formal documents remain the source of ratified findings.*
+*Append-only for new observations; in-place status updates allowed on promotion. Formal documents remain the source of ratified findings. Ratified 2026-12-29.*
