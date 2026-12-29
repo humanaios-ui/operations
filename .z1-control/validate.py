@@ -346,6 +346,7 @@ def validate(index: dict, tree: list[str], today: datetime.date,
     # A waived candidate is not an exempt one: it is an open question for Z2,
     # counted and rendered. Silence is what this rule exists to prevent.
     waived: list[dict] = []
+    obligations: list[dict] = []
     for c in candidates:
         p = c.get("path")
         if not p or not exists(str(p)):
@@ -361,9 +362,29 @@ def validate(index: dict, tree: list[str], today: datetime.date,
                 f"`falsifier:` line) — how would we know this failed? If the candidate "
                 f"genuinely predicts nothing, say so in falsifier_waiver:")
         else:
-            waived.append({"q_id": c.get("q_id"), "path": str(p), "reason": str(reason)})
-            warn(f"{c.get('q_id')}: no falsifier, waived — \"{reason}\". Z2 accepts or "
-                 f"refuses the waiver; it is not Z1's to settle.")
+            row = {"q_id": c.get("q_id"), "path": str(p), "reason": str(reason)}
+            state = c.get("falsifier_resolution")
+            ref = c.get("falsifier_resolution_record")
+            if state or ref:
+                # Reporting only: retain the original falsifier requirement and
+                # terminal signature checks. No metadata can admit a candidate.
+                marker = f"- {c.get('q_id')}: {state} ({c.get('z2_hash')})"
+                if (state not in {"waiver_accepted", "falsifier_required", "signature_verified"}
+                        or c.get("status") != "ratified"
+                        or not ref or not exists(str(ref))
+                        or str(ref) not in {str(r.get("path")) for r in records}
+                        or marker not in read(str(ref)).splitlines()):
+                    err(f"{c.get('q_id')}: invalid falsifier resolution record")
+                    waived.append(row)
+                elif state == "falsifier_required":
+                    obligations.append({**row, "record": str(ref)})
+                    warn(f"{c.get('q_id')}: falsifier supplied in {ref}; independent evidence pending")
+                else:
+                    warn(f"{c.get('q_id')}: historical waiver retained; {state} recorded in {ref}")
+            else:
+                waived.append(row)
+                warn(f"{c.get('q_id')}: no falsifier, waived — \"{reason}\". Z2 accepts or "
+                     f"refuses the waiver; it is not Z1's to settle.")
 
     open_rows = [r for r in report_rows if r["status"] == "awaiting_z2"]
     report = {
@@ -375,6 +396,7 @@ def validate(index: dict, tree: list[str], today: datetime.date,
         # sees and changes no candidate's state.
         "open": sorted(open_rows, key=lambda r: (-r["age_days"], str(r["q_id"]))),
         "falsifier_waivers": sorted(waived, key=lambda r: str(r["q_id"])),
+        "falsifier_obligations": sorted(obligations, key=lambda r: str(r["q_id"])),
     }
     return errors, warnings, report
 
@@ -493,6 +515,20 @@ def run_smoke_test() -> int:
     assert not errs, errs
     assert any("no falsifier, waived" in w for w in warns), warns
     assert rep["falsifier_waivers"][0]["q_id"] == "Q-BARE-01", rep
+
+    # A resolved historical waiver changes projection, not candidate admission.
+    resolved = {**ok, **signed, "q_id": "Q-BARE-01", "path": BARE,
+                "falsifier_waiver": "historical", "falsifier_resolution_record": RULING}
+    for state in ("waiver_accepted", "falsifier_required", "signature_verified"):
+        fs[RULING] += f"\n- Q-BARE-01: {state} (real-hash-20260908)\n"
+        errs, _, rep = check({**resolved, "falsifier_resolution": state})
+        assert not errs and not rep["falsifier_waivers"], (errs, rep)
+        assert len(rep["falsifier_obligations"]) == (state == "falsifier_required"), rep
+    errs, _, rep = check({**resolved, "falsifier_resolution": "invented"})
+    assert any("invalid falsifier resolution" in e for e in errs) and rep["falsifier_waivers"]
+    errs, _, rep = check({**resolved, "falsifier_resolution": "waiver_accepted",
+                           "falsifier_resolution_record": "z1-inbox/x/missing.md"})
+    assert any("invalid falsifier resolution" in e for e in errs) and rep["falsifier_waivers"]
 
     # A waiver on a candidate that does have a falsifier is itself an error.
     errs, _, _ = check({**ok, "falsifier_waiver": "unnecessary"})
