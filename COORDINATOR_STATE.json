@@ -89,16 +89,16 @@
     },
     "PULL_REQUEST#1552": {
       "admission_scope": "subject:PULL_REQUEST#1552",
-      "admitted_head_sha": "8387404423bfab4f26274033c61017d36576c754",
-      "command_ref": "RCC-GITHUB-COMMENT-8191984419",
-      "event_id": "RCSEVT-B07B2DA5D82AD528",
+      "admitted_head_sha": "66984f583fc536e2b369ce45757f3d574fbd8707",
+      "command_ref": "RCC-GITHUB-RECONCILE-52609410998-PR-1552-CARRY-FORWARD-66984f583fc536e2b369ce45757f3d574fbd8707",
+      "event_id": "RCSEVT-F79D7E2700685074",
       "objective_issue_number": null
     },
     "PULL_REQUEST#1560": {
       "admission_scope": "subject:PULL_REQUEST#1560",
-      "admitted_head_sha": "8a21fc4fcc5b67799d3fa23d836c323b3ee45461",
-      "command_ref": "RCC-GITHUB-COMMENT-8192135099",
-      "event_id": "RCSEVT-17496C9A864B76F8",
+      "admitted_head_sha": "b94fc9e7f67a9be6bac5bf09ff789b363efbcffa",
+      "command_ref": "RCC-GITHUB-RECONCILE-52609410998-PR-1560-CARRY-FORWARD-b94fc9e7f67a9be6bac5bf09ff789b363efbcffa",
+      "event_id": "RCSEVT-65C303E06AAC8976",
       "objective_issue_number": null
     },
     "PULL_REQUEST#1562": {
@@ -124,8 +124,8 @@
     "PULL_REQUEST#1006": "RCSEVT-A6E7537E3A742844",
     "PULL_REQUEST#1535": "RCSEVT-FBAC2139D0FE9FA1",
     "PULL_REQUEST#1546": "RCSEVT-31751CA69ADAF244",
-    "PULL_REQUEST#1552": "RCSEVT-B07B2DA5D82AD528",
-    "PULL_REQUEST#1560": "RCSEVT-17496C9A864B76F8",
+    "PULL_REQUEST#1552": "RCSEVT-F79D7E2700685074",
+    "PULL_REQUEST#1560": "RCSEVT-65C303E06AAC8976",
     "PULL_REQUEST#1562": "RCSEVT-B19C1298762BB240"
   },
   "admitted_issue_numbers": [
@@ -733,14 +733,16 @@
     "RCC-GITHUB-RECONCILE-52421544960-PR-1006-HEAD-MOVED-1ba195b2d0007de8a5d4186e35345174c6c437ba",
     "RCC-GITHUB-RECONCILE-52562232382-PR-1575-MERGED",
     "RCC-GITHUB-RECONCILE-52562250664-PR-1546-CARRY-FORWARD-caf56c9a7524b7efc6aae2b077086793ffb224c1",
+    "RCC-GITHUB-RECONCILE-52609410998-PR-1552-CARRY-FORWARD-66984f583fc536e2b369ce45757f3d574fbd8707",
+    "RCC-GITHUB-RECONCILE-52609410998-PR-1560-CARRY-FORWARD-b94fc9e7f67a9be6bac5bf09ff789b363efbcffa",
     "RCC-Z2-INSTRUCTION-2026-10-15",
     "RCC-Z2-INSTRUCTION-2026-10-15-PR843"
   ],
-  "last_event_hash": "d76f254aadf694b231e683dfe656f44bc165b2c63ee737ba59f630894f29c665",
-  "last_event_id": "RCSEVT-D76F254AADF694B2",
-  "last_sequence": 609,
-  "ledger_event_count": 609,
-  "ledger_sha256": "dfc33219e98764dda72953353700d7044cdf6b381fe2a4e5308e614ca0b3c400",
+  "last_event_hash": "65c303e06aac89763485c662c167f00702ed83ed84d4b0ef2149dea752633278",
+  "last_event_id": "RCSEVT-65C303E06AAC8976",
+  "last_sequence": 611,
+  "ledger_event_count": 611,
+  "ledger_sha256": "4250befb2f484e57b09e739e74033d91162b7c9b8fc4de864b09ca7abab1da49",
   "merge_authority": false,
   "schema": "humanaios.repository-coordinator-state.v1.1",
   "source_ledger": "ADMISSION_LEDGER.jsonl",
