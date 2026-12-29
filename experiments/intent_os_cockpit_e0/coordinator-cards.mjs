@@ -1,0 +1,7 @@
+import {projectCoordinator} from "./coordinator-priority.mjs";
+const input=document.getElementById("coordinator-file"), status=document.getElementById("coordinator-status"), target=document.getElementById("coordinator-cards");
+function line(tag,value,parent){const e=document.createElement(tag);e.textContent=value;parent.append(e);return e;}
+function render(result){target.replaceChildren();status.textContent=result.status+" · "+result.reason;
+ for(const [name,rows] of [["Highest priority",result.priority],["Ready for your decision (candidate)",result.decision],["Builder work",result.builder],["Independent verification",result.verification],["Blocked",result.blocked],["Unranked / unpriced",result.unranked]]){const group=document.createElement("article");line("h3",name,group);if(!rows.length)line("p","None established",group);
+ for(const row of rows){const a=line("a","#"+row.number+" "+row.title,group);a.href=row.url;line("p",row.disposition+" · "+row.lane+" · gate "+row.gate+" · rank "+(row.rank??"UNKNOWN"),group);line("p",row.gaps.join(" / ")||"No supplied gap",group);line("p",row.head_sha,group);if(row.builder_needs.length)line("p",row.builder_needs.join(" / "),group);}target.append(group);}}
+input.addEventListener("change",async()=>{target.replaceChildren();const f=input.files?.[0];if(!f||f.size>1048576){status.textContent="HOLD_INPUT · missing or oversized file";return;}try{render(projectCoordinator(JSON.parse(await f.text())));}catch{status.textContent="HOLD_INPUT · invalid JSON";}});
