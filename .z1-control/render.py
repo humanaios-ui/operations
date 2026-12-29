@@ -188,7 +188,7 @@ def render(index: dict, read=None) -> str:
         add("")
 
     # --- waivers ------------------------------------------------------------
-    waived = [c for c in candidates if c.get("falsifier_waiver")]
+    waived = [c for c in candidates if c.get("falsifier_waiver") and not c.get("falsifier_resolution")]
     if waived:
         add(f"## ⚠️ Falsifier waivers ({len(waived)}) — open for Z2")
         add("")
@@ -200,6 +200,19 @@ def render(index: dict, read=None) -> str:
         add("|---|---|")
         for c in sorted(waived, key=lambda x: str(x.get("q_id"))):
             add(f"| **{_esc(c.get('q_id'))}** | {_esc(c.get('falsifier_waiver'))} |")
+        add("")
+
+    resolutions = [c for c in candidates if c.get("falsifier_waiver") and c.get("falsifier_resolution")]
+    if resolutions:
+        add(f"## Falsifier dispositions ({len(resolutions)})")
+        add("")
+        add("Historical waiver text is retained in INDEX.yaml. Required falsifiers remain open evidence obligations.")
+        add("")
+        add("| candidate | disposition | record |")
+        add("|---|---|---|")
+        for c in sorted(resolutions, key=lambda x: str(x.get("q_id"))):
+            add(f"| **{_esc(c.get('q_id'))}** | {_esc(c.get('falsifier_resolution'))} | "
+                f"`{_esc(c.get('falsifier_resolution_record'))}` |")
         add("")
 
     # --- the questions themselves -------------------------------------------
