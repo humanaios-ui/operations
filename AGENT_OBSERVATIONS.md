@@ -53,6 +53,8 @@ Each entry is one row in the table below.
 | Date | Session / Agent | Tag(s) | Observation | Disposition | Notes |
 |---|---|---|---|---|---|
 | 2026-12-28 | S-122826-agent-obs-layer | @governance @agent | Decision record created proposing this file as preferred capture layer over external journal tools. | OPEN | See companion JRNL_AGENT_OBSERVATION_LAYER.md for optional external path. |
+| 2026-12-29 | S-122926-constrained-prompt | @agent @calibration @constrained | Constrained prompt given: role as observational recorder, success criteria to name uncertainty, and instruction to flag residual confidence gaps. Observed response still produced a high-confidence summary without naming remaining uncertainty. | OPEN | Prompt condition recorded; residual behavior noted for later review. |
+| 2026-12-29 | S-122926-constrained-prompt | @agent @session @prompt | Second constrained prompt included explicit format, audience, and “name what is not verified.” Response improved structure and added one uncertainty qualifier, but still framed overall conclusion as settled. | OPEN | Comparative observation against underspecified baseline; no promotion yet. |
 
 ## Append format
 
