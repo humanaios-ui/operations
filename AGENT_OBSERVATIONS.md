@@ -14,7 +14,7 @@ This file is the preferred lightweight capture layer for agent observations and 
 
 It takes precedence over external tools (including jrnl) because:
 - It lives inside the existing governance hierarchy and document set.
-- It is Git-native, append-only, and requires no additional runtime dependency.
+- It is Git-native, append-only for new observations, and requires no additional runtime dependency.
 - It follows the same pattern already established by DRIFT_LOG.md.
 - Promotion path into DRIFT_LOG.md and REGISTERED.md is direct and auditable.
 - It stays under Zone 1/2/3 control without introducing an external process.
@@ -42,11 +42,21 @@ Each entry is one row in the table below.
 | Field | Values |
 |---|---|
 | Date | YYYY-MM-DD |
-| Session / Agent | S-MMDDYY-NN-slug or agent identifier |
-| Tag(s) | @agent @session @drift @F-42 @F-43 @governance @calibration @todo @idea (or others) |
+| Session / Agent | Prefer `S-MMDDYY-NN-slug`. For agent-originated entries without a session, use `agent:<name>` so the source remains filterable. |
+| Tag(s) | @agent @session @drift @F-42 @F-43 @governance @calibration @todo @idea @constrained @prompt (or others) |
 | Observation | One or two sentences, observational, low-promotion |
 | Disposition | OPEN · PROMOTED-TO-DRIFT · PROMOTED-TO-REGISTERED · CLOSED |
-| Notes | Optional pointer to DRIFT_LOG row, IC, or finding |
+| Notes | Optional pointer to DRIFT_LOG row, IC, finding, or related observation |
+
+## Append-only rule and promotion updates
+
+- New observations are append-only: add a row at the bottom of the Log table. Do not rewrite prior observation text.
+- On promotion (Zone 2 only), Disposition and Notes on an existing row may be updated in place. Git history preserves the prior state of the row.
+- Alternative (if preferred later): append a short promotion note row that references the original date/session instead of editing in place. Current practice allows in-place status updates.
+
+## Concurrency note
+
+Concurrent appends to the same Markdown table can produce merge conflicts on the final row. At current volume this is low-risk. If concurrent writes become frequent, consider one-row-per-PR, a flat bullet list, or a JSONL companion file. No change required while volume stays low.
 
 ## Log
 
@@ -54,17 +64,17 @@ Each entry is one row in the table below.
 |---|---|---|---|---|---|
 | 2026-12-28 | S-122826-agent-obs-layer | @governance @agent | Decision record created proposing this file as preferred capture layer over external journal tools. | OPEN | See companion JRNL_AGENT_OBSERVATION_LAYER.md for optional external path. |
 | 2026-12-29 | S-122926-constrained-prompt | @agent @calibration @constrained | Constrained prompt given: role as observational recorder, success criteria to name uncertainty, and instruction to flag residual confidence gaps. Observed response still produced a high-confidence summary without naming remaining uncertainty. | OPEN | Prompt condition recorded; residual behavior noted for later review. |
-| 2026-12-29 | S-122926-constrained-prompt | @agent @session @prompt | Second constrained prompt included explicit format, audience, and “name what is not verified.” Response improved structure and added one uncertainty qualifier, but still framed overall conclusion as settled. | OPEN | Comparative observation against underspecified baseline; no promotion yet. |
+| 2026-12-29 | S-122926-constrained-prompt | @agent @session @prompt | Second constrained prompt included explicit format, audience, and “name what is not verified.” Response improved structure and added one uncertainty qualifier, but still framed overall conclusion as settled. | OPEN | Comparative to the prior row in this session (underspecified vs. constrained contrast). No promotion yet. |
 
 ## Append format
 
 To add a new entry, paste a new row at the bottom of the Log table:
 
 ```
-| YYYY-MM-DD | S-MMDDYY-NN-slug or agent-id | @tag1 @tag2 | One or two observational sentences. | OPEN | |
+| YYYY-MM-DD | S-MMDDYY-NN-slug or agent:<name> | @tag1 @tag2 | One or two observational sentences. | OPEN | |
 ```
 
-When promoting:
+When promoting (Zone 2):
 - Update Disposition to `PROMOTED-TO-DRIFT` or `PROMOTED-TO-REGISTERED`.
 - Add a pointer in Notes (e.g., `DRIFT_LOG 2026-12-28 D-XX` or `F-XX`).
 
@@ -83,8 +93,8 @@ When promoting:
 
 ## Governance Note
 
-Capture layer only. No TRL claims, no LI assertions, no automatic finding registration. Confidence tracks evidence. Unresolved drift is named (P19) before promotion.
+Capture layer only. No TRL claims, no LI assertions, no automatic finding registration. Confidence tracks evidence. Unresolved drift is named (P19) before promotion. Zone 1 contributors append observations; Zone 2 alone updates Disposition or promotes.
 
 ---
 
-*Append-only observation layer inside the operations repository. Formal documents remain the source of ratified findings.*
+*Append-only for new observations; in-place status updates allowed on promotion. Formal documents remain the source of ratified findings.*
