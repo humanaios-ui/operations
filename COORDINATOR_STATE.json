@@ -82,9 +82,9 @@
     },
     "PULL_REQUEST#1546": {
       "admission_scope": "subject:PULL_REQUEST#1546",
-      "admitted_head_sha": "f67c9491c386549da0f3c8a4d64778ba2754a303",
-      "command_ref": "RCC-GITHUB-COMMENT-7503491673",
-      "event_id": "RCSEVT-D3578CA9F96280CA",
+      "admitted_head_sha": "fa99c399fc86bbabf4d926d0919b35fce2ca76d7",
+      "command_ref": "RCC-GITHUB-RECONCILE-52421362056-PR-1546-CARRY-FORWARD-fa99c399fc86bbabf4d926d0919b35fce2ca76d7",
+      "event_id": "RCSEVT-62B0EF73C7882747",
       "objective_issue_number": null
     },
     "PULL_REQUEST#1562": {
@@ -92,13 +92,6 @@
       "admitted_head_sha": "349ba9b8fac40d059faee5925e43cdac2ee7e692",
       "command_ref": "RCC-GITHUB-COMMENT-7659888561",
       "event_id": "RCSEVT-B19C1298762BB240",
-      "objective_issue_number": null
-    },
-    "PULL_REQUEST#1575": {
-      "admission_scope": "subject:PULL_REQUEST#1575",
-      "admitted_head_sha": "226063c8accd72156a38c47f8172bbbc4b67fbc1",
-      "command_ref": "RCC-GITHUB-COMMENT-7639447333",
-      "event_id": "RCSEVT-81D919E363A41BF6",
       "objective_issue_number": null
     }
   },
@@ -116,9 +109,8 @@
     "ISSUE#989": "RCSEVT-244CF29F4EE4DA5A",
     "PULL_REQUEST#1006": "RCSEVT-03A2BDF9630B0E78",
     "PULL_REQUEST#1535": "RCSEVT-FBAC2139D0FE9FA1",
-    "PULL_REQUEST#1546": "RCSEVT-D3578CA9F96280CA",
-    "PULL_REQUEST#1562": "RCSEVT-B19C1298762BB240",
-    "PULL_REQUEST#1575": "RCSEVT-81D919E363A41BF6"
+    "PULL_REQUEST#1546": "RCSEVT-62B0EF73C7882747",
+    "PULL_REQUEST#1562": "RCSEVT-B19C1298762BB240"
   },
   "admitted_issue_numbers": [
     598,
@@ -137,8 +129,7 @@
     1006,
     1535,
     1546,
-    1562,
-    1575
+    1562
   ],
   "authority_effect": "ADMISSION_ROUTING_ONLY",
   "consumed_command_refs": [
@@ -710,14 +701,16 @@
     "RCC-GITHUB-RECONCILE-51662751644-PR-1587-MERGED",
     "RCC-GITHUB-RECONCILE-52207623830-PR-1535-CARRY-FORWARD-e82c9687bc6c7c391170eb25af6844b2db5a5b74",
     "RCC-GITHUB-RECONCILE-52207623830-PR-1570-MERGED",
+    "RCC-GITHUB-RECONCILE-52421362056-PR-1546-CARRY-FORWARD-fa99c399fc86bbabf4d926d0919b35fce2ca76d7",
+    "RCC-GITHUB-RECONCILE-52421362056-PR-1575-HEAD-MOVED-a23fb6d0293906ef3fc52b910d2e6acdc38609fc",
     "RCC-Z2-INSTRUCTION-2026-10-15",
     "RCC-Z2-INSTRUCTION-2026-10-15-PR843"
   ],
-  "last_event_hash": "3d47df189589c8a2e82665d8b2d0c4177ccead6f2a5b11b257d1f01c67b474bc",
-  "last_event_id": "RCSEVT-3D47DF189589C8A2",
-  "last_sequence": 595,
-  "ledger_event_count": 595,
-  "ledger_sha256": "ebd468bd168ea6314c446cb27879dde17ca2152f79a2df78ae00ea38b7b072eb",
+  "last_event_hash": "dcea0b84fe2622b7623f52807e988b31a03200acc3b2ee4cd7776aa4a37718a2",
+  "last_event_id": "RCSEVT-DCEA0B84FE2622B7",
+  "last_sequence": 597,
+  "ledger_event_count": 597,
+  "ledger_sha256": "cc2a51a275c75562929fa8fb7beac71f7f239edf9d84c0ef3261371024aef974",
   "merge_authority": false,
   "schema": "humanaios.repository-coordinator-state.v1.1",
   "source_ledger": "ADMISSION_LEDGER.jsonl",
