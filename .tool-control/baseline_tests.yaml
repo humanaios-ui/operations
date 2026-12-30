@@ -302,3 +302,7 @@ baseline_tests:
   - path: tools/tests/test_admission_ruling_graph_workflow.py
     requires: []
     description: Structural pin of the admission-ruling-graph workflow (event-driven, main only, no loop on its own merge, draft PR, two standard actions)
+
+  - path: tools/tests/test_decision_relay_ingress.py
+    requires: []
+    description: Relay ingress framing, route isolation, exact pin, replay and fail-closed live regression
