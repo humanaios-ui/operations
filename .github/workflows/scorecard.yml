@@ -8,8 +8,8 @@ on:
   branch_protection_rule:
   schedule:
     - cron: "0 8 * * 1"   # weekly, Monday 08:00 UTC
-  push:
-    branches: [main]
+  # No push trigger: on busy merge days the push runs hit the API rate limit,
+  # waited, then failed with 401 (WL-1130-K1). Weekly is what Scorecard needs.
   workflow_dispatch:
 
 permissions: read-all

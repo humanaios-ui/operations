@@ -1,7 +1,7 @@
 # HumanAIOS Registered Findings & IC Corrections — REGISTERED
 
 **Status:** LIVE (append-only) | **STRUCTURAL REPAIR PENDING**
-**Last updated:** November 20, 2026 (Q-INTENT-OS-WITNESS-LEDGER-01-INDEX-RECONCILE append — Z1 INDEX reconcile pending Night confirmation; z2_hash PENDING_NIGHT_REPIN; original candidate header untouched) — prior: October 12, 2026 (Q-HCM-CORE-MACHINE-01 registered and Z2-ratified: HumanAIOS Core Machine v0.1, the machine-encoding layer; earlier the same day Q-CORE-CONCEPT-MAPPING-01, Layer 0 of the concept-to-code stack) — prior: October 9, 2026 (Registry structural audit; 162 entries, 127 defects identified; repair proposal Q-REGISTRY-STRUCTURAL-REPAIR-PLAN-01 filed) — See RFM-06/RFM-09/RFM-10/RFM-15/RFM-17 closure tasks in parallel governance channel.
+**Last updated:** December 10, 2026 (Q-SCORECARD-WEEKLY-TIER2-01 candidate metadata; PENDING_ZONE2; no authenticated signature) — prior: November 20, 2026 (Q-INTENT-OS-WITNESS-LEDGER-01-INDEX-RECONCILE append — Z1 INDEX reconcile pending Night confirmation; z2_hash PENDING_NIGHT_REPIN; original candidate header untouched) — prior: October 12, 2026 (Q-HCM-CORE-MACHINE-01 registered and Z2-ratified: HumanAIOS Core Machine v0.1, the machine-encoding layer; earlier the same day Q-CORE-CONCEPT-MAPPING-01, Layer 0 of the concept-to-code stack) — prior: October 9, 2026 (Registry structural audit; 162 entries, 127 defects identified; repair proposal Q-REGISTRY-STRUCTURAL-REPAIR-PLAN-01 filed) — See RFM-06/RFM-09/RFM-10/RFM-15/RFM-17 closure tasks in parallel governance channel.
 **Canonical URL:** `https://raw.githubusercontent.com/humanaios-ui/operations/main/REGISTERED.md`
 **Rule:** This file is append-only. Findings are not deleted; they are superseded with a forward pointer.
 
@@ -5885,4 +5885,40 @@ superseded_by: null
 - **Falsifier:** After this append lands, if INDEX status for `Q-INTENT-OS-WITNESS-LEDGER-01` again disagrees with the existing ACCEPT prose **and** the CLAUDE.md append for the same Q-ID without an intervening Night confirm/reject, reopen as AMBIGUITY.
 
 **Status:** PENDING_ZONE2 — Z1 consistency append · pending Night confirmation · `z2_hash: PENDING_NIGHT_REPIN` · `authority_effect: NONE`
+
+
+-----
+
+## Q-SCORECARD-WEEKLY-TIER2-01 — Scorecard trigger reduction (WL-1130-K1 / PR #1487)
+
+```yaml
+---
+id: "Q-SCORECARD-WEEKLY-TIER2-01"
+name: "scorecard-weekly-tier2-trigger-reduction"
+status: PENDING_ZONE2
+class: Q
+date_registered: "2026-12-10"
+date_origin: "2026-11-30"
+session_registered: "S-121026-Z1-scorecard-weekly-reconcile"
+principles_triggered: ["P-governance", "P-authority", "P-audit"]
+substrate: "ChatGPT (Z1 corrective work; authority_effect NONE)"
+tags: ["scorecard", "tier-2", "compute", "workflow", "PENDING_ZONE2"]
+superseded_by: null
+evidence_trail: "PR #1487 opened 2026-11-30 UTC; operator instruction and builder receipt on 2026-12-10; comments 7592969843 and review 6284130618"
+ratification_receipt: "2026-12-10 in-session instruction; delegated transcription only; repository-authenticated ratification and acceptance pending"
+---
+```
+
+**Status:** PENDING_ZONE2 — operator decision received in conversation 2026-12-10; delegated Z1 transcription in the existing PR, pending repository-authenticated ratification and acceptance. No Z2 identity or signature is asserted by the builder.
+
+**Operator decision (recorded verbatim):** "Ratify the narrow Tier-2 correction to operations #1487. Resolve conflicts, complete registry entry and ADV checks, obtain independent exact-head verification and reconcile admission. No waiver or automatic merge."
+
+- **Scope:** Remove only the redundant Scorecard push trigger. Retain Monday 08:00 UTC, branch-protection-rule and manual triggers; all jobs, permissions, action references, scans, SARIF upload and publish-results setting unchanged. Reconcile the inventory and running list to the current main; no unrelated policy, credential, service, billing or deployment changes.
+- **Tier:** 2 (gate/workflow path); existing matching classifier receipt: PR #1487 comment 7268835708. Prior independent review supplied by operator in conversation: technical change supported, HOLD FOR Z2; not a review of a later reconciled head.
+- **Base / candidate:** main dfa967969db706d495ab64b75d886bbbc52d218d; original PR head eb1cc70bccb96ad351f50cdae3d396144763fadc; workflow base blob 46beb09d433f34d970c1832c8d875cf73f45f803; retained candidate blob 0eff8455d3dbd996d33e8fdb2c5e19a8fe6253a2; candidate SHA-256 9173bdb15efc90c24f33a41913be5023d3a944c12c12388444a101affc3a8fdc. Final PR head must be bound by the post-update readback and fresh verifier receipt (no self-referential commit hash).
+- **Evidence:** Actions run 46328517846 records the rate-limit wait/failure; the historical 14-failed/16-passed count remains an author claim. Expected benefit is fewer push-triggered runs, not verified financial savings.
+- **Builder ADV evidence:** offline exact-blob YAML semantic comparison and mutation replay (Python 3.13.5, PyYAML 6.0.3), 15/15 cases passed: one positive, fourteen negative including restored push, missing retained triggers, changed cron, extra privileged event, permissions expansion, changed actions/SARIF/publish settings, duplicate keys and extra YAML document. No GitHub runner execution; generic adv_eval_v2 dictionary simulation alone does not prove workflow behavior. Independent review of the exact reconciled head and any further required ADV remain pending; no waiver.
+- **Builder:** ChatGPT current corrective session. **Verifier requested:** a fresh, separate read-only Codex session on the MacBook Pro, or a separately identified qualified reviewer using an existing permitted route; Mac devices were offline at inspection. The builder cannot certify its own work. Do not mark verified until actual exact-head review and provenance are recorded under #1565.
+- **Falsifier / rollback:** Any loss or alteration of the retained triggers, security job/permissions or output contract; any push-triggered Scorecard run attributed to this change after eventual merge; or independent evidence of required security coverage loss. Hold/revert through the normal reviewed change path. Compare actual run counts, API failures and job durations before and after any separately authorized merge.
+- **Standing:** Verification pending; admission pending exact-head coordinator receipt; merge authority NONE. No KEEP, no merge, no runtime activation. The operator retains separate final acceptance.
 
