@@ -8,7 +8,7 @@
 #   1. the labeled resource group haios-credits-dec2026 and its 5 labels
 #      (task, owner, purpose, cap_usd, off_date); fails if one is missing;
 #   2. every resource inside that group; fails if a resource lacks the labels;
-#   3. the $500 budget haios-credits-500: the cap and the spend so far.
+#   3. the group budget haios-credits-500 ($1,500 cap since Nov 29; name kept): the cap and the spend so far.
 # It creates, changes and deletes nothing. It costs $0.
 #
 # When it runs: only when someone presses "Run workflow" (no timer, no push
@@ -73,7 +73,7 @@ jobs:
             exit 1
           fi
 
-      - name: Read the $500 budget and spend so far
+      - name: Read the group budget and spend so far
         run: |
           set -euo pipefail
           az rest --method get \
