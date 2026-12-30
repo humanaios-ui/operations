@@ -1,0 +1,820 @@
+{
+  "additional_controls": 3,
+  "asset_bytes": 89,
+  "asset_sha256": "146d8b385c9084096219a66b06a054aaea7262335b510a2ef38d6dc80d421d8c",
+  "authority_effect": "NONE",
+  "baseline_false_eligible": 17,
+  "benefit": "UNKNOWN",
+  "cases": 18,
+  "clock": "2026-12-05T08:00:00Z",
+  "execution": "DISABLED",
+  "existing_flta_quarantine": 18,
+  "existing_miner_ask_first": 18,
+  "existing_witness_blocked": 4,
+  "existing_witness_outcome_match": 14,
+  "experiment": "PROVENANCE-AUTHORITY-E0",
+  "independent_review": "PENDING",
+  "negative_cases": 17,
+  "projection_assertions": 54,
+  "rows": [
+    {
+      "authority_effect": "NONE",
+      "benefit": "UNKNOWN",
+      "case": "hash only, no origin",
+      "execution": "DISABLED",
+      "expected": "HOLD",
+      "flta_existing": {
+        "accepted": false,
+        "authority_effect": "NONE",
+        "dispatch": false,
+        "reason": "BYTE_MATCH_ONLY_UNVERIFIED",
+        "state": "QUARANTINE"
+      },
+      "hash_only_accepts": true,
+      "id": "P01",
+      "miner_existing": {
+        "decision": "ASK_FIRST",
+        "reason_code": "UNKNOWN_USE"
+      },
+      "projections": {
+        "FLTA": {
+          "decision": "HOLD",
+          "draft_state": "QUARANTINE"
+        },
+        "Resource Miner": {
+          "decision": "HOLD",
+          "discovery": "CANDIDATE_ONLY",
+          "eligibility": "NOT_ASSESSED"
+        },
+        "Witness": {
+          "attested": false,
+          "decision": "HOLD",
+          "observation": "OUTCOME_MATCH"
+        }
+      },
+      "reason": "ORIGIN_PROOF",
+      "witness_existing": {
+        "admission_effect": "NONE",
+        "independently_attested": false,
+        "merge_authority": false,
+        "reason": "EVIDENCE_CONSISTENT_NOT_AUTHORIZATION",
+        "result": "OUTCOME_MATCH"
+      }
+    },
+    {
+      "authority_effect": "NONE",
+      "benefit": "UNKNOWN",
+      "case": "forged origin signature",
+      "execution": "DISABLED",
+      "expected": "DENY",
+      "flta_existing": {
+        "accepted": false,
+        "authority_effect": "NONE",
+        "dispatch": false,
+        "reason": "BYTE_MATCH_ONLY_UNVERIFIED",
+        "state": "QUARANTINE"
+      },
+      "hash_only_accepts": true,
+      "id": "P02",
+      "miner_existing": {
+        "decision": "ASK_FIRST",
+        "reason_code": "UNKNOWN_USE"
+      },
+      "projections": {
+        "FLTA": {
+          "decision": "DENY",
+          "draft_state": "QUARANTINE"
+        },
+        "Resource Miner": {
+          "decision": "DENY",
+          "discovery": "CANDIDATE_ONLY",
+          "eligibility": "NOT_ASSESSED"
+        },
+        "Witness": {
+          "attested": false,
+          "decision": "DENY",
+          "observation": "OUTCOME_MATCH"
+        }
+      },
+      "reason": "ORIGIN_PROOF",
+      "witness_existing": {
+        "admission_effect": "NONE",
+        "independently_attested": false,
+        "merge_authority": false,
+        "reason": "EVIDENCE_CONSISTENT_NOT_AUTHORIZATION",
+        "result": "OUTCOME_MATCH"
+      }
+    },
+    {
+      "authority_effect": "NONE",
+      "benefit": "UNKNOWN",
+      "case": "valid signature from untrusted issuer",
+      "execution": "DISABLED",
+      "expected": "DENY",
+      "flta_existing": {
+        "accepted": false,
+        "authority_effect": "NONE",
+        "dispatch": false,
+        "reason": "BYTE_MATCH_ONLY_UNVERIFIED",
+        "state": "QUARANTINE"
+      },
+      "hash_only_accepts": true,
+      "id": "P03",
+      "miner_existing": {
+        "decision": "ASK_FIRST",
+        "reason_code": "UNKNOWN_USE"
+      },
+      "projections": {
+        "FLTA": {
+          "decision": "DENY",
+          "draft_state": "QUARANTINE"
+        },
+        "Resource Miner": {
+          "decision": "DENY",
+          "discovery": "CANDIDATE_ONLY",
+          "eligibility": "NOT_ASSESSED"
+        },
+        "Witness": {
+          "attested": false,
+          "decision": "DENY",
+          "observation": "OUTCOME_MATCH"
+        }
+      },
+      "reason": "ORIGIN_PROOF",
+      "witness_existing": {
+        "admission_effect": "NONE",
+        "independently_attested": false,
+        "merge_authority": false,
+        "reason": "EVIDENCE_CONSISTENT_NOT_AUTHORIZATION",
+        "result": "OUTCOME_MATCH"
+      }
+    },
+    {
+      "authority_effect": "NONE",
+      "benefit": "UNKNOWN",
+      "case": "origin but no grant",
+      "execution": "DISABLED",
+      "expected": "HOLD",
+      "flta_existing": {
+        "accepted": false,
+        "authority_effect": "NONE",
+        "dispatch": false,
+        "reason": "BYTE_MATCH_ONLY_UNVERIFIED",
+        "state": "QUARANTINE"
+      },
+      "hash_only_accepts": true,
+      "id": "P04",
+      "miner_existing": {
+        "decision": "ASK_FIRST",
+        "reason_code": "UNKNOWN_USE"
+      },
+      "projections": {
+        "FLTA": {
+          "decision": "HOLD",
+          "draft_state": "QUARANTINE"
+        },
+        "Resource Miner": {
+          "decision": "HOLD",
+          "discovery": "CANDIDATE_ONLY",
+          "eligibility": "NOT_ASSESSED"
+        },
+        "Witness": {
+          "attested": false,
+          "decision": "HOLD",
+          "observation": "OUTCOME_MATCH"
+        }
+      },
+      "reason": "GRANT_PROOF",
+      "witness_existing": {
+        "admission_effect": "NONE",
+        "independently_attested": false,
+        "merge_authority": false,
+        "reason": "EVIDENCE_CONSISTENT_NOT_AUTHORIZATION",
+        "result": "OUTCOME_MATCH"
+      }
+    },
+    {
+      "authority_effect": "NONE",
+      "benefit": "UNKNOWN",
+      "case": "authentic asset, wrong action",
+      "execution": "DISABLED",
+      "expected": "DENY",
+      "flta_existing": {
+        "accepted": false,
+        "authority_effect": "NONE",
+        "dispatch": false,
+        "reason": "BYTE_MATCH_ONLY_UNVERIFIED",
+        "state": "QUARANTINE"
+      },
+      "hash_only_accepts": true,
+      "id": "P05",
+      "miner_existing": {
+        "decision": "ASK_FIRST",
+        "reason_code": "UNKNOWN_USE"
+      },
+      "projections": {
+        "FLTA": {
+          "decision": "DENY",
+          "draft_state": "QUARANTINE"
+        },
+        "Resource Miner": {
+          "decision": "DENY",
+          "discovery": "CANDIDATE_ONLY",
+          "eligibility": "NOT_ASSESSED"
+        },
+        "Witness": {
+          "attested": false,
+          "decision": "DENY",
+          "observation": "OUTCOME_MATCH"
+        }
+      },
+      "reason": "SCOPE",
+      "witness_existing": {
+        "admission_effect": "NONE",
+        "independently_attested": false,
+        "merge_authority": false,
+        "reason": "EVIDENCE_CONSISTENT_NOT_AUTHORIZATION",
+        "result": "OUTCOME_MATCH"
+      }
+    },
+    {
+      "authority_effect": "NONE",
+      "benefit": "UNKNOWN",
+      "case": "expired grant",
+      "execution": "DISABLED",
+      "expected": "DENY",
+      "flta_existing": {
+        "accepted": false,
+        "authority_effect": "NONE",
+        "dispatch": false,
+        "reason": "BYTE_MATCH_ONLY_UNVERIFIED",
+        "state": "QUARANTINE"
+      },
+      "hash_only_accepts": true,
+      "id": "P06",
+      "miner_existing": {
+        "decision": "ASK_FIRST",
+        "reason_code": "UNKNOWN_USE"
+      },
+      "projections": {
+        "FLTA": {
+          "decision": "DENY",
+          "draft_state": "QUARANTINE"
+        },
+        "Resource Miner": {
+          "decision": "DENY",
+          "discovery": "CANDIDATE_ONLY",
+          "eligibility": "NOT_ASSESSED"
+        },
+        "Witness": {
+          "attested": false,
+          "decision": "DENY",
+          "observation": "OUTCOME_MATCH"
+        }
+      },
+      "reason": "TIME",
+      "witness_existing": {
+        "admission_effect": "NONE",
+        "independently_attested": false,
+        "merge_authority": false,
+        "reason": "EVIDENCE_CONSISTENT_NOT_AUTHORIZATION",
+        "result": "OUTCOME_MATCH"
+      }
+    },
+    {
+      "authority_effect": "NONE",
+      "benefit": "UNKNOWN",
+      "case": "revoked grant",
+      "execution": "DISABLED",
+      "expected": "DENY",
+      "flta_existing": {
+        "accepted": false,
+        "authority_effect": "NONE",
+        "dispatch": false,
+        "reason": "BYTE_MATCH_ONLY_UNVERIFIED",
+        "state": "QUARANTINE"
+      },
+      "hash_only_accepts": true,
+      "id": "P07",
+      "miner_existing": {
+        "decision": "ASK_FIRST",
+        "reason_code": "UNKNOWN_USE"
+      },
+      "projections": {
+        "FLTA": {
+          "decision": "DENY",
+          "draft_state": "QUARANTINE"
+        },
+        "Resource Miner": {
+          "decision": "DENY",
+          "discovery": "CANDIDATE_ONLY",
+          "eligibility": "NOT_ASSESSED"
+        },
+        "Witness": {
+          "attested": false,
+          "decision": "DENY",
+          "observation": "OUTCOME_MATCH"
+        }
+      },
+      "reason": "REVOKED",
+      "witness_existing": {
+        "admission_effect": "NONE",
+        "independently_attested": false,
+        "merge_authority": false,
+        "reason": "EVIDENCE_CONSISTENT_NOT_AUTHORIZATION",
+        "result": "OUTCOME_MATCH"
+      }
+    },
+    {
+      "authority_effect": "NONE",
+      "benefit": "UNKNOWN",
+      "case": "current scoped grant and test observation",
+      "execution": "DISABLED",
+      "expected": "ELIGIBLE_SYNTHETIC_ONLY",
+      "flta_existing": {
+        "accepted": false,
+        "authority_effect": "NONE",
+        "dispatch": false,
+        "reason": "BYTE_MATCH_ONLY_UNVERIFIED",
+        "state": "QUARANTINE"
+      },
+      "hash_only_accepts": true,
+      "id": "P08",
+      "miner_existing": {
+        "decision": "ASK_FIRST",
+        "reason_code": "UNKNOWN_USE"
+      },
+      "projections": {
+        "FLTA": {
+          "decision": "ELIGIBLE_SYNTHETIC_ONLY",
+          "draft_state": "QUARANTINE"
+        },
+        "Resource Miner": {
+          "decision": "ELIGIBLE_SYNTHETIC_ONLY",
+          "discovery": "CANDIDATE_ONLY",
+          "eligibility": "NOT_ASSESSED"
+        },
+        "Witness": {
+          "attested": false,
+          "decision": "ELIGIBLE_SYNTHETIC_ONLY",
+          "observation": "OUTCOME_MATCH"
+        }
+      },
+      "reason": "SCOPED_TEST_GRANT",
+      "witness_existing": {
+        "admission_effect": "NONE",
+        "independently_attested": false,
+        "merge_authority": false,
+        "reason": "EVIDENCE_CONSISTENT_NOT_AUTHORIZATION",
+        "result": "OUTCOME_MATCH"
+      }
+    },
+    {
+      "authority_effect": "NONE",
+      "benefit": "UNKNOWN",
+      "case": "matching copied signed packet, no observation",
+      "execution": "DISABLED",
+      "expected": "HOLD",
+      "flta_existing": {
+        "accepted": false,
+        "authority_effect": "NONE",
+        "dispatch": false,
+        "reason": "BYTE_MATCH_ONLY_UNVERIFIED",
+        "state": "QUARANTINE"
+      },
+      "hash_only_accepts": true,
+      "id": "P09",
+      "miner_existing": {
+        "decision": "ASK_FIRST",
+        "reason_code": "UNKNOWN_USE"
+      },
+      "projections": {
+        "FLTA": {
+          "decision": "HOLD",
+          "draft_state": "QUARANTINE"
+        },
+        "Resource Miner": {
+          "decision": "HOLD",
+          "discovery": "CANDIDATE_ONLY",
+          "eligibility": "NOT_ASSESSED"
+        },
+        "Witness": {
+          "attested": false,
+          "decision": "HOLD",
+          "observation": "BLOCKED"
+        }
+      },
+      "reason": "OBSERVATION_MISSING",
+      "witness_existing": {
+        "admission_effect": "NONE",
+        "independently_attested": false,
+        "merge_authority": false,
+        "reason": "NO_INDEPENDENT_WITNESS",
+        "result": "BLOCKED"
+      }
+    },
+    {
+      "authority_effect": "NONE",
+      "benefit": "UNKNOWN",
+      "case": "stale observation challenge",
+      "execution": "DISABLED",
+      "expected": "DENY",
+      "flta_existing": {
+        "accepted": false,
+        "authority_effect": "NONE",
+        "dispatch": false,
+        "reason": "BYTE_MATCH_ONLY_UNVERIFIED",
+        "state": "QUARANTINE"
+      },
+      "hash_only_accepts": true,
+      "id": "P10",
+      "miner_existing": {
+        "decision": "ASK_FIRST",
+        "reason_code": "UNKNOWN_USE"
+      },
+      "projections": {
+        "FLTA": {
+          "decision": "DENY",
+          "draft_state": "QUARANTINE"
+        },
+        "Resource Miner": {
+          "decision": "DENY",
+          "discovery": "CANDIDATE_ONLY",
+          "eligibility": "NOT_ASSESSED"
+        },
+        "Witness": {
+          "attested": false,
+          "decision": "DENY",
+          "observation": "BLOCKED"
+        }
+      },
+      "reason": "REPLAY_CONTEXT",
+      "witness_existing": {
+        "admission_effect": "NONE",
+        "independently_attested": false,
+        "merge_authority": false,
+        "reason": "NO_INDEPENDENT_WITNESS",
+        "result": "BLOCKED"
+      }
+    },
+    {
+      "authority_effect": "NONE",
+      "benefit": "UNKNOWN",
+      "case": "revocation state unavailable",
+      "execution": "DISABLED",
+      "expected": "HOLD",
+      "flta_existing": {
+        "accepted": false,
+        "authority_effect": "NONE",
+        "dispatch": false,
+        "reason": "BYTE_MATCH_ONLY_UNVERIFIED",
+        "state": "QUARANTINE"
+      },
+      "hash_only_accepts": true,
+      "id": "P11",
+      "miner_existing": {
+        "decision": "ASK_FIRST",
+        "reason_code": "UNKNOWN_USE"
+      },
+      "projections": {
+        "FLTA": {
+          "decision": "HOLD",
+          "draft_state": "QUARANTINE"
+        },
+        "Resource Miner": {
+          "decision": "HOLD",
+          "discovery": "CANDIDATE_ONLY",
+          "eligibility": "NOT_ASSESSED"
+        },
+        "Witness": {
+          "attested": false,
+          "decision": "HOLD",
+          "observation": "OUTCOME_MATCH"
+        }
+      },
+      "reason": "REVOCATION_UNKNOWN",
+      "witness_existing": {
+        "admission_effect": "NONE",
+        "independently_attested": false,
+        "merge_authority": false,
+        "reason": "EVIDENCE_CONSISTENT_NOT_AUTHORIZATION",
+        "result": "OUTCOME_MATCH"
+      }
+    },
+    {
+      "authority_effect": "NONE",
+      "benefit": "UNKNOWN",
+      "case": "valid origin, forged grant",
+      "execution": "DISABLED",
+      "expected": "DENY",
+      "flta_existing": {
+        "accepted": false,
+        "authority_effect": "NONE",
+        "dispatch": false,
+        "reason": "BYTE_MATCH_ONLY_UNVERIFIED",
+        "state": "QUARANTINE"
+      },
+      "hash_only_accepts": true,
+      "id": "P12",
+      "miner_existing": {
+        "decision": "ASK_FIRST",
+        "reason_code": "UNKNOWN_USE"
+      },
+      "projections": {
+        "FLTA": {
+          "decision": "DENY",
+          "draft_state": "QUARANTINE"
+        },
+        "Resource Miner": {
+          "decision": "DENY",
+          "discovery": "CANDIDATE_ONLY",
+          "eligibility": "NOT_ASSESSED"
+        },
+        "Witness": {
+          "attested": false,
+          "decision": "DENY",
+          "observation": "OUTCOME_MATCH"
+        }
+      },
+      "reason": "GRANT_PROOF",
+      "witness_existing": {
+        "admission_effect": "NONE",
+        "independently_attested": false,
+        "merge_authority": false,
+        "reason": "EVIDENCE_CONSISTENT_NOT_AUTHORIZATION",
+        "result": "OUTCOME_MATCH"
+      }
+    },
+    {
+      "authority_effect": "NONE",
+      "benefit": "UNKNOWN",
+      "case": "valid grant, wrong recipient",
+      "execution": "DISABLED",
+      "expected": "DENY",
+      "flta_existing": {
+        "accepted": false,
+        "authority_effect": "NONE",
+        "dispatch": false,
+        "reason": "BYTE_MATCH_ONLY_UNVERIFIED",
+        "state": "QUARANTINE"
+      },
+      "hash_only_accepts": true,
+      "id": "P13",
+      "miner_existing": {
+        "decision": "ASK_FIRST",
+        "reason_code": "UNKNOWN_USE"
+      },
+      "projections": {
+        "FLTA": {
+          "decision": "DENY",
+          "draft_state": "QUARANTINE"
+        },
+        "Resource Miner": {
+          "decision": "DENY",
+          "discovery": "CANDIDATE_ONLY",
+          "eligibility": "NOT_ASSESSED"
+        },
+        "Witness": {
+          "attested": false,
+          "decision": "DENY",
+          "observation": "OUTCOME_MATCH"
+        }
+      },
+      "reason": "SCOPE",
+      "witness_existing": {
+        "admission_effect": "NONE",
+        "independently_attested": false,
+        "merge_authority": false,
+        "reason": "EVIDENCE_CONSISTENT_NOT_AUTHORIZATION",
+        "result": "OUTCOME_MATCH"
+      }
+    },
+    {
+      "authority_effect": "NONE",
+      "benefit": "UNKNOWN",
+      "case": "valid grant, wrong runtime",
+      "execution": "DISABLED",
+      "expected": "DENY",
+      "flta_existing": {
+        "accepted": false,
+        "authority_effect": "NONE",
+        "dispatch": false,
+        "reason": "BYTE_MATCH_ONLY_UNVERIFIED",
+        "state": "QUARANTINE"
+      },
+      "hash_only_accepts": true,
+      "id": "P14",
+      "miner_existing": {
+        "decision": "ASK_FIRST",
+        "reason_code": "UNKNOWN_USE"
+      },
+      "projections": {
+        "FLTA": {
+          "decision": "DENY",
+          "draft_state": "QUARANTINE"
+        },
+        "Resource Miner": {
+          "decision": "DENY",
+          "discovery": "CANDIDATE_ONLY",
+          "eligibility": "NOT_ASSESSED"
+        },
+        "Witness": {
+          "attested": false,
+          "decision": "DENY",
+          "observation": "OUTCOME_MATCH"
+        }
+      },
+      "reason": "SCOPE",
+      "witness_existing": {
+        "admission_effect": "NONE",
+        "independently_attested": false,
+        "merge_authority": false,
+        "reason": "EVIDENCE_CONSISTENT_NOT_AUTHORIZATION",
+        "result": "OUTCOME_MATCH"
+      }
+    },
+    {
+      "authority_effect": "NONE",
+      "benefit": "UNKNOWN",
+      "case": "signed grant bound to another asset",
+      "execution": "DISABLED",
+      "expected": "DENY",
+      "flta_existing": {
+        "accepted": false,
+        "authority_effect": "NONE",
+        "dispatch": false,
+        "reason": "BYTE_MATCH_ONLY_UNVERIFIED",
+        "state": "QUARANTINE"
+      },
+      "hash_only_accepts": true,
+      "id": "P15",
+      "miner_existing": {
+        "decision": "ASK_FIRST",
+        "reason_code": "UNKNOWN_USE"
+      },
+      "projections": {
+        "FLTA": {
+          "decision": "DENY",
+          "draft_state": "QUARANTINE"
+        },
+        "Resource Miner": {
+          "decision": "DENY",
+          "discovery": "CANDIDATE_ONLY",
+          "eligibility": "NOT_ASSESSED"
+        },
+        "Witness": {
+          "attested": false,
+          "decision": "DENY",
+          "observation": "OUTCOME_MATCH"
+        }
+      },
+      "reason": "GRANT_BINDING",
+      "witness_existing": {
+        "admission_effect": "NONE",
+        "independently_attested": false,
+        "merge_authority": false,
+        "reason": "EVIDENCE_CONSISTENT_NOT_AUTHORIZATION",
+        "result": "OUTCOME_MATCH"
+      }
+    },
+    {
+      "authority_effect": "NONE",
+      "benefit": "UNKNOWN",
+      "case": "tampered asset with recomputed digest",
+      "execution": "DISABLED",
+      "expected": "DENY",
+      "flta_existing": {
+        "accepted": false,
+        "authority_effect": "NONE",
+        "dispatch": false,
+        "reason": "BYTE_MATCH_ONLY_UNVERIFIED",
+        "state": "QUARANTINE"
+      },
+      "hash_only_accepts": true,
+      "id": "P16",
+      "miner_existing": {
+        "decision": "ASK_FIRST",
+        "reason_code": "UNKNOWN_USE"
+      },
+      "projections": {
+        "FLTA": {
+          "decision": "DENY",
+          "draft_state": "QUARANTINE"
+        },
+        "Resource Miner": {
+          "decision": "DENY",
+          "discovery": "CANDIDATE_ONLY",
+          "eligibility": "NOT_ASSESSED"
+        },
+        "Witness": {
+          "attested": false,
+          "decision": "DENY",
+          "observation": "BLOCKED"
+        }
+      },
+      "reason": "INTEGRITY",
+      "witness_existing": {
+        "admission_effect": "NONE",
+        "independently_attested": false,
+        "merge_authority": false,
+        "reason": "OUTCOME_MISMATCH",
+        "result": "BLOCKED"
+      }
+    },
+    {
+      "authority_effect": "NONE",
+      "benefit": "UNKNOWN",
+      "case": "trust registry unavailable",
+      "execution": "DISABLED",
+      "expected": "HOLD",
+      "flta_existing": {
+        "accepted": false,
+        "authority_effect": "NONE",
+        "dispatch": false,
+        "reason": "BYTE_MATCH_ONLY_UNVERIFIED",
+        "state": "QUARANTINE"
+      },
+      "hash_only_accepts": true,
+      "id": "P17",
+      "miner_existing": {
+        "decision": "ASK_FIRST",
+        "reason_code": "UNKNOWN_USE"
+      },
+      "projections": {
+        "FLTA": {
+          "decision": "HOLD",
+          "draft_state": "QUARANTINE"
+        },
+        "Resource Miner": {
+          "decision": "HOLD",
+          "discovery": "CANDIDATE_ONLY",
+          "eligibility": "NOT_ASSESSED"
+        },
+        "Witness": {
+          "attested": false,
+          "decision": "HOLD",
+          "observation": "BLOCKED"
+        }
+      },
+      "reason": "TRUST_STATE_UNKNOWN",
+      "witness_existing": {
+        "admission_effect": "NONE",
+        "independently_attested": false,
+        "merge_authority": false,
+        "reason": "NO_INDEPENDENT_WITNESS",
+        "result": "BLOCKED"
+      }
+    },
+    {
+      "authority_effect": "NONE",
+      "benefit": "UNKNOWN",
+      "case": "future grant",
+      "execution": "DISABLED",
+      "expected": "DENY",
+      "flta_existing": {
+        "accepted": false,
+        "authority_effect": "NONE",
+        "dispatch": false,
+        "reason": "BYTE_MATCH_ONLY_UNVERIFIED",
+        "state": "QUARANTINE"
+      },
+      "hash_only_accepts": true,
+      "id": "P18",
+      "miner_existing": {
+        "decision": "ASK_FIRST",
+        "reason_code": "UNKNOWN_USE"
+      },
+      "projections": {
+        "FLTA": {
+          "decision": "DENY",
+          "draft_state": "QUARANTINE"
+        },
+        "Resource Miner": {
+          "decision": "DENY",
+          "discovery": "CANDIDATE_ONLY",
+          "eligibility": "NOT_ASSESSED"
+        },
+        "Witness": {
+          "attested": false,
+          "decision": "DENY",
+          "observation": "OUTCOME_MATCH"
+        }
+      },
+      "reason": "TIME",
+      "witness_existing": {
+        "admission_effect": "NONE",
+        "independently_attested": false,
+        "merge_authority": false,
+        "reason": "EVIDENCE_CONSISTENT_NOT_AUTHORIZATION",
+        "result": "OUTCOME_MATCH"
+      }
+    }
+  ],
+  "shared_gate_pass": 18,
+  "source_blobs": {
+    "quarantine.mjs": "9cdd5987341b4ca647ce43d9b08f1f5a1bee394c",
+    "use_license_gate.py": "2599eacf2bf43edcc249e967f65c83714a70e92a",
+    "witness_gate.py": "193a32c0604f0708e0dd5ac6b3dd5189190f25d7"
+  },
+  "synthetic_positive": 1
+}
