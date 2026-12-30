@@ -6,9 +6,9 @@ This repo is the canonical home for class-2 (operating process) and class-3 (fin
 
 ## Read this first
 
-- **[CURRENT.md](./CURRENT.md)** — Operating process. Identity, lessons, hard-stop principles, dataset state. Fetched by every LLM at session open.
-- **[REGISTERED.md](./REGISTERED.md)** — Findings registry (F-class), hypotheses (H-class), corrections (IC-class). Append-only.
-- **[SESSION_RITUALS.md](./SESSION_RITUALS.md)** — Substrate-agnostic open/close protocols, parser tags, halt conditions.
+- **[CURRENT.md](../CURRENT.md)** — Operating process. Identity, lessons, hard-stop principles, dataset state. Fetched by every LLM at session open.
+- **[REGISTERED.md](../REGISTERED.md)** — Findings registry (F-class), hypotheses (H-class), corrections (IC-class). Append-only.
+- **[SESSION_RITUALS.md](../SESSION_RITUALS.md)** — Substrate-agnostic open/close protocols, parser tags, halt conditions.
 - **Session protocol surfaces** — `CURRENT.md`, `SESSION_RITUALS.md`, `GOVERNANCE.md`, and `OPERATOR_RUNBOOK.md` together define the active session protocol; no standalone `ACAT_SESSION_PROMPT.md` is checked in.
 
 ## Discovery and onboarding docs
