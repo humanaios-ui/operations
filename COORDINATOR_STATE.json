@@ -99,13 +99,6 @@
       "command_ref": "RCC-GITHUB-RECONCILE-52609410998-PR-1552-CARRY-FORWARD-66984f583fc536e2b369ce45757f3d574fbd8707",
       "event_id": "RCSEVT-F79D7E2700685074",
       "objective_issue_number": null
-    },
-    "PULL_REQUEST#1560": {
-      "admission_scope": "subject:PULL_REQUEST#1560",
-      "admitted_head_sha": "b94fc9e7f67a9be6bac5bf09ff789b363efbcffa",
-      "command_ref": "RCC-GITHUB-RECONCILE-52609410998-PR-1560-CARRY-FORWARD-b94fc9e7f67a9be6bac5bf09ff789b363efbcffa",
-      "event_id": "RCSEVT-65C303E06AAC8976",
-      "objective_issue_number": null
     }
   },
   "active_event_ids": {
@@ -124,8 +117,7 @@
     "PULL_REQUEST#1006": "RCSEVT-A6E7537E3A742844",
     "PULL_REQUEST#1535": "RCSEVT-FBAC2139D0FE9FA1",
     "PULL_REQUEST#1546": "RCSEVT-31751CA69ADAF244",
-    "PULL_REQUEST#1552": "RCSEVT-F79D7E2700685074",
-    "PULL_REQUEST#1560": "RCSEVT-65C303E06AAC8976"
+    "PULL_REQUEST#1552": "RCSEVT-F79D7E2700685074"
   },
   "admitted_issue_numbers": [
     598,
@@ -145,8 +137,7 @@
     1006,
     1535,
     1546,
-    1552,
-    1560
+    1552
   ],
   "authority_effect": "ADMISSION_ROUTING_ONLY",
   "consumed_command_refs": [
@@ -519,6 +510,7 @@
     "RCC-GITHUB-PR-LIFECYCLE-1465-a5cee0f72f0e83e1cede7eb6e50d6f247bba5ff7-2026-11-29T23:48:03Z-MERGED",
     "RCC-GITHUB-PR-LIFECYCLE-1494-0483b3868f7322bd9d45d5c902488a7ec8503317-2026-12-01T03:23:00Z-MERGED",
     "RCC-GITHUB-PR-LIFECYCLE-1496-9dcab43322b90474f71b7297b9c2e20302da29c7-2026-12-01T03:19:03Z-MERGED",
+    "RCC-GITHUB-PR-LIFECYCLE-1560-b94fc9e7f67a9be6bac5bf09ff789b363efbcffa-2026-12-30T08:09:33Z-MERGED",
     "RCC-GITHUB-PR-LIFECYCLE-630-c3e0bb5685e686633c79e83dfef991d295864cfc-2026-10-16T19:08:10Z-CLOSED",
     "RCC-GITHUB-PR-LIFECYCLE-678-07d4356be77f1cad21e12b04535ef11047949ab5-2026-10-06T06:38:12Z-MERGED",
     "RCC-GITHUB-PR-LIFECYCLE-679-df7e025eb465ebee2e499a0e79ed7de1f54dfce7-2026-10-06T09:07:22Z-MERGED",
@@ -743,14 +735,14 @@
     "RCC-Z2-INSTRUCTION-2026-10-15",
     "RCC-Z2-INSTRUCTION-2026-10-15-PR843"
   ],
-  "last_event_hash": "832f3a785d1e2ea3be1cfa699456878a27da9897e489ea04fa10a3fc5aa908ad",
-  "last_event_id": "RCSEVT-832F3A785D1E2EA3",
-  "last_sequence": 617,
-  "ledger_event_count": 617,
-  "ledger_sha256": "4a58e232fc03149c3ce5149e58e279c4629b1f1b38eb8fe027284e56be69cd58",
+  "last_event_hash": "62ab2505dd955c9b8e2cd0e0aa20d39e643a7aec6ff625bde2e76bb48d168a50",
+  "last_event_id": "RCSEVT-62AB2505DD955C9B",
+  "last_sequence": 618,
+  "ledger_event_count": 618,
+  "ledger_sha256": "32e39bb4288d7f83f3787706ad22db5ce7c82a8647b7160e44b2d57761858229",
   "merge_authority": false,
   "schema": "humanaios.repository-coordinator-state.v1.1",
   "source_ledger": "ADMISSION_LEDGER.jsonl",
-  "source_policy_sha": "54c6d7fde1fda9ccbe0f231e0d4a5bb9fa07ce8b",
+  "source_policy_sha": "9803f7f6a61b956f33e8a0b7b49705f1aed860b1",
   "state_branch": "repository-coordinator-state"
 }
