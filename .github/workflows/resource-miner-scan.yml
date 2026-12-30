@@ -11,8 +11,11 @@ on:
     - cron: '15 6 * * *'
   workflow_dispatch:
 
+# contents: write pushes the bot's own rolling branch (never main);
+# pull-requests: write opens or keeps one draft pull request from it.
 permissions:
   contents: write
+  pull-requests: write
 
 jobs:
   scan:
@@ -58,8 +61,16 @@ jobs:
             --snapshot data/resources.snapshot.jsonl \
             --receipts data/resource_state.receipts.jsonl
 
-      - name: Commit updated resource snapshot
+      # main is protected, so a direct push is rejected (WL-1130-K1/K2/C3).
+      # Instead: one rolling branch, one draft pull request. Night merges it or
+      # leaves it; the next run replaces the branch with the newest snapshots.
+      # A pull request opened with the workflow token starts no PR workflows.
+      - name: Propose updated snapshots as one rolling draft pull request
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
           git config --local user.email "action@github.com"
           git config --local user.name "HumanAIOS Bot"
 
@@ -74,9 +85,40 @@ jobs:
 
           if git diff --quiet -- "${SNAPSHOTS[@]}" && \
              git ls-files --error-unmatch "${SNAPSHOTS[1]}" "${SNAPSHOTS[2]}" "${SNAPSHOTS[3]}" "${SNAPSHOTS[4]}" "${SNAPSHOTS[5]}" >/dev/null 2>&1; then
-            echo "No Resource Miner snapshot changes, skipping commit"
+            echo "No Resource Miner snapshot changes, skipping"
+            exit 0
+          fi
+
+          branch="resource-miner/snapshots"
+          day="$(date -u +'%Y-%m-%d')"
+          git checkout -B "$branch"
+          git add "${SNAPSHOTS[@]}"
+          git commit -m "chore: auto-refresh resource-mine snapshots (${day})"
+
+          if git rev-parse -q --verify "refs/remotes/origin/${branch}" >/dev/null && \
+             git diff --quiet "origin/${branch}" HEAD -- "${SNAPSHOTS[@]}" && \
+             [ "$(git rev-parse "origin/${branch}^")" = "$(git rev-parse HEAD^)" ]; then
+            echo "Rolling branch already holds these snapshots on current main; nothing to push"
           else
-            git add "${SNAPSHOTS[@]}"
-            git commit -m "chore: auto-refresh resource-mine snapshots ($(date -u +'%Y-%m-%d'))"
-            git push
+            # The branch belongs to this job alone; each run replaces it.
+            git push --force origin "$branch"
+          fi
+
+          if [ -z "$(gh pr list --state open --head "$branch" --json number --jq '.[].number')" ]; then
+            {
+              echo "Automated by \`.github/workflows/resource-miner-scan.yml\` (WL-1130-K2). Daily Resource Miner snapshots, proposed as one rolling draft pull request because \`main\` is protected."
+              echo
+              echo "The branch is replaced on each run that finds changes, so this pull request always holds the newest snapshots. Merge it, or leave it."
+              echo
+              echo "Checks: a pull request opened with the workflow token does not start the pull-request workflows, so no CI ran on this head. The regression tests ran inside the scan job before these files were written."
+              echo
+              echo "smag_p: 0.85"
+              echo
+              echo "molt_tier_claimed: 0"
+            } > snapshot_pr_body.md
+            gh pr create --draft --base main --head "$branch" \
+              --title "Resource Miner snapshots (rolling)" \
+              --body-file snapshot_pr_body.md
+          else
+            echo "Rolling pull request already open for ${branch}"
           fi
