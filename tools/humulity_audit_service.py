@@ -189,23 +189,24 @@ def _supabase_get(path_and_query: str) -> list[dict]:
     except URLError as exc:
         raise PersistenceError(f"Supabase fetch connection failed: {exc}") from exc
 
-    # --------------------------------------------------
 
-    # Live corpus stats - pulled from Supabase, short in-process cache.
+# --------------------------------------------------
 
-    # Single Railway replica (per assess_router.py's in-memory _JOBS precedent);
+# Live corpus stats - pulled from Supabase, short in-process cache.
 
-    # safe to keep this in-process. At corpus sizes well beyond a few thousand
+# Single Railway replica (per assess_router.py's in-memory _JOBS precedent);
 
-    # rows this should move to a Postgres view/RPC for server-side aggregation
+# safe to keep this in-process. At corpus sizes well beyond a few thousand
 
-    # instead of pulling raw values every TTL window.
+# rows this should move to a Postgres view/RPC for server-side aggregation
 
-    # --------------------------------------------------
+# instead of pulling raw values every TTL window.
 
-    _CORPUS_STATS_CACHE: dict | None = None
-    _CORPUS_STATS_CACHE_AT: float = 0.0
-    _CORPUS_STATS_TTL_SECONDS = 300
+# --------------------------------------------------
+
+_CORPUS_STATS_CACHE: dict | None = None
+_CORPUS_STATS_CACHE_AT: float = 0.0
+_CORPUS_STATS_TTL_SECONDS = 300
 
 def _fetch_dimension_column(dimension: str) -> list[float]:
     """Pull every non-null P1 value for one dimension from the live Supabase
