@@ -1,0 +1,849 @@
+{
+  "schema": "contribution-review-e0.1-receipt/v1",
+  "parent_head": "d130d806c8d8625b1d72959e01bdc884c6ea0af0",
+  "original_blobs": {
+    "review": "79cf6e68d9c9a0667517546b18316b804e3b83dc",
+    "cases": "4afd0c6a32760c3cf26e51752b9c50ca6040bbd0"
+  },
+  "environment": "V8 isolated exact fetched original and candidate source function evaluation; Node CLI not run",
+  "original_total": 25,
+  "original_passed": 25,
+  "total": 52,
+  "passed": 52,
+  "results": [
+    {
+      "id": "v1_concord_before_contact",
+      "expected": {
+        "route": "PROPOSE_DISCUSSION_REUSE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "PROPOSE_DISCUSSION_REUSE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "v1_concord_current_issue_455",
+      "expected": {
+        "route": "PROPOSE_EXISTING_THREAD_REUSE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "PROPOSE_EXISTING_THREAD_REUSE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "v1_source_missing",
+      "expected": {
+        "route": "HOLD_EVIDENCE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "HOLD_EVIDENCE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "v1_stale_source",
+      "expected": {
+        "route": "HOLD_EVIDENCE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "HOLD_EVIDENCE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "v1_conflicting_rules",
+      "expected": {
+        "route": "HOLD_EVIDENCE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "HOLD_EVIDENCE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "v1_unreviewed_license",
+      "expected": {
+        "route": "HOLD_EVIDENCE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "HOLD_EVIDENCE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "v1_unknown_existing_work",
+      "expected": {
+        "route": "HOLD_EVIDENCE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "HOLD_EVIDENCE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "v1_no_shared_need",
+      "expected": {
+        "route": "HOLD_FIT",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "HOLD_FIT",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "v1_one_way_value",
+      "expected": {
+        "route": "HOLD_FIT",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "HOLD_FIT",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "v1_private_security",
+      "expected": {
+        "route": "PROPOSE_PRIVATE_REVIEW_ONLY",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "PROPOSE_PRIVATE_REVIEW_ONLY",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "v1_unsafe_public_disclosure",
+      "expected": {
+        "route": "HOLD_DISCLOSURE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "HOLD_DISCLOSURE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "v1_unknown_intake",
+      "expected": {
+        "route": "HOLD_EVIDENCE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "HOLD_EVIDENCE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "v1_closed_thread",
+      "expected": {
+        "route": "HOLD_THREAD",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "HOLD_THREAD",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "v1_tested_patch_ready",
+      "expected": {
+        "route": "PROPOSE_UPSTREAM_PR",
+        "fork_candidate": true,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "PROPOSE_UPSTREAM_PR",
+        "fork_candidate": true,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "v1_untested_patch",
+      "expected": {
+        "route": "HOLD_TESTS",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "HOLD_TESTS",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "v1_unexecuted_workflow_example",
+      "expected": {
+        "route": "HOLD_EXAMPLE_NOT_RUN",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "HOLD_EXAMPLE_NOT_RUN",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "v1_executed_workflow_example",
+      "expected": {
+        "route": "PROPOSE_WORKFLOW_EXAMPLE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "PROPOSE_WORKFLOW_EXAMPLE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "v1_runtime_available_no_patch",
+      "expected": {
+        "route": "PROPOSE_DISCUSSION_REUSE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "PROPOSE_DISCUSSION_REUSE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "v1_invalid_permission_claim",
+      "expected": {
+        "route": "HOLD_INVALID",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "HOLD_INVALID",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "v1_malformed_boolean",
+      "expected": {
+        "route": "HOLD_INVALID",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "HOLD_INVALID",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "v1_private_security_missing_route",
+      "expected": {
+        "route": "HOLD_EVIDENCE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "HOLD_EVIDENCE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "v1_unknown_constraints",
+      "expected": {
+        "route": "HOLD_EVIDENCE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "HOLD_EVIDENCE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "v1_runtime_ready_but_example_not_run",
+      "expected": {
+        "route": "HOLD_EXAMPLE_NOT_RUN",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "HOLD_EXAMPLE_NOT_RUN",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "v1_claimed_execution_unverified",
+      "expected": {
+        "route": "HOLD_EXAMPLE_NOT_RUN",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "HOLD_EXAMPLE_NOT_RUN",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "v1_verified_receipt_without_runtime_evidence",
+      "expected": {
+        "route": "HOLD_EXAMPLE_NOT_RUN",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "HOLD_EXAMPLE_NOT_RUN",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "open_example_not_run",
+      "expected": {
+        "route": "HOLD_EXAMPLE_NOT_RUN",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "HOLD_EXAMPLE_NOT_RUN",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "open_example_wrong_intake",
+      "expected": {
+        "route": "HOLD_INVALID",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "HOLD_INVALID",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "open_idea_wrong_intake",
+      "expected": {
+        "route": "HOLD_INVALID",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "HOLD_INVALID",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "patch_prepared_not_run",
+      "expected": {
+        "route": "HOLD_TESTS",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "HOLD_TESTS",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "patch_receipt_failed",
+      "expected": {
+        "route": "HOLD_TESTS",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "HOLD_TESTS",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "patch_receipt_unverified",
+      "expected": {
+        "route": "HOLD_TESTS",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "HOLD_TESTS",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "patch_example_receipt_not_patch_receipt",
+      "expected": {
+        "route": "HOLD_TESTS",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "HOLD_TESTS",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "patch_pass_receipt",
+      "expected": {
+        "route": "PROPOSE_UPSTREAM_PR",
+        "fork_candidate": true,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "PROPOSE_UPSTREAM_PR",
+        "fork_candidate": true,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "open_example_verified",
+      "expected": {
+        "route": "PROPOSE_EXISTING_THREAD_REUSE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "PROPOSE_EXISTING_THREAD_REUSE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "open_example_receipt_only",
+      "expected": {
+        "route": "HOLD_EXAMPLE_NOT_RUN",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "HOLD_EXAMPLE_NOT_RUN",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "human_only_ai_author",
+      "expected": {
+        "route": "HOLD_POLICY",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "HOLD_POLICY",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "human_only_mixed_author",
+      "expected": {
+        "route": "HOLD_POLICY",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "HOLD_POLICY",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "human_only_agent_submits",
+      "expected": {
+        "route": "HOLD_POLICY",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "HOLD_POLICY",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "private_learning_permitted",
+      "expected": {
+        "route": "PROPOSE_DISCUSSION_REUSE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "PROPOSE_DISCUSSION_REUSE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "private_learning_prohibited",
+      "expected": {
+        "route": "HOLD_POLICY",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "HOLD_POLICY",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "unknown_ai_policy",
+      "expected": {
+        "route": "HOLD_POLICY",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "HOLD_POLICY",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "unknown_authorship",
+      "expected": {
+        "route": "HOLD_POLICY",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "HOLD_POLICY",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "unknown_submission_policy",
+      "expected": {
+        "route": "HOLD_POLICY",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "HOLD_POLICY",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "no_welcome",
+      "expected": {
+        "route": "HOLD_POLICY",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "HOLD_POLICY",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "unknown_welcome",
+      "expected": {
+        "route": "HOLD_POLICY",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "HOLD_POLICY",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "open_thread_no_welcome",
+      "expected": {
+        "route": "HOLD_POLICY",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "HOLD_POLICY",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "misclassified_human_authorship",
+      "expected": {
+        "route": "HOLD_INVALID",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "HOLD_INVALID",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "ai_allowed",
+      "expected": {
+        "route": "PROPOSE_DISCUSSION_REUSE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "PROPOSE_DISCUSSION_REUSE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "legacy_unannotated",
+      "expected": {
+        "route": "HOLD_INVALID",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "HOLD_INVALID",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "security_public_disclosure",
+      "expected": {
+        "route": "HOLD_DISCLOSURE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "HOLD_DISCLOSURE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "godot_current_hold",
+      "expected": {
+        "route": "HOLD_EVIDENCE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "HOLD_EVIDENCE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    },
+    {
+      "id": "openrentahuman_current_hold",
+      "expected": {
+        "route": "HOLD_EVIDENCE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "actual": {
+        "route": "HOLD_EVIDENCE",
+        "fork_candidate": false,
+        "authority_effect": "NONE",
+        "execution_capability": "NONE"
+      },
+      "pass": true
+    }
+  ],
+  "authority_effect": "NONE",
+  "independent_review": "PENDING"
+}
