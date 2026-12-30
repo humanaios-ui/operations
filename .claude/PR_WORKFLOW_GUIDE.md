@@ -2,9 +2,22 @@
 
 **Purpose:** Standardize how we handle PR review findings and maintain quality gates  
 **Applies to:** All PRs in humanaios-ui/operations  
-**Last Updated:** 2026-09-22  
+**Last Updated:** 2026-12-14
 
 ---
+
+## INTENT-OS consequential work: independent verification gate
+
+For consequential INTENT-OS work and shared components that materially affect it, follow the Z2-ratified [Independent Verification Rule](../CLAUDE.md#intent-os-independent-verification-rule) and decision record [#1565](https://github.com/humanaios-ui/operations/issues/1565).
+
+- Name the builder and a separate verifier before consequential work begins.
+- The verifier must not have authored the candidate or corrective patch. Review the exact current head and relevant artifact digests in a fresh context.
+- Only an explicit PASS for the exact head, with no unresolved material findings, clears the verification gate. FAIL, HOLD, UNKNOWN, incomplete evidence, stale review, or a changed head means VERIFICATION_PENDING / HOLD.
+- A push after review invalidates the affected review. Re-run the independent review on the new exact head.
+- Green CI and local checks are execution evidence, not independent verification and not merge readiness.
+- The verifier cannot authorize a merge, release, deployment, or external action. Human approval and any action-specific authorization remain separate.
+
+Work outside the scope of #1565, including unrelated PRs and purely cosmetic or typo-only edits, does not require a separate verifier under this rule. Record the #1565 verifier disposition as **N/A**; ordinary self-checks are not independent verification. All other applicable review, CI, admission, and human approval requirements remain in force.
 
 ## Quick Start: New PR with Findings
 
@@ -43,9 +56,10 @@ For each task:
 2. Reproduce the issue locally
 3. Apply the fix (code or docs)
 4. Run: ./scripts/verify_pr_readiness.sh
-5. If green: /task update [task_id] --status in_progress → completed
-6. If red: Debug, fix root cause, re-run verify script
-7. Commit with clear message naming the finding
+5. If green: record only that scripted checks passed; do not claim independent verification or merge readiness.
+6. If red: Debug, fix root cause, re-run verify script before proceeding.
+7. Commit with clear message naming the finding.
+8. After the final corrective commit, follow section 4: push, confirm the remote PR head, and obtain the applicable independent review before the human merge decision.
 ```
 
 **Example flow:**
@@ -63,15 +77,18 @@ git commit -m "fix(meta-smag): correct accuracy calculation logic"
 ### 4. **Verify Before Each Push**
 
 ```bash
-# Automated check of all gates
+# Run the scripted local checks only; other applicable gates remain separate.
 ./scripts/verify_pr_readiness.sh
 
 # If green:
+# Scripted checks passed only. A new push invalidates any prior exact-head verifier review.
 git push -u origin branch-name
 
 # If red:
 # ... fix issues shown, re-run verify, re-commit
 ```
+
+After the final successful commit and push, read back the current remote PR head SHA and confirm that it matches the intended commit. For consequential INTENT-OS work covered by #1565, request a separate review of that exact remote head and relevant artifact digests. Require explicit PASS with no unresolved material findings before the separate human merge decision; otherwise HOLD. Any later push invalidates the affected review and requires fresh verification. For work outside #1565, record N/A for that verifier field only. All other applicable CI, review, admission and human approval gates remain in force.
 
 ### 5. **Handoff: Summary for Z2**
 
@@ -86,8 +103,10 @@ Before merging, capture findings in the PR description or a Doc comment:
 | Tool ID collision | tools-manifest.yaml | ✓ Fixed | Moved to 161 |
 | Doc forecasts | audits/*.md | ✓ Fixed | Updated to ~4–5 |
 
-**CI Status:** All 13 checks passing ✓  
-**Ready for merge:** Yes ✓
+**CI Status:** All required checks passing (execution evidence only).  
+**Independent verifier (#1565):** For covered consequential work, record PASS on exact head <commit SHA> (report linked), or the actual non-PASS disposition. For work outside #1565 (including unrelated and purely cosmetic/typo-only work), record **N/A**.  
+**Human decision:** pending / recorded separately.  
+**Ready for merge:** For every PR, only after all applicable CI, review, admission, and separate human decision requirements are satisfied; otherwise HOLD. For consequential #1565-covered work, additionally require a separate exact-head verifier PASS with no unresolved material findings. For work outside #1565, this verifier field is N/A, not PASS.
 ```
 
 ---
@@ -103,13 +122,15 @@ Before merging, capture findings in the PR description or a Doc comment:
 
 **Usage:**
 ```bash
-./scripts/verify_pr_readiness.sh          # Run all checks
+./scripts/verify_pr_readiness.sh          # Run all checks in this script only
 ./scripts/verify_pr_readiness.sh --verbose  # Show details
 ```
 
 **Exit codes:**
-- `0` = All checks passed, PR is ready
+- `0` = All checks in this script passed. This does **not** establish independent verification or merge readiness.
 - `1` = A check failed, fix and retry
+
+For consequential INTENT-OS work covered by #1565, merge readiness additionally requires a separate verifier PASS on the exact current head and relevant artifact digests, valid Coordinator admission, and the separate human decision. For work outside #1565, record the #1565 verifier disposition as N/A; all other applicable gates remain.
 
 ---
 
@@ -181,15 +202,11 @@ git push -u origin branch-name
 
 ## Merge Strategy
 
-**Default:** Merge commit (preserves history and authorship)
+**Default:** Merge commit (preserves history and authorship).
 
-```bash
-# Done automatically by GitHub or Claude tools
-# Commit message format:
-# "Merge pull request #XXX: [title]"
-# 
-# Includes summary of findings fixed and CI status
-```
+Merge execution is separate from readiness and requires a recorded human merge decision, all applicable CI, review and admission gates, and any required Z2 ratification. For consequential work covered by #1565, also require a separate exact-head verifier PASS with no unresolved material findings; otherwise HOLD. Outside #1565, record N/A for that verifier field only. A tool may execute a separately authorized merge; it must not infer permission from green CI, ratification, or verifier PASS alone.
+
+Example merge commit message: `Merge pull request #XXX: [title]`. Record findings, CI evidence, applicable review and admission evidence, and the separate human decision.
 
 ---
 

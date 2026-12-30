@@ -42,8 +42,26 @@ a general "editing a tracked file is fine" license. A git push outside
 review, a key rotation, etc. stay Zone 3 regardless of mechanism.
 
 You never merge your own PRs, push directly to `main`, force-push, delete, or
-rewrite history on any branch. Every PR needs human review (`.github/CODEOWNERS`
-covers every path) — your job ends at a mergeable, green PR.
+rewrite history on any branch. Every PR needs actual human review, recorded separately.
+The current `.github/CODEOWNERS` self-review placeholder covers paths but does not
+establish that human review occurred or that a separate verifier was assigned.
+Your job ends with a candidate and truthful evidence handoff; green CI is not
+merge readiness or human approval. For covered consequential work, #1565 also
+requires a separate exact-head verifier PASS with no unresolved material findings.
+
+### INTENT-OS consequential work: separate verifier required
+
+For consequential INTENT-OS work, identify the builder and a **different, independently assigned verifier before consequential work begins**. Follow [CLAUDE.md — INTENT-OS Independent Verification Rule](../CLAUDE.md#intent-os-independent-verification-rule).
+
+- The builder cannot review or certify their own candidate, including through a second pass in the same authoring context.
+- The verifier must use a fresh, separate context; inspect the exact head and relevant artifact digests; challenge the claims; and independently inspect or reproduce relevant tests and negative cases.
+- A different GitHub account or model label alone is not proof of independence. Record prior exposure and limitations.
+- Any correction or later push invalidates the affected review. Re-verify the new exact head.
+- If no separate verifier is available, or the exact-head disposition is not PASS, stop at VERIFICATION_PENDING / HOLD. Do not mark the work ready, accepted, released, or deployed. Purely cosmetic or typo-only edits may use ordinary self-checks, but must not be described as independently verified.
+- Any external/resource action still needs its own explicit human authorization; verifier PASS is not permission.
+- CI and the current CODEOWNERS self-review placeholder do not satisfy the separate-verifier requirement. Human authority remains responsible for ratification and merge.
+
+This is a quality gate, not admission or execution authority. Existing Coordinator and Z2/Z3 controls still apply.
 
 ## 2. Repository Coordinator admission and backpressure
 
