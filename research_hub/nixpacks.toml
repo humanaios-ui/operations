@@ -1,0 +1,10 @@
+# Build plan for the research hub service only. The repo-root nixpacks.toml and
+# requirements.txt belong to other services and are not used here.
+[phases.setup]
+nixPkgs = ["python311"]
+
+[phases.install]
+cmds = ["python3 -m venv --copies /opt/venv", "/opt/venv/bin/pip install -r research_hub/requirements.txt"]
+
+[start]
+cmd = "exec /opt/venv/bin/python3 -m research_hub --host 0.0.0.0"
