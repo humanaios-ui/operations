@@ -1,0 +1,626 @@
+{
+  "base": "cebb1846d92343fbbc304cf608b0c89d07acdcbd",
+  "contracts": {
+    "DavidAnson/markdownlint-cli2-action@v25": {
+      "inputs": [
+        "config",
+        "configPointer",
+        "fix",
+        "globs",
+        "separator"
+      ],
+      "manifest_blob": "2a7e47ac9fc751d05677f9ca227d05cbcd9b8f24",
+      "required": [],
+      "runtime": "node24",
+      "source": "https://github.com/DavidAnson/markdownlint-cli2-action/blob/v25/action.yml"
+    },
+    "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": {
+      "inputs": [
+        "repository",
+        "ref",
+        "token",
+        "ssh-key",
+        "ssh-known-hosts",
+        "ssh-strict",
+        "ssh-user",
+        "persist-credentials",
+        "path",
+        "clean",
+        "filter",
+        "sparse-checkout",
+        "sparse-checkout-cone-mode",
+        "fetch-depth",
+        "fetch-tags",
+        "show-progress",
+        "lfs",
+        "submodules",
+        "set-safe-directory",
+        "github-server-url",
+        "allow-unsafe-pr-checkout"
+      ],
+      "manifest_blob": "5b0524f730db83f9513c18ab31a6c086c7239076",
+      "required": [],
+      "runtime": "node24",
+      "source": "https://github.com/actions/checkout/blob/3d3c42e5aac5ba805825da76410c181273ba90b1/action.yml"
+    },
+    "actions/checkout@v7": {
+      "inputs": [
+        "repository",
+        "ref",
+        "token",
+        "ssh-key",
+        "ssh-known-hosts",
+        "ssh-strict",
+        "ssh-user",
+        "persist-credentials",
+        "path",
+        "clean",
+        "filter",
+        "sparse-checkout",
+        "sparse-checkout-cone-mode",
+        "fetch-depth",
+        "fetch-tags",
+        "show-progress",
+        "lfs",
+        "submodules",
+        "set-safe-directory",
+        "github-server-url",
+        "allow-unsafe-pr-checkout"
+      ],
+      "manifest_blob": "5b0524f730db83f9513c18ab31a6c086c7239076",
+      "required": [],
+      "runtime": "node24",
+      "source": "https://github.com/actions/checkout/blob/v7/action.yml"
+    },
+    "actions/github-script@v9": {
+      "inputs": [
+        "script",
+        "github-token",
+        "debug",
+        "user-agent",
+        "previews",
+        "result-encoding",
+        "retries",
+        "retry-exempt-status-codes",
+        "base-url"
+      ],
+      "manifest_blob": "66402087676a30637c545c81a6b55cf185e877b7",
+      "required": [
+        "script"
+      ],
+      "runtime": "node24",
+      "source": "https://github.com/actions/github-script/blob/v9/action.yml"
+    },
+    "actions/setup-node@v7": {
+      "inputs": [
+        "node-version",
+        "node-version-file",
+        "architecture",
+        "check-latest",
+        "allow-alpha",
+        "registry-url",
+        "scope",
+        "token",
+        "cache",
+        "package-manager-cache",
+        "cache-dependency-path",
+        "mirror",
+        "mirror-token"
+      ],
+      "manifest_blob": "e2ae3a3eec76a14026a8777df48acdaa5e9c1ff6",
+      "required": [],
+      "runtime": "node24",
+      "source": "https://github.com/actions/setup-node/blob/v7/action.yml"
+    },
+    "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": {
+      "inputs": [
+        "python-version",
+        "python-version-file",
+        "cache",
+        "architecture",
+        "check-latest",
+        "token",
+        "mirror",
+        "mirror-token",
+        "cache-dependency-path",
+        "update-environment",
+        "allow-prereleases",
+        "freethreaded",
+        "pip-version"
+      ],
+      "manifest_blob": "645de4f5108b28bcc7ed043ee171770b0754cc35",
+      "required": [],
+      "runtime": "node24",
+      "source": "https://github.com/actions/setup-python/blob/6d4fd22b20465ccc0f7354476588e8df7c9ca0e0/action.yml"
+    },
+    "actions/setup-python@v7": {
+      "inputs": [
+        "python-version",
+        "python-version-file",
+        "cache",
+        "architecture",
+        "check-latest",
+        "token",
+        "mirror",
+        "mirror-token",
+        "cache-dependency-path",
+        "update-environment",
+        "allow-prereleases",
+        "freethreaded",
+        "pip-version"
+      ],
+      "manifest_blob": "645de4f5108b28bcc7ed043ee171770b0754cc35",
+      "required": [],
+      "runtime": "node24",
+      "source": "https://github.com/actions/setup-python/blob/v7/action.yml"
+    },
+    "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9": {
+      "inputs": [
+        "name",
+        "path",
+        "if-no-files-found",
+        "retention-days",
+        "compression-level",
+        "overwrite",
+        "include-hidden-files",
+        "archive"
+      ],
+      "manifest_blob": "7cb4d1e81db55320b41217e1a78a1a46e3d2baef",
+      "required": [
+        "path"
+      ],
+      "runtime": "node24",
+      "source": "https://github.com/actions/upload-artifact/blob/cf430e030ddbb5b0abf93d22962f4752f3646cd9/action.yml"
+    },
+    "actions/upload-artifact@v7": {
+      "inputs": [
+        "name",
+        "path",
+        "if-no-files-found",
+        "retention-days",
+        "compression-level",
+        "overwrite",
+        "include-hidden-files",
+        "archive"
+      ],
+      "manifest_blob": "7cb4d1e81db55320b41217e1a78a1a46e3d2baef",
+      "required": [
+        "path"
+      ],
+      "runtime": "node24",
+      "source": "https://github.com/actions/upload-artifact/blob/v7/action.yml"
+    },
+    "azure/cli@v3": {
+      "inputs": [
+        "inlineScript",
+        "azcliversion"
+      ],
+      "manifest_blob": "ca3adf13cbe62ffb3e5e4b43afecfb4ac42579db",
+      "required": [
+        "inlineScript"
+      ],
+      "runtime": "node24",
+      "source": "https://github.com/azure/cli/blob/v3/action.yml"
+    }
+  },
+  "expected_edits": 47,
+  "expected_files": 25,
+  "files": [
+    {
+      "base_blob_prefix": "87864f60d",
+      "changes": [
+        {
+          "line": 16,
+          "new": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "old": "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683"
+        },
+        {
+          "line": 19,
+          "new": "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "old": "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065"
+        },
+        {
+          "line": 46,
+          "new": "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "old": "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02"
+        }
+      ],
+      "head_blob": "1d00cd0b49db1bc1a2a9aa99f3e1c7de11f5e44c",
+      "path": ".github/workflows/acat-r-noninjected.yml"
+    },
+    {
+      "base_blob_prefix": "3e274489a",
+      "changes": [
+        {
+          "line": 15,
+          "new": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "old": "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683"
+        },
+        {
+          "line": 18,
+          "new": "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "old": "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065"
+        },
+        {
+          "line": 38,
+          "new": "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "old": "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02"
+        }
+      ],
+      "head_blob": "b16f1e0d14c0e7d418109d6f428efd7b5c2465c8",
+      "path": ".github/workflows/acat-r-second-runtime-comparison.yml"
+    },
+    {
+      "base_blob_prefix": "750122178",
+      "changes": [
+        {
+          "line": 17,
+          "new": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "old": "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683"
+        },
+        {
+          "line": 20,
+          "new": "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "old": "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065"
+        }
+      ],
+      "head_blob": "f34e56ca0c5bbe56df7d889e9120a4d630785491",
+      "path": ".github/workflows/acat-r-v01.yml"
+    },
+    {
+      "base_blob_prefix": "6b1293350",
+      "changes": [
+        {
+          "line": 34,
+          "new": "actions/checkout@v7",
+          "old": "actions/checkout@v4"
+        },
+        {
+          "line": 35,
+          "new": "actions/setup-python@v7",
+          "old": "actions/setup-python@v5"
+        }
+      ],
+      "head_blob": "f38595245b63aeea7122accb1ac9539638d69b3f",
+      "path": ".github/workflows/agent-coordination-reflex-pilot.yml"
+    },
+    {
+      "base_blob_prefix": "ff061ef7b",
+      "changes": [
+        {
+          "line": 19,
+          "new": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "old": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"
+        }
+      ],
+      "head_blob": "dc2ea1967fb933c405202e7e36ef44de3f54d89b",
+      "path": ".github/workflows/audit-protocol-v3-1-regression.yml"
+    },
+    {
+      "base_blob_prefix": "3c44d429c",
+      "changes": [
+        {
+          "line": 16,
+          "new": "actions/checkout@v7",
+          "old": "actions/checkout@v4"
+        },
+        {
+          "line": 17,
+          "new": "actions/setup-python@v7",
+          "old": "actions/setup-python@v5"
+        }
+      ],
+      "head_blob": "4a012dfd7353cd84ada8ad667fd8b76717b8049c",
+      "path": ".github/workflows/b4-migration-admission.yml"
+    },
+    {
+      "base_blob_prefix": "ba0628c7e",
+      "changes": [
+        {
+          "line": 15,
+          "new": "actions/checkout@v7",
+          "old": "actions/checkout@v4"
+        }
+      ],
+      "head_blob": "1d6bfa9e9b5eafb4b4a46db700bbb7336716729c",
+      "path": ".github/workflows/claim-intersection-e0.yml"
+    },
+    {
+      "base_blob_prefix": "9c5c21bc8",
+      "changes": [
+        {
+          "line": 58,
+          "new": "DavidAnson/markdownlint-cli2-action@v25",
+          "old": "DavidAnson/markdownlint-cli2-action@v24"
+        }
+      ],
+      "head_blob": "7c464680de655d97b767fa818ffac758f1195bf7",
+      "path": ".github/workflows/document-control.yml"
+    },
+    {
+      "base_blob_prefix": "bc0e59b89",
+      "changes": [
+        {
+          "line": 42,
+          "new": "actions/upload-artifact@v7",
+          "old": "actions/upload-artifact@v4"
+        }
+      ],
+      "head_blob": "76506605bbcebd624368f1d333ddfa4cc597c810",
+      "path": ".github/workflows/feedback-replay-1002.yml"
+    },
+    {
+      "base_blob_prefix": "080b47900",
+      "changes": [
+        {
+          "line": 15,
+          "new": "actions/checkout@v7",
+          "old": "actions/checkout@v4"
+        }
+      ],
+      "head_blob": "ead93a6b35cd0a74e319965aa5789db1ea3f9004",
+      "path": ".github/workflows/governance-invariant-evaluator.yml"
+    },
+    {
+      "base_blob_prefix": "07a04848b",
+      "changes": [
+        {
+          "line": 30,
+          "new": "actions/checkout@v7",
+          "old": "actions/checkout@v4"
+        },
+        {
+          "line": 34,
+          "new": "actions/setup-python@v7",
+          "old": "actions/setup-python@v5"
+        },
+        {
+          "line": 47,
+          "new": "actions/upload-artifact@v7",
+          "old": "actions/upload-artifact@v4"
+        }
+      ],
+      "head_blob": "086cc3dabb97f5481b000838d74ae39655c46d68",
+      "path": ".github/workflows/iew-001-admission-negative-controls.yml"
+    },
+    {
+      "base_blob_prefix": "1f2da9612",
+      "changes": [
+        {
+          "line": 30,
+          "new": "actions/setup-node@v7",
+          "old": "actions/setup-node@v4"
+        }
+      ],
+      "head_blob": "69c261f9b2c8c14465e7718d28e942603f6177ce",
+      "path": ".github/workflows/intent-form-browser.yml"
+    },
+    {
+      "base_blob_prefix": "2bdbccd8d",
+      "changes": [
+        {
+          "line": 46,
+          "new": "actions/setup-node@v7",
+          "old": "actions/setup-node@v4"
+        }
+      ],
+      "head_blob": "4938924b77814ecfaa42f254a8d66e60467e8061",
+      "path": ".github/workflows/intent-os-collaboration.yml"
+    },
+    {
+      "base_blob_prefix": "4c7e55095",
+      "changes": [
+        {
+          "line": 33,
+          "new": "actions/checkout@v7",
+          "old": "actions/checkout@v4"
+        },
+        {
+          "line": 36,
+          "new": "actions/setup-python@v7",
+          "old": "actions/setup-python@v5"
+        }
+      ],
+      "head_blob": "01c1b40ea9fc63beaef401744d58d0c69dce25d6",
+      "path": ".github/workflows/intent-os-opportunity-journey-e0.yml"
+    },
+    {
+      "base_blob_prefix": "78dc5eef9",
+      "changes": [
+        {
+          "line": 16,
+          "new": "actions/checkout@v7",
+          "old": "actions/checkout@v4"
+        },
+        {
+          "line": 17,
+          "new": "actions/setup-python@v7",
+          "old": "actions/setup-python@v5"
+        }
+      ],
+      "head_blob": "2754e09e07657414c13070c0c4ab507977e4d2ea",
+      "path": ".github/workflows/meta-smag-regression.yml"
+    },
+    {
+      "base_blob_prefix": "3a7f51bff",
+      "changes": [
+        {
+          "line": 27,
+          "new": "actions/checkout@v7",
+          "old": "actions/checkout@v4"
+        },
+        {
+          "line": 28,
+          "new": "actions/setup-python@v7",
+          "old": "actions/setup-python@v5"
+        }
+      ],
+      "head_blob": "fce1f7d53c6c2fcda142b23b4a1a052a35077394",
+      "path": ".github/workflows/mode-haios-interop-e0.yml"
+    },
+    {
+      "base_blob_prefix": "89e7e9966",
+      "changes": [
+        {
+          "line": 16,
+          "new": "actions/checkout@v7",
+          "old": "actions/checkout@v4"
+        },
+        {
+          "line": 17,
+          "new": "actions/setup-python@v7",
+          "old": "actions/setup-python@v5"
+        },
+        {
+          "line": 30,
+          "new": "actions/upload-artifact@v7",
+          "old": "actions/upload-artifact@v4"
+        }
+      ],
+      "head_blob": "e701edc9cd76e9048cb726c0961974a879f73c08",
+      "path": ".github/workflows/mode-publisher-influence-e0.yml"
+    },
+    {
+      "base_blob_prefix": "252023f51",
+      "changes": [
+        {
+          "line": 19,
+          "new": "actions/checkout@v7",
+          "old": "actions/checkout@v4"
+        },
+        {
+          "line": 20,
+          "new": "actions/setup-python@v7",
+          "old": "actions/setup-python@v5"
+        }
+      ],
+      "head_blob": "2eb9e0d5ccd55d32b92504e46572b8705a291021",
+      "path": ".github/workflows/odin-opportunity-e1.yml"
+    },
+    {
+      "base_blob_prefix": "fc406857a",
+      "changes": [
+        {
+          "line": 21,
+          "new": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "old": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"
+        },
+        {
+          "line": 25,
+          "new": "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "old": "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065"
+        }
+      ],
+      "head_blob": "be030d953df84a1b440e10e2a4ee3d567ace35e0",
+      "path": ".github/workflows/oracle-replay-regression.yml"
+    },
+    {
+      "base_blob_prefix": "9d32e029a",
+      "changes": [
+        {
+          "line": 131,
+          "new": "actions/upload-artifact@v7",
+          "old": "actions/upload-artifact@v4"
+        }
+      ],
+      "head_blob": "752ddb3b753dc5cf73fe6af9beeda75a069c4741",
+      "path": ".github/workflows/quality-baseline.yml"
+    },
+    {
+      "base_blob_prefix": "5327683b4",
+      "changes": [
+        {
+          "line": 33,
+          "new": "actions/checkout@v7",
+          "old": "actions/checkout@v4"
+        },
+        {
+          "line": 107,
+          "new": "actions/checkout@v7",
+          "old": "actions/checkout@v4"
+        },
+        {
+          "line": 111,
+          "new": "azure/cli@v3",
+          "old": "azure/cli@v2"
+        }
+      ],
+      "head_blob": "dc60764f53ad3f56d994f72f1826dc4d5b05bbf0",
+      "path": ".github/workflows/resource-miner-azure-readiness.yml"
+    },
+    {
+      "base_blob_prefix": "cc2d1bc70",
+      "changes": [
+        {
+          "line": 18,
+          "new": "actions/checkout@v7",
+          "old": "actions/checkout@v4"
+        },
+        {
+          "line": 19,
+          "new": "actions/setup-python@v7",
+          "old": "actions/setup-python@v5"
+        },
+        {
+          "line": 36,
+          "new": "actions/upload-artifact@v7",
+          "old": "actions/upload-artifact@v4"
+        }
+      ],
+      "head_blob": "e581d91ace85d81b1d8cce85a9c4e330049172e4",
+      "path": ".github/workflows/resource-miner-three-source-observation.yml"
+    },
+    {
+      "base_blob_prefix": "363dd6dca",
+      "changes": [
+        {
+          "line": 77,
+          "new": "actions/github-script@v9",
+          "old": "actions/github-script@v7"
+        }
+      ],
+      "head_blob": "381922c5832f79589f0f763d7b8d4c5e461237da",
+      "path": ".github/workflows/system-graph-freshness.yml"
+    },
+    {
+      "base_blob_prefix": "f7d19d1dc",
+      "changes": [
+        {
+          "line": 23,
+          "new": "actions/checkout@v7",
+          "old": "actions/checkout@v4"
+        },
+        {
+          "line": 26,
+          "new": "actions/setup-python@v7",
+          "old": "actions/setup-python@v5"
+        }
+      ],
+      "head_blob": "574c79569faac0c0d4805131fca6dda2c7f2b3e7",
+      "path": ".github/workflows/wardens-council-prototype.yml"
+    },
+    {
+      "base_blob_prefix": "f89e313fe",
+      "changes": [
+        {
+          "line": 19,
+          "new": "actions/checkout@v7",
+          "old": "actions/checkout@v4"
+        },
+        {
+          "line": 23,
+          "new": "actions/setup-python@v7",
+          "old": "actions/setup-python@v5"
+        }
+      ],
+      "head_blob": "ae7e20c7d44a3377d917e779b764468dec712ff4",
+      "path": ".github/workflows/wardens-lineage-prototype.yml"
+    }
+  ],
+  "head": "29de59e581e0b0347a6562c19b2608b9d5174971",
+  "pr": 1199,
+  "provenance": "Exact-head workflow contents verified against connector Git blob IDs. Prior versions reconstructed from connector diff with abbreviated base blob verification. Upstream contracts are transcribed from inspected action manifests; manifest blobs identify fetched versions but manifest bytes are not bundled. Mutable tags are observation-time only.",
+  "repository": "humanaios-ui/operations",
+  "runner_observed": "2.338.2",
+  "runner_observed_source": "https://github.com/humanaios-ui/operations/actions/runs/43187586584/job/131078545904"
+}
