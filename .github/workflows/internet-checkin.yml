@@ -1,0 +1,52 @@
+name: Internet Check-in (daily draft)
+
+# Drafts the public check-in and opens a PR for human ratification. Never publishes directly.
+on:
+  schedule:
+    - cron: '17 11 * * *'
+  workflow_dispatch:
+  issues:
+    types: [labeled]
+  push:
+    branches: [main]
+    paths: [REGISTERED.md, SEED.md]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: read
+
+concurrency:
+  group: internet-checkin
+  cancel-in-progress: true
+
+jobs:
+  draft:
+    if: github.event_name != 'issues' || github.event.label.name == 'checkin-request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - name: Generate check-in
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 tools/internet_checkin.py --repo-root . --out checkin/LATEST.md --live
+      - name: Open or update ratification PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git diff --quiet -- checkin/LATEST.md && [ -z "$(git ls-files --others --exclude-standard checkin/LATEST.md)" ]; then
+            echo "No change"; exit 0
+          fi
+          git config user.name "checkin-bot"
+          git config user.email "checkin-bot@users.noreply.github.com"
+          git checkout -B checkin/daily
+          git add checkin/LATEST.md
+          git commit -m "checkin: daily draft for ratification"
+          git push --force origin checkin/daily
+          gh pr create --base main --head checkin/daily \
+            --title "checkin: daily draft (pending ratification)" \
+            --body "Auto-drafted by tools/internet_checkin.py. Review, then merge to ratify." || \
+            echo "PR already open; branch updated"
