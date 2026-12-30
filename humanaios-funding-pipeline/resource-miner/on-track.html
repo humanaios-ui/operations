@@ -145,6 +145,68 @@ table{min-width:0}
 <ul id="reviewList"><li>No source report imported or saved in this browser.</li></ul>
 <p class="muted">Nothing here updates production rankings, changes an account, deletes evidence, or issues a provider-status determination. An independent source verification and separate authorization are required before a global archive action.</p>
 </section>
+<section id="standingIntentionAudit" aria-labelledby="siaTitle">
+<h2 id="siaTitle">Standing intention · catch-up</h2>
+<p>Local advisory import only. Comment receipts, current-head mentions, independent review and actual benefit are separate. Nothing is published or stored.</p>
+<label for="siaImport">Catch-up report JSON:</label> <input type="file" id="siaImport" accept=".json,application/json">
+<p id="siaStatus" role="status" aria-live="polite">No audit imported. Currentness and human benefit UNKNOWN.</p>
+<div class="cards" id="siaCounts"></div>
+<p><label for="siaFilter">Show:</label> <select id="siaFilter"><option value="all">All work</option><option value="DISCUSSION_UNREAD">Discussion unread</option><option value="RECEIPT_REVISION_UNVERIFIED">Receipt needs recheck</option><option value="HEAD_MENTION_MATCH">Current head mentioned</option></select></p>
+<table><thead><tr><th>Work</th><th>Evidence state</th><th>Next read</th></tr></thead><tbody id="siaRows"></tbody></table>
+<p><button type="button" id="siaPrev">Previous</button> <span id="siaPage"></span> <button type="button" id="siaNext">Next</button></p>
+</section>
+<script>
+(() => {
+'use strict';
+const el = id => document.getElementById(id);
+const repo = 'humanaios-ui/operations';
+const states = ['DISCUSSION_UNREAD','RECEIPT_REVISION_UNVERIFIED','HEAD_MENTION_MATCH'];
+const actions = {
+ DISCUSSION_UNREAD:'Read current item, discussion and linked evidence; check duplicate reviews.',
+ RECEIPT_REVISION_UNVERIFIED:'Recheck evidence/revision; do not duplicate existing comment.',
+ HEAD_MENTION_MATCH:'Do not duplicate; verify evidence and any newer findings.'
+};
+let report=null, page=0;
+function canonical(v){
+ if(Array.isArray(v))return '['+v.map(canonical).join(',')+']';
+ if(v!==null&&typeof v==='object')return '{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}';
+ return JSON.stringify(v);
+}
+function validate(v){
+ if(!v||v.schema!=='humanaios.standing_intention.catchup/v0.1'||v.repository!==repo||v.authority_effect!=='NONE'||v.can_authorize!==false||v.can_publish!==false||v.actual_human_benefit!=='UNKNOWN'||v.inventory_complete!=='UNVERIFIED'||v.independent_review_qualification!=='UNKNOWN'||!['CONNECTED_GITHUB_PARTITIONED','SYNTHETIC'].includes(v.source)||!Array.isArray(v.rows)||v.rows.length>1000||v.inventory_count!==v.rows.length||!v.counts||typeof v.counts!=='object'||!/^[a-f0-9]{64}$/.test(v.sha256)||!/^[a-f0-9]{64}$/.test(v.source_sha256))throw Error('Invalid audit scope or authority');
+ const seen=new Set(), counts=Object.fromEntries(states.map(s=>[s,0]));let receipts=0;
+ for(const r of v.rows){
+  if(!r||!Number.isSafeInteger(r.number)||r.number<1||seen.has(r.number)||!['issue','pr'].includes(r.kind)||!states.includes(r.state)||r.url!==`https://github.com/${repo}/${r.kind==='pr'?'pull':'issues'}/${r.number}`)throw Error('Invalid row');
+  if(r.state==='DISCUSSION_UNREAD'?(r.comment_id!==null):(!Number.isSafeInteger(r.comment_id)||r.comment_id<1))throw Error('Receipt mismatch');
+  if(r.state==='HEAD_MENTION_MATCH'&&(r.kind!=='pr'||typeof r.head!=='string'||!/^[a-f0-9]{40}$/.test(r.head)))throw Error('Invalid PR head');
+  seen.add(r.number);counts[r.state]++;if(r.comment_id!==null)receipts++;
+ }
+ if(Object.keys(v.counts).some(s=>!states.includes(s))||states.some(s=>(v.counts[s]??0)!==counts[s])||v.receipt_count!==receipts)throw Error('Inconsistent counts');
+ return v;
+}
+async function verify(v){
+ validate(v);const {sha256,...rest}=v;const raw=canonical(rest);
+ if(!/^[\x00-\x7f]*$/.test(raw)||!globalThis.crypto?.subtle)throw Error('Cannot verify audit digest in this browser');
+ const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw));
+ const actual=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+ if(actual!==sha256)throw Error('Audit digest mismatch');return v;
+}
+function td(tr,value){const c=document.createElement('td');c.textContent=value;tr.append(c);return c;}
+function render(){
+ el('siaRows').replaceChildren();el('siaCounts').replaceChildren();
+ if(!report){el('siaPage').textContent='';el('siaPrev').disabled=true;el('siaNext').disabled=true;return;}
+ for(const [label,n] of [['Discovered',report.inventory_count],['Receipts',report.receipt_count],['Head mentions',report.counts.HEAD_MENTION_MATCH??0],['Unread',report.counts.DISCUSSION_UNREAD??0],['Need recheck',report.counts.RECEIPT_REVISION_UNVERIFIED??0]]){const d=document.createElement('div');d.textContent=label+': '+n;el('siaCounts').append(d);}
+ const f=el('siaFilter').value, rows=report.rows.filter(r=>f==='all'||r.state===f), max=Math.max(0,Math.ceil(rows.length/20)-1);page=Math.min(page,max);
+ for(const r of rows.slice(page*20,page*20+20)){const tr=document.createElement('tr'),c=td(tr,'');const a=document.createElement('a');a.href=r.url;a.textContent='#'+r.number+' · '+r.kind;c.append(a);td(tr,r.state);td(tr,r.number===730?'HOLD authority-bearing action; inspect host protections.':actions[r.state]);el('siaRows').append(tr);}
+ el('siaPage').textContent=`${page+1} / ${max+1}`;el('siaPrev').disabled=page===0;el('siaNext').disabled=page>=max;
+}
+async function load(v){report=null;render();try{report=await verify(v);page=0;el('siaStatus').textContent='Digest checked; unsigned derived report, not authentication. Human benefit and currentness UNKNOWN.';render();}catch(e){el('siaStatus').textContent='HOLD: audit rejected. '+String(e.message).slice(0,100);}}
+let generation=0;
+el('siaImport').addEventListener('change',async()=>{const g=++generation;report=null;render();el('siaStatus').textContent='Checking import…';const file=el('siaImport').files[0];try{if(!file||file.size>2000000)throw Error('Missing or oversized file');const v=JSON.parse(await file.text());if(g!==generation)return;const verified=await verify(v);if(g!==generation)return;report=verified;page=0;el('siaStatus').textContent='Digest checked; unsigned derived report, not authentication. Human benefit and currentness UNKNOWN.';render();}catch(e){if(g===generation)el('siaStatus').textContent='HOLD: audit rejected. '+String(e.message).slice(0,100);}});
+el('siaFilter').addEventListener('change',()=>{page=0;render();});el('siaPrev').addEventListener('click',()=>{page=Math.max(0,page-1);render();});el('siaNext').addEventListener('click',()=>{page++;render();});render();
+const demo=el('siaDemo');if(demo)load(JSON.parse(demo.textContent));
+})();
+</script>
 <nav class="mobile-tabs" aria-label="Phone navigation"><a href="/intent-os">Resources</a><a href="/on-track" aria-current="page">On-Track</a><span>Private locked</span></nav></main>
 <!--@@EMBED_SNAPSHOT@@-->
 <script>
