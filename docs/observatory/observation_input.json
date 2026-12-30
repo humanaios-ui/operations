@@ -1,0 +1,2172 @@
+{
+ "authorization": {
+  "revoked": []
+ },
+ "ci": {
+  "check_runs": [
+   {
+    "conclusion": "success",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Synthetic-only URA/HMBM checks",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "observe",
+    "status": "completed"
+   },
+   {
+    "conclusion": "success",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "resolve",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "observe",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "success",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Capacity-bounded auto-admission sweep",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "observe",
+    "status": "completed"
+   },
+   {
+    "conclusion": "failure",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Apply authenticated PR coordinator command",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "observe",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Repository admission/backpressure gate",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Apply authorized issue coordinator command",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Append coordinator state event",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Reconcile terminal PR admission lifecycle",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "pr_agent_review",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "success",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Reconcile active PR admission snapshots",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Reconcile terminal PR admission lifecycle",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Apply authorized issue coordinator command",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Repository admission/backpressure gate",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Apply authenticated PR coordinator command",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Reconcile active PR admission snapshots",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "pr_agent_review",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Append coordinator state event",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "observe",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Repository admission/backpressure gate",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Apply authorized issue coordinator command",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Apply authenticated PR coordinator command",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Append coordinator state event",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "pr_agent_review",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "observe",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Reconcile terminal PR admission lifecycle",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Reconcile active PR admission snapshots",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Apply authorized issue coordinator command",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Reconcile active PR admission snapshots",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Apply authenticated PR coordinator command",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Repository admission/backpressure gate",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Append coordinator state event",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "observe",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Reconcile terminal PR admission lifecycle",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "pr_agent_review",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Append coordinator state event",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Apply authorized issue coordinator command",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "observe",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Apply authenticated PR coordinator command",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Reconcile active PR admission snapshots",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Repository admission/backpressure gate",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "pr_agent_review",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Reconcile terminal PR admission lifecycle",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Append coordinator state event",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Apply authorized issue coordinator command",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Reconcile terminal PR admission lifecycle",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Repository admission/backpressure gate",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Apply authenticated PR coordinator command",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "observe",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Reconcile active PR admission snapshots",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "pr_agent_review",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Reconcile terminal PR admission lifecycle",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "observe",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "pr_agent_review",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Append coordinator state event",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Repository admission/backpressure gate",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Apply authenticated PR coordinator command",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Reconcile active PR admission snapshots",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Apply authorized issue coordinator command",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "success",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "audit",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Repository admission/backpressure gate",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Apply authorized issue coordinator command",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Append coordinator state event",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Append coordinator state event",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Apply authenticated PR coordinator command",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Apply authorized issue coordinator command",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Apply authenticated PR coordinator command",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Reconcile terminal PR admission lifecycle",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Reconcile active PR admission snapshots",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Reconcile terminal PR admission lifecycle",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "observe",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "pr_agent_review",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Repository admission/backpressure gate",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Reconcile active PR admission snapshots",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "observe",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "pr_agent_review",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "success",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "System Harmony Pulse",
+    "status": "completed"
+   },
+   {
+    "conclusion": "success",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "check-deadlines",
+    "status": "completed"
+   },
+   {
+    "conclusion": "success",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "resolve",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "observe",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "observe",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "success",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "resolve",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "observe",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "observe",
+    "status": "completed"
+   },
+   {
+    "conclusion": "success",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "resolve",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "observe",
+    "status": "completed"
+   },
+   {
+    "conclusion": "success",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "resolve",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Apply authenticated PR coordinator command",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Repository admission/backpressure gate",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Apply authorized issue coordinator command",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "observe",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Append coordinator state event",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Reconcile active PR admission snapshots",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Reconcile terminal PR admission lifecycle",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "pr_agent_review",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "observe",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Reconcile terminal PR admission lifecycle",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Apply authorized issue coordinator command",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Reconcile active PR admission snapshots",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Repository admission/backpressure gate",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Apply authenticated PR coordinator command",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "pr_agent_review",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Append coordinator state event",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "observe",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Apply authorized issue coordinator command",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Reconcile terminal PR admission lifecycle",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Reconcile active PR admission snapshots",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Apply authenticated PR coordinator command",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "observe",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Append coordinator state event",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Repository admission/backpressure gate",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "pr_agent_review",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Repository admission/backpressure gate",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Append coordinator state event",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Repository admission/backpressure gate",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Apply authenticated PR coordinator command",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Reconcile active PR admission snapshots",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Reconcile terminal PR admission lifecycle",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Repository admission/backpressure gate",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Reconcile terminal PR admission lifecycle",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Apply authorized issue coordinator command",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Append coordinator state event",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Apply authenticated PR coordinator command",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Apply authenticated PR coordinator command",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Reconcile active PR admission snapshots",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Reconcile terminal PR admission lifecycle",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Reconcile active PR admission snapshots",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "pr_agent_review",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Apply authorized issue coordinator command",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Reconcile terminal PR admission lifecycle",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "observe",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Reconcile active PR admission snapshots",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Apply authenticated PR coordinator command",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Append coordinator state event",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Apply authorized issue coordinator command",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "observe",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "pr_agent_review",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Append coordinator state event",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Apply authenticated PR coordinator command",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "pr_agent_review",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Apply authorized issue coordinator command",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "observe",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Reconcile active PR admission snapshots",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "pr_agent_review",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "observe",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Append coordinator state event",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Repository admission/backpressure gate",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Reconcile terminal PR admission lifecycle",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "pr_agent_review",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "observe",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Apply authorized issue coordinator command",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Repository admission/backpressure gate",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "success",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "resolve",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "observe",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "success",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "resolve",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "observe",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Repository admission/backpressure gate",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "observe",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Reconcile terminal PR admission lifecycle",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Reconcile active PR admission snapshots",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Repository admission/backpressure gate",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Apply authorized issue coordinator command",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Apply authorized issue coordinator command",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Append coordinator state event",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Apply authorized issue coordinator command",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Apply authorized issue coordinator command",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Reconcile active PR admission snapshots",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Reconcile terminal PR admission lifecycle",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Repository admission/backpressure gate",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Reconcile terminal PR admission lifecycle",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Append coordinator state event",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Reconcile active PR admission snapshots",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Apply authenticated PR coordinator command",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Append coordinator state event",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "pr_agent_review",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Apply authenticated PR coordinator command",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Reconcile active PR admission snapshots",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "pr_agent_review",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Reconcile terminal PR admission lifecycle",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "observe",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Apply authenticated PR coordinator command",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "observe",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "pr_agent_review",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Apply authenticated PR coordinator command",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Append coordinator state event",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Repository admission/backpressure gate",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "observe",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "pr_agent_review",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Append coordinator state event",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "pr_agent_review",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Repository admission/backpressure gate",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Apply authorized issue coordinator command",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Apply authenticated PR coordinator command",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "observe",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Reconcile active PR admission snapshots",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Reconcile terminal PR admission lifecycle",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "failure",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "scan",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Publish advisory index on triggering PR",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "success",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "resolve",
+    "status": "completed"
+   },
+   {
+    "conclusion": "success",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "deploy",
+    "status": "completed"
+   },
+   {
+    "conclusion": "success",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "report-build-status",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "observe",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Reconcile terminal PR admission lifecycle",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "observe",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "pr_agent_review",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Apply authorized issue coordinator command",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Append coordinator state event",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Apply authenticated PR coordinator command",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Reconcile active PR admission snapshots",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Repository admission/backpressure gate",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "route",
+    "status": "completed"
+   },
+   {
+    "conclusion": "skipped",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "check",
+    "status": "completed"
+   },
+   {
+    "conclusion": "success",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Build repository coordination index (ADVISORY)",
+    "status": "completed"
+   },
+   {
+    "conclusion": "success",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Workflows parse as GitHub reads them (ADVISORY)",
+    "status": "completed"
+   },
+   {
+    "conclusion": "success",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Python dependency vulnerability scan",
+    "status": "completed"
+   },
+   {
+    "conclusion": "success",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "refresh",
+    "status": "completed"
+   },
+   {
+    "conclusion": "success",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "validate",
+    "status": "completed"
+   },
+   {
+    "conclusion": "success",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "audit",
+    "status": "completed"
+   },
+   {
+    "conclusion": "success",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "build",
+    "status": "completed"
+   },
+   {
+    "conclusion": "success",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Secret scanning (gitleaks)",
+    "status": "completed"
+   },
+   {
+    "conclusion": "success",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "Reconcile Claims vs. Ledger",
+    "status": "completed"
+   },
+   {
+    "conclusion": "success",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "SonarCloud Scan & Auto-Capture",
+    "status": "completed"
+   },
+   {
+    "conclusion": "success",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "refresh",
+    "status": "completed"
+   },
+   {
+    "conclusion": "success",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "check",
+    "status": "completed"
+   },
+   {
+    "conclusion": "success",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "bicep-syntax-only",
+    "status": "completed"
+   },
+   {
+    "conclusion": "success",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "analysis",
+    "status": "completed"
+   },
+   {
+    "conclusion": "success",
+    "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "name": "image-http-smoke",
+    "status": "completed"
+   }
+  ],
+  "combined_status": {
+   "head_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+   "state": "success"
+  }
+ },
+ "components": [
+  {
+   "label": "native implementation",
+   "name": "INTENT-OS",
+   "note": "Graph/board tooling present; runtime operation not verified here.",
+   "path": "tools/intent_graph_v1_0.py",
+   "present": true
+  },
+  {
+   "label": "native implementation",
+   "name": "Resource Miner",
+   "note": "Scan workflow failed on observed head (see CI).",
+   "path": "humanaios-funding-pipeline/resource-miner/resource_miner/miner.py",
+   "present": true
+  },
+  {
+   "label": "synthetic demonstration",
+   "name": "Resource Brokerage",
+   "note": "FLTA IBI replay is synthetic (flta-ibi-broker-replay.yml).",
+   "path": "humanaios-funding-pipeline/resource-miner/resource_miner/broker.py",
+   "present": true
+  },
+  {
+   "label": "native implementation",
+   "name": "Session Graph",
+   "note": "Structural adapter only; does not authenticate.",
+   "path": "tools/state_continuity_verification_v0_1.py",
+   "present": true
+  },
+  {
+   "label": "proposed integration",
+   "name": "Truth Maintenance",
+   "note": "No component by this name found. claim_state_machine.py is adjacent; not asserted equivalent.",
+   "path": "TRUTH_MAINTENANCE_NOT_FOUND",
+   "present": false
+  },
+  {
+   "label": "proposed integration",
+   "name": "Signal Router",
+   "note": "Only a docs mention (docs/AI_CONTEXT_API_PATH_A.md, #640); no code found.",
+   "path": "SIGNAL_ROUTER_NOT_FOUND",
+   "present": false
+  },
+  {
+   "label": "native implementation",
+   "name": "On-Track Reflex",
+   "note": "Advisory observer; operational verification not assessed here.",
+   "path": ".github/workflows/on-track-reflex-observe.yml",
+   "present": true
+  },
+  {
+   "label": "native implementation",
+   "name": "Witness",
+   "note": "Contract in WITNESS_SERVICE_CONTRACT.md.",
+   "path": "tools/witness_framework.py",
+   "present": true
+  },
+  {
+   "label": "native implementation",
+   "name": "SCVC",
+   "note": "docs/RUNNING.md (2026-11-26) says its timer is switched off; current state UNKNOWN.",
+   "path": ".github/workflows/scvc-milestone-witness.yml",
+   "present": true
+  },
+  {
+   "label": "native implementation",
+   "name": "ACAT",
+   "note": "Self-report revision is not demonstrated improvement.",
+   "path": "agent_coordination/acat_loop.py",
+   "present": true
+  },
+  {
+   "label": "native implementation",
+   "name": "Resource utility",
+   "note": "Measured human workload/benefit: UNKNOWN.",
+   "path": "humanaios-funding-pipeline/resource-miner/resource_miner/resource_utility.py",
+   "present": true
+  }
+ ],
+ "edges": [
+  {
+   "evidence_path": "humanaios-funding-pipeline/resource-miner/tests/test_intent_os_project_observatory_bridge.py",
+   "evidence_present": true,
+   "from": "INTENT-OS",
+   "observed": true,
+   "to": "Resource Miner"
+  },
+  {
+   "evidence_path": ".github/workflows/flta-ibi-broker-replay.yml",
+   "evidence_present": true,
+   "from": "Resource Miner",
+   "observed": true,
+   "to": "Resource Brokerage"
+  },
+  {
+   "evidence_path": ".github/workflows/on-track-reflex-observe.yml",
+   "evidence_present": true,
+   "from": "Resource Miner",
+   "observed": true,
+   "to": "On-Track Reflex"
+  },
+  {
+   "evidence_path": "tools/state_continuity_verification_v0_1.py",
+   "evidence_present": true,
+   "from": "Witness",
+   "observed": true,
+   "to": "Session Graph"
+  },
+  {
+   "evidence_path": ".github/workflows/scvc-milestone-witness.yml",
+   "evidence_present": true,
+   "from": "SCVC",
+   "observed": true,
+   "to": "Witness"
+  },
+  {
+   "evidence_path": null,
+   "evidence_present": false,
+   "from": "ACAT",
+   "observed": false,
+   "to": "On-Track Reflex"
+  },
+  {
+   "evidence_path": null,
+   "evidence_present": false,
+   "from": "Signal Router",
+   "observed": false,
+   "to": "Session Graph"
+  },
+  {
+   "evidence_path": null,
+   "evidence_present": false,
+   "from": "Truth Maintenance",
+   "observed": false,
+   "to": "Witness"
+  },
+  {
+   "evidence_path": null,
+   "evidence_present": false,
+   "from": "Resource Brokerage",
+   "observed": false,
+   "to": "Resource utility"
+  }
+ ],
+ "experiments_dirs": 28,
+ "findings_ids": [
+  "F-18",
+  "F-19",
+  "F-20",
+  "F-21",
+  "F-22",
+  "F-23",
+  "F-24",
+  "F-25",
+  "F-26",
+  "F-27",
+  "F-28",
+  "F-29",
+  "F-30",
+  "F-31",
+  "F-32",
+  "F-33",
+  "F-34",
+  "F-35",
+  "F-36",
+  "F-37",
+  "F-38",
+  "F-39",
+  "F-40",
+  "F-41",
+  "F-42",
+  "F-43",
+  "F-44",
+  "F-45",
+  "F-46",
+  "F-47",
+  "F-48",
+  "F-49",
+  "F-50",
+  "F-51",
+  "F-52",
+  "F-53",
+  "F-54",
+  "F-55",
+  "F-56",
+  "F-57",
+  "F-58",
+  "F-59",
+  "F-60",
+  "F-61",
+  "F-62",
+  "F-63",
+  "F-64",
+  "H-01",
+  "H-1",
+  "H-34",
+  "H-35",
+  "H-42",
+  "IC-001",
+  "IC-009",
+  "IC-018",
+  "IC-019",
+  "IC-020",
+  "IC-021",
+  "IC-022",
+  "IC-023",
+  "IC-024",
+  "IC-025",
+  "IC-026",
+  "IC-027",
+  "IC-028",
+  "IC-029",
+  "IC-030",
+  "IC-031",
+  "IC-032",
+  "IC-033",
+  "IC-034",
+  "IC-035",
+  "IC-036",
+  "IC-037",
+  "IC-038",
+  "IC-039",
+  "IC-040",
+  "IC-041",
+  "IC-042",
+  "IC-043",
+  "IC-044",
+  "IC-045",
+  "IC-046",
+  "IC-047",
+  "IC-048",
+  "IC-049",
+  "IC-050",
+  "IC-051",
+  "IC-052",
+  "IC-053",
+  "IC-054",
+  "IC-055",
+  "IC-056",
+  "IC-057",
+  "IC-058",
+  "IC-059",
+  "IC-060",
+  "IC-061",
+  "IC-062",
+  "IC-063",
+  "IC-064",
+  "IC-065"
+ ],
+ "head_sha_at_observation": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+ "issues_open": 206,
+ "observed_at": "2026-12-06T22:00:54Z",
+ "observed_sha": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+ "prs_merged_total": 872,
+ "prs_open": 131,
+ "recent_prs": [
+  {
+   "isDraft": false,
+   "number": 1542,
+   "state": "OPEN",
+   "title": "Add internet check-in skill, generator and daily draft workflow"
+  },
+  {
+   "isDraft": false,
+   "number": 1485,
+   "state": "OPEN",
+   "title": "Overnight/reland pr agent"
+  },
+  {
+   "isDraft": false,
+   "number": 1490,
+   "state": "MERGED",
+   "title": "[Z1] Report-only terminus and reviewer-word checks for the PR-Agent re-land (WL-1130-K6)"
+  },
+  {
+   "isDraft": false,
+   "number": 1531,
+   "state": "OPEN",
+   "title": "[Z1][Research] FLTA-COOP-E1c \u2014 evidence-backed operational cost study design"
+  },
+  {
+   "isDraft": false,
+   "number": 1539,
+   "state": "OPEN",
+   "title": "[Z1 draft] Document evidence-first relationship discovery for repository agents"
+  },
+  {
+   "isDraft": false,
+   "number": 1540,
+   "state": "OPEN",
+   "title": "[Z1 research] Human-required workload E0 and FLTA E1e source reconciliation"
+  }
+ ],
+ "review_threads": {
+  "prs_scanned": 100,
+  "prs_with_unresolved": [
+   597,
+   763,
+   819,
+   863,
+   900,
+   905,
+   914,
+   967,
+   975,
+   1006,
+   1010,
+   1012,
+   1015,
+   1033,
+   1035,
+   1039,
+   1040,
+   1045,
+   1054,
+   1066,
+   1074,
+   1083,
+   1117,
+   1121,
+   1122,
+   1124,
+   1128,
+   1132,
+   1135,
+   1136,
+   1137,
+   1155,
+   1157,
+   1159,
+   1167,
+   1171,
+   1177,
+   1179,
+   1180,
+   1181,
+   1182,
+   1187,
+   1188,
+   1191,
+   1194,
+   1195,
+   1196,
+   1210,
+   1212,
+   1216,
+   1239,
+   1257,
+   1258,
+   1270,
+   1276,
+   1278,
+   1284,
+   1292,
+   1306,
+   1311,
+   1316,
+   1330,
+   1392
+  ],
+  "unresolved": 316
+ },
+ "schema": "humanaios-observatory-observation/v1",
+ "source_repo": "humanaios-ui/operations",
+ "workflow_files": 119
+}
