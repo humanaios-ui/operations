@@ -120,3 +120,7 @@ No learning projection changes `AGENTS.md`, model prompts, scoring rules, author
 - **Human authority:** published P2 is feedback, not authority to run new code. P3's proposed lesson is a *recommendation*, never a permission to change the repository.
 
 This work remains `WORKBENCH` until #986 is admitted and the draft PR passes independent review. The automatic tests are synthetic contract tests, **not** evidence of actual agent improvement or calibrated predictive validity.
+
+## Assigned-task prompt research pointer
+
+See [Agent prompt research](AGENT_PROMPT_RESEARCH.md) for the operator-approved P01–P04 research methods and retrieval coverage variants. Reflection remains a separate candidate from ENTER/EXIT, ACAT and independent review; no automatic activation, shared prompt mutation or new authority.

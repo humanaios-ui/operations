@@ -359,3 +359,6 @@ See **Framework Reference** section above for foundational material on CORE_CONC
 
 **PR Workflow & Quality Gates:** See [`.claude/PR_WORKFLOW_GUIDE.md`](./.claude/PR_WORKFLOW_GUIDE.md) for Z1's (Claude's) PR handling process. Covers task tracking, upfront scope documentation, local CI validation, and formal handoff to Z2. Uses automated verification script (`scripts/verify_pr_readiness.sh`) for manifest, document, and code quality checks before push. Essential reference for PRs with multiple findings or review feedback.
 
+## Advisory research pointer — agent prompting
+
+[Agent prompt research](docs/AGENT_PROMPT_RESEARCH.md) records the operator-approved research methods P01–P04 and coverage-ledger experiments. This pointer does not amend the authority map, admission, ratification or execution rules above. No prompt change is accepted for production solely by reflection.
