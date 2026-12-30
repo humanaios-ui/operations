@@ -22,6 +22,7 @@ def candidate(
     title="Azure startup credit",
     source_kind="configured_endpoint",
     evidence_kind="mine_observation",
+    identity="credit:entry",
 ):
     mine = ResourceMine(
         mine_id="MINE-TEST",
@@ -39,7 +40,7 @@ def candidate(
         description="Startup credit opportunity",
         source_category="compute_credit",
         observed_at="2026-10-03T14:00:00Z",
-        opportunity_identity="credit:entry",
+        opportunity_identity=identity,
         opportunity_kind="startup_credit_entry",
         opportunity_source_kind=source_kind,
     )
@@ -214,20 +215,7 @@ class OpportunityClaimTests(unittest.TestCase):
 
     def test_entitlement_handoff_rejects_claim_for_different_opportunity(self):
         row = candidate()
-        other = candidate(title="Other")
-        other.opportunity_identity = "credit:other"
-        other = bind_opportunity(
-            ResourceMine(
-                mine_id="MINE-TEST",
-                name="Microsoft for Startups",
-                mine_kind="PROGRAM_PLATFORM",
-                canonical_url="https://www.microsoft.com/en-us/startups",
-                resolver="configured_mine",
-                roles=["OPPORTUNITY_SOURCE"],
-            ),
-            other,
-            opportunity_source_kind="configured_endpoint",
-        )
+        other = candidate(title="Other", identity="credit:other")
         claim = build_opportunity_claim(other)
         with self.assertRaises(ValueError):
             build_entitlement_handoff(row, claim)

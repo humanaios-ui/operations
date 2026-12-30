@@ -98,14 +98,30 @@ def bind_opportunity(
 ) -> ResourceCandidate:
     kind = candidate.opportunity_kind or opportunity_source_kind
     identity = candidate.opportunity_identity or candidate.canonical_url
+    expected_id = stable_opportunity_id(mine.mine_id, identity, kind)
+    expected_token = opportunity_token(expected_id)
+    if candidate.mine_id and candidate.mine_id != mine.mine_id:
+        raise ValueError("Candidate mine_id conflicts with binding")
+    if candidate.opportunity_id and candidate.opportunity_id != expected_id:
+        raise ValueError("Candidate opportunity_id conflicts with binding")
+    if candidate.opportunity_token and candidate.opportunity_token != expected_token:
+        raise ValueError("Candidate opportunity_token conflicts with binding")
+    # URL-derived resource IDs are not unique for distinct opportunities.
+    # Preserve explicitly assigned IDs (e.g. internal repository records).
+    # Never map old URL-only receipts to the new identity automatically.
+    from .normalize import stable_resource_id
+    if candidate.resource_id == stable_resource_id(candidate.canonical_url):
+        candidate.resource_id = "RES-" + hashlib.sha256(
+            ("opportunity-resource:" + expected_id).encode("utf-8")
+        ).hexdigest()[:16].upper()
     candidate.mine_id = mine.mine_id
     candidate.mine_name = mine.name
     candidate.mine_url = mine.canonical_url
     candidate.opportunity_identity = identity
     candidate.opportunity_kind = kind
     candidate.opportunity_source_kind = opportunity_source_kind
-    candidate.opportunity_id = stable_opportunity_id(mine.mine_id, identity, kind)
-    candidate.opportunity_token = opportunity_token(candidate.opportunity_id)
+    candidate.opportunity_id = expected_id
+    candidate.opportunity_token = expected_token
     return candidate
 
 
