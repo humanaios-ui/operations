@@ -1,0 +1,1 @@
+pair_id,arm,task_id,task_version,rubric_version,actor_alias,actor_role,consent_ref,active_setup_min,active_doing_min,active_review_min,active_correction_min,active_handoff_min,active_support_min,human_required_min,elapsed_min,machine_runtime_min,tool_cost,all_roles_accounted,independent_acceptance_ref,outcome,unknown_reason

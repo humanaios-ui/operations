@@ -2,7 +2,20 @@
 
 Authority effect NONE. Synthetic research only. Not a live adapter or a replacement brokerage. Links #1519, #588, #711, #713, #1002 and FLTA PR #24.
 
-## Repository reconciliation blocker
+## Current repository reconciliation — 2026-12-06
+
+At observed Operations main [55887ab275f1f613bb75c413376ee4a9ef11e4be](https://github.com/humanaios-ui/operations/commit/55887ab275f1f613bb75c413376ee4a9ef11e4be), the previously absent brokerage/demand contracts are present:
+
+| Path (relative to humanaios-funding-pipeline/resource-miner) | Observed blob |
+| --- | --- |
+| resource_miner/broker.py | e1fec6b8b5a0c0010f17b9805e5465a31ccf94dc |
+| resource_miner/demand.py | 525afdf761f32c7b0e75885a6ddbcf99d3f14532 |
+| resource_miner/demand_adapters.py | 5a37c3a66c8c051ec7257df76ea1935430d483f6 |
+| schemas/demand-profile.v1.schema.json | c6fe7a519d1227ab3c7ab10b63c2ff3edc5cf315 |
+
+The prior missing-contract observation below is historical, not current absence. Current source presence is not evidence of safe execution, native runtime readiness or independent verification. [Corrective PR #1537](https://github.com/humanaios-ui/operations/pull/1537) is open at inspection and owns post-merge brokerage/demand hardening and replay trigger coverage. Keep its review, exact-head CI and admission gates intact; no duplicate restoration or live integration. Use current pinned sources for future isolated replay; the historical-only import instructions below describe predecessor experiments. The current-base full native regression and independently observed actual human workload remain UNKNOWN. The matched human/AI workload study is prepared in [Human Workload E0](../human_workload_e0/README.md) under #711; no participants or live data have been collected.
+
+## Historical repository reconciliation blocker (superseded for source presence)
 Observed Operations main d540f0c8b2776e56c72c1eff3d2b0bb61d08664d: Resource Miner README and __init__ version 0.1.8; demand.py blob 30a0298ca4843b91cf8fbe95c8afa6e90bcbbf4f lacks DMD contract; broker.py, demand_adapters.py and demand-profile schema return 404 at this pin. Earlier PRs #712 and #714 are marked merged, and their historical implementation is retrievable at #714 head 2e76381095c79ea693d656dbc26cdfb6c84bb946 (broker.py e1fec6b8b5a0c0010f17b9805e5465a31ccf94dc; demand.py 69d0d3fb512ccab61867b9d2eb8988465d081735). Cause of divergence UNKNOWN. Do not restore historical files wholesale or silently downgrade current code. Investigate ancestry and reconcile with steward, exact current model/schema/test compatibility and independent review before live admission.
 
 ## Experiment
