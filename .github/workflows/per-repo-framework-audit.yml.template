@@ -2,7 +2,6 @@
 # FDS: Framework Deployment System | Per-repo audit workflow
 # Phase: 1 (Advisory)
 # Status: Deployed to all 31 HumanAIOS repositories
----
 
 name: Framework Mapping Compliance Audit
 
