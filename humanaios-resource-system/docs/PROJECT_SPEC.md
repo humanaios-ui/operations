@@ -75,3 +75,12 @@ source monitoring. Attention notifications expose only batched unknown facts;
 privacy/authority prompts belong to the calling UI. Independent adversarial review
 remains required before any authority expansion. This local self-review is not
 that independent review.
+
+
+## INTENT-OS priority review projection (E0)
+
+`controller/priority_review.py` consumes bounded case metadata and the priority score already produced by the caller. It selects at most three ACTIVE cases with a positive existing score; held, archived, zero-score and unranked cases remain in the full queue. Equal scores use explicit human preference as a tie-breaker, then stable title and case-ID order. It does not calculate or adjust scores.
+
+The projection exposes source-review, portfolio-evidence, case-plan and geographic gaps. A human-reported source check remains explicitly non-independent. The local deterministic preflight is not the external Witness; the external Witness is not called. The result always has `eligibility=NOT_ASSESSED`, `authority_effect=NONE`, and `execution=DISABLED`.
+
+This is a pure projection contract, not the running Overview or browser executor. Wiring the private portfolio, case workspace and consented Witness dialogue into the local E0.3 UI remains a separate reviewed integration step.
