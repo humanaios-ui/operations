@@ -1,16 +1,23 @@
 {
-  "pr": 1590,
-  "actor_origin_claim": "Cursor Cloud Agent; PKT-1587-REPAIR-01 follow-up for Coordinator sweep pagination",
+  "pr": 1006,
+  "actor_origin_claim": "ChatGPT builder; forward-port and offline anchored receipt reference; no live authority",
   "checks": {
-    "quality": {"conclusion": "success", "p": 0.9},
-    "guard": {"conclusion": "success", "p": 0.9},
-    "Check principles (P19)": {"conclusion": "success", "p": 0.92},
-    "Reject unauthorized internal deadline semantics": {"conclusion": "success", "p": 0.95},
-    "freshness": {"conclusion": "success", "p": 0.9},
-    "Secret scanning (gitleaks)": {"conclusion": "success", "p": 0.97},
-    "Python dependency vulnerability scan": {"conclusion": "success", "p": 0.95},
-    "Repository admission/backpressure gate": {"conclusion": "failure", "p": 0.88},
-    "Build repository coordination index (ADVISORY)": {"conclusion": "success", "p": 0.85}
+    "quality": {
+      "conclusion": "success",
+      "p": 0.6
+    },
+    "guard": {
+      "conclusion": "success",
+      "p": 0.65
+    },
+    "Secret scanning (gitleaks)": {
+      "conclusion": "success",
+      "p": 0.9
+    },
+    "Repository admission/backpressure gate": {
+      "conclusion": "failure",
+      "p": 0.9
+    }
   },
-  "note": "Builder prediction for follow-up PR 1590. Local smoke, 135 coordinator tests, ruff comparison with main, repo_health, and the live read-only sweep passed on the signed-off code head. The admission gate is predicted to fail until Night admits the exact head. Known pull_request_target startup_failure on repository-admission-gate and copilot-base-guard is a repo-wide issue, not a claim that those jobs succeed. Independent exact-head verification under #1565 is still required. Z2 ratification is not predicted here."
+  "note": "Forecast only, before CI for the forward-port. Full repository tests and actual manifest renderer were not run in the isolated sandbox. Existing admission, trust and independent review gates remain binding; no live activation."
 }

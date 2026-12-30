@@ -30,10 +30,10 @@ excluded_dirs:
 - skills
 - tests
 counts:
-  tools: 237
+  tools: 238
   mcp_servers: 2
   excluded: 4
-  builder_markers_present: 188
+  builder_markers_present: 189
   missing_from_tree: 0
   unclassified: 0
 categories:
@@ -3010,6 +3010,19 @@ tools:
   smoke_test: true
   builder_markers: true
   purpose: Read-only snapshot of current human-reviewed research issue pins.
+- tool_id: HAIOS-TOOL-251
+  name: vulnops_action_trust
+  path: tools/vulnops_v0_1.py
+  version: 0.1.0
+  category: security_gate_tool
+  zone: 1
+  status: draft
+  interface: cli
+  lang: python
+  smoke_test: true
+  builder_markers: true
+  purpose: VulnOps action-trust control plane — v0.1.
+  session: Q-VULNOPS-V0-1
 mcp_servers:
 - server_id: HAIOS-MCP-001
   server: rentahuman
