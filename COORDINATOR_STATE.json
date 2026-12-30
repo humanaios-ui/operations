@@ -101,13 +101,6 @@
       "event_id": "RCSEVT-65C303E06AAC8976",
       "objective_issue_number": null
     },
-    "PULL_REQUEST#1561": {
-      "admission_scope": "subject:PULL_REQUEST#1561",
-      "admitted_head_sha": "156b84e2793cdf071cbe680273bfbaa36636a427",
-      "command_ref": "RCC-GITHUB-COMMENT-8199473155",
-      "event_id": "RCSEVT-BE36E5051E079024",
-      "objective_issue_number": null
-    },
     "PULL_REQUEST#1562": {
       "admission_scope": "subject:PULL_REQUEST#1562",
       "admitted_head_sha": "349ba9b8fac40d059faee5925e43cdac2ee7e692",
@@ -133,7 +126,6 @@
     "PULL_REQUEST#1546": "RCSEVT-31751CA69ADAF244",
     "PULL_REQUEST#1552": "RCSEVT-F79D7E2700685074",
     "PULL_REQUEST#1560": "RCSEVT-65C303E06AAC8976",
-    "PULL_REQUEST#1561": "RCSEVT-BE36E5051E079024",
     "PULL_REQUEST#1562": "RCSEVT-B19C1298762BB240"
   },
   "admitted_issue_numbers": [
@@ -155,7 +147,6 @@
     1546,
     1552,
     1560,
-    1561,
     1562
   ],
   "authority_effect": "ADMISSION_ROUTING_ONLY",
@@ -480,6 +471,7 @@
     "RCC-GITHUB-COMMENT-8199430069",
     "RCC-GITHUB-COMMENT-8199473155",
     "RCC-GITHUB-COMMENT-8206822392",
+    "RCC-GITHUB-COMMENT-8206823479",
     "RCC-GITHUB-PR-LIFECYCLE-1013-703c989c905d69f254fd374957fcc1cc6336dca5-2026-10-31T22:47:18Z-MERGED",
     "RCC-GITHUB-PR-LIFECYCLE-1096-2ea2467d5fad32fb532a8e813153d612b912a532-2026-10-31T22:49:06Z-MERGED",
     "RCC-GITHUB-PR-LIFECYCLE-1100-1835e902d23ad58ae4e954f499befbf210095a5a-2026-10-31T23:21:24Z-MERGED",
@@ -750,11 +742,11 @@
     "RCC-Z2-INSTRUCTION-2026-10-15",
     "RCC-Z2-INSTRUCTION-2026-10-15-PR843"
   ],
-  "last_event_hash": "1f3fbd5b0775cb289a97b5363e5d2b7b3667f197ee8fff345f4120296e65c218",
-  "last_event_id": "RCSEVT-1F3FBD5B0775CB28",
-  "last_sequence": 614,
-  "ledger_event_count": 614,
-  "ledger_sha256": "f80bdd1e94ea0ef74f1d7fd8fede05359359807fc3a4096a7021f7144a351e26",
+  "last_event_hash": "8f86fd873978da65feaa042146322e682132a277b2c521ad4251dc79a6723eda",
+  "last_event_id": "RCSEVT-8F86FD873978DA65",
+  "last_sequence": 615,
+  "ledger_event_count": 615,
+  "ledger_sha256": "5bee849b379bf8939a3fe6d3cdb3543f52a9af2d33d61fb756198db5c1605f86",
   "merge_authority": false,
   "schema": "humanaios.repository-coordinator-state.v1.1",
   "source_ledger": "ADMISSION_LEDGER.jsonl",
